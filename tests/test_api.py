@@ -315,3 +315,13 @@ def test_404_html_for_browser(client):
     r = client.get("/nonexistent-route-xyz", headers={"accept": "text/html"})
     assert r.status_code == 404
     assert "THAMAN" in r.text or "404" in r.text
+
+
+def test_nyc_heatmap_prices_are_plausible(client):
+    """median_price is in $K (historic API shape); median_price_usd is dollars. Both must agree and be
+    plausible sale prices (a $2,600 'median' read as dollars was the trap)."""
+    ntas = client.get("/layers/nyc-heatmap").json()["ntas"]
+    assert len(ntas) > 150
+    for n in ntas:
+        assert 50_000 <= n["median_price_usd"] <= 100_000_000, n   # few-sale NTAs: whole buildings
+        assert abs(n["median_price"] * 1000 - n["median_price_usd"]) <= 50, n

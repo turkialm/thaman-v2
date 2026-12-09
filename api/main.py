@@ -578,7 +578,8 @@ def _startup_nyc_heatmap():
                 "lon":            round(ct["lon"], 6),
                 "sale_count":     int(row["sale_count"]),
                 "median_psf":     round(float(row["median_psf"]), 0),
-                "median_price":   round(float(row["median_price"]) / 1e3, 1),  # $K
+                "median_price":   round(float(row["median_price"]) / 1e3, 1),  # $K (kept for API users)
+                "median_price_usd": int(round(float(row["median_price"]))),
                 "activity_norm":  float(row["activity_norm"]),
                 "quarters_active": int(row["quarters_active"]),
             })
@@ -1445,6 +1446,15 @@ def _data_freshness() -> dict:
             y, qq = int(rq) // 10, int(rq) % 10
             out["riyadh_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
                                                 "alert_if_stale": True}
+    # NYC market layer (apartment comparables, calibration): latest sale it was fitted on
+    # (scripts/quarterly_refresh_nyc.py moves it forward)
+    try:
+        cal = json.load(open(os.path.join(BASE, "data", "processed", "nyc_market_calibration.json"), encoding="utf-8"))
+        d = datetime.date.fromisoformat(cal["period"][1])
+        out["nyc_sales"] = {"latest": f"{d.year} Q{(d.month - 1) // 3 + 1}", "latest_sale": d.isoformat(),
+                            "quarters_stale": cur - (d.year * 4 + (d.month - 1) // 3), "alert_if_stale": True}
+    except Exception:
+        pass
     return out
 
 
