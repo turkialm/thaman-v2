@@ -18,6 +18,11 @@ Checked 2026-12-09 (bar: >= 5 points narrower at ~80% coverage, Apr/Jul splits):
 recency (rho 0.7/0.5) loses coverage. Per type, plots are under-covered (72%) and apartments over (90%):
 plot errors jumped in 2026 Q4 (median |log err| 0.15 -> 0.21) while apartment errors fell -- market
 drift that older deals can't anticipate; the quarterly refresh (fresh district lags) is the fix.
+Q4 2026 plots, decomposed: no bias (-1.3%), scatter up (0.147 -> 0.228) from a few big districts
+(Al-Janadriyah -21%, 81 deals; Taybah +23%). District x type residual offsets (last 12 months, shrunk
+n/(n+k)) made ALL types worse (20.7 -> 22.0% etc.). Plots only, k=10: 15.7->15.5, 18.3->17.4,
+22.2->21.5% on the Apr/Jul/Sep splits -- small, k picked on these splits, and the input preds carry a
+size fit that saw the test period -> not adopted; recheck on post-refresh data (Feb 2027).
 Honest check: calibrate on deals before --split, test on later deals. The production table is then
 fitted on all deals (newest data matters most under drift; recency weights).
 
@@ -65,7 +70,7 @@ def run_predictions(n_per_type):
     s["dk"] = s.district_ar.map(norm_district)
     s = s[(s.province_name == "الرياض") & (s.land_use == "سكني") & (s.date >= "2025-07-01") & s.ptype.notna()
           & s.dk.isin(cent) & s.psqm.between(300, 60_000) & (s.area > 50)]
-    s = s.groupby("ptype", group_keys=False).apply(lambda x: x.sample(min(len(x), n_per_type), random_state=42))
+    s = pd.concat([g.sample(min(len(g), n_per_type), random_state=42) for _, g in s.groupby("ptype")])
     with TestClient(M.app) as c:
         class _NoShap:
             def explain_row(self, x):
