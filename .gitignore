@@ -124,3 +124,7 @@ data/new_data_*/**/*.txt
 data/processed/riyadh_deals_2020_2026.csv
 models/candidates/
 models/archive/
+
+# canonical Suhail deal history (raw, 6 MB+): kept by scripts/quarterly_refresh_riyadh.py
+data/raw/suhail_riyadh_tx_combined.csv
+data/raw/suhail_fetch_*/

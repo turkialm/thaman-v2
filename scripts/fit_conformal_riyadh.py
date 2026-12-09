@@ -31,7 +31,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from models.conformal import fit_mondrian  # noqa: E402
 
-SUHAIL = ROOT / "data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv"
+SUHAIL = ROOT / "data/raw/suhail_riyadh_tx_combined.csv"          # canonical, kept by quarterly_refresh_riyadh.py
+if not SUHAIL.exists():
+    SUHAIL = ROOT / "data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv"
 POLYS = ROOT / "data/processed/riyadh_district_polygons.geojson"
 PREDS = ROOT / "data/processed/riyadh_deals_serving_preds.csv"
 OUT = ROOT / "data/processed/conformal_riyadh.json"
