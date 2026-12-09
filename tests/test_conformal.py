@@ -39,7 +39,7 @@ def test_mondrian_falls_back_for_small_groups():
 @pytest.mark.parametrize("city", ["nyc", "riyadh"])
 def test_fitted_tables_meet_target_out_of_time(city):
     d = json.loads((ROOT / f"data/processed/conformal_{city}.json").read_text())
-    chk = d["temporal_check"]["mondrian_" + ("borough_tier" if city == "nyc" else "type_liquidity") + "_recency"]
+    chk = d["temporal_check"]["mondrian_" + ("borough_tier" if city == "nyc" else "type_tier") + "_recency"]
     assert chk["coverage"] >= d["level"] - 0.03              # held-out later period, not the fit data
     ci = ConformalIntervals(ROOT / f"data/processed/conformal_{city}.json")
     lo, hi = ci.interval(100.0, "no-such-group")             # unknown group → global quantile

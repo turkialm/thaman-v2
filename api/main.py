@@ -1911,8 +1911,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
     district_ar = None
     if (_riyadh_spatial._district_centroid_tree is not None
             and _riyadh_spatial._district_names):
-        _, idx = _riyadh_spatial._district_centroid_tree.query([[req.latitude, req.longitude]], k=1)
-        district_ar = _riyadh_spatial._district_names[int(idx[0])]
+        district_ar = _riyadh_spatial._district_names[_riyadh_spatial.district_index(req.latitude, req.longitude)]
 
     # ── Inject v2 features (look-back + OOF encodings + Bayut signal) ────────
     # Maps are stored in riyadh_stack.pkl at training time.
@@ -2045,7 +2044,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
     # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
     _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
-    _ci = _riyadh_interval(psqm, _ptype_ci, float(feat_dict.get("log_deed_count", np.log1p(5))))
+    _ci = _riyadh_interval(psqm, _ptype_ci)
     lo_sqm, hi_sqm = (_ci[0], _ci[1]) if _ci else (psqm * (1 - medape_frac), psqm * (1 + medape_frac))
 
     return RiyadhPredictResponse(
@@ -2116,18 +2115,20 @@ def _nyc_interval(price: float, borough: int):
     ci = _conformal("nyc")
     if ci is None:
         return None
-    tier = next(name for lo, hi, name in ci.meta["tiers"] if price >= lo and (hi is None or price < hi))
-    lo, hi = ci.interval(price, f"{borough}|{tier}")
+    lo, hi = ci.interval(price, f"{borough}|{_tier(price, ci.meta['tiers'])}")
     return lo, hi, ci.meta["level"], ci.meta["method"]
 
 
-def _riyadh_interval(psqm: float, ptype: str, log_deeds: float):
-    """Conformal range for one Riyadh prediction; None if the table is missing."""
+def _tier(value: float, tiers) -> str:
+    return next(name for lo, hi, name in tiers if value >= lo and (hi is None or value < hi))
+
+
+def _riyadh_interval(psqm: float, ptype: str):
+    """Conformal range for one Riyadh prediction (calibrated on individual deals); None if no table."""
     ci = _conformal("riyadh")
     if ci is None:
         return None
-    liquidity = "thick" if float(np.expm1(log_deeds)) >= ci.meta["thick_if_deeds_ge"] else "thin"
-    lo, hi = ci.interval(psqm, f"{ptype}|{liquidity}")
+    lo, hi = ci.interval(psqm, f"{ptype}|{_tier(psqm, ci.meta['tiers'])}")
     return lo, hi, ci.meta["level"], ci.meta["method"]
 
 
