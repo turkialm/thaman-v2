@@ -1,0 +1,61 @@
+"""NYC train/serve skew guards (2026-12-09 audit). Each of these was silently wrong at serving:
+NTA point-in-polygon always returned None (column renamed in the boundary file), NTA lags always
+missed (maps end 2025 Q3), derived features were never computed, years_since_renovation was 0."""
+import numpy as np
+import pytest
+
+import api.main as M
+
+UWS, SI = (40.7831, -73.9712, 1), (40.5795, -74.1502, 5)
+
+
+def _vector(client, lat, lon, borough, bldgclass="A1"):
+    sc, seen = M._scorer, []
+    orig = sc._predict_from_array
+    sc._predict_from_array = lambda Xv: (seen.append(np.asarray(Xv)[0].copy()), orig(Xv))[1]
+    try:
+        r = client.post("/predict", json={"latitude": lat, "longitude": lon, "gross_square_feet": 1800,
+                                          "building_age": 55, "bldgclass": bldgclass, "borough": borough,
+                                          "numfloors": 2, "residential_units": 1})
+        assert r.status_code == 200
+    finally:
+        sc._predict_from_array = orig
+    return dict(zip(sc.feature_names, seen[0]))
+
+
+def test_nta_point_in_polygon_resolves(client):
+    sp = M._spatial
+    assert sp._nta_for_point(40.7831, -73.9712) == "MN0702"
+    assert sp._nta_for_point(40.5795, -74.1502) is not None
+
+
+def test_nta_level_features_vary_by_location(client):
+    a, b = _vector(client, *UWS), _vector(client, *SI)
+    for f in ("crime_rate_nta", "median_income_nta", "nta_lag1q_median_psf", "tree_count_200m", "pm25_mean"):
+        assert a[f] != b[f], f"{f} identical in Upper West Side and Staten Island"
+
+
+def test_derived_features_match_training_formulas(client):
+    v = _vector(client, *UWS)
+    assert v["sqft_per_floor"] == pytest.approx(900.0)
+    assert v["log_sqft_x_floors"] == pytest.approx(np.log1p(1800) * np.log1p(2), rel=1e-5)
+    assert v["density_index"] == pytest.approx(1 / 1800 * 1000, rel=1e-5)
+    assert v["years_since_renovation"] == 55        # training fallback: building age
+
+
+def test_nta_lags_are_not_the_city_constant(client):
+    meta = M._scorer.meta
+    g = meta["nta_lag_q_globals"]["median_psf"]
+    assert _vector(client, *UWS)["nta_lag1q_median_psf"] != pytest.approx(g)
+
+
+def test_market_calibration_scales_price_and_range(client):
+    import json
+    from pathlib import Path
+    off = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_market_calibration.json")
+                     .read_text())["offsets"]
+    r = client.post("/predict", json={"latitude": 40.8, "longitude": -73.95, "gross_square_feet": 1800,
+                                      "building_age": 55, "bldgclass": "C1", "borough": 1, "numfloors": 2,
+                                      "residential_units": 1}).json()
+    assert r["confidence_low"] < r["predicted_price"] < r["confidence_high"]
+    assert off["1|C"] < 0          # Manhattan walk-ups were over-predicted on unseen 2026 sales

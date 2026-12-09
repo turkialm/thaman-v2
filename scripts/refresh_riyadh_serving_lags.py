@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "data/processed/holdout_preds_riyadh.csv"
+SRC = ROOT / "data/processed/riyadh_district_type_quarter_medians.csv"   # trainer rows 2025 Q1+, split from the v13 holdout dump
 META = ROOT / "models/riyadh_meta.json"
 TYPES = [("is_apartment", "apt"), ("is_villa", "villa"), ("is_residential_plot", "plot"), ("is_building", "bldg")]
 

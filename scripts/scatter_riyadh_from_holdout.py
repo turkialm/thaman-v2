@@ -20,7 +20,7 @@ import pandas as pd
 from sklearn.metrics import r2_score
 
 BASE = Path(__file__).resolve().parent.parent
-SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "models/candidates/riyadh_v13a/holdout_preds_riyadh.csv"
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "data/processed/holdout_preds_riyadh.csv"   # live model's holdout dump
 OUT = BASE / "data/processed/scatter_riyadh.json"
 N_SAMPLE = 800
 

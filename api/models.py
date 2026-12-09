@@ -97,7 +97,7 @@ class PredictRequest(BaseModel):
 
     # Optional: Renovation / landmark status
     renovated_since_2018: Optional[int] = Field(0, ge=0, le=1, description="1 if major permit since 2018")
-    years_since_renovation: Optional[float] = Field(0.0, ge=0, description="Years since last major renovation")
+    years_since_renovation: Optional[float] = Field(None, ge=0, description="Years since last major renovation (default: building age, as in training)")
 
     # Optional: Time context (defaults to current year/month)
     sale_year: Optional[int] = Field(None, ge=2010, le=2030, description="Year of hypothetical sale")

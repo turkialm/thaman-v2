@@ -25,7 +25,7 @@ _NYC_PINS = [
             "bldgclass": "A1", "borough": 3,
             "numfloors": 2, "residential_units": 1,
         },
-        "expected_price":  1_420_444,  # v22 via API (134 features)
+        "expected_price":  1_757_785,  # re-pinned 2026-12-09: serving-skew fix + market calibration (was 1,420,444; comps IQR $1.17M–$1.83M)
         "tolerance_pct":   5.0,
     },
     {
@@ -36,7 +36,7 @@ _NYC_PINS = [
             "bldgclass": "D4", "borough": 1,
             "numfloors": 12, "residential_units": 1,
         },
-        "expected_price":  1_886_124,
+        "expected_price":  2_247_486,  # re-pinned 2026-12-09: serving-skew fix (was 1,886,124)
         "tolerance_pct":   5.0,
     },
     {
@@ -47,7 +47,7 @@ _NYC_PINS = [
             "bldgclass": "B2", "borough": 4,
             "numfloors": 2, "residential_units": 2,
         },
-        "expected_price":  1_212_363,
+        "expected_price":  1_361_134,  # re-pinned 2026-12-09: serving-skew fix (was 1,212,363; comps median $1.67M)
         "tolerance_pct":   5.0,
     },
 ]
@@ -64,15 +64,15 @@ _RYD_PINS = [
     {
         "desc": "Al-Dubbat apartment 150m²",
         "req":  {"latitude": 24.6877, "longitude": 46.7219, "property_type": "apartment", "area_sqm": 150},
-        "expected_psqm":  4500,          # re-pinned 2026-12-09: serving-skew fix (was 3225; MOJ 2025 district median 6,519)
-        "expected_total": 675_000,
+        "expected_psqm":  5545,          # re-pinned 2026-12-09: Riyadh v14 (4500 on v13 after skew fix; MOJ 2025 district median 6,519)
+        "expected_total": 831_750,
         "tolerance_pct":  5.0,
     },
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  4499,          # re-pinned 2026-12-09: serving-skew fix (was 3972; MOJ الحمراء 2025 7,154 / 2026 4,847)
-        "expected_total": 2_699_400,
+        "expected_psqm":  4831,          # re-pinned 2026-12-09: Riyadh v14 (4499 on v13; MOJ الحمراء 2025 7,154 / 2026 4,847)
+        "expected_total": 2_898_600,
         "tolerance_pct":  5.0,
     },
 ]

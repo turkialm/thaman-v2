@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 148 tests
+python -m pytest tests/ -v               # run all 158 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -16,14 +16,14 @@ open http://localhost:8000/ui             # open UI (ES modules need the server)
 
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
-models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v13, 149 features)
+models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v14, 149 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
 frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.js components,
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
-training/            train_stack_v12.py (NYC), train_stack_riyadh_v13.py (Riyadh; v2 = old v12 recipe)
+training/            train_stack_v12.py (NYC), train_stack_riyadh_v14.py (Riyadh live; v13 = 2025–26-holdout recipe)
 tests/               117 tests across 11 files — api, scorer, feature parity, shap, regression, golden, distribution, load
 ```
 
@@ -35,7 +35,12 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Riyadh Stack v13 (adopted 2026-12-09; v12 archived in models/archive/riyadh_v12/)
+### Riyadh Stack v14 (adopted 2026-12-09; v13 archived in models/archive/riyadh_v13/)
+- v13 recipe trained through 2025 (7,294 rows); holdout = all of 2026 (479 rows): R² 0.7462, MedAPE 15.45% (apt 13.78 / plot 18.02 / bldg 14.91; no 2026 villa deals). OOF R² 0.9243, MedAPE 8.63%.
+- Live v13 on the identical 2026 rows: R² 0.6942, MedAPE 18.09% → v14 adopted. Trainer: `training/train_stack_riyadh_v14.py` (CUTOFF env, default 20261).
+- After any retrain: `python scripts/refresh_riyadh_serving_lags.py`, `python scripts/fit_conformal_riyadh.py`, `python scripts/scatter_riyadh_from_holdout.py`.
+
+### Riyadh Stack v13 (previous; v12 archived in models/archive/riyadh_v12/)
 - Holdout (2025 Q1 → 2026 Q4, 1,980 rows): R² = 0.8142, MedAPE = 14.01%, 149 features (same list as v12)
 - Live v12 on the same holdout: R² 0.7875, MedAPE 15.90% → v13 adopted. (v12's own thesis holdout, 2025 Q1–2026 Q2, 1,730 rows: R² 0.8014, MedAPE 15.59%)
 - OOF R² = 0.9328, MedAPE = 8.40%; trained on 2018–2024 (5,793 rows incl. 2024 Q2 gap fill)
@@ -47,7 +52,7 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 | File | Purpose |
 |---|---|
 | `models/thaman_stack.pkl` | NYC v22 trained stack (134 features) |
-| `models/riyadh_stack.pkl` | Riyadh v13 trained stack (149 features) |
+| `models/riyadh_stack.pkl` | Riyadh v14 trained stack (149 features) |
 | `models/meta.json` | NYC feature names, NTA encodings, BBL lookup, income lookup |
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup, Haraj lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
@@ -67,7 +72,7 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 148/148. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 158/158. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -79,6 +84,9 @@ silently degrades. Map-layer stats are precomputed:
 - `data/processed/riyadh_market.json` (district trends + GASTAT REPI, `/riyadh/district-trend`, `/riyadh/market-index`) ← `python scripts/build_riyadh_market_json.py`
 - `data/processed/riyadh_district_polygons.geojson` overlay props (rent, price-to-rent, growth_5y) ← `python scripts/enrich_district_polygons_market.py`
 - `data/processed/scatter_riyadh.json` ← `python scripts/scatter_riyadh_from_holdout.py`
+- NYC NTA feature medians (crime, income, POI, environment, trend) `data/processed/nyc_nta_feature_stats.json` ← `python scripts/build_nyc_nta_feature_stats.py` (from features_v7.csv, the training table; the Space has no v7)
+- NYC market calibration `data/processed/nyc_market_calibration.json` ← `python scripts/fit_nyc_market_calibration.py` (borough×class log-offsets on unseen 2026 sales; refit after any NYC serving change, then `fit_conformal_nyc.py`)
+- Weekly monitor: `python scripts/accuracy_monitor.py` (live by default; exit 1 on alert) scores `data/processed/monitor_benchmark.json` (← `scripts/build_monitor_benchmark.py`, 150+150 unseen sales) and reads `/health` `data_freshness`. Rebuild the benchmark baseline after any intended accuracy change.
 - Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/refresh_riyadh_serving_lags.py` after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub; has the Bayut features).
 - Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/capture_deck_screens.py` (then `python ../Reports/build_pptx_v7.py`)
 

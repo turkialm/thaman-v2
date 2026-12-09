@@ -1,0 +1,44 @@
+"""scripts/accuracy_monitor.py: alert rules + benchmark sanity."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from accuracy_monitor import alerts, evaluate  # noqa: E402
+
+BASE = {"nyc": {"medape_pct": 19.0, "bias_pct": 0.0, "coverage_pct": 80.0}}
+
+
+def _m(**kw):
+    return {"nyc": {"n": 150, "failed": 0, "medape_pct": 19.0, "bias_pct": 0.0, "coverage_pct": 80.0, **kw}}
+
+
+def test_quiet_when_on_baseline():
+    assert alerts(_m(), BASE, {}) == []
+
+
+def test_alerts_fire():
+    assert any("MedAPE" in a for a in alerts(_m(medape_pct=23.1), BASE, {}))   # the pre-fix live NYC value
+    assert any("bias" in a for a in alerts(_m(bias_pct=-11.8), BASE, {}))
+    assert any("coverage" in a for a in alerts(_m(coverage_pct=60), BASE, {}))
+    assert any("failed" in a for a in alerts(_m(failed=2), BASE, {}))
+
+
+def test_freshness_policy():
+    stale = {"riyadh_district_type_lags": {"quarters_stale": 3, "alert_if_stale": True},
+             "nyc_nta_lags": {"quarters_stale": 6, "alert_if_stale": False}}
+    a = alerts(_m(), BASE, stale)
+    assert len(a) == 1 and "riyadh" in a[0]
+
+
+def test_benchmark_matches_local_api(client):
+    bench = json.loads((ROOT / "data/processed/monitor_benchmark.json").read_text(encoding="utf-8"))
+    small = {"nyc": bench["nyc"][:10], "riyadh": bench["riyadh"][:10]}
+    cur = evaluate(lambda p, b: client.post(p, json=b).json(), small)
+    assert cur["nyc"]["failed"] == 0 and cur["riyadh"]["failed"] == 0
+
+
+def test_health_reports_freshness(client):
+    f = client.get("/health").json()["data_freshness"]
+    assert f["riyadh_district_type_lags"]["quarters_stale"] <= 2
