@@ -1,0 +1,122 @@
+/* Valuation page — page-specific composition of shared components. Tokens only. */
+
+.th-topbar__brand { display: inline-flex; color: var(--th-white); text-decoration: none; border-radius: var(--th-r-sm); }
+.th-topbar__brand .th-logo--compact { display: none; }
+@media (max-width: 639px) {
+  .th-topbar__brand .th-logo--full { display: none; }
+  .th-topbar__brand .th-logo--compact { display: inline-flex; }
+}
+.th-btn__icon { display: inline-flex; }
+
+/* Search: inside the panel on mobile, floating on the map otherwise (§4.4) */
+.th-panel-search { display: none; }
+@media (max-width: 639px) {
+  .th-panel-search { display: block; }
+  .th-map-search { display: none; }
+  .th-panel-search .th-search__box { box-shadow: none; }
+}
+
+.th-panel-foot { text-align: center; padding-block: var(--th-space-2) var(--th-space-6); }
+
+/* ── Form ───────────────────────────────────────────────────────────────── */
+.th-form-title { font-size: var(--th-fs-h3); line-height: var(--th-lh-h3); font-weight: 600; }
+.th-location {
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-3);
+  min-block-size: 44px;
+  padding: var(--th-space-2) var(--th-space-3);
+  border-radius: var(--th-r-sm);
+  background: var(--th-surface-2);
+  color: var(--th-text-muted-2);
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-sm);
+}
+.th-location[data-set] { color: var(--th-text); }
+.th-location[data-set] > .th-icon { color: var(--th-primary); }
+.th-location__text { flex: 1; min-inline-size: 0; }
+.th-location__sub { display: block; color: var(--th-text-muted-2); font-size: var(--th-fs-xs); line-height: var(--th-lh-xs); }
+.th-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--th-space-3) var(--th-space-3); }
+.th-form-grid > .th-field--wide { grid-column: 1 / -1; }
+@media (max-width: 380px) { .th-form-grid { grid-template-columns: 1fr; } }
+
+/* Building-class combobox (NYC "More details") */
+.th-combo { position: relative; }
+.th-combo__list {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 4px);
+  z-index: var(--th-z-dropdown);
+  max-block-size: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--th-space-1);
+  list-style: none;
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-md);
+  box-shadow: var(--th-shadow-2);
+}
+.th-combo__list:empty, .th-combo__list[hidden] { display: none; }
+.th-combo__opt { display: flex; gap: var(--th-space-2); padding: var(--th-space-2) var(--th-space-3); border-radius: var(--th-r-sm); cursor: pointer; font-size: var(--th-fs-sm); }
+.th-combo__opt:hover, .th-combo__opt[aria-selected="true"] { background: var(--th-primary-100); }
+.th-combo__code { font-weight: 600; font-variant-numeric: tabular-nums; min-inline-size: 2.5em; }
+
+/* ── Market cards ───────────────────────────────────────────────────────── */
+.th-pricecheck { display: grid; grid-template-columns: 1fr 1fr; gap: var(--th-space-2); }
+.th-pricecheck .th-metric__value { font-size: var(--th-fs-body); line-height: var(--th-lh-body); }
+.th-qc { display: flex; flex-wrap: wrap; gap: var(--th-space-2); margin-block-start: var(--th-space-3); }
+.th-qc .th-conf::before { display: none; }
+
+.th-sales { display: flex; flex-direction: column; }
+.th-sale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--th-space-3);
+  padding-block: var(--th-space-3);
+  border-block-end: 1px solid var(--th-border);
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-sm);
+}
+.th-sale:last-child { border-block-end: 0; }
+.th-sale__addr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--th-text); }
+.th-sale__price { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.th-sale__meta { grid-column: 1 / -1; color: var(--th-text-muted); font-size: var(--th-fs-xs); line-height: var(--th-lh-xs); }
+
+.th-trend { inline-size: 100%; block-size: 64px; margin-block: var(--th-space-2) var(--th-space-1); color: var(--th-primary); }
+.th-trend path.th-trend__area { fill: var(--th-primary-100); stroke: none; }
+.th-trend path.th-trend__line { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.th-trend__labels { display: flex; justify-content: space-between; font-size: var(--th-fs-xs); color: var(--th-text-muted); font-variant-numeric: tabular-nums; }
+
+.th-compare-table { inline-size: 100%; border-collapse: collapse; font-size: var(--th-fs-sm); }
+.th-compare-table th, .th-compare-table td { padding: var(--th-space-2); border-block-end: 1px solid var(--th-border); text-align: start; }
+.th-compare-table th { color: var(--th-text-muted); font-weight: 500; font-size: var(--th-fs-xs); }
+.th-compare-table td.th-num { text-align: end; font-weight: 600; }
+
+/* Location row in nearby / sale markers */
+.th-sale-dot {
+  inline-size: 10px; block-size: 10px; border-radius: 50%;
+  background: var(--th-primary); border: 2px solid var(--th-white); box-shadow: 0 0 0 1px var(--th-primary);
+}
+
+/* ── Report (print only, §4.11) ─────────────────────────────────────────── */
+.th-report { display: none; }
+@media print {
+  @page { size: A4; margin: 20mm; }
+  html, body { background: var(--th-surface) !important; }
+  .th-app, .th-toasts, .th-skip-link { display: none !important; }
+  .th-report { display: block; color: var(--th-text); font-family: var(--th-font); }
+  .th-report * { box-shadow: none !important; }
+  .th-report__head { display: flex; justify-content: space-between; align-items: center; padding-block-end: 6mm; margin-block-end: 6mm; border-block-end: 1px solid var(--th-border); }
+  .th-report__meta { text-align: end; font-size: 11px; color: var(--th-text-muted); }
+  .th-report__title { font-size: 20px; font-weight: 700; margin-block-end: 4mm; }
+  .th-report .th-card { break-inside: avoid; margin-block-end: 6mm; border-color: var(--th-border); }
+  .th-report .th-result__actions { display: none; }
+  .th-report__map { block-size: 70mm; border: 1px solid var(--th-border); border-radius: 8px; overflow: hidden; margin-block-end: 6mm; break-inside: avoid; }
+  .th-report__map .leaflet-control-container { display: none; }
+  .th-report table.th-report__table { inline-size: 100%; border-collapse: collapse; font-size: 11px; }
+  .th-report__table td { padding: 2mm 0; border-block-end: 1px solid var(--th-border); }
+  .th-report__table td:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+  .th-report__foot { margin-block-start: 8mm; font-size: 10px; color: var(--th-text-muted); }
+  .th-report .th-shap__fill { transition: none !important; }
+}

@@ -2,7 +2,7 @@
 THAMAN API — Pydantic request/response schemas
 """
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional, List
 
 
@@ -126,6 +126,7 @@ class FeatureDriver(BaseModel):
     impact: float = Field(description="SHAP value (log-price units)")
     direction: str = Field(description="'positive' or 'negative'")
     description: str = Field(description="Human-readable feature description")
+    contribution: Optional[float] = Field(None, description="Approximate effect on the predicted price, in the response currency")
 
 
 class AvmQc(BaseModel):
@@ -201,13 +202,36 @@ RIYADH_TYPE_LABELS = {
 }
 
 
+RIYADH_PROPERTY_TYPES = {
+    "apartment": "شقة",
+    "villa": "فيلا",
+    "residential_plot": "قطعة أرض-سكنى",
+    "plot": "قطعة أرض-سكنى",
+    "building": "عمارة",
+}
+
+
 class RiyadhPredictRequest(BaseModel):
     latitude:      float = Field(..., ge=23.5, le=26.0, description="Property latitude (Riyadh bbox)")
     longitude:     float = Field(..., ge=45.5, le=48.0, description="Property longitude (Riyadh bbox)")
-    property_type: str   = Field(..., description="Property type: شقة | فيلا | قطعة أرض-سكنى | عمارة")
+    property_type: str   = Field(..., description="Property type: شقة | فيلا | قطعة أرض-سكنى | عمارة (English aliases: apartment | villa | residential_plot / plot | building)")
     area_sqm:      float = Field(..., gt=0, description="Property area in square meters")
     year:          Optional[int]   = Field(None, ge=2018, le=2030)
     quarter:       Optional[int]   = Field(None, ge=1, le=4)
+
+    # The model's type flags (is_villa, ...) are built from the Arabic MOJ
+    # categories. English names used to fall through with every flag = 0
+    # (model saw "unknown type"), so normalise them here and reject anything else.
+    @field_validator("property_type")
+    @classmethod
+    def _normalise_property_type(cls, v: str) -> str:
+        key = v.strip()
+        mapped = RIYADH_PROPERTY_TYPES.get(key.lower(), key)
+        if mapped not in RIYADH_PROPERTY_TYPES.values():
+            raise ValueError(
+                "property_type must be one of: شقة, فيلا, قطعة أرض-سكنى, عمارة "
+                "(or apartment, villa, residential_plot, building)")
+        return mapped
 
     model_config = ConfigDict(json_schema_extra={
         "example": {
@@ -236,6 +260,7 @@ class RiyadhPredictResponse(BaseModel):
     medape_pct:           float
     spatial_features:     dict
     top_drivers:          List[FeatureDriver] = Field(default_factory=list, description="Top SHAP feature drivers")
+    shap_base_value:      Optional[float] = Field(None, description="Price (SAR, for the given area) the explanation starts from; base + contributions of all features = predicted_total_sar")
     # Asking-price overlay (Bayut listing median for matched district)
     asking_price_psqm:    Optional[int]   = Field(None, description="Bayut median asking price per sqm (SAR/m²)")
     asking_price_total:   Optional[int]   = Field(None, description="Estimated Bayut asking total for given area (SAR)")
