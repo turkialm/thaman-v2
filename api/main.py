@@ -1254,6 +1254,16 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
             "asof_quarter": doc["asof_quarter"], "medape_pct": doc["check"]["medape_pct"]}
 
 
+# How-it-was-priced notes (building comparables): information, not a problem. The UI shows them
+# neutrally and takes confidence from the calibrated range; real warnings force "low".
+_NOTE_CODES = {"UNIT_COMPS_BUILDING", "UNIT_COMPS_BUILDING_SIZED"}
+
+
+def _split_warnings(codes: list) -> tuple[list, list]:
+    """(warnings, notes)."""
+    return [c for c in codes if c not in _NOTE_CODES], [c for c in codes if c in _NOTE_CODES]
+
+
 def _valuation_warnings(bldgclass: str, unit: dict | None = None) -> list:
     if unit:
         if unit.get("size_used"):
@@ -1932,7 +1942,8 @@ def predict(req: PredictRequest):
         "top_drivers":        [d.model_dump() for d in drivers],
         "shap_base_value":    _shap_base,
         "avm_qc":             avm_qc_dict,
-        "valuation_warnings": _warnings,
+        "valuation_warnings": _split_warnings(_warnings)[0],
+        "valuation_notes":    _split_warnings(_warnings)[1],
         "market_calibration": result.get("market_calibration"),
         "nta_code":           _resolved_nta or None,
         "asking_price_psqm":  int(round(_nyc_asking_psqm)) if _nyc_asking_psqm else None,
@@ -1990,7 +2001,8 @@ def predict_batch(requests: list[PredictRequest]):
                 "borough_name":    BOROUGH_NAMES.get(req.borough, str(req.borough)),
                 "bldgclass":       req.bldgclass,
                 "valuation_method": "building_comparables" if _u else "model",
-                "valuation_warnings": _valuation_warnings(req.bldgclass, _u),
+                "valuation_warnings": _split_warnings(_valuation_warnings(req.bldgclass, _u))[0],
+                "valuation_notes":    _split_warnings(_valuation_warnings(req.bldgclass, _u))[1],
             })
         except Exception as e:
             results.append({"index": i, "error": str(e)})
