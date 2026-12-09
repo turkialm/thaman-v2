@@ -13,6 +13,11 @@ Studies: 1.5×IQR Tukey fences) on log(deal / its own district×type×half-year 
 ≥5 deals; about 8% of deals. The range therefore describes arm's-length market sales.
 
 Groups: property type × predicted-price tier (known at serving time).
+Checked 2026-12-09 (bar: >= 5 points narrower at ~80% coverage, Apr/Jul splits): type|size band
++-64/72%, type|tier|size +-55/60% (vs current +-57/60%), type only +-59/73% -> current kept. Stronger
+recency (rho 0.7/0.5) loses coverage. Per type, plots are under-covered (72%) and apartments over (90%):
+plot errors jumped in 2026 Q4 (median |log err| 0.15 -> 0.21) while apartment errors fell -- market
+drift that older deals can't anticipate; the quarterly refresh (fresh district lags) is the fix.
 Honest check: calibrate on deals before --split, test on later deals. The production table is then
 fitted on all deals (newest data matters most under drift; recency weights).
 

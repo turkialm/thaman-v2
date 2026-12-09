@@ -6,8 +6,21 @@ import { num, unitLabel } from "../shared/ui/format.js";
 import { chips, field, numberInput, stepper, button } from "../shared/ui/controls.js";
 import { request } from "./api.js";
 
+/** [label, value] rows of the entered fields, as the form shows them (printed report). */
+export function enteredRows(meta, values, lang) {
+  const defs = [...(meta.fields || []), ...(meta.more_fields || [])];
+  return Object.entries(values).filter(([, v]) => v !== "" && v != null).map(([k, v]) => {
+    const f = defs.find((d) => d.id === k);
+    if (!f) return [k, String(v)];
+    const label = f.kind === "bldgclass" ? t("form.bldgclass") : fieldLabel(f);
+    if (f.options) return [label, has(`options.${k}.${v || "empty"}`) ? t(`options.${k}.${v || "empty"}`) : String(v)];
+    const unit = unitFor(f, meta, lang);
+    return [label, unit ? `${num(Number(v), lang)} ${unit}` : String(v)];
+  });
+}
+
 const fieldLabel = (f) => (has(`fieldLabels.${f.id}`) ? t(`fieldLabels.${f.id}`) : t(`form.${f.id}`));
-function unitFor(f, meta, lang) {
+export function unitFor(f, meta, lang) {
   return f.unit === "area" ? unitLabel(meta.area_unit, lang) : f.unit === "years" ? t("unit.years") : f.unit === "currency" ? meta.currency : "";
 }
 
