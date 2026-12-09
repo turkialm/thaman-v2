@@ -35,7 +35,9 @@ K = 0.5
 MIN_AREA_N = 10
 HIST_YEARS = 3
 NEAR_K, NEAR_M = 10, 1000
-TAIL = 0.06
+TAIL = 0.09
+ROLL = ROOT / "data/raw/dof_condo_units/dof_condo_units_2026.csv"   # DOF assessment roll (8y4t-faws), condo unit lots
+SIZE_CLIP = 2.0
 # residential units only (commercial condo units RB/RC/RK/RS/RP/RG/RH/... are not apartments)
 COOP = {"D0", "D4", "C6", "C8"}
 CONDO = {"R0", "R1", "R2", "R3", "R4", "R6", "R9", "RD", "RM", "RR"}
@@ -46,11 +48,26 @@ def load():
     c = d.bldgclass.fillna("").str.upper().str[:2]
     d = d[c.isin(COOP | CONDO) & d.sale_price.between(50_000, 30_000_000)].copy()
     d["fam"] = np.where(d.bldgclass.str.upper().str[0] == "R", "condo", "coop")
+    # bulk deeds: one price recorded on every unit of a multi-unit sale (e.g. 19 units at 308 W 30 St
+    # each "sold" for the $3.8M total on 2026-07-31) -> not a unit price; drop when >= 3 units share it
+    n_same = d.groupby(["borough", "block", "sale_date", "sale_price"]).sale_price.transform("size")
+    d = d[n_same < 3].copy()
     ok = d.bin.notna() & (d.bin % 1_000_000 != 0)
     d["bkey"] = np.where(ok, d.bin.fillna(0).astype("int64").astype(str),
                          d.borough.astype(str) + "|" + d.block.astype(str) + "|" + d.address.str.split(",").str[0].str.strip())
     d["q"] = d.sale_date.dt.year * 4 + (d.sale_date.dt.month - 1) // 3
     d["lp"] = np.log(d.sale_price)
+    # condo unit floor area (sales records have none): DOF roll by borough/block/lot; usq = log unit sq ft,
+    # bmed = log median unit sq ft of the unit's condominium (condo_number)
+    d["usq"], d["bmed"] = np.nan, np.nan
+    if ROLL.exists():
+        r = pd.read_csv(ROLL).sort_values("period").drop_duplicates(["boro", "block", "lot"], keep="last")
+        r = r[(r.gross_sqft > 150) & (r.gross_sqft < 20000)]
+        r["usq"] = np.log(r.gross_sqft)
+        r["bmed"] = r.groupby("condo_number").usq.transform("median")
+        d = d.drop(columns=["usq", "bmed"]).merge(r.rename(columns={"boro": "borough"})[["borough", "block", "lot", "usq", "bmed"]],
+                                                  on=["borough", "block", "lot"], how="left")
+        d.loc[d.fam != "condo", ["usq", "bmed"]] = np.nan
     return d
 
 
@@ -70,7 +87,7 @@ def fit(hist):
     b = h.groupby("bkey").agg(n=("lpa", "size"), m=("lpa", "median"), fam=("fam", "first"), borough=("borough", "first"),
                               nta=("nta", "first"), lat=("latitude", "median"), lon=("longitude", "median"),
                               addr=("address", lambda x: x.str.split(",").str[0].str.strip().mode().iloc[0]),
-                              last=("sale_date", "max"))
+                              last=("sale_date", "max"), msq=("bmed", "median"))
     nta = h.groupby(["nta", "fam"]).lpa.agg(["median", "size"])
     nta = nta[nta["size"] >= MIN_AREA_N]["median"]
     bor = h.groupby(["borough", "fam"]).lpa.median()
@@ -92,28 +109,48 @@ def near_median(pts, t):
     return out
 
 
-def estimate(t, b, nta, bor, pts):
-    t = t.join(b[["n", "m"]], on="bkey")
+def estimate(t, b, nta, bor, pts, slope=0.0):
+    t = t.join(b[["n", "m", "msq"]], on="bkey")
     t["n"] = t.n.fillna(0)
     near = near_median(pts, t)
     area = pd.Series([nta.get((a, f), np.nan) for a, f in zip(t.nta, t.fam)], index=t.index)
     area = area.fillna(pd.Series([bor.get((a, f), np.nan) for a, f in zip(t.borough, t.fam)], index=t.index))
     base = near.fillna(area)
     est = (t.n * t.m.fillna(0) + K * base) / (t.n + K)
+    # condo unit size vs the building's median unit (only where the building is known, as in serving)
+    if slope:
+        x = (t.usq - t.msq).clip(-SIZE_CLIP, SIZE_CLIP)
+        est = est + np.where((t.n > 0) & x.notna(), slope * x.fillna(0), 0.0)
     grp = np.where(t.n >= 3, "b3", np.where(t.n >= 1, "b1", np.where(near.notna(), "near", "area")))
     return est, pd.Series(grp, index=t.index)
 
 
+def fit_size_slope(d):
+    """Condo size elasticity, out of time: history < 2025 -> 2025 condo sales, Huber on the residual."""
+    from sklearn.linear_model import HuberRegressor
+    b, nta, bor, _, pts = fit(d[d.sale_date < "2025-01-01"])
+    t = d[(d.sale_date >= "2025-01-01") & (d.sale_date < "2026-01-01") & (d.fam == "condo")]
+    est, _ = estimate(t, b, nta, bor, pts)
+    t = t.join(b[["n", "msq"]], on="bkey").assign(r=t.lp - est)
+    t = t[(t.n > 0) & t.usq.notna() & t.msq.notna() & t.r.notna()]
+    if len(t) < 500:
+        return 0.0, len(t)
+    x = (t.usq - t.msq).clip(-SIZE_CLIP, SIZE_CLIP).values.reshape(-1, 1)
+    return round(float(HuberRegressor().fit(x, t.r).coef_[0]), 4), len(t)
+
+
 def main():
     d = load()
+    slope, n_slope = fit_size_slope(d)
+    print(f"condo size elasticity {slope} (fit on {n_slope} 2025 condo sales in known buildings)")
     # 80% range: residual quantiles per evidence x borough x family. Residuals are rolling 2026 ones
-    # (each quarter scored with only the history before it, as production is). 2026 residuals keep
-    # widening, so the nominal 80% band (tails 0.10, chosen on Q1->Q2: 80.3%) covered only 72% of
-    # H2; tails 0.06 give 79% on H2 (median +/-84%). Stated, not hidden: these ranges are wide.
+    # (each quarter scored with only the history before it, as production is). Tail chosen on Q1->Q2
+    # (first >= 80%: 0.09 -> 81.1%), confirmed on H2 (80.9%, median +/-62%). Before bulk deeds were
+    # dropped and condo size used, 0.06 was needed for 79% at +/-84%.
     def rolled(hist_end, t0, t1):
         bb, nn, oo, _, pp = fit(d[d.sale_date < hist_end])
         tt = d[(d.sale_date >= t0) & (d.sale_date < t1)]
-        e, g_ = estimate(tt, bb, nn, oo, pp)
+        e, g_ = estimate(tt, bb, nn, oo, pp, slope)
         ok_ = e.notna()
         return tt[ok_], (tt.lp - e)[ok_], g_[ok_]
     folds = [rolled("2026-01-01", "2026-01-01", "2026-04-01"), rolled("2026-04-01", "2026-04-01", "2026-07-01"),
@@ -138,7 +175,7 @@ def main():
     # accuracy check: history < 2026 -> all 2026 unit sales
     b, nta, bor, _, pts = fit(d[d.sale_date < "2026-01-01"])
     t = d[d.sale_date >= "2026-01-01"]
-    est, grp = estimate(t, b, nta, bor, pts)
+    est, grp = estimate(t, b, nta, bor, pts, slope)
     ok = est.notna()
     t, est, grp = t[ok], est[ok], grp[ok]
     r = t.lp - est
@@ -155,9 +192,12 @@ def main():
     print(json.dumps(check, indent=1))
     # production table: all history
     b, nta, bor, lastq, pts = fit(d)
-    doc = {"built": date.today().isoformat(), "k": K, "asof_quarter": f"{lastq // 4} Q{lastq % 4 + 1}",
+    doc = {"built": date.today().isoformat(), "k": K,
+           "condo_size": {"slope": slope, "clip": SIZE_CLIP, "fit_n": n_slope,
+                          "note": "log price += slope * clip(log(unit sqft / building median unit sqft)); condos in known buildings"}, "asof_quarter": f"{lastq // 4} Q{lastq % 4 + 1}",
            "interval_q10_q90": q, "check": check,
-           "buildings": [[k, round(r.lat, 6), round(r.lon, 6), r.fam, int(r.borough), r.nta, int(r.n), round(r.m, 4), r.addr]
+           "buildings": [[k, round(r.lat, 6), round(r.lon, 6), r.fam, int(r.borough), r.nta, int(r.n), round(r.m, 4), r.addr,
+                          round(float(np.exp(r.msq))) if pd.notna(r.msq) else None]
                          for k, r in b.iterrows() if pd.notna(r.lat)],
            "nta_fam": {f"{a}|{f}": round(float(v), 4) for (a, f), v in nta.items()},
            "borough_fam": {f"{a}|{f}": round(float(v), 4) for (a, f), v in bor.items()},

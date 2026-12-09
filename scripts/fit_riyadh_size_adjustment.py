@@ -13,6 +13,12 @@ Out of time on identical deals (fit before / test after; 3 splits): MedAPE 24.7 
 25.3 -> 20.4% (Jul), 25.8 -> 22.1% (Sep), bias ~0. Slope-only left +6-7% bias. Villas: no deals,
 left unadjusted (REGA Q1 2026 city check is +1% without it).
 
+Buildings (25% MedAPE, the worst type) checked 2026-12-09: after this adjustment they are unbiased by
+size band, district price tier and quarter (actual/pred 0.96-1.10); the error is dispersion. A separate
+slope above 800 m2 and a district-tier term both missed the bar (>= 2 points on all 3 splits): building
+MedAPE 25.7/25.1/25.0 -> hinge 25.6/25.2/25.0, tier 25.8/24.7/25.2. Not adopted. The missing signal is
+the building itself (age, floors, finish), which the deal data does not carry.
+
 Input: data/processed/riyadh_deals_serving_preds_raw.csv (deals scored BEFORE this adjustment existed;
 fit_conformal_riyadh.py now writes adjusted predictions, so never refit on those).
 Output: data/processed/riyadh_size_adjustment.json

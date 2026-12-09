@@ -30,11 +30,12 @@ _NYC_GOLDEN = [
         "min": 300_000, "max": 900_000,
     },
     {
-        "desc": "Brooklyn D4 condo (Williamsburg)",
+        "desc": "Brooklyn D4 co-op (Williamsburg)",
         "req":  {"latitude": 40.7143, "longitude": -73.9570,
                  "gross_square_feet": 900, "building_age": 10,
                  "bldgclass": "D4", "borough": 3, "numfloors": 6, "residential_units": 1},
-        "min": 500_000, "max": 2_500_000,
+        # neighbourhood co-op comparables (no sale in this building): ~$0.5M since bulk deeds were dropped
+        "min": 300_000, "max": 2_500_000,
     },
     {
         "desc": "Queens A1 single-family (Flushing)",

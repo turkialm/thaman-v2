@@ -126,6 +126,7 @@ class FeatureDriver(BaseModel):
     impact: float = Field(description="SHAP value (log-price units)")
     direction: str = Field(description="'positive' or 'negative'")
     description: str = Field(description="Human-readable feature description")
+    contribution: Optional[float] = Field(None, description="Currency amount of this driver (Riyadh: SAR for the given area); base + all contributions = total")
 
 
 class AvmQc(BaseModel):
@@ -137,7 +138,7 @@ class AvmQc(BaseModel):
     comparables_radius_m: int   = Field(default=800, description="Radius used for comparable count")
     sparse_market:        bool  = Field(description="True if fewer than 5 comparables found within 800m")
     qc_flags:             List[str] = Field(default_factory=list,
-                              description="SPARSE_MARKET | LUXURY_SEGMENT | HIGH_UNCERTAINTY | METRO_CORE | APARTMENT_UNIT | UNIT_COMPS_BUILDING | UNIT_COMPS_AREA")
+                              description="SPARSE_MARKET | LUXURY_SEGMENT | HIGH_UNCERTAINTY | METRO_CORE | APARTMENT_UNIT | UNIT_COMPS_BUILDING | UNIT_COMPS_BUILDING_SIZED | UNIT_COMPS_AREA")
 
 
 class SpatialFeatures(BaseModel):

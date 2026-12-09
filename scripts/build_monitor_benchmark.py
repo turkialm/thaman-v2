@@ -44,8 +44,20 @@ def nyc_unit_cases(n=150):
     coop, condo = {"D0", "D4", "C6", "C8"}, {"R0", "R1", "R2", "R3", "R4", "R6", "R9", "RD", "RM", "RR"}
     d = d[(d.sale_date >= "2026-07-01") & d.latitude.notna() & c.isin(coop | condo) & d.sale_price.between(100_000, 30_000_000)]
     d = d.assign(fam=np.where(c.loc[d.index].isin(condo), "condo", "coop"))
+    # skip bulk deeds (one total price on every unit) and give condos their real unit area (DOF roll),
+    # which the API now uses
+    d = d[d.groupby(["borough", "block", "sale_date", "sale_price"]).sale_price.transform("size") < 3]
+    roll = ROOT / "data/raw/dof_condo_units/dof_condo_units_2026.csv"
+    if roll.exists():
+        r = pd.read_csv(roll).sort_values("period").drop_duplicates(["boro", "block", "lot"], keep="last")
+        d = d.merge(r.rename(columns={"boro": "borough", "gross_sqft": "unit_sqft"})[["borough", "block", "lot", "unit_sqft"]],
+                    on=["borough", "block", "lot"], how="left")
+    else:
+        d["unit_sqft"] = np.nan
     d = d.groupby(["borough", "fam"], group_keys=False).apply(lambda g: g.sample(min(len(g), n // 10), random_state=1))
-    return [{"body": {"latitude": r.latitude, "longitude": r.longitude, "gross_square_feet": 900.0, "building_age": 50,
+    return [{"body": {"latitude": r.latitude, "longitude": r.longitude,
+                      "gross_square_feet": float(r.unit_sqft) if r.fam == "condo" and 150 < (r.unit_sqft or 0) < 20000 else 900.0,
+                      "building_age": 50,
                       "bldgclass": r.bldgclass, "borough": int(r.borough), "numfloors": 10.0, "residential_units": 1},
              "true": float(r.sale_price), "group": f"{r.fam} borough {int(r.borough)}"} for r in d.itertuples()]
 

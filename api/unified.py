@@ -7,6 +7,8 @@ The predict route adapts the existing per-city handlers to one response shape:
 `contribution` is the raw log-space SHAP value (target = "log"): the UI shows it
 as a percentage, expm1(c) — never as currency (trap 1).
 """
+import math
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
@@ -42,6 +44,23 @@ def _riyadh_request(req: UnifiedRequest) -> RiyadhPredictRequest:
     return RiyadhPredictRequest(**{k: x for k, x in body.items() if x is not None})
 
 
+def _explanation(raw: dict, nyc: bool) -> list:
+    """Log contributions that add up: base x e^(sum) = prediction. The API returns only the top
+    drivers, and NYC's market calibration is applied after the model, so both get their own row."""
+    rows = [{"feature": d["feature"], "value": d["value"], "contribution": d["impact"]} for d in raw.get("top_drivers", [])]
+    pred = raw["predicted_price"] if nyc else raw.get("predicted_total_sar")
+    base = raw.get("shap_base_value")
+    if not rows or not base or not pred or base <= 0 or pred <= 0:
+        return rows
+    f = float(raw.get("market_calibration") or 1.0)
+    if nyc and abs(math.log(f)) > 1e-4:
+        rows.append({"feature": "market_calibration", "value": f, "contribution": round(math.log(f), 6)})
+    rest = math.log(pred / base) - sum(r["contribution"] for r in rows)
+    if abs(rest) > 0.005:
+        rows.append({"feature": "other_factors", "value": 0, "contribution": round(rest, 6)})
+    return rows
+
+
 def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
     meta = CITY_META[city]
     nyc = city == "nyc"
@@ -59,8 +78,7 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
         "warning_vars": ({"n": (raw.get("unit_comparables") or {}).get("building_sales"),
                           "addr": (raw.get("unit_comparables") or {}).get("building_address")}
                          if raw.get("unit_comparables") else {}),
-        "shap": [{"feature": d["feature"], "value": d["value"], "contribution": d["impact"]}
-                 for d in raw.get("top_drivers", [])],
+        "shap": _explanation(raw, nyc),
         "nearby": [{"feature": k, "value": v} for k, v in (raw.get("spatial_features") or {}).items()],
         "extras": {k: raw.get(k) for k in ("avm_qc", "asking_price_total", "asking_price_psqm",
                                            "asking_spread_pct", "asking_price_source") if raw.get(k) is not None},
