@@ -73,6 +73,8 @@ _sales_tiles: dict = {}                     # (tx,ty) → list[dict]
 # ── Comps cache (zip_code → (result_dict, unix_timestamp)) ────────────
 _comps_cache: dict[str, tuple[dict, float]] = {}
 _COMPS_TTL   = 86_400   # 24 h
+_DOF_TIMEOUT = 25       # NYC Open Data (usep-8jbt) routinely takes 8-12 s per query
+_zip_cache: dict[tuple[float, float], str] = {}   # rounded (lat, lon) -> zip; saves a Nominatim call
 
 _v11_zip_fallbacks: dict = {}   # pre-computed fallback medians by col (ZIP features)
 _v11_nta_fallbacks: dict = {}   # pre-computed fallback medians by col (NTA features)
@@ -481,9 +483,26 @@ def _startup_nyc_heatmap():
         # Load sales, filter valid transactions, compute $/sqft
         df = _pd.read_csv(sales_path, low_memory=False,
                           usecols=["nta", "sale_price", "gross_square_feet", "sale_date",
-                                   "building_class_category"])
+                                   "building_class_category", "latitude", "longitude"])
         df = df[(df["sale_price"] > 10_000) & (df["gross_square_feet"] > 100)].copy()
-        # NTA column only populated for 2022-2024 rows; drop rows without it
+
+        # NTA column is only populated for 2022-2024 rows; newer rows have lat/lon only.
+        # Fill the gap with a point-in-polygon lookup against the NTA boundaries.
+        with open(nta_path) as f:
+            gj = _json.load(f)
+        missing = df["nta"].isna() & df["latitude"].notna() & df["longitude"].notna()
+        if missing.any():
+            from shapely import STRtree, points
+            from shapely.geometry import shape
+            polys = [(shape(ft["geometry"]), ft["properties"].get("nta2020", ""))
+                     for ft in gj["features"] if ft.get("geometry")]
+            tree = STRtree([p for p, _ in polys])
+            pts = points(df.loc[missing, "longitude"].to_numpy(),
+                         df.loc[missing, "latitude"].to_numpy())
+            pt_idx, poly_idx = tree.query(pts, predicate="within")
+            codes = _np.full(len(pts), None, dtype=object)
+            codes[pt_idx] = [polys[i][1] or None for i in poly_idx]
+            df.loc[missing, "nta"] = codes
         df = df.dropna(subset=["nta"])
         df["psf"] = df["sale_price"] / df["gross_square_feet"]
         df["psf"] = df["psf"].clip(10, 10_000)
@@ -506,9 +525,7 @@ def _startup_nyc_heatmap():
         ).reset_index()
         agg = agg[agg["sale_count"] >= 3]
 
-        # Compute NTA polygon centroids from GeoJSON
-        with open(nta_path) as f:
-            gj = _json.load(f)
+        # Compute NTA polygon centroids from GeoJSON (gj loaded above)
 
         def _poly_centroid(coords_list):
             """Flat mean of all ring vertices."""
@@ -2167,18 +2184,22 @@ async def market_comps(lat: float, lon: float):
         raise HTTPException(status_code=422, detail="Invalid coordinates.")
 
     # ── Step 1: reverse-geocode (async) ──────────────────────────────
-    zip_code = ""
-    try:
-        async with _httpx.AsyncClient() as client:
-            geo_r = await client.get(
-                "https://nominatim.openstreetmap.org/reverse",
-                params={"lat": lat, "lon": lon, "format": "json"},
-                headers={"User-Agent": "THAMAN-BSc-PropTech/1.0"},
-                timeout=6,
-            )
-        zip_code = geo_r.json().get("address", {}).get("postcode", "")
-    except Exception:
-        pass
+    geo_key  = (round(lat, 3), round(lon, 3))   # ~100 m grid
+    zip_code = _zip_cache.get(geo_key, "")
+    if not zip_code:
+        try:
+            async with _httpx.AsyncClient() as client:
+                geo_r = await client.get(
+                    "https://nominatim.openstreetmap.org/reverse",
+                    params={"lat": lat, "lon": lon, "format": "json"},
+                    headers={"User-Agent": "THAMAN-BSc-PropTech/1.0"},
+                    timeout=6,
+                )
+            zip_code = geo_r.json().get("address", {}).get("postcode", "")
+            if zip_code:
+                _zip_cache[geo_key] = zip_code
+        except Exception:
+            pass
 
     if not zip_code:
         return {"available": False, "reason": "Could not determine zip code for this location."}
@@ -2193,6 +2214,7 @@ async def market_comps(lat: float, lon: float):
     cutoff_trend = (datetime.datetime.now() - datetime.timedelta(days=730)).strftime("%Y-%m-%d")
     rows: list = []
     trend_rows: list = []
+    dof_failed = False
     try:
         async with _httpx.AsyncClient() as client:
             comps_task = client.get(
@@ -2207,7 +2229,7 @@ async def market_comps(lat: float, lon: float):
                                 "year_built,residential_units"),
                 },
                 headers={"User-Agent": "THAMAN-BSc-PropTech/1.0"},
-                timeout=8,
+                timeout=_DOF_TIMEOUT,
             )
             trend_task = client.get(
                 "https://data.cityofnewyork.us/resource/usep-8jbt.json",
@@ -2219,15 +2241,20 @@ async def market_comps(lat: float, lon: float):
                     "$select": "sale_price,sale_date,gross_square_feet",
                 },
                 headers={"User-Agent": "THAMAN-BSc-PropTech/1.0"},
-                timeout=8,
+                timeout=_DOF_TIMEOUT,
             )
             comps_r, trend_r = await asyncio.gather(comps_task, trend_task, return_exceptions=True)
-        rows       = comps_r.json() if not isinstance(comps_r, Exception) and comps_r.is_success else []
+        dof_failed = isinstance(comps_r, Exception) or not comps_r.is_success
+        rows       = comps_r.json() if not dof_failed else []
         trend_rows = trend_r.json() if not isinstance(trend_r, Exception) and trend_r.is_success else []
     except Exception:
         pass
 
     if not rows:
+        if dof_failed:
+            # Upstream timeout/error — don't claim the zip has no sales, and don't cache
+            return {"available": False,
+                    "reason": "NYC sales records service is slow to respond — try again shortly."}
         return {"available": False, "reason": f"No recent sales found in zip code {zip_code}."}
 
     # ── Step 4: build comps + summary ────────────────────────────────

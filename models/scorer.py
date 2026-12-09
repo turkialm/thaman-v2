@@ -14,6 +14,7 @@ Usage:
     )
 """
 
+import warnings
 import json, os
 import joblib
 import numpy as np
@@ -22,6 +23,15 @@ import xgboost as xgb
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
+
+
+def _lgb_predict(model, X):
+    """LGBMRegressor.predict on a bare array. The models were fitted on named
+    DataFrames, so sklearn warns 'X does not have valid feature names' on every
+    call; column order is guaranteed by feature_names, so the warning is noise."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="X does not have valid feature names")
+        return model.predict(X)
 
 class ThamanScorer:
     # ── Borough / tier constants for adaptive confidence ────────────
@@ -151,11 +161,11 @@ class ThamanScorer:
             if ver in ("v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20", "v21", "v22"):
                 log_xa  = self._stack["xgb_a"].predict(Xv).astype(np.float32)
                 log_xb  = self._stack["xgb_b"].predict(Xv).astype(np.float32)
-                log_lgb = self._stack["lgb"].predict(Xv).astype(np.float32)
+                log_lgb = _lgb_predict(self._stack["lgb"], Xv).astype(np.float32)
                 log_cat = self._stack["cat"].predict(Xv).astype(np.float32)
                 S = np.column_stack([log_xa, log_xb, log_lgb, log_cat])
             else:
-                log_lgb = self._stack["lgb"].predict(Xv).astype(np.float32)
+                log_lgb = _lgb_predict(self._stack["lgb"], Xv).astype(np.float32)
                 cols = [log_xgb, log_lgb]
                 if "cat" in self._stack:
                     log_cat = self._stack["cat"].predict(Xv).astype(np.float32)
@@ -590,7 +600,7 @@ class ThamanScorer:
         stk  = self._riyadh_stack
         preds = np.column_stack([
             stk["xgb"].predict(X).astype(np.float32),
-            stk["lgb"].predict(X).astype(np.float32),
+            _lgb_predict(stk["lgb"], X).astype(np.float32),
             stk["cat"].predict(X).astype(np.float32),
         ])
         log_pred = stk["meta"].predict(preds)[0]
