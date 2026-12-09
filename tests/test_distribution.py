@@ -16,7 +16,7 @@ from api.main import app
 # ── Fixed grid covering all 5 NYC boroughs ────────────────────────────
 _BOROUGH_GRID = [
     # (lat, lon, borough, bldgclass, sqft, age, floors)
-    (40.7589, -73.9851, 1, "D4", 950,  30, 12),   # Manhattan
+    (40.7589, -73.9851, 1, "C4", 4000, 90,  5),   # Manhattan walk-up building (D4/R* units use comparables)
     (40.8448, -73.8902, 2, "A1", 1500, 60,  2),   # Bronx
     (40.6892, -73.9442, 3, "A1", 1800, 55,  2),   # Brooklyn
     (40.7282, -73.7949, 4, "B2", 2000, 50,  2),   # Queens

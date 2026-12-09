@@ -1164,7 +1164,8 @@ def _count_comparables(lat: float, lon: float, radius_m: int = 800) -> int:
         return 0
 
 
-_UNIT_CLASSES = {"D0", "D4", "C6", "C8"}   # co-op apartments; plus every condo class R*
+_UNIT_CLASSES = {"D0", "D4", "C6", "C8",                                   # co-op apartments
+                 "R0", "R1", "R2", "R3", "R4", "R6", "R9", "RD", "RM", "RR"}  # residential condo units
 
 
 def _is_unit_class(bldgclass: str) -> bool:
@@ -1173,10 +1174,76 @@ def _is_unit_class(bldgclass: str) -> bool:
     274 units). A user's own apartment size is far outside that, so the price is unreliable
     (2026 unit sales, apartment-style input: +87% median bias)."""
     c = (bldgclass or "").strip().upper()
-    return c[:2] in _UNIT_CLASSES or c[:1] == "R"
+    return c[:2] in _UNIT_CLASSES
 
 
-def _valuation_warnings(bldgclass: str) -> list:
+_UNIT_COMPS: dict = {}
+
+
+def _unit_comps():
+    """data/processed/nyc_unit_comps.json (scripts/build_nyc_unit_comps.py) + KD-tree over buildings."""
+    if "doc" not in _UNIT_COMPS:
+        path = os.path.join(BASE, "data", "processed", "nyc_unit_comps.json")
+        doc = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+        _UNIT_COMPS["doc"] = doc
+        if doc:
+            b = doc["buildings"]
+            _UNIT_COMPS["tree"] = _cKDTree(np.array([[r[1], r[2] * 0.76] for r in b]))
+            for f in ("condo", "coop"):   # recent unit sales per family (index-adjusted log price)
+                pts = [r for r in doc.get("near", {}).get("sales", []) if r[2] == f]
+                if pts:
+                    _UNIT_COMPS[f"near_{f}"] = (_cKDTree(np.array([[r[0], r[1] * 0.76] for r in pts])),
+                                                np.array([r[3] for r in pts]))
+    return _UNIT_COMPS["doc"]
+
+
+def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta: str | None, max_m: float = 35.0):
+    """Co-op/condo apartment price from the same building's recent unit sales (index-adjusted), shrunk
+    toward the local market: log p = (n_b m_b + k m_near)/(n_b + k), m_near = median of the 10 nearest
+    same-family unit sales within 1 km (fallback NTA, borough). None if no data."""
+    doc = _unit_comps()
+    if not doc or not _is_unit_class(bldgclass):
+        return None
+    fam = "condo" if (bldgclass or " ")[0].upper() == "R" else "coop"
+    b = doc["buildings"]
+    dist, idx = _UNIT_COMPS["tree"].query([lat, lon * 0.76], k=8)
+    bld = None
+    for d_, i in zip(np.atleast_1d(dist), np.atleast_1d(idx)):
+        if d_ * 111_000 > max_m:
+            break
+        if b[i][3] == fam:
+            bld = b[i]
+            break
+    near = None
+    nt = _UNIT_COMPS.get(f"near_{fam}")
+    if nt is not None:
+        kk, mm = doc["near"]["k"], doc["near"]["max_m"]
+        dd, ii = nt[0].query([lat, lon * 0.76], k=kk)
+        vals = nt[1][np.asarray(ii)[np.asarray(dd) * 111_000 < mm]]
+        if len(vals):
+            near = float(np.median(vals))
+    area = near
+    if area is None and nta:
+        area = doc["nta_fam"].get(f"{nta}|{fam}")
+    if area is None:
+        area = doc["borough_fam"].get(f"{borough}|{fam}")
+    if area is None and bld is None:
+        return None
+    n, m = (bld[6], bld[7]) if bld else (0, 0.0)
+    k = doc["k"]
+    est = (n * m + k * area) / (n + k) if area is not None else m
+    grp = "b3" if n >= 3 else ("b1" if n >= 1 else ("near" if near is not None else "area"))
+    qs = doc["interval_q10_q90"]
+    q = qs.get(f"{grp}|{borough}") or next((v for k_, v in qs.items() if k_.startswith(grp + "|")), [-0.6, 0.8])
+    return {"price": int(round(float(np.exp(est)))), "low": int(round(float(np.exp(est + q[0])))),
+            "high": int(round(float(np.exp(est + q[1])))), "building_sales": int(n),
+            "building_address": bld[8] if bld else None, "family": fam, "evidence": grp,
+            "asof_quarter": doc["asof_quarter"], "medape_pct": doc["check"]["medape_pct"]}
+
+
+def _valuation_warnings(bldgclass: str, unit: dict | None = None) -> list:
+    if unit:
+        return ["UNIT_COMPS_BUILDING" if unit["building_sales"] else "UNIT_COMPS_AREA"]
     return ["APARTMENT_UNIT"] if _is_unit_class(bldgclass) else []
 
 
@@ -1643,7 +1710,8 @@ def predict(req: PredictRequest):
     seg_medape  = result.get("segment_medape_pct", result["medape_test_pct"])
     qc_flags    = _build_qc_flags(seg_medape, comp_count,
                                    result["predicted_price"], req.borough)
-    _warnings   = _valuation_warnings(req.bldgclass)
+    _unit       = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _resolved_nta or None)
+    _warnings   = _valuation_warnings(req.bldgclass, _unit)
     qc_flags   += _warnings
     avm_qc_dict = {
         "confidence_score":    result.get("confidence_score", 0),
@@ -1755,9 +1823,9 @@ def predict(req: PredictRequest):
     # Per-unit rates (sqft = input; sqm via conversion 1 sqft = 0.0929 m²)
     _sqft = req.gross_square_feet or 0
     _sqm  = _sqft * 0.0929
-    _pred = result["predicted_price"]
-    price_per_sqft = round(_pred / _sqft) if _sqft > 0 else None
-    price_per_sqm  = round(_pred / _sqm)  if _sqm  > 0 else None
+    _pred = _unit["price"] if _unit else result["predicted_price"]
+    price_per_sqft = round(_pred / _sqft) if _sqft > 0 and not _unit else None   # unit comps ignore size
+    price_per_sqm  = round(_pred / _sqm)  if _sqm  > 0 and not _unit else None
 
     # Asking-price overlay: Redfin borough spread
     _borough_name = BOROUGH_NAMES.get(req.borough, str(req.borough))
@@ -1773,6 +1841,10 @@ def predict(req: PredictRequest):
     # which covered only 42% of those sales.
     _ci = _nyc_interval(float(_pred), int(req.borough))
     _lo, _hi = (round(_ci[0]), round(_ci[1])) if _ci else (result["confidence_low"], result["confidence_high"])
+    if _unit:   # apartment: same-building comparables, not the building-level model (no SHAP for this price)
+        _ci = (_unit["low"], _unit["high"], 0.8, "building_comparables")
+        _lo, _hi = _unit["low"], _unit["high"]
+        drivers, _shap_base = [], None
 
     return {
         "predicted_price":    _pred,
@@ -1784,9 +1856,11 @@ def predict(req: PredictRequest):
                                else f"±{round(seg_medape, 1)}% segment MedAPE confidence interval"),
         "interval_level":     _ci[2] if _ci else None,
         "interval_method":    _ci[3] if _ci else None,
-        "model":              result["model"],
+        "model":              "nyc_unit_comps_v1" if _unit else result["model"],
         "r2_test":            result["r2_test"],
-        "medape_pct":         result["medape_test_pct"],
+        "medape_pct":         _unit["medape_pct"] if _unit else result["medape_test_pct"],
+        "valuation_method":   "building_comparables" if _unit else "model",
+        "unit_comparables":   _unit,
         "borough_name":       _borough_name,
         "bldgclass_description": bc_desc,
         "spatial_features":   spatial_summary,
@@ -1841,14 +1915,16 @@ def predict_batch(requests: list[PredictRequest]):
             _nyc_derived_features(feat_dict)
             result        = _scorer.predict_single(**feat_dict)
             _nyc_calibrate(result, req.borough, req.bldgclass)
+            _u = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _b_nta or None)
             results.append({
                 "index":           i,
-                "predicted_price": result["predicted_price"],
-                "confidence_low":  result["confidence_low"],
-                "confidence_high": result["confidence_high"],
+                "predicted_price": _u["price"] if _u else result["predicted_price"],
+                "confidence_low":  _u["low"] if _u else result["confidence_low"],
+                "confidence_high": _u["high"] if _u else result["confidence_high"],
                 "borough_name":    BOROUGH_NAMES.get(req.borough, str(req.borough)),
                 "bldgclass":       req.bldgclass,
-                "valuation_warnings": _valuation_warnings(req.bldgclass),
+                "valuation_method": "building_comparables" if _u else "model",
+                "valuation_warnings": _valuation_warnings(req.bldgclass, _u),
             })
         except Exception as e:
             results.append({"index": i, "error": str(e)})
@@ -2148,10 +2224,24 @@ def predict_riyadh(req: RiyadhPredictRequest):
 
     psqm  = result["predicted_price_sqm"]
     psqm  = int(round(psqm))
-    total = int(round(psqm * req.area_sqm))
     _riy_base, _riy_drivers = _shap_in_currency(
         [dict(d) for d in result.get("top_drivers", [])], float(psqm),
         result.get("shap_total_log"), scale=float(req.area_sqm))
+    # Size adjustment (scripts/fit_riyadh_size_adjustment.py): the model prices a district x type median;
+    # per-m2 prices fall with size. Shown as its own driver so base + contributions still add up.
+    _ptype_en = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
+        req.property_type, req.property_type)
+    _size_log = _riyadh_size_log(_ptype_en, float(req.area_sqm))
+    if _size_log:
+        _raw_total = psqm * float(req.area_sqm)
+        psqm = int(round(psqm * float(np.exp(_size_log))))
+        _riy_drivers = sorted(_riy_drivers + [{
+            "feature": "size_adjustment", "value": float(req.area_sqm), "impact": round(_size_log, 6),
+            "direction": "positive" if _size_log > 0 else "negative",
+            "description": "Property size vs typical (per-m² price falls with size)",
+            "contribution": round(psqm * float(req.area_sqm) - _raw_total)}],
+            key=lambda d: -abs(float(d.get("impact", 0))))
+    total = int(round(psqm * req.area_sqm))
 
     # District-adaptive confidence: look up per-district holdout MedAPE
     # Falls back to global model MedAPE (v11: 15.56%) if district not in table
@@ -2240,9 +2330,12 @@ def _nyc_calibrate(result: dict, borough: int, bldgclass: str) -> None:
     log-offset fitted on unseen 2026 sales, shrunk for small groups. Scales price and range."""
     if "off" not in _NYC_CALIBRATION:
         path = os.path.join(BASE, "data", "processed", "nyc_market_calibration.json")
-        _NYC_CALIBRATION["off"] = (json.load(open(path, encoding="utf-8"))["offsets"]
-                                   if os.path.exists(path) else {})
-    c = float(_NYC_CALIBRATION["off"].get(f"{borough}|{(bldgclass or ' ')[0].upper()}", 0.0))
+        doc = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        _NYC_CALIBRATION.update(off=doc.get("offsets", {}), mf=set(doc.get("mf_classes", [])),
+                                mfb=set(doc.get("mf_boroughs", [])))
+    cls = (bldgclass or " ").upper()
+    grp = "MF" if cls[:2] in _NYC_CALIBRATION["mf"] and int(borough) in _NYC_CALIBRATION["mfb"] else cls[0]
+    c = float(_NYC_CALIBRATION["off"].get(f"{borough}|{grp}", 0.0))
     result["market_calibration"] = round(float(np.exp(c)), 4)
     if c:
         f = float(np.exp(c))
@@ -2273,6 +2366,22 @@ def _nyc_interval(price: float, borough: int):
 
 def _tier(value: float, tiers) -> str:
     return next(name for lo, hi, name in tiers if value >= lo and (hi is None or value < hi))
+
+
+_RIYADH_SIZE: dict = {}
+
+
+def _riyadh_size_log(ptype: str, area: float) -> float:
+    """log size factor b*clip(log(area/a0)) + c per type; 0 if no fit (villas) or no table."""
+    if "par" not in _RIYADH_SIZE:
+        path = os.path.join(BASE, "data", "processed", "riyadh_size_adjustment.json")
+        doc = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        _RIYADH_SIZE.update(par=doc.get("types", {}), clip=doc.get("clip", 1.5))
+    p = _RIYADH_SIZE["par"].get(ptype)
+    if not p or not area or area <= 0:
+        return 0.0
+    x = float(np.clip(np.log(area) - p["log_a0"], -_RIYADH_SIZE["clip"], _RIYADH_SIZE["clip"]))
+    return p["slope"] * x + p["intercept"]
 
 
 def _riyadh_interval(psqm: float, ptype: str):

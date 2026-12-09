@@ -9,6 +9,7 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     // ── Property itself ──────────────────────────────────────────────────
     gross_square_feet:        F("Floor area", "مساحة البناء", "maximize", "property", "area"),
     area_sqm:                 F("Area", "المساحة", "maximize", "property", "area"),
+    size_adjustment:          F("Size vs typical for this type", "الحجم مقارنة بالمعتاد لهذا النوع", "maximize", "property", "area"),
     land_square_feet:         F("Land area", "مساحة الأرض", "maximize", "property", "area"),
     builtfar:                 F("Built floor-area ratio", "نسبة البناء المنفذة", "building", "property", "none"),
     bldg_vol_proxy:           F("Building size (area × floors)", "حجم المبنى (المساحة × الطوابق)", "building", "property", "none"),

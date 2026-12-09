@@ -26,13 +26,30 @@ SALES = ROOT / "data/raw/sales_geocoded.csv"
 OUT = ROOT / "data/processed/nyc_market_calibration.json"
 
 
+# 7+ unit rental buildings (walk-up C1/C2/C4/C5/C7/C9, elevator D1-D3/D5-D7/D9). In 2026 they sell far
+# below the model in the Bronx, Brooklyn and Queens (rent-stabilised distress: Brooklyn C1 $23-108/sqft
+# at the low end), but share the class letter with 2-3 family homes (C0), so they get their own group
+# there. Out of time (3 splits, Jun/Jul/Aug): overall MedAPE better at each, no borough worse.
+MF_CLASSES = ["C1", "C2", "C4", "C5", "C7", "C9", "D1", "D2", "D3", "D5", "D6", "D7", "D9"]
+MF_BOROUGHS = [2, 3, 4]
+
+
+def group(borough, bldgclass):
+    c = str(bldgclass or " ").upper()
+    return f"{borough}|{'MF' if c[:2] in MF_CLASSES and int(borough) in MF_BOROUGHS else c[0]}"
+
+
+def keys(df):
+    return pd.Series([group(b, c) for b, c in zip(df.borough, df.bldgclass)], index=df.index)
+
+
 def offsets(df, k):
-    g = df.groupby(df.borough.astype(str) + "|" + df.bldgclass.str[0]).r.agg(["median", "size"])
+    g = df.groupby(keys(df)).r.agg(["median", "size"])
     return {key: round(float(m * n / (n + k)), 5) for key, (m, n) in g.iterrows()}
 
 
 def score(df, off):
-    c = (df.borough.astype(str) + "|" + df.bldgclass.str[0]).map(off).fillna(0.0)
+    c = keys(df).map(off).fillna(0.0)
     p = df.pred * np.exp(c)
     return (p / df.sale_price - 1).abs()
 
@@ -58,7 +75,8 @@ def main():
           f"by borough [before, after] {by}")
     off = offsets(m, a.k)
     OUT.write_text(json.dumps({
-        "method": "log-offset per borough|class letter, shrunk n/(n+k)", "k": a.k,
+        "method": "log-offset per borough|class letter (|MF = 7+ unit rentals in BX/BK/QN), shrunk n/(n+k)", "k": a.k,
+        "mf_classes": MF_CLASSES, "mf_boroughs": MF_BOROUGHS,
         "fit_rows": int(len(m)), "period": [str(m.sale_date.min().date()), str(m.sale_date.max().date())],
         "temporal_check": {"fit_before": a.split, "test_rows": int(len(test)),
                            "medape_before": round(float(before.median() * 100), 2),

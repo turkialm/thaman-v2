@@ -33,7 +33,7 @@ function openCompare(list) {
   const rows = list.map((c) => h("tr", {},
     h("td", {}, h("bdi", {}, c.place), h("br"), h("span", { class: "th-xs th-muted" }, t(`types.${c.type}`))),
     h("td", { class: "th-num" }, h("bdi", {}, num(c.area, L), " ", unitLabel(c.unit, L))),
-    h("td", { class: "th-num" }, moneyNode(c.ppu, c.currency, L)),
+    h("td", { class: "th-num" }, c.ppu == null ? "—" : moneyNode(c.ppu, c.currency, L)),
     h("td", { class: "th-num" }, moneyNode(c.prediction, c.currency, L))));
   const body = h("div", {}, h("table", { class: "th-compare-table" }, h("thead", {}, h("tr", {}, head)), h("tbody", {}, rows)),
     list.length < 2 && h("p", { class: "th-muted th-sm" }, t("compare.empty")));
