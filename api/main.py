@@ -1888,8 +1888,9 @@ def predict(req: PredictRequest):
     _sqft = req.gross_square_feet or 0
     _sqm  = _sqft * 0.0929
     _pred = _unit["price"] if _unit else result["predicted_price"]
-    price_per_sqft = round(_pred / _sqft) if _sqft > 0 and not _unit else None   # unit comps ignore size
-    price_per_sqm  = round(_pred / _sqm)  if _sqm  > 0 and not _unit else None
+    _per_area = not _unit or bool(_unit.get("size_used"))      # unit comps use the area only for sized condos
+    price_per_sqft = round(_pred / _sqft) if _sqft > 0 and _per_area else None
+    price_per_sqm  = round(_pred / _sqm)  if _sqm  > 0 and _per_area else None
 
     # Asking-price overlay: Redfin borough spread
     _borough_name = BOROUGH_NAMES.get(req.borough, str(req.borough))

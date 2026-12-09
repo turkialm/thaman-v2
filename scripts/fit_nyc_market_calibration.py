@@ -32,6 +32,9 @@ OUT = ROOT / "data/processed/nyc_market_calibration.json"
 # there. Out of time (3 splits, Jun/Jul/Aug): overall MedAPE better at each, no borough worse.
 MF_CLASSES = ["C1", "C2", "C4", "C5", "C7", "C9", "D1", "D2", "D3", "D5", "D6", "D7", "D9"]
 MF_BOROUGHS = [2, 3, 4]
+# Bulk deeds (one price on >= 3 lots, same block/date) are 0.7% of the scored whole-building sales
+# (portfolio sales, mostly BX/QN walk-ups). Dropping them from the fit changed out-of-time MedAPE by
+# -0.02..+0.06 points on the Jun/Jul/Aug splits (2026-12-09): the median offsets already ignore them.
 # Manhattan tried 2026-12-09 (C1 walk-ups +25% over after calibration): MN MedAPE 29.9 -> 31.3 (Jun split),
 # 24.9 -> 29.4 (Jul), 22.5 -> 19.5 (Aug) on 28-56 MN test sales -> rejected (worse on 2 of 3). Manhattan's
 # whole-building sample (93 sales) is too small for finer groups; recheck after a quarterly refresh.

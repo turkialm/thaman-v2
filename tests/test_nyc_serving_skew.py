@@ -118,3 +118,19 @@ def test_condo_unit_size_used(client):
     a = client.post("/predict", json={**coop, "gross_square_feet": 500}).json()["predicted_price"]
     c = client.post("/predict", json={**coop, "gross_square_feet": 2000}).json()["predicted_price"]
     assert a == c
+
+
+def test_sized_condo_shows_price_per_area(client):
+    """Price per sq ft is shown when the area was used (sized condo), hidden for co-ops (area ignored)."""
+    import json
+    from pathlib import Path
+    doc = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_unit_comps.json").read_text())
+    b = max((b for b in doc["buildings"] if b[3] == "condo" and b[4] == 1 and b[9]), key=lambda b: b[6])
+    body = {"latitude": b[1], "longitude": b[2], "gross_square_feet": 800, "building_age": 20, "borough": 1,
+            "numfloors": 20, "residential_units": 1}
+    condo = client.post("/predict", json={**body, "bldgclass": "R4"}).json()
+    assert condo["price_per_sqft"] == round(condo["predicted_price"] / 800)
+    assert client.post("/predict", json={**body, "bldgclass": "D4"}).json()["price_per_sqft"] is None
+    u = client.post("/api/nyc/predict", json={"latitude": b[1], "longitude": b[2], "property_type": "R1", "region": "1",
+                                              "values": {"area": 800, "age": 20, "floors": 20, "units": 1}}).json()
+    assert u["price_per_unit"] is not None or u["warnings"] != ["UNIT_COMPS_BUILDING_SIZED"]
