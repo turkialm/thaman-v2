@@ -91,7 +91,8 @@ def load_moj() -> pd.DataFrame:
 
 
 def load_suhail() -> pd.DataFrame:
-    s = pd.read_csv(NEW / "riyadh" / "suhail_riyadh_tx_combined_2025-06_2026-12.csv", dtype=str)
+    canon = BASE / "data" / "raw" / "suhail_riyadh_tx_combined.csv"     # kept by quarterly_refresh_riyadh.py
+    s = pd.read_csv(canon if canon.exists() else NEW / "riyadh" / "suhail_riyadh_tx_combined_2025-06_2026-12.csv", dtype=str)
     s = s[s["province_name"].str.strip() == "الرياض"]
     lu = s["land_use"].fillna("")
     return pd.DataFrame({

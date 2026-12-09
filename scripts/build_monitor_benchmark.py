@@ -59,11 +59,21 @@ def riyadh_cases(n=150):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rebaseline", action="store_true",
+                    help="keep the existing cases, only re-score the baseline (after an intended change)")
+    a = ap.parse_args()
     from fastapi.testclient import TestClient
     import api.main as M
     sys.path.insert(0, str(ROOT / "scripts"))
     from accuracy_monitor import evaluate
-    doc = {"built": date.today().isoformat(), "nyc": nyc_cases(), "riyadh": riyadh_cases()}
+    if a.rebaseline and OUT.exists():
+        doc = json.loads(OUT.read_text(encoding="utf-8"))
+        doc.setdefault("baseline_history", []).append({"until": date.today().isoformat(), "baseline": doc["baseline"]})
+        doc["rebaselined"] = date.today().isoformat()
+    else:
+        doc = {"built": date.today().isoformat(), "nyc": nyc_cases(), "riyadh": riyadh_cases()}
     with TestClient(M.app) as c:
         doc["baseline"] = evaluate(lambda path, body: c.post(path, json=body).json(), doc)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

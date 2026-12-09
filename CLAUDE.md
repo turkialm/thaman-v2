@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 165 tests
+python -m pytest tests/ -v               # run all 167 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -24,7 +24,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
 training/            train_stack_v12.py (NYC), train_stack_riyadh_v14.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               165 tests across 17 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               167 tests across 18 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -74,7 +74,7 @@ tests/               165 tests across 17 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 165/165. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 167/167. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -89,6 +89,7 @@ silently degrades. Map-layer stats are precomputed:
 - NYC NTA feature medians (crime, income, POI, environment, trend) `data/processed/nyc_nta_feature_stats.json` ← `python scripts/build_nyc_nta_feature_stats.py` (from features_v7.csv, the training table; the Space has no v7)
 - NYC market calibration `data/processed/nyc_market_calibration.json` ← `python scripts/fit_nyc_market_calibration.py` (borough×class log-offsets on unseen 2026 sales; refit after any NYC serving change, then `fit_conformal_nyc.py`)
 - Weekly monitor: `python scripts/accuracy_monitor.py` (live by default; exit 1 on alert) scores `data/processed/monitor_benchmark.json` (← `scripts/build_monitor_benchmark.py`, 150+150 unseen sales) and reads `/health` `data_freshness`. Rebuild the benchmark baseline after any intended accuracy change.
+- **Quarterly Riyadh refresh (no retrain): `python scripts/quarterly_refresh_riyadh.py`** — scrape Suhail → merge into `data/raw/suhail_riyadh_tx_combined.csv` (gitignored history; the API serves only ~12 months) → district×type×quarter medians with the trainer's exact rule → serving lags → deals/market JSON/map layer → ranges → tests → monitor before/after + re-baseline → prints the deploy checklist (hub `riyadh_meta.json` + git files). No-op on unchanged data. Cloud reminder routine fires Feb/May/Aug/Nov 15 when lags are ≥ 1 quarter behind.
 - Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/refresh_riyadh_serving_lags.py` after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub; has the Bayut features).
 - Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/capture_deck_screens.py` (then `python ../Reports/build_pptx_v7.py`)
 
@@ -124,6 +125,7 @@ tests/test_accuracy_monitor.py   5 — monitor alert rules, benchmark, /health f
 tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon district, lag freshness
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         1 — every imported module/data file is COPYed
+tests/test_quarterly_refresh.py  2 — refresh medians step reproduces the trainer rows exactly
 ```
 Sanity sweep (not a test): `python scripts/sanity_sweep.py` — 600 random predictions vs training data.
 
