@@ -6,7 +6,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 
 ## Quick Start
 ```bash
-cd /Users/totam/Desktop/new_try
+cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
 python -m pytest tests/ -v               # run all 109 tests
 open frontend/index.html                  # open UI (or use API /ui)
@@ -17,7 +17,7 @@ open frontend/index.html                  # open UI (or use API /ui)
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
 models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v12, 149 features)
-models/spatial.py    SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
+api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 frontend/            index.html + app.js + style.css — bilingual (EN/AR) map UI
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
 training/            train_stack_v12.py (NYC), train_stack_riyadh_v2.py (Riyadh)
@@ -48,7 +48,7 @@ tests/               109 tests across 9 files — api, scorer, feature parity, s
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup, Haraj lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
 | `models/scorer.py` | ThamanScorer.predict(), explain(), adaptive_confidence() |
-| `models/spatial.py` | SpatialLookup — all geospatial feature enrichment (NYC) |
+| `api/spatial.py` | SpatialLookup — all geospatial feature enrichment (NYC) |
 
 ## Adding New Model Versions
 
@@ -62,6 +62,14 @@ tests/               109 tests across 9 files — api, scorer, feature parity, s
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
 10. Run `pytest tests/ -v` — confirm 109/109.
+
+## Data files on the HF Space
+The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
+`download_models.py` `FILES` pulls from the `Turki-Almurahhem/thaman-models` hub repo.
+A new data file the API reads must go in one of those two places, or the live Space
+silently degrades. Map-layer stats are precomputed:
+- `data/processed/nta_layer_stats.json` ← `python scripts/build_nta_layer_stats.py`
+- `data/raw/suhail_riyadh_quarterly.csv` ← `python scripts/aggregate_suhail_quarterly.py`
 
 ## Inference Pipeline (NYC)
 
