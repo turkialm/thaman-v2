@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.thaman.retrain</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/totam/Desktop/new_try/scripts/retrain.sh</string>
+  </array>
+
+  <!-- Run on 1 Jan and 1 Jul at 03:00 (every 6 months) -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Month</key>  <integer>1</integer>
+      <key>Day</key>    <integer>1</integer>
+      <key>Hour</key>   <integer>3</integer>
+      <key>Minute</key> <integer>0</integer>
+    </dict>
+    <dict>
+      <key>Month</key>  <integer>7</integer>
+      <key>Day</key>    <integer>1</integer>
+      <key>Hour</key>   <integer>3</integer>
+      <key>Minute</key> <integer>0</integer>
+    </dict>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/totam/Desktop/new_try</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/totam/Library/Logs/thaman_retrain.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/totam/Library/Logs/thaman_retrain.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
