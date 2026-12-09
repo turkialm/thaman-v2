@@ -9,7 +9,7 @@ import { button } from "./controls.js";
 export function confidence(r) {
   const w = (r.high - r.low) / Math.max(r.prediction, 1);
   // Calibrated 80% range [ŷe^-q, ŷe^q] has relative width 2·sinh(q): q < 0.3 (±35%) high, q < 0.5 medium.
-  if ((r.warnings || []).length) return "low";
+  if ((r.warnings || []).length) return "low";   // real limits only; notes (how it was priced) don't count
   if (r.interval_level) return w < 0.61 ? "high" : w < 1.05 ? "medium" : "low";
   return w < 0.25 ? "high" : w < 0.5 ? "medium" : "low";
 }
@@ -62,6 +62,7 @@ export function resultCard(r, actions = {}) {
     h("p", { class: "th-result__overline", id: "th-result-ov" }, t("result.overline")),
     price.node, rangeBar(r),
     ...(r.warnings || []).map((w) => h("p", { class: "th-result__warn", role: "note" }, t(`result.warn.${w}`, r.warning_vars || {}))),
+    ...(r.notes || []).map((w) => h("p", { class: "th-result__info", role: "note" }, t(`result.warn.${w}`, r.warning_vars || {}))),
     h("span", { class: `th-conf th-conf--${conf}`, "data-variable": "" }, t(`result.conf.${conf}`)),
     h("div", { class: "th-metrics" },
       ...(r.price_per_unit == null ? [] : [   // apartment comparables don't use the entered area

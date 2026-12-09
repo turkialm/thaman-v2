@@ -189,9 +189,11 @@ class PredictResponse(BaseModel):
     # AVM Quality Control (2026 standard) — always present
     avm_qc: Optional[AvmQc] = None
 
-    # UNIT_COMPS_BUILDING / UNIT_COMPS_AREA: co-op/condo apartment priced from same-building (or
-    # neighbourhood) unit sales, not the building-level model. APARTMENT_UNIT: no comparables data.
+    # Warnings (real limits): UNIT_COMPS_AREA (apartment, no sale in this building: neighbourhood price),
+    # APARTMENT_UNIT (apartment, no comparables data). Same-building pricing goes in valuation_notes.
     valuation_warnings: List[str] = Field(default_factory=list)
+    # UNIT_COMPS_BUILDING / UNIT_COMPS_BUILDING_SIZED: how the apartment was priced (information)
+    valuation_notes: List[str] = Field(default_factory=list)
     valuation_method: str = "model"            # model | building_comparables
     unit_comparables: Optional[dict] = None    # building_sales, building_address, evidence, asof_quarter, ...
     # Market calibration factor e^c applied to the model price (scripts/fit_nyc_market_calibration.py)

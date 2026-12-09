@@ -66,8 +66,8 @@ def test_apartment_units_use_building_comparables(client, cls, flagged):
     r = client.post("/predict", json={"latitude": 40.7589, "longitude": -73.9851, "gross_square_feet": 950,
                                       "building_age": 40, "bldgclass": cls, "borough": 1, "numfloors": 10,
                                       "residential_units": 1}).json()
-    unit_codes = {"UNIT_COMPS_BUILDING", "UNIT_COMPS_AREA"}
-    assert bool(unit_codes & set(r["valuation_warnings"])) is flagged
+    unit_codes = {"UNIT_COMPS_BUILDING", "UNIT_COMPS_BUILDING_SIZED", "UNIT_COMPS_AREA"}
+    assert bool(unit_codes & set(r["valuation_warnings"] + r["valuation_notes"])) is flagged
     assert bool(unit_codes & set(r["avm_qc"]["qc_flags"])) is flagged
     assert (r["valuation_method"] == "building_comparables") is flagged
     assert r["market_calibration"] > 0
@@ -89,7 +89,7 @@ def test_unit_comps_prefer_the_building(client):
     r = client.post("/predict", json={"latitude": lat, "longitude": lon, "gross_square_feet": 900, "building_age": 50,
                                       "bldgclass": "D4", "borough": 1, "numfloors": 12, "residential_units": 1}).json()
     assert r["unit_comparables"]["building_sales"] == n and r["unit_comparables"]["building_address"] == addr
-    assert "UNIT_COMPS_BUILDING" in r["valuation_warnings"]
+    assert "UNIT_COMPS_BUILDING" in r["valuation_notes"] and r["valuation_warnings"] == []
 
 
 def test_unified_passes_warnings(client):
@@ -113,7 +113,7 @@ def test_condo_unit_size_used(client):
     big = client.post("/predict", json={**body, "gross_square_feet": b[9] * 2}).json()
     ratio = big["predicted_price"] / small["predicted_price"]
     assert abs(ratio - 2 ** doc["condo_size"]["slope"]) < 0.01
-    assert small["valuation_warnings"] == ["UNIT_COMPS_BUILDING_SIZED"]
+    assert small["valuation_notes"] == ["UNIT_COMPS_BUILDING_SIZED"] and small["valuation_warnings"] == []
     coop = {**body, "bldgclass": "D4"}
     a = client.post("/predict", json={**coop, "gross_square_feet": 500}).json()["predicted_price"]
     c = client.post("/predict", json={**coop, "gross_square_feet": 2000}).json()["predicted_price"]
@@ -133,4 +133,19 @@ def test_sized_condo_shows_price_per_area(client):
     assert client.post("/predict", json={**body, "bldgclass": "D4"}).json()["price_per_sqft"] is None
     u = client.post("/api/nyc/predict", json={"latitude": b[1], "longitude": b[2], "property_type": "R1", "region": "1",
                                               "values": {"area": 800, "age": 20, "floors": 20, "units": 1}}).json()
-    assert u["price_per_unit"] is not None or u["warnings"] != ["UNIT_COMPS_BUILDING_SIZED"]
+    assert u["price_per_unit"] is not None or u["notes"] != ["UNIT_COMPS_BUILDING_SIZED"]
+
+
+def test_building_priced_apartment_is_a_note_not_a_warning(client):
+    """Same-building pricing is information (notes): no warning, so the UI takes confidence from the
+    calibrated range. No sale in the building stays a warning (UI: low confidence)."""
+    import json
+    from pathlib import Path
+    doc = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_unit_comps.json").read_text())
+    b = max((b for b in doc["buildings"] if b[3] == "coop" and b[4] == 1), key=lambda b: b[6])
+    u = client.post("/api/nyc/predict", json={"latitude": b[1], "longitude": b[2], "property_type": "D4", "region": "1",
+                                              "values": {"area": 900, "age": 50, "floors": 12, "units": 1}}).json()
+    assert u["warnings"] == [] and u["notes"] == ["UNIT_COMPS_BUILDING"] and u["interval_level"]
+    far = client.post("/api/nyc/predict", json={"latitude": 40.7589, "longitude": -73.9851, "property_type": "D4",
+                                                "region": "1", "values": {"area": 900, "age": 40, "floors": 10, "units": 1}}).json()
+    assert far["warnings"] == ["UNIT_COMPS_AREA"]
