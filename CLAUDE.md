@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 143 tests
+python -m pytest tests/ -v               # run all 148 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -67,7 +67,7 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 143/143. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 148/148. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -79,6 +79,7 @@ silently degrades. Map-layer stats are precomputed:
 - `data/processed/riyadh_market.json` (district trends + GASTAT REPI, `/riyadh/district-trend`, `/riyadh/market-index`) ← `python scripts/build_riyadh_market_json.py`
 - `data/processed/riyadh_district_polygons.geojson` overlay props (rent, price-to-rent, growth_5y) ← `python scripts/enrich_district_polygons_market.py`
 - `data/processed/scatter_riyadh.json` ← `python scripts/scatter_riyadh_from_holdout.py`
+- Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/refresh_riyadh_serving_lags.py` after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub; has the Bayut features).
 - Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/capture_deck_screens.py` (then `python ../Reports/build_pptx_v7.py`)
 
 ## Inference Pipeline (NYC)

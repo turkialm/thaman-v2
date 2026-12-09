@@ -64,15 +64,15 @@ _RYD_PINS = [
     {
         "desc": "Al-Dubbat apartment 150m²",
         "req":  {"latitude": 24.6877, "longitude": 46.7219, "property_type": "apartment", "area_sqm": 150},
-        "expected_psqm":  3225,          # re-pinned 2026-12-09: Riyadh v13 (was 2725 on v12)
-        "expected_total": 483_750,
+        "expected_psqm":  4500,          # re-pinned 2026-12-09: serving-skew fix (was 3225; MOJ 2025 district median 6,519)
+        "expected_total": 675_000,
         "tolerance_pct":  5.0,
     },
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  3972,          # re-pinned 2026-12-09: Riyadh v13 (was 3583 on v12)
-        "expected_total": 2_383_200,
+        "expected_psqm":  4499,          # re-pinned 2026-12-09: serving-skew fix (was 3972; MOJ الحمراء 2025 7,154 / 2026 4,847)
+        "expected_total": 2_699_400,
         "tolerance_pct":  5.0,
     },
 ]

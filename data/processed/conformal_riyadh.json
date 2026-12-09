@@ -2,47 +2,63 @@
   "alpha": 0.2,
   "level": 0.8,
   "method": "mondrian split conformal, recency-weighted",
-  "score": "|log y - log yhat|",
-  "groups": "property type | liquidity",
+  "score": "|log y - log yhat| on individual deals (IAAO 1.5xIQR non-market trim)",
+  "groups": "property type | predicted-price tier",
   "group_sep": "|",
-  "thick_if_deeds_ge": 14.0,
-  "rho_per_quarter": 0.7,
-  "calibration_rows": 1980,
-  "calibration_quarters": [
-    20251,
-    20264
+  "tiers": [
+    [
+      0,
+      3000,
+      "lt3k"
+    ],
+    [
+      3000,
+      6000,
+      "3k-6k"
+    ],
+    [
+      6000,
+      null,
+      "gt6k"
+    ]
   ],
+  "rho_per_month": 0.85,
+  "calibration_rows": 5086,
+  "calibration_period": [
+    "2025-07-01",
+    "2026-12-05"
+  ],
+  "deal_medape_pct": 23.22,
   "temporal_check": {
-    "calibrate": 2025,
-    "test": "> 2025",
-    "test_rows": 479,
+    "calibrate_before": "2026-07-01",
+    "test_rows": 1736,
     "global": {
-      "coverage": 0.714,
-      "median_half_width_pct": 35.5
+      "coverage": 0.8232,
+      "median_half_width_pct": 72.5
     },
-    "mondrian_type_liquidity": {
-      "coverage": 0.7954,
-      "median_half_width_pct": 57.5
+    "mondrian_type_tier": {
+      "coverage": 0.8088,
+      "median_half_width_pct": 72.1
     },
-    "mondrian_type_liquidity_recency": {
-      "coverage": 0.8038,
-      "median_half_width_pct": 62.2
+    "mondrian_type_tier_recency": {
+      "coverage": 0.8105,
+      "median_half_width_pct": 70.4
     }
   },
   "quantiles": {
-    "__all__": 0.3586,
-    "apartment|thick": 0.20267,
-    "apartment|thin": 0.36634,
-    "building|thick": 0.26977,
-    "building|thin": 0.56877,
-    "residential_plot|thick": 0.32337,
-    "residential_plot|thin": 0.51434,
-    "villa|thick": 0.34586,
-    "villa|thin": 0.3513,
-    "apartment": 0.30717,
-    "building": 0.41333,
-    "residential_plot": 0.40409,
-    "villa": 0.32903
+    "__all__": 0.51731,
+    "apartment|3k-6k": 0.44933,
+    "apartment|gt6k": 0.48128,
+    "apartment|lt3k": 0.55362,
+    "building|3k-6k": 0.5396,
+    "building|gt6k": 0.53597,
+    "building|lt3k": 0.54128,
+    "residential_plot|3k-6k": 0.44053,
+    "residential_plot|gt6k": 0.52614,
+    "residential_plot|lt3k": 0.59095,
+    "apartment": 0.46277,
+    "building": 0.53767,
+    "residential_plot": 0.52117
   },
   "fitted": "2026-12-09"
 }

@@ -1,15 +1,22 @@
 """
 fit_conformal_riyadh.py
 =======================
-Fits the Riyadh prediction interval (models/conformal.py) on the live model's out-of-time
-holdout predictions and writes data/processed/conformal_riyadh.json.
+Fits the Riyadh prediction range (models/conformal.py) on *individual* deals, run through the real
+serving pipeline (POST /predict/riyadh), and writes data/processed/conformal_riyadh.json.
 
-  python scripts/fit_conformal_riyadh.py [--alpha 0.2] [--rho 0.7]
+A user's property is one deal, not a district median, so the range is calibrated on deal-level
+residuals. Source: Suhail residential transactions (Riyadh city, Jul 2025 onward; v13 trained on
+≤2024), each placed at its district's polygon point. SHAP is stubbed (price unaffected).
 
-Groups: property type × liquidity (district deed count ≥ calibration median = "thick").
-Honest check before fitting: calibrate on 2025 only, test on 2026 (a later, unseen period),
-report coverage and width per method. The production table is then fitted on the whole
-holdout (2025 Q1 → latest), because the newest quarters are the best calibration data.
+Non-market deeds (family transfers, partial shares) are trimmed IAAO-style (Standard on Ratio
+Studies: 1.5×IQR Tukey fences) on log(deal / its own district×type×half-year median), cells with
+≥5 deals; about 8% of deals. The range therefore describes arm's-length market sales.
+
+Groups: property type × predicted-price tier (known at serving time).
+Honest check: calibrate on deals before --split, test on later deals. The production table is then
+fitted on all deals (newest data matters most under drift; recency weights).
+
+  python scripts/fit_conformal_riyadh.py [--n-per-type 2500] [--alpha 0.2] [--rho 0.85] [--reuse]
 """
 import argparse
 import json
@@ -24,54 +31,94 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from models.conformal import fit_mondrian  # noqa: E402
 
-SRC = ROOT / "data/processed/holdout_preds_riyadh.csv"
+SUHAIL = ROOT / "data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv"
+POLYS = ROOT / "data/processed/riyadh_district_polygons.geojson"
+PREDS = ROOT / "data/processed/riyadh_deals_serving_preds.csv"
 OUT = ROOT / "data/processed/conformal_riyadh.json"
-TYPES = [("is_apartment", "apartment"), ("is_villa", "villa"), ("is_residential_plot", "residential_plot"), ("is_building", "building")]
+TYPE_MAP = {"قطعة أرض": "residential_plot", "أرض فضاء": "residential_plot", "شقة": "apartment",
+            "شقة سكني": "apartment", "مبنى سكني": "building", "فيلا": "villa"}
+TIERS = [(0, 3000, "lt3k"), (3000, 6000, "3k-6k"), (6000, None, "gt6k")]
 
 
-def prepare(path, thick_at=None):
-    h = pd.read_csv(path, encoding="utf-8-sig")
-    h["score"] = np.abs(np.log(h.y_true_psqm) - np.log(h.y_pred_psqm))
-    h["type"] = np.select([h[c] == 1 for c, _ in TYPES], [t for _, t in TYPES], "other")
-    thick_at = float(h.deed_counts.median()) if thick_at is None else thick_at
-    h["group"] = h["type"] + "|" + np.where(h.deed_counts >= thick_at, "thick", "thin")
-    h["age"] = (h.quarter_id // 10) * 4 + h.quarter_id % 10          # quarter index
-    return h, thick_at
+def tier(psqm):
+    return next(n for lo, hi, n in TIERS if psqm >= lo and (hi is None or psqm < hi))
 
 
-def lookup(table, g):
-    for k in (g, g.split("|")[0], "__all__"):
-        if k in table and np.isfinite(table[k]):
-            return table[k]
+def run_predictions(n_per_type):
+    from fastapi.testclient import TestClient
+    from shapely.geometry import shape
+    import api.main as M
+    from api.riyadh_market import norm_district
+
+    cent = {norm_district(f["properties"]["name_ar"]): shape(f["geometry"]).representative_point()
+            for f in json.loads(POLYS.read_text(encoding="utf-8"))["features"]}
+    s = pd.read_csv(SUHAIL, low_memory=False)
+    s["area"] = s.price_sar / s.psqm
+    s["ptype"] = s.property_type.map(TYPE_MAP)
+    s["dk"] = s.district_ar.map(norm_district)
+    s = s[(s.province_name == "الرياض") & (s.land_use == "سكني") & (s.date >= "2025-07-01") & s.ptype.notna()
+          & s.dk.isin(cent) & s.psqm.between(300, 60_000) & (s.area > 50)]
+    s = s.groupby("ptype", group_keys=False).apply(lambda x: x.sample(min(len(x), n_per_type), random_state=42))
+    with TestClient(M.app) as c:
+        class _NoShap:
+            def explain_row(self, x):
+                return np.zeros(x.shape[1]), 0.0
+        M._scorer._riyadh_shap_explainer = _NoShap()
+        preds = [c.post("/predict/riyadh", json={"latitude": cent[r.dk].y, "longitude": cent[r.dk].x,
+                                                 "property_type": r.ptype, "area_sqm": float(r.area)}).json()
+                 .get("predicted_price_sqm") for r in s.itertuples()]
+    s["pred_psqm"] = preds
+    out = s[["date", "district_ar", "ptype", "area", "psqm", "pred_psqm"]].dropna()
+    out.to_csv(PREDS, index=False)
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--n-per-type", type=int, default=2500)
     ap.add_argument("--alpha", type=float, default=0.2)
-    ap.add_argument("--rho", type=float, default=0.7)
+    ap.add_argument("--rho", type=float, default=0.85)
+    ap.add_argument("--split", default="2026-07-01")
+    ap.add_argument("--reuse", action="store_true")
     a = ap.parse_args()
-    h, thick_at = prepare(SRC)
-    first_year = int(h.quarter_id.min() // 10)
-    cal, test = h[h.quarter_id // 10 == first_year], h[h.quarter_id // 10 > first_year]
+    p = pd.read_csv(PREDS) if a.reuse and PREDS.exists() else run_predictions(a.n_per_type)
+    p["date"] = pd.to_datetime(p.date)
+    half = p.date.dt.year * 2 + (p.date.dt.month > 6)
+    cell = p.groupby([p.district_ar, p.ptype, half]).psqm
+    rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
+    q1, q3 = rel[big].quantile([0.25, 0.75])
+    keep = ~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))
+    print(f"IAAO trim: dropped {int((~keep).sum())} of {len(p)} deals as non-market outliers")
+    p = p[keep].copy()
+    p["score"] = np.abs(np.log(p.psqm) - np.log(p.pred_psqm))
+    p["group"] = p.ptype + "|" + p.pred_psqm.map(tier)
+    p["age"] = p.date.dt.year * 12 + p.date.dt.month
+    ape = (p.pred_psqm / p.psqm - 1).abs()
+    print(f"{len(p)} deals | MedAPE {ape.median():.1%} | by type "
+          + str(p.assign(a=ape).groupby("ptype").a.median().round(3).to_dict()))
+
+    cal, test = p[p.date < a.split], p[p.date >= a.split]
     fb = lambda g: g.split("|")[0]
+    look = lambda t, g: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k]))
+    ev = {}
+    for name, rho, grp in [("global", None, False), ("mondrian_type_tier", None, True),
+                           ("mondrian_type_tier_recency", a.rho, True)]:
+        t = fit_mondrian(cal.score, cal.group if grp else np.full(len(cal), "__all__"), cal.age, a.alpha, rho,
+                         fallback=fb if grp else None)
+        q = test.group.map(lambda g: look(t, g)) if grp else pd.Series(t["__all__"], index=test.index)
+        cov = float((test.score <= q).mean())
+        by = test.assign(c=test.score <= q).groupby("ptype").c.mean().round(3).to_dict()
+        ev[name] = {"coverage": round(cov, 4), "median_half_width_pct": round(float(np.expm1(q).median() * 100), 1)}
+        print(f"{name:28} calib <{a.split} → test after ({len(test)}): coverage {cov:.1%} (target {1 - a.alpha:.0%}), "
+              f"median ±{ev[name]['median_half_width_pct']}%, by type {by}")
 
-    evaluation = {}
-    for name, rho, grp in [("global", None, None), ("mondrian_type_liquidity", None, "group"),
-                           ("mondrian_type_liquidity_recency", a.rho, "group")]:
-        groups = cal[grp] if grp else np.full(len(cal), "__all__")
-        t = fit_mondrian(cal.score, groups, cal.age, a.alpha, rho, fallback=fb if grp else None)
-        q = test[grp].map(lambda g: lookup(t, g)) if grp else pd.Series(t["__all__"], index=test.index)
-        evaluation[name] = {"coverage": round(float((test.score <= q).mean()), 4),
-                            "median_half_width_pct": round(float(np.expm1(q).median() * 100), 1)}
-        print(f"{name:34} calib {first_year} → test later: coverage {evaluation[name]['coverage']:.1%} "
-              f"(target {1 - a.alpha:.0%}), median ±{evaluation[name]['median_half_width_pct']}%")
-
-    table = fit_mondrian(h.score, h.group, h.age, a.alpha, a.rho, fallback=fb)
+    table = fit_mondrian(p.score, p.group, p.age, a.alpha, a.rho, fallback=fb)
     doc = {"alpha": a.alpha, "level": 1 - a.alpha, "method": "mondrian split conformal, recency-weighted",
-           "score": "|log y - log yhat|", "groups": "property type | liquidity", "group_sep": "|",
-           "thick_if_deeds_ge": thick_at, "rho_per_quarter": a.rho,
-           "calibration_rows": int(len(h)), "calibration_quarters": [int(h.quarter_id.min()), int(h.quarter_id.max())],
-           "temporal_check": {"calibrate": first_year, "test": f"> {first_year}", "test_rows": int(len(test)), **evaluation},
+           "score": "|log y - log yhat| on individual deals (IAAO 1.5xIQR non-market trim)", "groups": "property type | predicted-price tier",
+           "group_sep": "|", "tiers": [list(t) for t in TIERS], "rho_per_month": a.rho,
+           "calibration_rows": int(len(p)), "calibration_period": [str(p.date.min().date()), str(p.date.max().date())],
+           "deal_medape_pct": round(float(ape.median() * 100), 2),
+           "temporal_check": {"calibrate_before": a.split, "test_rows": int(len(test)), **ev},
            "quantiles": {k: round(float(v), 5) for k, v in table.items()}, "fitted": date.today().isoformat()}
     OUT.write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(f"wrote {OUT.name}: " + ", ".join(f"{k} ±{np.expm1(v):.0%}" for k, v in doc["quantiles"].items()))
