@@ -1,6 +1,6 @@
 # Runtime dependencies of the API (what the HF Space image needs).
 # Versions = the local environment that passes the 178 tests; the models were pickled with these.
-# Lock: uv pip compile requirements.in --python-version 3.11 --python-platform x86_64-manylinux_2_28 -o requirements.txt
+# Lock: uv pip compile requirements.in --python-version 3.12 --python-platform x86_64-manylinux_2_28 -o requirements.txt
 # Do not bump model libraries (xgboost, lightgbm, catboost, scikit-learn, shap) without the candidate harness.
 catboost==1.2.8
 fastapi==0.128.1
