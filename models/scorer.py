@@ -154,7 +154,7 @@ class ThamanScorer:
         Used by both predict() (batch) and predict_single() (fast single-row path).
         """
         dmat = xgb.DMatrix(Xv, feature_names=self.feature_names)
-        log_xgb = self.model.predict(dmat)
+        legacy = lambda: self.model.predict(dmat)   # single-XGB model: only old stacks / no stack use it
 
         if self._stack is not None:
             ver = self._stack.get("version", "v4")
@@ -166,14 +166,14 @@ class ThamanScorer:
                 S = np.column_stack([log_xa, log_xb, log_lgb, log_cat])
             else:
                 log_lgb = _lgb_predict(self._stack["lgb"], Xv).astype(np.float32)
-                cols = [log_xgb, log_lgb]
+                cols = [legacy(), log_lgb]
                 if "cat" in self._stack:
                     log_cat = self._stack["cat"].predict(Xv).astype(np.float32)
                     cols.append(log_cat)
                 S = np.column_stack(cols)
             log_final = self._stack["meta"].predict(S).astype(np.float32)
         else:
-            log_final = log_xgb
+            log_final = legacy()
 
         stack_prices = np.expm1(log_final)
 
@@ -252,33 +252,17 @@ class ThamanScorer:
 
         # ── NYC SHAP drivers ──────────────────────────────────────────────────
         try:
-            stk = self._stack  # the loaded stack dict with "cat" key
-            if stk and "cat" in stk:
-                if self._nyc_shap_explainer is None:
-                    import shap as _shap
-                    self._nyc_shap_explainer = _shap.TreeExplainer(stk["cat"])
+            stk = self._stack
+            if stk and all(k in stk for k in ("xgb_a", "xgb_b", "lgb", "cat", "meta")):
+                if self._nyc_shap_explainer is None:   # exact stack SHAP (models/stack_shap.py)
+                    from models.stack_shap import StackExplainer
+                    self._nyc_shap_explainer = StackExplainer(
+                        [stk["xgb_a"], stk["xgb_b"], stk["lgb"], stk["cat"]],
+                        stk["meta"].coef_, stk["meta"].intercept_)
                 feat_names = self.meta.get("feature_names", self.feature_names)
-                sv = np.array(
-                    self._nyc_shap_explainer.shap_values(Xv), dtype=np.float32
-                ).flatten()
-                _meta_learner = stk.get("meta")
-                meta_coeffs = (
-                    _meta_learner.coef_.tolist()
-                    if _meta_learner is not None and hasattr(_meta_learner, "coef_")
-                    else []
-                )
-                # For v5+ stacks: [xgb_a, xgb_b, lgb, cat]; cat is index 3
-                # v5+ stacks are [xgb_a, xgb_b, lgb, cat] (4 coefficients); older
-                # stacks are [xgb, lgb, cat]. Decide by coefficient count, not a
-                # version whitelist (the whitelist missed v22 and picked lgb's weight).
-                if len(meta_coeffs) >= 4:
-                    w_cat = float(meta_coeffs[3])
-                elif len(meta_coeffs) >= 3:
-                    w_cat = float(meta_coeffs[2])
-                else:
-                    w_cat = 0.95
-                sv_scaled = sv * w_cat
+                sv_scaled, expected_log = self._nyc_shap_explainer.explain_row(Xv)
                 result["shap_total_log"] = float(sv_scaled.sum())
+                result["shap_expected_log"] = expected_log
                 top_k = 10
                 indices = np.argsort(np.abs(sv_scaled))[::-1][:top_k]
                 top_drivers = []
@@ -613,13 +597,11 @@ class ThamanScorer:
         top_drivers = []
         shap_total_log = None
         try:
-            if self._riyadh_shap_explainer is None:
-                import shap as _shap
-                self._riyadh_shap_explainer = _shap.TreeExplainer(stk["cat"])
-            sv = np.array(self._riyadh_shap_explainer.shap_values(X), dtype=np.float32).flatten()
-            # Scale by CatBoost meta-weight (≈0.95) so values represent ensemble contribution
-            w_cat = float(self._riyadh_meta.get("meta_coefficients", [0.2, -0.15, 0.95])[2])
-            sv_scaled = sv * w_cat
+            if self._riyadh_shap_explainer is None:   # exact stack SHAP (models/stack_shap.py)
+                from models.stack_shap import StackExplainer
+                self._riyadh_shap_explainer = StackExplainer(
+                    [stk["xgb"], stk["lgb"], stk["cat"]], stk["meta"].coef_, stk["meta"].intercept_)
+            sv_scaled, _expected = self._riyadh_shap_explainer.explain_row(X)
             shap_total_log = float(sv_scaled.sum())
             top_k = 10
             indices = np.argsort(np.abs(sv_scaled))[::-1][:top_k]

@@ -1641,13 +1641,21 @@ def predict(req: PredictRequest):
         _nyc_asking_psqm = (price_per_sqm or 0) * (1 + _nyc_spread_global / 100.0)
     _nyc_asking_total = int(round(_nyc_asking_psqm * (_sqm or 1))) if _nyc_asking_psqm else None
 
+    # Calibrated range (conformal, 80% coverage on unseen 2026 sales) replaces the ±segment-MedAPE band,
+    # which covered only 42% of those sales.
+    _ci = _nyc_interval(float(_pred), int(req.borough))
+    _lo, _hi = (round(_ci[0]), round(_ci[1])) if _ci else (result["confidence_low"], result["confidence_high"])
+
     return {
         "predicted_price":    _pred,
         "price_per_sqft":     price_per_sqft,
         "price_per_sqm":      price_per_sqm,
-        "confidence_low":     result["confidence_low"],
-        "confidence_high":    result["confidence_high"],
-        "confidence_note":    f"±{round(seg_medape, 1)}% segment MedAPE confidence interval",
+        "confidence_low":     _lo,
+        "confidence_high":    _hi,
+        "confidence_note":    (f"{round(_ci[2] * 100)}% calibrated range ({_ci[3]})" if _ci
+                               else f"±{round(seg_medape, 1)}% segment MedAPE confidence interval"),
+        "interval_level":     _ci[2] if _ci else None,
+        "interval_method":    _ci[3] if _ci else None,
         "model":              result["model"],
         "r2_test":            result["r2_test"],
         "medape_pct":         result["medape_test_pct"],
@@ -2034,13 +2042,21 @@ def predict_riyadh(req: RiyadhPredictRequest):
         _asking_psqm = psqm * (1 + _riyadh_spread_global / 100.0)
     _asking_total = int(round(_asking_psqm * req.area_sqm)) if _asking_psqm is not None else None
 
+    # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
+    _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
+        req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
+    _ci = _riyadh_interval(psqm, _ptype_ci, float(feat_dict.get("log_deed_count", np.log1p(5))))
+    lo_sqm, hi_sqm = (_ci[0], _ci[1]) if _ci else (psqm * (1 - medape_frac), psqm * (1 + medape_frac))
+
     return RiyadhPredictResponse(
         predicted_price_sqm  = psqm,
         predicted_total_sar  = total,
-        confidence_low_sqm   = int(psqm * (1 - medape_frac)),
-        confidence_high_sqm  = int(psqm * (1 + medape_frac)),
-        confidence_low_sar   = int(total * (1 - medape_frac)),
-        confidence_high_sar  = int(total * (1 + medape_frac)),
+        confidence_low_sqm   = int(lo_sqm),
+        confidence_high_sqm  = int(hi_sqm),
+        confidence_low_sar   = int(lo_sqm * req.area_sqm),
+        confidence_high_sar  = int(hi_sqm * req.area_sqm),
+        interval_level       = _ci[2] if _ci else None,
+        interval_method      = _ci[3] if _ci else "±district MedAPE (uncalibrated)",
         area_sqm             = req.area_sqm,
         property_type        = req.property_type,
         district_ar          = district_ar,
@@ -2082,6 +2098,37 @@ def predict_riyadh(req: RiyadhPredictRequest):
         asking_spread_pct    = round(float(_spread_pct), 1) if _spread_pct is not None else None,
         asking_price_source  = "Bayut.sa",
     )
+
+
+_CONFORMAL: dict = {}
+
+
+def _conformal(city: str):
+    """Fitted interval table (models/conformal.py, scripts/fit_conformal_{city}.py); None if absent."""
+    if city not in _CONFORMAL:
+        from models.conformal import ConformalIntervals
+        path = os.path.join(BASE, "data", "processed", f"conformal_{city}.json")
+        _CONFORMAL[city] = ConformalIntervals(path) if os.path.exists(path) else None
+    return _CONFORMAL[city]
+
+
+def _nyc_interval(price: float, borough: int):
+    ci = _conformal("nyc")
+    if ci is None:
+        return None
+    tier = next(name for lo, hi, name in ci.meta["tiers"] if price >= lo and (hi is None or price < hi))
+    lo, hi = ci.interval(price, f"{borough}|{tier}")
+    return lo, hi, ci.meta["level"], ci.meta["method"]
+
+
+def _riyadh_interval(psqm: float, ptype: str, log_deeds: float):
+    """Conformal range for one Riyadh prediction; None if the table is missing."""
+    ci = _conformal("riyadh")
+    if ci is None:
+        return None
+    liquidity = "thick" if float(np.expm1(log_deeds)) >= ci.meta["thick_if_deeds_ge"] else "thin"
+    lo, hi = ci.interval(psqm, f"{ptype}|{liquidity}")
+    return lo, hi, ci.meta["level"], ci.meta["method"]
 
 
 @app.get("/nearby", tags=["Reference"])
@@ -2489,3 +2536,7 @@ def get_nyc_heatmap():
 from api.unified import build_router  # noqa: E402  (needs the handlers defined above)
 
 app.include_router(build_router(predict, predict_riyadh))
+
+from api.riyadh_market import router as riyadh_market_router  # noqa: E402
+
+app.include_router(riyadh_market_router)

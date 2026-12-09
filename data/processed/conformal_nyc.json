@@ -1,0 +1,78 @@
+{
+  "alpha": 0.2,
+  "level": 0.8,
+  "method": "mondrian split conformal, recency-weighted",
+  "score": "|log y - log yhat|",
+  "groups": "borough | predicted-price tier",
+  "group_sep": "|",
+  "tiers": [
+    [
+      0,
+      750000,
+      "lt750k"
+    ],
+    [
+      750000,
+      1500000,
+      "750k-1.5m"
+    ],
+    [
+      1500000,
+      3000000,
+      "1.5m-3m"
+    ],
+    [
+      3000000,
+      null,
+      "gt3m"
+    ]
+  ],
+  "rho_per_month": 0.85,
+  "calibration_rows": 7999,
+  "calibration_period": [
+    "2026-02-02",
+    "2026-10-30"
+  ],
+  "oot_medape_pct": 20.87,
+  "temporal_check": {
+    "calibrate_until": "2026-07-01",
+    "test_rows": 3597,
+    "current_band": {
+      "coverage": 0.4189
+    },
+    "global": {
+      "coverage": 0.8168,
+      "median_half_width_pct": 53.9
+    },
+    "mondrian_borough_tier": {
+      "coverage": 0.8087,
+      "median_half_width_pct": 49.3
+    },
+    "mondrian_borough_tier_recency": {
+      "coverage": 0.8146,
+      "median_half_width_pct": 49.1
+    }
+  },
+  "quantiles": {
+    "__all__": 0.42096,
+    "1|gt3m": 1.09464,
+    "2|750k-1.5m": 0.34309,
+    "2|gt3m": 1.76595,
+    "2|lt750k": 0.33828,
+    "3|1.5m-3m": 0.51051,
+    "3|750k-1.5m": 0.48376,
+    "3|gt3m": 1.31353,
+    "3|lt750k": 0.40395,
+    "4|1.5m-3m": 0.35633,
+    "4|750k-1.5m": 0.38766,
+    "4|lt750k": 0.43525,
+    "5|750k-1.5m": 0.3602,
+    "5|lt750k": 0.34225,
+    "1": 0.90347,
+    "2": 0.38725,
+    "3": 0.51326,
+    "4": 0.4152,
+    "5": 0.34688
+  },
+  "fitted": "2026-12-09"
+}

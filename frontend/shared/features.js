@@ -25,14 +25,18 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     assessland:               F("Assessed land value", "القيمة التقديرية للأرض", "wallet", "property", "currency"),
     log_exempt_amount:        F("Tax exemptions", "الإعفاءات الضريبية", "wallet", "property", "none"),
     bbl_hist_psf:             F("This lot's past sale price", "سعر البيع السابق لهذه القطعة", "clock", "market", "none"),
+    prior_sale_price:         F("Previous sale of this property", "سعر البيع السابق لهذا العقار", "clock", "market", "none"),
+    far_utilization:          F("Share of allowed floor area built", "نسبة المساحة المبنية من المسموح", "building", "property", "none"),
 
     // ── Location & neighbourhood price level ─────────────────────────────
     nta_bldg_encoded:         F("Neighbourhood × building type", "الحي × نوع المبنى", "map-pin", "market", "none"),
     nta_encoded:              F("Neighbourhood", "الحي", "map-pin", "market", "none"),
     nta_median_psf:           F("Neighbourhood price per sq ft", "سعر القدم المربع في الحي", "wallet", "market", "none"),
+    nta_bt_lag1q_mean_logp:   F("Neighbourhood prices last quarter", "أسعار الحي في الربع الماضي", "trending-up", "market", "none"),
     nta_bt_lag2q_mean_logp:   F("Recent neighbourhood prices", "الأسعار الحديثة في الحي", "trending-up", "market", "none"),
     nta_sale_count:           F("Neighbourhood sales volume", "حجم المبيعات في الحي", "bar-chart-3", "market", "count"),
     dist_midtown_manhattan_m: F("Distance to city centre", "المسافة إلى مركز المدينة", "ruler", "transport", "distance"),
+    dist_downtown_brooklyn_m: F("Distance to Downtown Brooklyn", "المسافة إلى وسط بروكلين", "ruler", "transport", "distance"),
     dist_downtown_manhattan_m: F("Distance to the financial district", "المسافة إلى الحي المالي", "ruler", "transport", "distance"),
     dist_long_island_city_m:  F("Distance to the second business hub", "المسافة إلى مركز الأعمال الثاني", "ruler", "transport", "distance"),
     log_deed_count:           F("Recent sales volume", "حجم الصفقات الأخيرة", "bar-chart-3", "market", "none"),

@@ -35,7 +35,13 @@ def grab(page, url):
             out[sel] = None
             continue
         if sel not in LIFT:   # chrome is already at fixed, whole-pixel positions
+            # On mobile the floating map controls overlap the panel; hide the (city-specific,
+            # sub-pixel-scrolled) panel content behind them so only the controls are compared.
+            backdrop = page.add_style_tag(content=".th-panel .th-stack{visibility:hidden!important}") \
+                if sel == ".th-map-controls" else None
             out[sel] = Image.open(BytesIO(loc.screenshot(animations="disabled"))).convert("RGB")
+            if backdrop:
+                backdrop.evaluate("el => el.remove()")
             continue
         # Compare the component itself: lift it (same width) to a whole-pixel origin so
         # city-specific content above it can't leave it on a different sub-pixel offset.

@@ -46,6 +46,9 @@ COPY data/raw/rcrc_entertainment.csv             data/raw/rcrc_entertainment.csv
 COPY data/raw/saudi_listings_haraj_20261209.csv  data/raw/saudi_listings_haraj_20261209.csv
 
 COPY data/processed/riyadh_district_polygons.geojson  data/processed/riyadh_district_polygons.geojson
+COPY data/processed/riyadh_market.json  data/processed/riyadh_market.json
+COPY data/processed/conformal_riyadh.json  data/processed/conformal_riyadh.json
+COPY data/processed/conformal_nyc.json  data/processed/conformal_nyc.json
 COPY data/processed/nta_simplified.geojson        data/processed/nta_simplified.geojson
 COPY data/processed/district_centroids.csv        data/processed/district_centroids.csv
 COPY data/processed/scatter_nyc.json              data/processed/scatter_nyc.json

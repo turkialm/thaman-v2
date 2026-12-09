@@ -3,7 +3,7 @@
 import { h, replace } from "../shared/ui/dom.js";
 import { icon } from "../shared/ui/icons.js";
 import { t, current as lang } from "../shared/ui/i18n.js";
-import { moneyNode, num, unitLabel } from "../shared/ui/format.js";
+import { money, moneyNode, num, unitLabel } from "../shared/ui/format.js";
 import { formatValue } from "../shared/features.js";
 import { request } from "./api.js";
 import { loadAreas } from "./map.js";
@@ -26,7 +26,7 @@ function fmt(o, v, meta) {
   if (!Number.isFinite(v)) return t("map.noData");
   const L2 = lang();
   switch (o.format) {
-    case "money": return moneyNode(v, meta.currency, L2).textContent;
+    case "money": return money(v, meta.currency, L2);   // text (tooltip/legend): SVG sign cannot be a string
     case "percent": return `${v > 0 ? "+" : ""}${num(v * 100, L2)}%`;
     case "distance": return formatValue("dist_park_m", v, { lang: L2 });
     case "signed": return `${v > 0 ? "+" : ""}${num(v, L2)}`;

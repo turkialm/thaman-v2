@@ -8,8 +8,9 @@ Adds market properties from the 2026-12-09 data to the Riyadh district polygons
   price_to_rent         recent sale SAR/m² ÷ annual apartment rent SAR/m²  (years)
   (price_change_1y removed: 2026 = Suhail, mostly plots; 2025 = MOJ all types → composition noise, ±50-130%)
   deeds_1y              residential deeds in the last 4 quarters
+  growth_5y             median residential deed SAR/m² change 2020 → 2025, MOJ only (riyadh_market.json)
 
-Run after build_riyadh_market_tables.py + build_riyadh_new_features.py:
+Run after build_riyadh_market_tables.py + build_riyadh_new_features.py + build_riyadh_market_json.py:
   python scripts/enrich_district_polygons_market.py
 """
 import json
@@ -45,11 +46,13 @@ def main():
     ch.index = ch.index.map(norm)
     deeds = now.n.copy(); deeds.index = deeds.index.map(norm)
 
+    trends = json.load(open(PROC / "riyadh_market.json", encoding="utf-8"))["district_trends"]
+
     g = json.load(open(POLY, encoding="utf-8"))
-    hits = {"rent": 0, "ptr": 0, "chg": 0}
+    hits = {"rent": 0, "ptr": 0, "chg": 0}   # chg = growth_5y
     for f in g["features"]:
         p = f["properties"]; k = norm(p.get("name_ar", ""))
-        for col in ("rent_apartment_psqm", "price_to_rent", "price_change_1y", "deeds_1y"):
+        for col in ("rent_apartment_psqm", "price_to_rent", "price_change_1y", "deeds_1y", "growth_5y"):
             p.pop(col, None)
         if k in nf.index:
             r = nf.loc[k]
@@ -57,11 +60,13 @@ def main():
                 p["rent_apartment_psqm"] = round(float(r.rent_apartment_psqm), 1); hits["rent"] += 1
             if pd.notna(r.price_to_rent):
                 p["price_to_rent"] = round(float(r.price_to_rent), 1); hits["ptr"] += 1
+        if trends.get(k, {}).get("growth_5y") is not None:
+            p["growth_5y"] = trends[k]["growth_5y"]; hits["chg"] += 1
         if k in deeds.index:
             p["deeds_1y"] = int(deeds.loc[k])
     json.dump(g, open(POLY, "w", encoding="utf-8"), ensure_ascii=False)
     n = len(g["features"])
-    print(f"{n} polygons | rent {hits['rent']} | price-to-rent {hits['ptr']} | 1y change {hits['chg']} "
+    print(f"{n} polygons | rent {hits['rent']} | price-to-rent {hits['ptr']} | 5y growth {hits['chg']} "
           f"(window ends {int(last // 4)}Q{int(last % 4) + 1})")
 
 
