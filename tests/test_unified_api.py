@@ -55,3 +55,16 @@ def test_riyadh_villa_offered_and_unadjusted(client):
     apt = client.post("/api/riyadh/predict", json={"latitude": 24.7136, "longitude": 46.6753,
                                                    "property_type": "apartment", "values": {"area": 130}}).json()
     assert apt["medape"] > 0
+
+
+@pytest.mark.parametrize("city,body", [
+    ("nyc", {"latitude": 40.6892, "longitude": -73.9442, "property_type": "A1", "region": "3",
+             "values": {"area": 1800, "age": 55, "floors": 2, "units": 1}}),
+    ("riyadh", {"latitude": 24.7136, "longitude": 46.6753, "property_type": "apartment", "values": {"area": 60}}),
+    ("riyadh", {"latitude": 24.7136, "longitude": 46.6753, "property_type": "villa", "values": {"area": 300}}),
+])
+def test_explanation_adds_up(client, city, body):
+    """base x e^(sum of contributions) = prediction: top drivers + NYC market calibration + all other factors."""
+    import math
+    r = client.post(f"/api/{city}/predict", json=body).json()
+    assert abs(math.log(r["prediction"] / r["base_value"]) - sum(s["contribution"] for s in r["shap"])) < 0.006

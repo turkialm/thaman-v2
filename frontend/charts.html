@@ -288,6 +288,27 @@
       </div>
     </div>
 
+    <!-- ── Live accuracy on unseen sales (from /metrics live_accuracy) ── -->
+    <div class="chart-card span-2" id="liveAccuracyCard" hidden>
+      <h2 id="laTitle">Live accuracy on unseen sales</h2>
+      <div class="chart-sub" id="laSub">Out of time: fitted on earlier sales, tested on later ones, through the serving pipeline. Median error (MedAPE), lower is better.</div>
+      <div style="overflow-x:auto;margin-top:12px">
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem">
+          <thead>
+            <tr style="background:var(--th-surface-2);border-bottom:2px solid var(--th-border)">
+              <th style="padding:8px 12px;color:var(--th-text);font-weight:700;text-align:start" id="laH1">What</th>
+              <th style="padding:8px 12px;color:var(--th-text);font-weight:700;text-align:center" id="laH2">Before</th>
+              <th style="padding:8px 12px;color:var(--th-text);font-weight:700;text-align:center" id="laH3">Now</th>
+              <th style="padding:8px 12px;color:var(--th-text);font-weight:700;text-align:center" id="laH4">Test sales</th>
+              <th style="padding:8px 12px;color:var(--th-text);font-weight:700;text-align:start" id="laH5">Detail</th>
+            </tr>
+          </thead>
+          <tbody id="liveAccuracyBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-sub" id="laRanges" style="margin-top:10px"></div>
+    </div>
+
     <!-- ── Chart 0: Model Comparison — Full width ──────── -->
     <div class="chart-card span-2">
       <h2 id="c0Title">Stack v22 — Base Learner Comparison (XGB + LGB + CatBoost)</h2>
@@ -1463,6 +1484,18 @@
 
   const CHARTS_TR = {
     en: {
+      laTitle: 'Live accuracy on unseen sales',
+      laSub: 'Out of time: fitted on earlier sales, tested on later ones, through the serving pipeline. Median error (MedAPE), lower is better.',
+      laH: ['What', 'Before', 'Now', 'Test sales', 'Detail'],
+      la_nyc_buildings: 'NYC whole buildings (market calibration)',
+      la_nyc_apartments: 'NYC co-op / condo apartments (building comparables)',
+      la_riyadh_deals: 'Riyadh individual deals (size adjustment)',
+      laSince: 'tested on sales from',
+      laCondo: 'condo', laCoop: 'co-op', laApt: 'apartment', laBldg: 'building', laPlot: 'plot',
+      laRangeCov: 'price range covers',
+      laRanges: (c, lvl) => `Calibrated ${lvl}% ranges on later sales — NYC buildings: ${c.nyc}; Riyadh: ${c.riyadh}.`,
+      laRangeOne: (cov, w) => `${cov}% inside (median ±${w}%)`,
+      laMonitor: (b, d) => `Weekly monitor baseline (${d}): NYC ${b.nyc}%, Riyadh ${b.riyadh}%, NYC apartments ${b.units}%.`,
       tagline:    'Model Analytics Dashboard v22',
       backLink:   '← Back to Map',
       features:   '134 Features',
@@ -1505,6 +1538,18 @@
       cmH:  'Actual ↓ / Predicted →',
     },
     ar: {
+      laTitle: 'الدقة الفعلية على مبيعات لم يرها النموذج',
+      laSub: 'اختبار زمني: ضُبط على مبيعات أقدم واختُبر على مبيعات لاحقة عبر مسار التقدير الفعلي. متوسط الخطأ (MedAPE)، الأقل أفضل.',
+      laH: ['البند', 'قبل', 'الآن', 'مبيعات الاختبار', 'تفاصيل'],
+      la_nyc_buildings: 'نيويورك: مبانٍ كاملة (معايرة السوق)',
+      la_nyc_apartments: 'نيويورك: شقق تعاونية وتمليك (مقارنات المبنى)',
+      la_riyadh_deals: 'الرياض: صفقات فردية (تعديل المساحة)',
+      laSince: 'اختُبر على مبيعات منذ',
+      laCondo: 'تمليك', laCoop: 'تعاوني', laApt: 'شقة', laBldg: 'عمارة', laPlot: 'أرض',
+      laRangeCov: 'نطاق السعر يغطي',
+      laRanges: (c, lvl) => `نطاقات ${lvl}٪ المعايَرة على مبيعات لاحقة — مباني نيويورك: ${c.nyc}؛ الرياض: ${c.riyadh}.`,
+      laRangeOne: (cov, w) => `${cov}٪ داخل النطاق (الوسيط ±${w}٪)`,
+      laMonitor: (b, d) => `خط الأساس للمراقبة الأسبوعية (${d}): نيويورك ${b.nyc}٪، الرياض ${b.riyadh}٪، شقق نيويورك ${b.units}٪.`,
       tagline:    'لوحة تحليلات النموذج v22',
       backLink:   'الخريطة →',
       features:   '134 ميزة',
@@ -1579,6 +1624,8 @@
       if (tEl) tEl.textContent = T['c' + i + 't'];
       if (sEl) sEl.textContent = T['c' + i + 's'];
     }
+
+    if (typeof renderLiveAccuracy === "function") renderLiveAccuracy();
 
     // Confusion matrix header
     const cmH = document.getElementById('cmHeader');
@@ -1947,13 +1994,49 @@ async function loadRiyadhCharts() {
   }
 }
 
+// ── Live accuracy card (out-of-time numbers from /metrics live_accuracy) ───
+function renderLiveAccuracy() {
+  const la = window._liveAccuracy, card = document.getElementById('liveAccuracyCard');
+  if (!la || !card || !la.rows || !la.rows.length) return;
+  const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en', T = CHARTS_TR[lang];
+  const pct = (v) => v == null ? '—' : `${Number(v).toFixed(1)}%`;
+  const loc = lang === 'ar' ? 'ar-SA' : 'en-US';
+  document.getElementById('laTitle').textContent = T.laTitle;
+  document.getElementById('laSub').textContent = T.laSub;
+  T.laH.forEach((h, i) => { document.getElementById('laH' + (i + 1)).textContent = h; });
+  const names = { condo: T.laCondo, coop: T.laCoop, apartment: T.laApt, building: T.laBldg, residential_plot: T.laPlot };
+  const cell = (txt, align) => { const td = document.createElement('td'); td.textContent = txt;
+    td.style.cssText = `padding:8px 12px;border-bottom:1px solid var(--th-border);text-align:${align}`; return td; };
+  const body = document.getElementById('liveAccuracyBody'); body.replaceChildren();
+  for (const r of la.rows) {
+    const parts = [`${T.laSince} ${r.since}`];
+    if (r.by_family) parts.push(Object.entries(r.by_family).map(([k, v]) => `${names[k] || k} ${pct(v)}`).join(' · '));
+    const arrow = lang === 'ar' ? '←' : '→';   // before -> after in reading direction
+    if (r.by_type) parts.push(Object.entries(r.by_type).map(([k, v]) => `${names[k] || k} ${pct(v[0])} ${arrow} ${pct(v[1])}`).join(' · '));
+    if (r.range_coverage != null) parts.push(`${T.laRangeCov} ${pct(r.range_coverage)}`);
+    const tr = document.createElement('tr');
+    tr.append(cell(T['la_' + r.id] || r.id, 'start'), cell(pct(r.before), 'center'), cell(pct(r.after), 'center'),
+              cell(Number(r.n).toLocaleString(loc), 'center'), cell(parts.join(' — '), 'start'));
+    body.appendChild(tr);
+  }
+  const rg = la.ranges || {}, b = la.monitor_baseline || {};
+  const one = (c) => c ? T.laRangeOne(c.coverage_pct, c.median_half_width_pct) : '—';
+  const lines = [];
+  if (rg.nyc || rg.riyadh) lines.push(T.laRanges({ nyc: one(rg.nyc), riyadh: one(rg.riyadh) }, (rg.nyc || rg.riyadh).level_pct));
+  if (b.nyc) lines.push(T.laMonitor({ nyc: b.nyc.medape_pct, riyadh: b.riyadh?.medape_pct, units: b.nyc_units?.medape_pct ?? '—' }, la.monitor_built || ''));
+  document.getElementById('laRanges').textContent = lines.join(' ');
+  card.hidden = false;
+}
+
 // ── Live metrics patch — fetches /metrics and updates hardcoded values ───
 const _nycBaseChart = { r2: [], medape: [] };  // store refs for city switch
 async function loadMetrics() {
   try {
     const res = await fetch(`${API_BASE}/metrics`);
     if (!res.ok) return;
-    const { nyc, riyadh } = await res.json();
+    const { nyc, riyadh, live_accuracy } = await res.json();
+    window._liveAccuracy = live_accuracy || null;
+    if (typeof renderLiveAccuracy === "function") renderLiveAccuracy();
 
     if (nyc && nyc.hold_r2 != null) {
       // Header badges

@@ -83,6 +83,7 @@
     "rangeLevel": "Calibrated range: about {pct}% of outcomes fall inside",
     "warn": {
       "APARTMENT_UNIT": "This is a co-op or condo apartment. The model was trained on whole buildings, so this price is unreliable — compare with recent sales in the same building.",
+      "UNIT_COMPS_BUILDING_SIZED": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market and to your unit's floor area against the building's typical unit. Floor and view aren't known, so higher or better units sell above this.",
       "UNIT_COMPS_BUILDING": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market. Unit sizes aren't recorded in NYC sales, so the floor area you entered isn't used — larger or higher-floor units sell above this.",
       "UNIT_COMPS_AREA": "No recent sales in this building: estimate is the typical co-op/condo apartment price in this neighbourhood. The floor area you entered isn't used, so treat this as a rough guide."
     }

@@ -128,3 +128,4 @@ models/archive/
 # canonical Suhail deal history (raw, 6 MB+): kept by scripts/quarterly_refresh_riyadh.py
 data/raw/suhail_riyadh_tx_combined.csv
 data/raw/suhail_fetch_*/
+data/raw/dof_condo_units/
