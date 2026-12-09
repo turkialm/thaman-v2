@@ -109,60 +109,14 @@ def _build_nta_geojson() -> str:
     with open(geojson_path, "r") as f:
         geojson = json.load(f)
 
-    # Aggregate per-NTA stats from features files
-    stats: dict[str, dict] = {}
-    for csv_path, extra_cols in [
-        (os.path.join(BASE, "data", "processed", "features.csv"),
-         ["median_income_nta", "crime_rate_nta", "noise_density_nta",
-          "livability_complaint_rate", "price_appreciation"]),
-        (os.path.join(BASE, "data", "processed", "features_v3.csv"),
-         ["tree_count_200m", "pm25_mean", "hpd_viol_rate_nta"]),
-        (os.path.join(BASE, "data", "processed", "features_v5.csv"),
-         ["rat_density_nta", "heat_density_nta", "hpd_viol_rate_nta",
-          "livability_complaint_rate", "no2_mean",
-          "dist_subway_m", "building_age", "airbnb_count_500m", "population_2020",
-          "poi_restaurant_500m", "poi_cafe_500m", "poi_bar_500m",
-          "poi_grocery_500m", "poi_gym_500m"]),
-        (os.path.join(BASE, "data", "processed", "features_v6.csv"),
-         ["poi_atm_500m", "poi_urgent_care_500m", "poi_cinema_500m",
-          "poi_library_500m", "poi_childcare_500m", "poi_beauty_500m", "poi_hotel_500m",
-          "citibike_500m", "dist_citibike_m"]),
-    ]:
-        if not os.path.exists(csv_path):
-            continue
-        avail = pl.read_csv(csv_path, n_rows=0).columns
-        cols_needed = ["ntacode"] + [c for c in extra_cols if c in avail]
-        # also grab price/sqft source columns if available
-        for _c in ["sale_price", "gross_square_feet", "poi_cafe_500m", "poi_bar_500m"]:
-            if _c in avail and _c not in cols_needed:
-                cols_needed.append(_c)
-        try:
-            df = pl.read_csv(csv_path, columns=cols_needed)
-            # Derived columns
-            if "sale_price" in df.columns and "gross_square_feet" in df.columns:
-                df = df.with_columns(
-                    (pl.col("sale_price").cast(pl.Float64, strict=False) /
-                     pl.col("gross_square_feet").cast(pl.Float64, strict=False).clip(1))
-                    .alias("price_psf")
-                )
-            if "poi_cafe_500m" in df.columns and "poi_bar_500m" in df.columns:
-                df = df.with_columns(
-                    (pl.col("poi_cafe_500m").cast(pl.Float64, strict=False) +
-                     pl.col("poi_bar_500m").cast(pl.Float64, strict=False))
-                    .alias("poi_nightlife_500m")
-                )
-            all_cols = [c for c in extra_cols + ["price_psf", "poi_nightlife_500m"] if c in df.columns]
-            for col in all_cols:
-                agg = (df.group_by("ntacode")
-                         .agg(pl.col(col).cast(pl.Float64, strict=False).median().alias(col)))
-                for row in agg.iter_rows(named=True):
-                    code = row["ntacode"]
-                    if code not in stats:
-                        stats[code] = {}
-                    if row[col] is not None:
-                        stats[code][col] = round(float(row[col]), 4)
-        except Exception:
-            pass
+    # Prefer precomputed per-NTA stats (git-tracked; built by scripts/build_nta_layer_stats.py).
+    # The source feature CSVs are training-only and never ship to the Space.
+    stats_path = os.path.join(BASE, "data", "processed", "nta_layer_stats.json")
+    if os.path.exists(stats_path):
+        with open(stats_path, encoding="utf-8") as f:
+            stats = json.load(f)
+    else:
+        stats = _compute_nta_stats()
 
     # Merge stats into GeoJSON feature properties
     # NYC Open Data NTA 2020 uses "nta2020" field; older exports use "ntacode"
@@ -175,6 +129,66 @@ def _build_nta_geojson() -> str:
             props.update(stats[code])
 
     return json.dumps(geojson)
+
+
+def _compute_nta_stats() -> dict[str, dict]:
+    """Aggregate per-NTA median stats from the feature CSVs that exist locally.
+
+    Every wanted column is taken from each file that has it; later (newer) files
+    overwrite earlier ones, so the freshest snapshot wins.
+    """
+    wanted = [
+        "median_income_nta", "crime_rate_nta", "noise_density_nta",
+        "livability_complaint_rate", "price_appreciation",
+        "tree_count_200m", "pm25_mean", "hpd_viol_rate_nta",
+        "rat_density_nta", "heat_density_nta", "no2_mean",
+        "dist_subway_m", "building_age", "airbnb_count_500m", "population_2020",
+        "poi_restaurant_500m", "poi_cafe_500m", "poi_bar_500m",
+        "poi_grocery_500m", "poi_gym_500m",
+        "poi_atm_500m", "poi_urgent_care_500m", "poi_cinema_500m",
+        "poi_library_500m", "poi_childcare_500m", "poi_beauty_500m", "poi_hotel_500m",
+        "citibike_500m", "dist_citibike_m",
+    ]
+    proc = os.path.join(BASE, "data", "processed")
+    stats: dict[str, dict] = {}
+    for name in ["features.csv", "features_v3.csv", "features_v5.csv",
+                 "features_v6.csv", "features_v7.csv"]:
+        csv_path = os.path.join(proc, name)
+        if not os.path.exists(csv_path):
+            continue
+        try:
+            avail = pl.read_csv(csv_path, n_rows=0).columns
+            if "ntacode" not in avail:
+                continue
+            cols = [c for c in wanted if c in avail]
+            src  = ["ntacode"] + cols + [c for c in ("sale_price", "gross_square_feet")
+                                         if c in avail]
+            df = pl.read_csv(csv_path, columns=src, infer_schema_length=10000)
+            exprs = [pl.col(c).cast(pl.Float64, strict=False) for c in cols]
+            if "sale_price" in df.columns and "gross_square_feet" in df.columns:
+                exprs.append(
+                    (pl.col("sale_price").cast(pl.Float64, strict=False) /
+                     pl.col("gross_square_feet").cast(pl.Float64, strict=False).clip(1))
+                    .alias("price_psf"))
+            if "poi_cafe_500m" in cols and "poi_bar_500m" in cols:
+                exprs.append(
+                    (pl.col("poi_cafe_500m").cast(pl.Float64, strict=False) +
+                     pl.col("poi_bar_500m").cast(pl.Float64, strict=False))
+                    .alias("poi_nightlife_500m"))
+            df = df.select([pl.col("ntacode")] + exprs)
+            agg_cols = [c for c in df.columns if c != "ntacode"]
+            agg = df.group_by("ntacode").agg([pl.col(c).median() for c in agg_cols])
+            for row in agg.iter_rows(named=True):
+                code = row.pop("ntacode")
+                if not code:
+                    continue
+                bucket = stats.setdefault(code, {})
+                for col, val in row.items():
+                    if val is not None:
+                        bucket[col] = round(float(val), 4)
+        except Exception as e:
+            print(f"  NTA stats: skipped {name} — {e}")
+    return stats
 
 
 def _build_sales_tiles():
@@ -389,19 +403,28 @@ def _startup_riyadh_heatmap():
     try:
         import pandas as _pd, numpy as _np
 
-        tx_path  = os.path.join(BASE, "data", "raw", "suhail_riyadh_quarterly.csv")
-        feat_path = os.path.join(BASE, "data", "processed", "features_riyadh_v2.csv")
-        if not os.path.exists(tx_path) or not os.path.exists(feat_path):
+        tx_path = os.path.join(BASE, "data", "raw", "suhail_riyadh_quarterly.csv")
+        # Centroids: git-tracked district_centroids.csv first, hub-shipped features_riyadh.csv as fallback
+        centroid_paths = [
+            os.path.join(BASE, "data", "processed", "district_centroids.csv"),
+            os.path.join(BASE, "data", "processed", "features_riyadh.csv"),
+        ]
+        centroid_paths = [p for p in centroid_paths if os.path.exists(p)]
+        if not os.path.exists(tx_path) or not centroid_paths:
             print("  Riyadh heatmap: data files missing — skipping")
             return
 
-        q = _pd.read_csv(tx_path)
-        feat = _pd.read_csv(feat_path, encoding="utf-8-sig",
-                            usecols=["district_ar", "district_lat", "district_lon"])
-        centroids = feat.drop_duplicates("district_ar")
+        q = _pd.read_csv(tx_path, encoding="utf-8-sig")
+        centroids = _pd.concat(
+            [_pd.read_csv(p, encoding="utf-8-sig",
+                          usecols=["district_ar", "district_lat", "district_lon"])
+             for p in centroid_paths],
+            ignore_index=True,
+        ).dropna().drop_duplicates("district_ar")
 
-        # Last 4 quarters
-        recent = q[q["quarter_id"] >= 20253]
+        # Last 4 quarters present in the data
+        last_q = sorted(q["quarter_id"].dropna().astype(int).unique().tolist())[-4:]
+        recent = q[q["quarter_id"].isin(last_q)]
         agg = recent.groupby("district_ar").agg(
             deed_count      = ("deed_count", "sum"),
             median_psqm     = ("sale_price_sar_sqm", "median"),
@@ -417,9 +440,7 @@ def _startup_riyadh_heatmap():
         merged["activity_norm"] = (merged["deed_count"] / max_deeds).round(4)
 
         # Quarter labels
-        label_map = {20253:"Q3 2025", 20254:"Q4 2025", 20261:"Q1 2026", 20262:"Q2 2026"}
-        all_quarters = sorted(recent["quarter_id"].unique().tolist())
-        quarter_labels = [label_map.get(int(q), str(q)) for q in all_quarters]
+        quarter_labels = [f"Q{qid % 10} {qid // 10}" for qid in last_q]
 
         records = []
         for _, row in merged.iterrows():
@@ -1128,9 +1149,9 @@ def sitemap_xml(request: Request):
 
 @app.get("/", tags=["Info"], include_in_schema=False)
 def root():
-    index_path = os.path.join(_FRONTEND_DIR, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path, media_type="text/html")
+    landing_path = os.path.join(_FRONTEND_DIR, "landing.html")
+    if os.path.exists(landing_path):
+        return FileResponse(landing_path, media_type="text/html")
     return RedirectResponse(url="/docs")
 
 
