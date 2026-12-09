@@ -128,6 +128,47 @@ OVERTURE_BUCKETS = {
 }
 
 
+def compute_nta_feature_stats(features: "pl.DataFrame"):
+    """(nta_stats, global_medians, borough_median_income) from a per-sale NYC feature table."""
+    NTA_STAT_COLS = [
+        "crime_rate_nta", "noise_density_nta", "livability_complaint_rate",
+        "population_2020", "median_income_nta", "borough_income_deviation",
+        "school_district", "district_avg_score", "district_school_count",
+        "poi_count_500m", "dist_hospital_m", "dist_waterfront_m", "dist_bike_lane_m",
+        "poi_cafe_500m", "poi_restaurant_500m", "poi_gym_500m",
+        "poi_grocery_500m", "poi_bar_500m", "poi_pharmacy_500m",
+        # New Overture POI categories (v6)
+        "poi_atm_500m", "poi_urgent_care_500m", "poi_cinema_500m",
+        "poi_library_500m", "poi_childcare_500m", "poi_beauty_500m", "poi_hotel_500m",
+        # Citi Bike access (v14)
+        "citibike_500m", "dist_citibike_m",
+        # LPC historic district + FEMA flood zone (v16)
+        "is_historic_dist", "in_flood_zone", "is_landmark",
+        "builtfar", "residfar", "commfar", "facilfar", "maxallwfar", "far_utilization",
+        # environment / housing quality (training: per-sale; serving: NTA median — were 0 before)
+        "tree_count_200m", "pm25_mean", "no2_mean", "hpd_viol_rate_nta",
+    ]
+    available = [c for c in NTA_STAT_COLS if c in features.columns]
+    
+    nta_stats = features.group_by("ntacode").agg(
+        [pl.col(c).median() for c in available]
+    )
+    nta_stats_d = {
+        row["ntacode"]: {k: v for k, v in row.items() if k != "ntacode"}
+        for row in nta_stats.iter_rows(named=True)
+    }
+    global_medians = {c: float(features[c].median() or 0.0) for c in available}
+    
+    # Borough-level income for borough_income_deviation fallback
+    borough_income = {
+        row["borough"]: row["median_income_nta"]
+        for row in features.group_by("borough")
+        .agg(pl.col("median_income_nta").median())
+        .iter_rows(named=True)
+    }
+    return nta_stats_d, global_medians, borough_income
+
+
 class SpatialLookup:
     """
     Load all spatial reference data once at startup; serve fast lookups at request time.
@@ -152,47 +193,23 @@ class SpatialLookup:
     # ── Loaders ────────────────────────────────────────────────────────
 
     def _load_nta_stats(self):
-        """Precompute per-NTA medians from features_v6.csv (latest) + load NTA boundaries."""
-        for _p in ["features_v6.csv", "features_v5.csv", "features_v4.csv", "features.csv"]:
-            feat_path = os.path.join(PROC, _p)
-            if os.path.exists(feat_path):
-                break
-        features = pl.read_csv(feat_path)
-
-        NTA_STAT_COLS = [
-            "crime_rate_nta", "noise_density_nta", "livability_complaint_rate",
-            "population_2020", "median_income_nta", "borough_income_deviation",
-            "school_district", "district_avg_score", "district_school_count",
-            "poi_count_500m", "dist_hospital_m", "dist_waterfront_m", "dist_bike_lane_m",
-            "poi_cafe_500m", "poi_restaurant_500m", "poi_gym_500m",
-            "poi_grocery_500m", "poi_bar_500m", "poi_pharmacy_500m",
-            # New Overture POI categories (v6)
-            "poi_atm_500m", "poi_urgent_care_500m", "poi_cinema_500m",
-            "poi_library_500m", "poi_childcare_500m", "poi_beauty_500m", "poi_hotel_500m",
-            # Citi Bike access (v14)
-            "citibike_500m", "dist_citibike_m",
-            # LPC historic district + FEMA flood zone (v16)
-            "is_historic_dist", "in_flood_zone", "is_landmark",
-            "builtfar", "residfar", "commfar", "facilfar", "maxallwfar", "far_utilization",
-        ]
-        available = [c for c in NTA_STAT_COLS if c in features.columns]
-
-        nta_stats = features.group_by("ntacode").agg(
-            [pl.col(c).median() for c in available]
-        )
-        self._nta_stats = {
-            row["ntacode"]: {k: v for k, v in row.items() if k != "ntacode"}
-            for row in nta_stats.iter_rows(named=True)
-        }
-        self._global_medians = {c: float(features[c].median() or 0.0) for c in available}
-
-        # Borough-level income for borough_income_deviation fallback
-        self._borough_median_income = {
-            row["borough"]: row["median_income_nta"]
-            for row in features.group_by("borough")
-            .agg(pl.col("median_income_nta").median())
-            .iter_rows(named=True)
-        }
+        """Per-NTA feature medians + boundaries. Stats come from data/processed/nyc_nta_feature_stats.json
+        (built from the training table features_v7.csv by scripts/build_nyc_nta_feature_stats.py, so
+        local and the Space serve the same values); falls back to computing from a features CSV."""
+        stats_json = os.path.join(PROC, "nyc_nta_feature_stats.json")
+        if os.path.exists(stats_json):
+            with open(stats_json, encoding="utf-8") as _f:
+                _st = json.load(_f)
+            self._nta_stats = _st["nta_stats"]
+            self._global_medians = _st["global_medians"]
+            self._borough_median_income = {int(k): v for k, v in _st["borough_median_income"].items()}
+        else:
+            for _p in ["features_v7.csv", "features_v6.csv", "features_v5.csv", "features_v4.csv", "features.csv"]:
+                feat_path = os.path.join(PROC, _p)
+                if os.path.exists(feat_path):
+                    break
+            self._nta_stats, self._global_medians, self._borough_median_income = \
+                compute_nta_feature_stats(pl.read_csv(feat_path, infer_schema_length=20000))
 
         # Merge v16 NTA lookup (historic district + flood zone rates from meta.json)
         _meta_path = os.path.join(BASE, "models", "meta.json")
@@ -231,6 +248,14 @@ class SpatialLookup:
 
         # NTA GeoDataFrame for point-in-polygon
         self._nta_gdf = gpd.read_file(os.path.join(RAW, "nta_boundaries.geojson"))
+        # NYC Open Data NTA 2020 exports name the code "nta2020"; the stats/training tables use "ntacode".
+        # (Without this every lookup raised KeyError, was swallowed, and served the null-NTA group.)
+        if "ntacode" not in self._nta_gdf.columns and "nta2020" in self._nta_gdf.columns:
+            self._nta_gdf = self._nta_gdf.rename(columns={"nta2020": "ntacode"})
+        from shapely.strtree import STRtree as _STRtree
+        self._nta_geoms = list(self._nta_gdf.geometry.values)
+        self._nta_codes = self._nta_gdf["ntacode"].astype(str).tolist()
+        self._nta_tree = _STRtree(self._nta_geoms)
         print(f"  NTA stats: {len(self._nta_stats)} NTAs | global medians computed")
 
     def _load_subway(self):
@@ -433,17 +458,10 @@ class SpatialLookup:
     # ── NTA lookup ─────────────────────────────────────────────────────
 
     def _nta_for_point(self, lat: float, lon: float) -> str | None:
-        """Find the NTA code for a given lat/lon via point-in-polygon."""
-        try:
-            pt = gpd.GeoDataFrame(
-                geometry=gpd.points_from_xy([lon], [lat]),
-                crs="EPSG:4326"
-            )
-            joined = gpd.sjoin(pt, self._nta_gdf[["ntacode", "geometry"]], how="left", predicate="within")
-            ntacode = joined["ntacode"].iloc[0]
-            return ntacode if (ntacode is not None and not (isinstance(ntacode, float) and math.isnan(ntacode))) else None
-        except Exception:
-            return None
+        """NTA code containing (lat, lon): STRtree candidates + exact containment; None outside NYC."""
+        from shapely.geometry import Point as _Point
+        hits = self._nta_tree.query(_Point(lon, lat), predicate="intersects")
+        return self._nta_codes[int(hits[0])] if len(hits) else None
 
     # ── Main lookup ────────────────────────────────────────────────────
 
@@ -457,10 +475,8 @@ class SpatialLookup:
         # ── Distance features ──────────────────────────────────────────
         feats["dist_subway_m"]          = self._kdtree_dist_m(self._subway_tree,  lat, lon)
         feats["dist_express_subway_m"]  = self._kdtree_dist_m(self._express_tree, lat, lon)
-        # nearest_station_is_express: true when express station is as close as any station
-        feats["nearest_station_is_express"] = int(
-            abs(feats["dist_express_subway_m"] - feats["dist_subway_m"]) < 150
-        )
+        # training definition (scripts/update_nyc_v7.py): an express station within 400 m
+        feats["nearest_station_is_express"] = int(feats["dist_express_subway_m"] < 400)
         feats["dist_bus_m"]             = self._kdtree_dist_m(self._bus_tree,     lat, lon)
         feats["dist_school_m"]          = self._kdtree_dist_m(self._hs_tree,      lat, lon)
         feats["dist_elem_school_m"]     = self._kdtree_dist_m(self._elem_tree,    lat, lon)
@@ -543,6 +559,8 @@ class SpatialLookup:
             "log_exempt_amount",
             # v18: census tract median household income NTA-level mean
             "log_tract_median_income",
+            "tree_count_200m", "pm25_mean", "no2_mean", "hpd_viol_rate_nta",
+            "nta_price_trend_slope",
         ]:
             feats[col] = nta_data.get(col, self._global_medians.get(col, 0.0))
 
