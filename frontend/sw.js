@@ -1,6 +1,6 @@
 // THAMAN service worker — minimal, installability only
 // No aggressive caching: ML API responses are dynamic and must not be stale
-const CACHE = 'thaman-v2';
+const CACHE = 'thaman-v3';
 const STATIC = [
   '/ui', '/ui/style.css', '/ui/app.js',
   '/ui/charts.html', '/ui/batch.html', '/ui/embed.html',
