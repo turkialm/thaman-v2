@@ -1,0 +1,113 @@
+/* Feedback states (§4.9) and modal (§4.10). */
+
+/* ── Empty state ─────────────────────────────────────────────────────── */
+.th-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--th-space-3);
+  padding: var(--th-space-8) var(--th-space-4);
+  text-align: center;
+}
+.th-empty__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  background: var(--th-primary-100);
+  color: var(--th-primary);
+}
+.th-empty__icon .th-icon { inline-size: 48px; block-size: 48px; stroke-width: 1.5; }
+.th-empty__title { font-size: var(--th-fs-h3); line-height: var(--th-lh-h3); font-weight: 600; }
+.th-empty__hint { max-inline-size: 32ch; color: var(--th-text-muted); font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); }
+.th-empty .th-chips { justify-content: center; margin-block-start: var(--th-space-2); }
+.th-empty .th-chip { background: var(--th-surface); border-color: var(--th-border); }
+
+/* ── Inline error banner ─────────────────────────────────────────────── */
+.th-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--th-space-3);
+  padding: var(--th-space-3) var(--th-space-4);
+  border-radius: var(--th-r-md);
+  background: var(--th-danger-100);
+  color: var(--th-danger-text);
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-sm);
+}
+.th-banner > .th-icon { margin-block-start: 2px; }
+.th-banner__msg { flex: 1; }
+.th-banner .th-btn--ghost { color: var(--th-danger-text); margin-block: -6px; }
+.th-banner--warning { background: var(--th-warning-100); color: var(--th-warning-text); }
+
+/* ── Toast ───────────────────────────────────────────────────────────── */
+.th-toasts {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: var(--th-space-6);
+  z-index: var(--th-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--th-space-2);
+  pointer-events: none;
+}
+.th-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-2);
+  max-inline-size: min(480px, calc(100vw - 32px));
+  padding: var(--th-space-3) var(--th-space-4);
+  border-radius: var(--th-r-md);
+  background: var(--th-primary-900);
+  color: var(--th-white);
+  box-shadow: var(--th-shadow-2);
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-sm);
+  pointer-events: auto;
+  animation: th-toast-in var(--th-dur-base) var(--th-ease-enter);
+}
+.th-toast--warning > .th-icon { color: var(--th-accent); }
+.th-toast[data-leaving] { animation: th-toast-out var(--th-dur-base) var(--th-ease-exit) forwards; }
+@keyframes th-toast-in  { from { opacity: 0; transform: translateY(8px); } }
+@keyframes th-toast-out { to   { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 639px) { .th-toasts { inset-block-end: calc(120px + var(--th-space-4)); } }
+
+/* ── Skeleton layouts ────────────────────────────────────────────────── */
+.th-skel-line { block-size: 12px; }
+.th-skel-line--lg { block-size: 40px; inline-size: 70%; }
+.th-skel-line--md { block-size: 16px; inline-size: 50%; }
+.th-skel-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--th-space-2); }
+.th-skel-tiles > * { block-size: 64px; border-radius: var(--th-r-md); }
+
+/* ── Modal ───────────────────────────────────────────────────────────── */
+.th-modal {
+  inline-size: min(560px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 64px);
+  padding: 0;
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-lg);
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: var(--th-shadow-3);
+}
+.th-modal::backdrop { background: var(--th-backdrop); }
+.th-modal[open] { animation: th-modal-in var(--th-dur-base) var(--th-ease-enter); }
+@keyframes th-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.th-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--th-space-4);
+  padding: var(--th-space-6) var(--th-space-6) 0;
+}
+.th-modal__title { font-size: var(--th-fs-h2); line-height: var(--th-lh-h2); font-weight: 600; }
+.th-modal__body { padding: var(--th-space-4) var(--th-space-6) var(--th-space-6); overflow-y: auto; }
+.th-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--th-space-2);
+  padding: var(--th-space-4) var(--th-space-6);
+  border-block-start: 1px solid var(--th-border);
+}

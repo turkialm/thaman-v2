@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- App icon: mono mark on navy tile; clear space = bar height on all sides -->
+  <rect width="512" height="512" rx="112" fill="#0F2A44"/>
+  <g transform="translate(96 96) scale(13.333)">
+    <path fill="#FFFFFF" d="M12 2a8 8 0 0 0-8 8c0 5.6 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.6 20 10a8 8 0 0 0-8-8Z"/>
+    <rect x="7.5"  y="11" width="2" height="3" rx=".5" fill="#C9A227"/>
+    <rect x="11"   y="8.5" width="2" height="5.5" rx=".5" fill="#C9A227"/>
+    <rect x="14.5" y="6"  width="2" height="8" rx=".5" fill="#C9A227"/>
+  </g>
+</svg>

@@ -268,14 +268,17 @@ class ThamanScorer:
                     else []
                 )
                 # For v5+ stacks: [xgb_a, xgb_b, lgb, cat]; cat is index 3
-                ver = stk.get("version", "v4")
-                if ver in ("v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20", "v21") and len(meta_coeffs) >= 4:
+                # v5+ stacks are [xgb_a, xgb_b, lgb, cat] (4 coefficients); older
+                # stacks are [xgb, lgb, cat]. Decide by coefficient count, not a
+                # version whitelist (the whitelist missed v22 and picked lgb's weight).
+                if len(meta_coeffs) >= 4:
                     w_cat = float(meta_coeffs[3])
                 elif len(meta_coeffs) >= 3:
                     w_cat = float(meta_coeffs[2])
                 else:
                     w_cat = 0.95
                 sv_scaled = sv * w_cat
+                result["shap_total_log"] = float(sv_scaled.sum())
                 top_k = 10
                 indices = np.argsort(np.abs(sv_scaled))[::-1][:top_k]
                 top_drivers = []
@@ -608,6 +611,7 @@ class ThamanScorer:
 
         # ── SHAP feature drivers (lazy-build CatBoost explainer) ─────────
         top_drivers = []
+        shap_total_log = None
         try:
             if self._riyadh_shap_explainer is None:
                 import shap as _shap
@@ -616,6 +620,7 @@ class ThamanScorer:
             # Scale by CatBoost meta-weight (≈0.95) so values represent ensemble contribution
             w_cat = float(self._riyadh_meta.get("meta_coefficients", [0.2, -0.15, 0.95])[2])
             sv_scaled = sv * w_cat
+            shap_total_log = float(sv_scaled.sum())
             top_k = 10
             indices = np.argsort(np.abs(sv_scaled))[::-1][:top_k]
             top_drivers = [
@@ -638,6 +643,7 @@ class ThamanScorer:
         return {
             "predicted_price_sqm": price_sqm,
             "top_drivers":         top_drivers,
+            "shap_total_log":      shap_total_log,
             "medape_pct":  self._riyadh_meta.get("holdout_medape_pct", 23.43),
             "r2_test":     self._riyadh_meta.get("holdout_r2", 0.8003),
             "model":       self._riyadh_meta.get("model_version", "riyadh_stack_v1"),

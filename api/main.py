@@ -1164,6 +1164,25 @@ def sitemap_xml(request: Request):
     return Response(content=body, media_type="application/xml")
 
 
+def _shap_in_currency(drivers: list, pred: float, total_log, scale: float = 1.0):
+    """Express log-space SHAP drivers as currency amounts.
+
+    The model predicts log1p(price), so SHAP values add up in log space:
+    log1p(pred) = log1p(base) + sum(all SHAP). The base value is recovered from
+    that identity and the price gap (pred - base) is shared among features in
+    proportion to their SHAP value, so base + all contributions = pred exactly.
+    `scale` converts a per-unit prediction (Riyadh SAR/m²) to a total.
+    Returns (base_value, drivers) — drivers get a `contribution` key.
+    """
+    if total_log is None or not drivers or not pred or pred <= 0:
+        return None, drivers
+    base = float(np.expm1(np.log1p(pred) - total_log))
+    per_log = (pred - base) / total_log if abs(total_log) > 1e-9 else pred
+    for d in drivers:
+        d["contribution"] = round(per_log * float(d["impact"]) * scale)
+    return round(base * scale), drivers
+
+
 @app.get("/", tags=["Info"], include_in_schema=False)
 def root():
     landing_path = os.path.join(_FRONTEND_DIR, "landing.html")
@@ -1509,7 +1528,9 @@ def predict(req: PredictRequest):
     }
 
     # 4. SHAP explanations — prefer scorer's CatBoost SHAP (top_drivers), fall back to XGB explain()
-    scorer_drivers = result.get("top_drivers", [])
+    scorer_drivers = [dict(d) for d in result.get("top_drivers", [])]
+    _shap_base, scorer_drivers = _shap_in_currency(
+        scorer_drivers, float(result["predicted_price"]), result.get("shap_total_log"))
     if scorer_drivers:
         drivers = [
             FeatureDriver(
@@ -1518,6 +1539,7 @@ def predict(req: PredictRequest):
                 impact=d["impact"],
                 direction=d["direction"],
                 description=d["description"],
+                contribution=d.get("contribution"),
             )
             for d in scorer_drivers
         ]
@@ -1634,6 +1656,7 @@ def predict(req: PredictRequest):
         "bldgclass_description": bc_desc,
         "spatial_features":   spatial_summary,
         "top_drivers":        [d.model_dump() for d in drivers],
+        "shap_base_value":    _shap_base,
         "avm_qc":             avm_qc_dict,
         "nta_code":           _resolved_nta or None,
         "asking_price_psqm":  int(round(_nyc_asking_psqm)) if _nyc_asking_psqm else None,
@@ -1743,11 +1766,20 @@ def _build_riyadh_stats() -> dict:
         "districts":        int(df["district_ar"].n_unique()),
         "year_range":       f"{int(df['sale_year'].min())}–{int(df['sale_year'].max())}",
         "median_price_sqm": round(float(df["sale_price_sar_sqm"].median()), 0),
-        "model_r2":         0.6841,
-        "model_medape":     22.24,
-        "oof_r2":           0.8441,
-        "oof_medape":       19.75,
     }
+    # Model metrics from the canonical meta file (were hard-coded to an old model)
+    _rm = {}
+    try:
+        with open(os.path.join(BASE, "models", "riyadh_meta.json"), encoding="utf-8") as _f:
+            _rm = json.load(_f)
+    except Exception:
+        pass
+    overview.update({
+        "model_r2":     _rm.get("holdout_r2"),
+        "model_medape": _rm.get("holdout_medape_pct"),
+        "oof_r2":       _rm.get("oof_r2"),
+        "oof_medape":   _rm.get("oof_medape_pct"),
+    })
 
     # Price by year
     py = (
@@ -1978,6 +2010,9 @@ def predict_riyadh(req: RiyadhPredictRequest):
     psqm  = result["predicted_price_sqm"]
     psqm  = int(round(psqm))
     total = int(round(psqm * req.area_sqm))
+    _riy_base, _riy_drivers = _shap_in_currency(
+        [dict(d) for d in result.get("top_drivers", [])], float(psqm),
+        result.get("shap_total_log"), scale=float(req.area_sqm))
 
     # District-adaptive confidence: look up per-district holdout MedAPE
     # Falls back to global model MedAPE (v11: 15.56%) if district not in table
@@ -2041,7 +2076,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
                                           "dist_metro_m", "log_dist_metro_m",
                                           "metro_500m", "metro_1km",
                                           "nearest_metro_line", "bus_stops_500m")},
-        top_drivers          = result.get("top_drivers", []),
+        top_drivers          = _riy_drivers,
+        shap_base_value      = _riy_base,
         asking_price_psqm    = int(round(_asking_psqm)) if _asking_psqm is not None else None,
         asking_price_total   = _asking_total,
         asking_spread_pct    = round(float(_spread_pct), 1) if _spread_pct is not None else None,

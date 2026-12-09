@@ -22,6 +22,10 @@ FILES = [
     "data/raw/nyc_citibike_stations.csv",    # Citi Bike proximity features
     "data/raw/nyc_commuter_rail_stations.csv",  # commuter rail features
     "data/raw/sales_geocoded.csv",           # NYC sales heatmap layer (54MB)
+    # Brand PNG icons (Space git remote rejects binaries)
+    "frontend/shared/brand/favicon-32.png",
+    "frontend/shared/brand/app-icon-180.png",
+    "frontend/shared/brand/app-icon-512.png",
 ]
 
 

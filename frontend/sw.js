@@ -1,33 +1,34 @@
-// THAMAN service worker — minimal, installability only
-// No aggressive caching: ML API responses are dynamic and must not be stale
-const CACHE = 'thaman-v3';
-const STATIC = [
-  '/ui', '/ui/style.css', '/ui/app.js',
-  '/ui/charts.html', '/ui/batch.html', '/ui/embed.html',
-  '/',
-];
+// THAMAN service worker — installability + offline fallback only.
+// Network-first for everything: a deploy must reach returning visitors on their
+// next load (the previous cache-first worker kept serving the old page).
+const CACHE = 'thaman-v4';
+const SHELL = ['/ui', '/ui/shared/tokens.css', '/ui/shared/base.css', '/ui/shared/brand/favicon.svg'];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC).catch(() => {})));
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})));
   self.skipWaiting();
 });
 
-self.addEventListener('activate', e => {
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Network-first for API calls, cache-first for static assets
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (url.pathname.startsWith('/predict') || url.pathname.startsWith('/layers') ||
-      url.pathname.startsWith('/nearby')  || url.pathname.startsWith('/health')) {
-    return; // always network for API — no stale ML responses
-  }
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // API responses are never cached
+  if (!url.pathname.startsWith('/ui') && url.pathname !== '/') return;
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    fetch(req)
+      .then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

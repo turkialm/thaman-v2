@@ -107,3 +107,6 @@ data/raw/suhail_riyadh_q_summary.txt
 
 # Newer Haraj snapshot — kept local for a future post-defense retrain (v12 trains on 20260518)
 data/raw/saudi_listings_haraj_20260812.csv
+
+# Brand PNG icons: HF git remote rejects binaries — shipped via thaman-models hub + download_models.py
+frontend/shared/brand/*.png

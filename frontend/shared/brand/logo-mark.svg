@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="THAMAN">
+  <!-- Pin body: 24×24 grid, head radius 8 centred at (12,10) -->
+  <path fill="#0F2A44" d="M12 2a8 8 0 0 0-8 8c0 5.6 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.6 20 10a8 8 0 0 0-8-8Z"/>
+  <!-- Three ascending bars (price chart), common baseline y=14 -->
+  <rect x="7.5"  y="11" width="2" height="3" rx=".5" fill="#C9A227"/>
+  <rect x="11"   y="8.5" width="2" height="5.5" rx=".5" fill="#C9A227"/>
+  <rect x="14.5" y="6"  width="2" height="8" rx=".5" fill="#C9A227"/>
+</svg>
