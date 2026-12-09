@@ -60,14 +60,14 @@ Borough MedAPE: Manhattan 35.2% · Bronx 21.1% · Brooklyn 20.6% · Queens 17.4%
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v12 (149 features · 7,261 district-quarter records · 2018–2026)
+### Riyadh — Stack v13 (149 features · 7,773 district-quarter records · 2018–2026)
 
 | Metric | Value |
 |---|---|
-| OOF R² | 0.9348 |
-| OOF MedAPE | 8.25% |
-| Holdout R² | 0.8014 |
-| Holdout MedAPE | 15.59% |
+| OOF R² | 0.9328 |
+| OOF MedAPE | 8.40% |
+| Holdout R² (2025 Q1–2026 Q4) | 0.8142 |
+| Holdout MedAPE | 14.01% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
@@ -155,7 +155,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ├── models/
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── thaman_stack.pkl  # NYC Stack v22 (134 features, ~50 MB)
-│   ├── riyadh_stack.pkl  # Riyadh Stack v12 (149 features)
+│   ├── riyadh_stack.pkl  # Riyadh Stack v13 (149 features)
 │   ├── meta.json         # NYC lookups (NTA, BBL, income)
 │   └── riyadh_meta.json  # Riyadh lookups (district lags, metro, Haraj)
 ├── frontend/
@@ -170,7 +170,8 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   └── sw.js             # Service worker (cache-first static)
 ├── training/
 │   ├── train_stack_v12.py        # NYC v22+ training pipeline
-│   └── train_stack_riyadh_v2.py  # Riyadh v12 training pipeline (NOTE: file v2 = model v12)
+│   ├── train_stack_riyadh_v2.py  # Riyadh v12 recipe (archived model)
+│   └── train_stack_riyadh_v13.py # Riyadh v13 — candidate run, compared with live model on same holdout
 ├── scripts/
 │   ├── fetch_suhail_transactions.py   # Pull fresh Suhail MOJ data
 │   ├── aggregate_suhail_quarterly.py  # District-quarter aggregation

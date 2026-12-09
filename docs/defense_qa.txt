@@ -22,10 +22,10 @@ DETAIL:
   already encodes the district's median price. When the model sees features
   for district X, those features are strongly correlated with the district's
   own target. This inflates OOF metrics compared to a truly unseen market.
-- The holdout period is 2025 Q1–Q3 — entirely new market conditions
+- The holdout period is 2025 Q1–2026 Q4 — entirely new market conditions
   including post-2024 macro shifts (REI index, salary data).
-- A gap of ~14 R² points (0.93 → 0.79) is expected and honest. The holdout
-  metric is the number to cite: R²=0.79, MedAPE=15.59%.
+- A gap of ~12 R² points (0.93 → 0.81) is expected and honest. The holdout
+  metric is the number to cite: R²=0.81, MedAPE=14.01%.
 
 ─────────────────────────────────────────────────────────────────────
 
@@ -46,20 +46,20 @@ DETAIL:
 
 ─────────────────────────────────────────────────────────────────────
 
-Q: MedAPE of 15.59% seems high. Is that good enough?
+Q: MedAPE of 14.01% seems high. Is that good enough?
 
 SHORT: Industry benchmark for AVM in emerging markets is 15–25%.
-15.59% is within standard range, especially for district aggregates without
+14.01% is within standard range, especially for district aggregates without
 parcel-level data.
 
 DETAIL:
 - Zillow Zestimate (US, individual parcels, 30+ years of data): ~7% MedAPE.
 - Saudi Arabia has no open parcel-level register. We use Ministry of Justice
   quarterly summaries — district medians, not individual deeds.
-- Given the data constraint, 15.59% on 2025 holdout (new macro period) is
-  competitive. OOF MedAPE=8.25% shows the model fits well within-sample.
-- For context: apartment MedAPE=12.83%, villa=12.39%. Residential plot has
-  highest error (20.82%) because land prices are most location-sensitive and
+- Given the data constraint, 14.01% on the 2025–2026 holdout (new macro period) is
+  competitive. OOF MedAPE=8.40% shows the model fits well within-sample.
+- For context: apartment MedAPE=10.78%, villa=11.61%. Residential plot
+  (17.54%) and building (19.72%) have the highest error; because land prices are most location-sensitive and
   plot-level features (exact shape, road frontage) are unavailable.
 
 ═══════════════════════════════════════════════════════════════════════
@@ -239,7 +239,7 @@ DETAIL:
 - Districts with fewer than 10 training rows exist (rural outskirts).
   The model uses those districts' features but the confidence interval
   widens because the district MedAPE is not well-estimated.
-- Model returns medape_pct from global holdout (15.59%) as fallback
+- Model returns medape_pct from global holdout (14.01%) as fallback
   for confidence interval computation — no district-specific table.
 
 ─────────────────────────────────────────────────────────────────────
@@ -320,8 +320,8 @@ RIYADH MODEL:
 - 3 base learners: XGBoost, LightGBM, CatBoost
 - Ridge meta unconstrained; CatBoost dominates (coef=0.721)
 - Target: log1p(sale_price_sar_sqm) → SAR per sqm
-- Trained 2018–2024; holdout = 2025 Q1–Q3
-- R²=0.8014, MedAPE=15.59% on holdout
+- Trained 2018–2024; holdout = 2025 Q1–2026 Q4
+- R²=0.8142, MedAPE=14.01% on holdout (v12 on same rows: 0.7875 / 15.90%)
 - Features: transit (metro lines, bus BRT), commercial density, air quality
   (NO2/SO2/PM10/O3), mosques, malls, schools, hospitals, parks,
   entertainment, REI price index, SAMA salary data, district aggregates
@@ -367,7 +367,7 @@ SECTION 7 — DEMO FLOW SCRIPT (2-minute version)
 [1:35] "Let me show the analytics dashboard."
        → Click Analytics button
        → Charts load: price distribution, borough/district breakdown,
-         model performance KPIs (OOF 8.25%, Holdout 15.59%, R²=0.798).
+         model performance KPIs (OOF 8.40%, Holdout 14.01%, R²=0.814).
 
 [1:50] "The system covers both cities with independent models —
         NYC for individual parcels, Riyadh for district-level estimation."

@@ -503,7 +503,7 @@
   <div id="riyadhChartsLayout" style="display:none;max-width:1240px;margin:0 auto;padding:0 20px 48px;display:none">
     <div style="text-align:center;padding:8px 0 20px">
       <h1 style="font-size:1.4rem;font-weight:800;color:var(--th-text)">Riyadh Property Market — Analytics</h1>
-      <p style="font-size:.85rem;color:var(--th-text-muted);margin-top:4px">Suhail transactions · 5,531 training + 1,730 holdout · 2025–2026 · Riyadh Stack v12 · 149 features</p>
+      <p style="font-size:.85rem;color:var(--th-text-muted);margin-top:4px">MOJ + Suhail transactions · 5,793 training + 1,980 holdout · 2018–2026 · Riyadh Stack v13 · 149 features</p>
     </div>
 
     <!-- Market Overview KPI cards -->
@@ -511,31 +511,31 @@
     <div id="riyadhKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
 
     <!-- Model Performance KPI cards (hardcoded from Stack v2 training run) -->
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v12</div>
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v13</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-pos)">8.25%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-pos)">8.40%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">OOF MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold CV · R²=0.9348</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold CV · R²=0.9328</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.59%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">14.01%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">2025 Q1–Q3 · 1,730 rows unseen</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">2025 Q1–2026 Q4 · 1,980 rows unseen</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.8014</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.8142</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R²</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 986 SAR/m²</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 960 SAR/m²</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">5,531</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">5,793</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Training Rows</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">1,730 holdout · 149 features</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">1,980 holdout · 149 features</div>
       </div>
     </div>
 
@@ -557,12 +557,12 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
       <div class="chart-card" style="padding:16px">
         <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">MedAPE by Property Type (Holdout)</h2>
-        <div class="chart-sub">Stack v12 · 2025 Q1–Q3 · lower = better · apt 12.83% · villa 12.39%</div>
+        <div class="chart-sub">Stack v13 · 2025 Q1–2026 Q4 · lower = better · apt 10.78% · villa 11.61%</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhMedapeTypeChart"></canvas></div>
       </div>
       <div class="chart-card" style="padding:16px">
-        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">OOF vs Holdout — Stack v12</h2>
-        <div class="chart-sub">7.3 pp gap between CV and holdout — 2025 Q1–Q3 unseen market (1,730 rows)</div>
+        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">OOF vs Holdout — Stack v13</h2>
+        <div class="chart-sub">5.6 pp gap between CV and holdout — 2025 Q1–2026 Q4 unseen market (1,980 rows)</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhOofHoldoutChart"></canvas></div>
       </div>
     </div>
@@ -576,15 +576,15 @@
 
     <!-- Full-width: Feature importance -->
     <div class="chart-card" style="padding:16px;margin-bottom:20px">
-      <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Top Feature Importances — Riyadh v12</h2>
-      <div class="chart-sub">LGB gain-based importance · district × type encoding dominates; rei_type_idx, metro proximity, type-stratified lags (v12 · 149 features)</div>
+      <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Top Feature Importances — Riyadh v13</h2>
+      <div class="chart-sub">LGB gain-based importance · district × type encoding dominates; rei_type_idx, metro proximity, type-stratified lags (v13 · 149 features)</div>
       <div class="chart-wrap" style="height:360px"><canvas id="riyadhFiChart"></canvas></div>
     </div>
 
     <!-- Full-width: Predicted vs Actual scatter (Riyadh) -->
     <div class="chart-card" style="padding:16px;margin-bottom:20px" id="riyadhScatterCard">
-      <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Predicted vs Actual — Riyadh Holdout (v12)</h2>
-      <div class="chart-sub">800 randomly sampled holdout transactions · coloured by property type · diagonal = perfect prediction · full-stack R²=0.8014 · MedAPE=15.59%</div>
+      <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Predicted vs Actual — Riyadh Holdout (v13)</h2>
+      <div class="chart-sub">800 randomly sampled holdout transactions · coloured by property type · diagonal = perfect prediction · full-stack R²=0.8142 · MedAPE=14.01%</div>
       <div id="riyadhScatterLoading" style="text-align:center;padding:40px;color:var(--th-text-muted);font-size:.85rem">Loading scatter data…</div>
       <div id="riyadhScatterWrap" style="display:none">
         <div class="chart-wrap" style="height:380px"><canvas id="riyadhScatterChart"></canvas></div>
@@ -1594,8 +1594,8 @@ function showCity(city) {
   document.getElementById('riyadhChartsLayout').style.display = isRiyadh ? 'block' : 'none';
   // Swap header badges
   const rm = window._riyadhMetrics;
-  document.getElementById('hdrStack').textContent            = isRiyadh ? (rm ? rm.version : 'riyadh_v12') : 'Stack v22';
-  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.8014') : 'R² = 0.6495';
+  document.getElementById('hdrStack').textContent            = isRiyadh ? (rm ? rm.version : 'riyadh_v13') : 'Stack v22';
+  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.8142') : 'R² = 0.6495';
   document.getElementById('chartsFeaturesBadge').textContent = isRiyadh ? (rm ? `${rm.n_features} Features` : '149 Features') : '134 Features';
   if (isRiyadh) loadRiyadhCharts();
 }
@@ -1616,7 +1616,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 15.59).toFixed(2) + '%', sub: 'Holdout 2025 Q1–Q3 · v12' },
+      { label: 'Model MedAPE', value: (ov.model_medape || 14.01).toFixed(2) + '%', sub: 'Holdout 2025 Q1–2026 Q4 · v13' },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1677,14 +1677,14 @@ async function loadRiyadhCharts() {
         scales: { x: { ticks: { callback: v => 'SAR ' + v.toLocaleString() } } } }
     });
 
-    // MedAPE by property type (Stack v12 holdout values)
+    // MedAPE by property type (Stack v13 holdout values)
     new Chart(document.getElementById('riyadhMedapeTypeChart'), {
       type: 'bar',
       data: {
         labels: ['Apartment\nشقة', 'Villa\nفيلا', 'Residential Plot\nقطعة أرض', 'Building\nعمارة'],
         datasets: [{
           label: 'Holdout MedAPE (%)',
-          data: [12.83, 12.39, 20.82, 18.61],
+          data: [10.78, 11.61, 17.54, 19.72],
           backgroundColor: [TH('primary', .15), TH('teal', .15), TH('accent', .15), TH('ramp-4', .15)],
           borderColor:     [TH('primary'), TH('teal'), TH('accent-600'), TH('ramp-4')],
           borderWidth: 2,
@@ -1709,7 +1709,7 @@ async function loadRiyadhCharts() {
       }
     });
 
-    // OOF vs Holdout comparison (Stack v12) — dual y-axis: MedAPE left, R² right
+    // OOF vs Holdout comparison (Stack v13) — dual y-axis: MedAPE left, R² right
     new Chart(document.getElementById('riyadhOofHoldoutChart'), {
       type: 'bar',
       data: {
@@ -1717,7 +1717,7 @@ async function loadRiyadhCharts() {
         datasets: [
           {
             label: 'OOF (CV)',
-            data: [8.25, null],
+            data: [8.40, null],
             backgroundColor: TH('teal', .18),
             borderColor: TH('teal'),
             borderWidth: 2, borderRadius: 6,
@@ -1725,7 +1725,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout',
-            data: [15.59, null],
+            data: [14.01, null],
             backgroundColor: TH('accent-600', .18),
             borderColor: TH('accent-600'),
             borderWidth: 2, borderRadius: 6,
@@ -1733,7 +1733,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'OOF R² (CV)',
-            data: [null, 0.9348],
+            data: [null, 0.9328],
             backgroundColor: TH('primary', .18),
             borderColor: TH('primary'),
             borderWidth: 2, borderRadius: 6,
@@ -1741,7 +1741,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout R²',
-            data: [null, 0.8014],
+            data: [null, 0.8142],
             backgroundColor: 'rgba(124,58,237,.18)',
             borderColor: TH('ramp-4'),
             borderWidth: 2, borderRadius: 6,
@@ -2032,7 +2032,8 @@ const RIYADH_VERSIONS = [
   { ver: 'v9',           desc: 'Hub distances: KAFD, old city, airport (≈flat)', r2: 0.7646, medape: 18.36, feats: 133 },
   { ver: 'v10',          desc: 'Riyadh Metro 94 stations, 6 lines (Dec 2024)',   r2: 0.7634, medape: 18.45, feats: 136 },
   { ver: 'v11',          desc: 'Type-stratified lag + price std + suhail density', r2: 0.8003, medape: 15.56, feats: 140 },
-  { ver: 'v12 ',        desc: 'Suhail 2025–2026 refresh + 9 new spatial features', r2: 0.8014, medape: 15.59, feats: 149 },
+  { ver: 'v12',         desc: 'Suhail 2025–2026 refresh + 9 new spatial features', r2: 0.8014, medape: 15.59, feats: 149 },
+  { ver: 'v13',         desc: 'New data to Dec 2026 · 2025–26 holdout (v12 same rows: 0.7875 / 15.90%)', r2: 0.8142, medape: 14.01, feats: 149 },
 ];
 
 function renderVersionTable(data, tbodyId) {
@@ -2044,7 +2045,7 @@ function renderVersionTable(data, tbodyId) {
     const deltaColor = prev == null ? TH('text-muted')
       : d.medape < prev ? TH('teal') : d.medape > prev ? TH('danger') : TH('text-muted');
     const deltaStr = prev == null ? '—' : (d.medape < prev ? '▼ ' : d.medape > prev ? '▲ ' : '') + Math.abs(delta) + 'pp';
-    const isCurrent = d.ver.includes('');
+    const isCurrent = i === data.length - 1;
     prev = d.medape;
     return `<tr style="border-bottom:1px solid var(--th-surface-2);${isCurrent ? 'background:var(--th-primary-100);font-weight:600' : ''}">
       <td style="padding:7px 12px;white-space:nowrap">${d.ver}</td>

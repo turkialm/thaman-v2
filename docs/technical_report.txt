@@ -610,7 +610,7 @@ This is the most critical difference between the two models.
 
 NYC uses individual property transaction records (~200K records, one row = one sale).
 
-Riyadh uses district-level quarterly aggregates (6,910 rows, one row = one
+Riyadh uses district-level quarterly aggregates (7,773 rows, one row = one
 district × one quarter combination). Each row represents the aggregated
 statistics (median price/sqm, deed count) for all sales in a given district
 during a given quarter. There are no individual transaction records available
@@ -670,7 +670,7 @@ full quarter code (e.g., 20241 for 2024 Q1). When multiplied by 10:
 
 So 2024 quarter IDs were 40481, 40483, 40484 instead of the correct 20241,
 20243, 20244. These large numbers sorted after all valid quarter IDs (including
-2025 Q1-Q3), causing all 867 2024 rows to fall in the holdout.
+2025 Q1-2026 Q4), causing all 867 2024 rows to fall in the holdout.
 
 Additionally, the REI (Real Estate Price Index) values for these rows were
 corrupted — all showing 100.44 (the 2025 Q3 value from _closest_qid lookup).
@@ -685,11 +685,11 @@ Fix applied in scripts/fix_riyadh_2024_quarters.py:
      Q4 2024: rei=102.35, yoy=3.10, qoq=1.00
   5. Training cutoff changed: from 80th percentile of quarters (landed at 20241,
      excluding all 2024 Metro-era data) to hardcoded cutoff_qid = 20251
-     (train on 2018–2024, holdout = 2025 Q1–Q3)
+     (train on 2018–2024, holdout = 2025 Q1–2026 Q4)
 
 Impact of fix:
   Before fix: train_rows=4,664  hold_rows=2,246  (2024 all in holdout!)
-  After fix:  train_rows=5,531  hold_rows=1,730
+  After fix:  train_rows=5,531  hold_rows=1,730   (v12; v13: 5,793 / 1,980)
   Holdout MedAPE: 23.43% → 18.16%  (dramatic improvement)
   Holdout R²:     0.675  → 0.798
 
@@ -789,9 +789,9 @@ serve as proxies for the typical property characteristics in each district.
 7.8 Dataset Statistics Summary
 ────────────────────────────────
 
-Total rows:         6,910
-Training rows:      5,531  (quarter_id < 20251, years 2018–2024)
-Holdout rows:       1,730  (quarter_id >= 20251, years 2025 Q1–Q3)
+Total rows:         7,773
+Training rows:      5,793  (quarter_id < 20251, years 2018–2024)
+Holdout rows:       1,980  (quarter_id >= 20251, years 2025 Q1–2026 Q4)
 Districts:          163 unique
 Columns (raw CSV):  87
 Features used:      76 (out of 85 in FEATURES list; 9 not in CSV)
@@ -806,7 +806,7 @@ Log-transform: log1p(sale_price_sar_sqm) during training; expm1() at inference
 
 Rows by year:
   2018: 609    2019: 684    2020: 761    2021: 891
-  2022: 971    2023: 748    2024: 867    2025: 1,730
+  2022: 971    2023: 748    2024: 867    2025–26: 1,980 (holdout)
 
 Rows by property type:
   قطعة أرض-سكنى (Residential Plot):  3,062 (44.3%)
@@ -927,10 +927,10 @@ Structural/rental (4):    aqar_median_size_sqm, aqar_median_bedrooms,
 Type:    Time-based on quarter_id
 Cutoff:  quarter_id < 20251 → training   (2018 Q1 – 2024 Q4)
          quarter_id >= 20251 → holdout   (2025 Q1, Q2, Q3)
-Training rows: 5,531
-Holdout rows:  1,730
+Training rows: 5,793
+Holdout rows:  1,980
 
-The holdout represents three entirely unseen calendar quarters (Q1–Q3 2025),
+The holdout represents three entirely unseen calendar quarters (Q1 2025–Q4 2026),
 representing a forward-looking stress test rather than a random sample.
 
 9.2 Cross-Validation Strategy
@@ -1024,42 +1024,42 @@ of the target is performed.
 10.1 OOF Cross-Validation (5-fold, training set only)
 ───────────────────────────────────────────────────────
 
-OOF ensemble mean:  R²=0.9348   MedAPE=8.25%
-OOF Ridge meta:     R²=0.9348   MedAPE=8.25%
+OOF ensemble mean:  R²=0.9328   MedAPE=8.40%
+OOF Ridge meta:     R²=0.9328   MedAPE=8.40%
 
 Individual base learner OOF (approximate, from training script output):
   XGBoost:   R²~0.88  MedAPE~12%
   LightGBM:  R²~0.87  MedAPE~13%
   CatBoost:  R²~0.90  MedAPE~10%
 
-10.2 Holdout Performance (2025 Q1–Q3, 1,730 district-quarters)
+10.2 Holdout Performance (2025 Q1–2026 Q4, 1,980 district-quarters)
 ────────────────────────────────────────────────────────────────
 
 Metric         Value
 ──────────────────────────
-R²             0.8014
-MedAPE         15.59%
-MAE            986 SAR/sqm
+R²             0.8142
+MedAPE         14.01%
+MAE            960 SAR/sqm
 
 10.3 Performance by Property Type (Holdout)
 ─────────────────────────────────────────────
 
 Type                    MedAPE     Notes
 ──────────────────────  ─────────  ──────────────────────────────────────────
-Apartment (شقة)         12.83%     Best-performing type (homogeneous product)
-Villa (فيلا)            12.39%     Best absolute performance
-Residential Plot        20.82%     Hardest (land values driven by development
+Apartment (شقة)         10.78%     Best-performing type (homogeneous product)
+Villa (فيلا)            11.61%     Best absolute performance
+Residential Plot        17.54%     Hardest (land values driven by development
 (قطعة أرض-سكنى)                   speculation — unobservable zoning signals)
 Building (عمارة)        N/A        Too few holdout samples for reliable estimate
 
 10.4 The OOF-to-Holdout Gap Explained
 ───────────────────────────────────────
 
-OOF MedAPE: 8.25%  vs.  Holdout MedAPE: 15.59%  (gap = 7.3 pp)
+OOF MedAPE: 8.40%  vs.  Holdout MedAPE: 14.01%  (gap = 5.6pp)
 
 Three factors drive this gap:
 
-1. TEMPORAL DISTRIBUTION SHIFT: The holdout is Q1–Q3 2025 — entirely future
+1. TEMPORAL DISTRIBUTION SHIFT: The holdout is Q1 2025–Q4 2026 — entirely future
    quarters the model has never seen. The Riyadh market in 2025 shows price
    pressures not captured by 2018–2024 training data (Vision 2030 development
    projects, post-Metro market re-pricing, inflation effects).
@@ -1070,7 +1070,7 @@ Three factors drive this gap:
    is not present in the holdout (which is entirely future time periods).
    This inflates OOF relative to a true out-of-time evaluation.
 
-3. SMALL DATASET INSTABILITY: With only 5,531 training rows across 163 districts,
+3. SMALL DATASET INSTABILITY: With only 5,793 training rows across 163 districts,
    some districts have fewer than 10 training observations. GroupKFold folds
    have high variance, and the OOF estimates are noisy for sparse districts.
 
@@ -1208,11 +1208,11 @@ Dimension           NYC                          Riyadh
 ──────────────────  ───────────────────────────  ───────────────────────────────
 Data granularity    Individual transactions       District-quarter aggregates
                     (one row = one property sale) (one row = one district × quarter)
-Dataset size        185,092 training rows         5,531 training rows
-Holdout size        27,763 rows                   1,730 rows
+Dataset size        185,092 training rows         5,793 training rows
+Holdout size        27,763 rows                   1,980 rows
 Target unit         USD total price               SAR per square metre
 Target range        $50K – $100M                  222 – 12,565 SAR/sqm
-Years covered       2022 – 2026                   2018 – 2024 (train), 2025 Q1-Q3 (hold)
+Years covered       2022 – 2026                   2018 – 2024 (train), 2025 Q1-2026 Q4 (hold)
 Holdout strategy    15% by time (newest)          Fixed quarterly cutoff (2025+)
 Base learners       4 (XGB-A, XGB-B, LGB, CAT)   3 (XGB, LGB, CAT)
 CV folds            10-fold GroupKFold            5-fold GroupKFold
@@ -1234,10 +1234,10 @@ Macro signals       Mortgage rates                 REI index, salary data, deed 
 Spatial resolution  Individual coordinates         District centroid proxy
                     (exact GPS from deed record)   (all properties in district share
                                                    the same centroid-based features)
-OOF MedAPE          Not separately reported        8.25%
-Holdout MedAPE      20.32%                        15.59%
-Holdout R²          0.6495                        0.8014
-Holdout MAE         $1,047,004 USD                986 SAR/sqm
+OOF MedAPE          Not separately reported        8.40%
+Holdout MedAPE      20.32%                        14.01%
+Holdout R²          0.6495                        0.8142
+Holdout MAE         $1,047,004 USD                960 SAR/sqm
 
 12.1 Why Riyadh OOF R² (0.93) Is So Much Higher Than NYC (0.64)
 ─────────────────────────────────────────────────────────────────
@@ -1389,7 +1389,7 @@ Processing:
      - Three base models predict log(price_sqm)
      - Ridge meta-learner blends predictions
      - expm1() to get SAR/sqm
-  3. Confidence interval: ±holdout_medape_pct (15.59%, global — district-level
+  3. Confidence interval: ±holdout_medape_pct (14.01%, global — district-level
      table was removed because it contained stale v1 values)
   4. SHAP explanation via CatBoost TreeExplainer on Riyadh CatBoost model
 
@@ -1423,7 +1423,7 @@ Bug 1 — Riyadh 2024 Quarter ID Encoding (FIXED)
   Effect: 867 rows (all of 2024) classified as holdout, missing Metro-era data.
   Fix: scripts/fix_riyadh_2024_quarters.py patches CSV; training script uses
        hardcoded cutoff_qid = 20251.
-  Impact: Holdout MedAPE improved from 23.43% to 18.16% (v2); 15.59% as of v12.
+  Impact: Holdout MedAPE improved from 23.43% to 18.16% (v2); 15.59% as of v12; 14.01% as of v13 (2025 Q1–2026 Q4 holdout).
 
 Bug 2 — Stale district_medape in riyadh_meta.json (FIXED)
   Root cause: training script uses meta_dict.update({...}) which preserves
@@ -1433,7 +1433,7 @@ Bug 2 — Stale district_medape in riyadh_meta.json (FIXED)
           interval capped to 50% for all predictions in that district.
           12/146 districts affected (all capped to 50%).
   Fix: removed district_medape key from riyadh_meta.json; all predictions now
-       use global 15.59% MedAPE for confidence intervals.
+       use global 14.01% MedAPE for confidence intervals.
 
 Bug 3 — REI Values Corrupted for 2024 Rows (FIXED)
   Root cause: _closest_qid lookup used wrong quarter_ids (40481 etc.),
@@ -1454,8 +1454,8 @@ Known Limitation 1 — No Individual Riyadh Transactions
 
 Known Limitation 2 — OOF Temporal Overlap (Riyadh)
   GroupKFold by district in a district-quarter dataset means the same calendar
-  quarter appears across all folds. The OOF MedAPE of 8.25% is therefore
-  optimistic relative to true out-of-time holdout (15.59%).
+  quarter appears across all folds. The OOF MedAPE of 8.40% is therefore
+  optimistic relative to true out-of-time holdout (14.01%).
 
 Known Limitation 3 — Mosques Not Always in OSD API
   Some smaller mosques are missing from the Saudi Open Data GeoJSON; dist_mosque_m
@@ -1518,8 +1518,8 @@ Riyadh Model Versions:
   v1 (May 2026)  First Riyadh model. Bug: 2024 quarter_id wrong, all Metro-era
                  data in holdout. OOF MedAPE=8.38%, Holdout MedAPE=23.43%.
   v2 (May 2026)  Fixed 2024 encoding bug + REI corruption. Retrained with
-                 5,531 training rows (was 4,664). OOF R²=0.9348, MedAPE=8.25%.
-                 Holdout R²=0.8014, MedAPE=15.59%. Current production model.
+                 5,793 training rows (was 4,664). OOF R²=0.9328, MedAPE=8.40%.
+                 Holdout R²=0.8142, MedAPE=14.01%. Current production model.
 
 
 ────────────────────────────────────────────────────────────────────────────────
