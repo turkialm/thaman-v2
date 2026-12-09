@@ -267,7 +267,9 @@
     "commercial": "Shops & services",
     "connectivity": "Connectivity score",
     "air_quality": "Air quality score",
-    "air_no2": "NO₂ level"
+    "air_no2": "NO₂ level",
+    "rent": "Apartment rent per m² / year",
+    "price_to_rent": "Price-to-rent (years)"
   },
   "activity": {
     "sales_activity": "Sales activity",
