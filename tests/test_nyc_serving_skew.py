@@ -84,7 +84,7 @@ def test_unit_comps_prefer_the_building(client):
     import json
     from pathlib import Path
     doc = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_unit_comps.json").read_text())
-    k, lat, lon, fam, bor, nta, n, m, addr = max((b for b in doc["buildings"] if b[3] == "coop" and b[4] == 1),
+    k, lat, lon, fam, bor, nta, n, m, addr, *_ = max((b for b in doc["buildings"] if b[3] == "coop" and b[4] == 1),
                                                  key=lambda b: b[6])
     r = client.post("/predict", json={"latitude": lat, "longitude": lon, "gross_square_feet": 900, "building_age": 50,
                                       "bldgclass": "D4", "borough": 1, "numfloors": 12, "residential_units": 1}).json()
@@ -98,3 +98,23 @@ def test_unified_passes_warnings(client):
                                                                         "units": 1}}).json()
     assert r.get("warnings") and r["warnings"][0].startswith("UNIT_COMPS"), r
     assert r.get("interval_level") == 0.8
+
+
+def test_condo_unit_size_used(client):
+    """Condo in a building with a known median unit: a bigger entered area prices higher, by the
+    fitted elasticity, and the warning says the area was used. Co-ops ignore the area."""
+    import json
+    from pathlib import Path
+    doc = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_unit_comps.json").read_text())
+    b = max((b for b in doc["buildings"] if b[3] == "condo" and b[4] == 1 and b[9]), key=lambda b: b[6])
+    body = {"latitude": b[1], "longitude": b[2], "building_age": 20, "bldgclass": "R4", "borough": 1,
+            "numfloors": 20, "residential_units": 1}
+    small = client.post("/predict", json={**body, "gross_square_feet": b[9]}).json()
+    big = client.post("/predict", json={**body, "gross_square_feet": b[9] * 2}).json()
+    ratio = big["predicted_price"] / small["predicted_price"]
+    assert abs(ratio - 2 ** doc["condo_size"]["slope"]) < 0.01
+    assert small["valuation_warnings"] == ["UNIT_COMPS_BUILDING_SIZED"]
+    coop = {**body, "bldgclass": "D4"}
+    a = client.post("/predict", json={**coop, "gross_square_feet": 500}).json()["predicted_price"]
+    c = client.post("/predict", json={**coop, "gross_square_feet": 2000}).json()["predicted_price"]
+    assert a == c

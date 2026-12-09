@@ -1198,7 +1198,8 @@ def _unit_comps():
     return _UNIT_COMPS["doc"]
 
 
-def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta: str | None, max_m: float = 35.0):
+def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta: str | None, max_m: float = 35.0,
+                       area_sqft: float | None = None):
     """Co-op/condo apartment price from the same building's recent unit sales (index-adjusted), shrunk
     toward the local market: log p = (n_b m_b + k m_near)/(n_b + k), m_near = median of the 10 nearest
     same-family unit sales within 1 km (fallback NTA, borough). None if no data."""
@@ -1233,6 +1234,13 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
     n, m = (bld[6], bld[7]) if bld else (0, 0.0)
     k = doc["k"]
     est = (n * m + k * area) / (n + k) if area is not None else m
+    # condo: entered floor area vs the building's median unit (DOF roll), elasticity fitted out of time
+    size_used = False
+    cs = doc.get("condo_size") or {}
+    if fam == "condo" and bld and len(bld) > 9 and bld[9] and area_sqft and area_sqft > 0 and cs.get("slope"):
+        x = float(np.clip(np.log(area_sqft / bld[9]), -cs["clip"], cs["clip"]))
+        est += cs["slope"] * x
+        size_used = True
     if not np.isfinite(est):
         return None
     grp = "b3" if n >= 3 else ("b1" if n >= 1 else ("near" if near is not None else "area"))
@@ -1242,11 +1250,14 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
     return {"price": int(round(float(np.exp(est)))), "low": int(round(float(np.exp(est + q[0])))),
             "high": int(round(float(np.exp(est + q[1])))), "building_sales": int(n),
             "building_address": bld[8] if bld else None, "family": fam, "evidence": grp,
+            "size_used": size_used, "building_median_unit_sqft": (bld[9] if bld and len(bld) > 9 else None),
             "asof_quarter": doc["asof_quarter"], "medape_pct": doc["check"]["medape_pct"]}
 
 
 def _valuation_warnings(bldgclass: str, unit: dict | None = None) -> list:
     if unit:
+        if unit.get("size_used"):
+            return ["UNIT_COMPS_BUILDING_SIZED"]
         return ["UNIT_COMPS_BUILDING" if unit["building_sales"] else "UNIT_COMPS_AREA"]
     return ["APARTMENT_UNIT"] if _is_unit_class(bldgclass) else []
 
@@ -1516,7 +1527,46 @@ def model_metrics():
             }),
         }
 
-    return {"nyc": nyc, "riyadh": riy}
+    return {"nyc": nyc, "riyadh": riy, "live_accuracy": _live_accuracy()}
+
+
+def _live_accuracy() -> dict:
+    """Accuracy on sales the models never saw (out of time), from the fitted serving files. Each row:
+    what, MedAPE before -> after the serving step, test size, period. Missing files are skipped."""
+    def load(name):
+        p = os.path.join(BASE, "data", "processed", name)
+        try:
+            return json.load(open(p, encoding="utf-8"))
+        except Exception:
+            return None
+    rows = []
+    cal = load("nyc_market_calibration.json")
+    if cal:
+        t = cal["temporal_check"]
+        rows.append({"id": "nyc_buildings", "city": "nyc", "before": t["medape_before"], "after": t["medape_after"],
+                     "n": t["test_rows"], "since": t["fit_before"]})
+    uc = load("nyc_unit_comps.json")
+    if uc:
+        c = uc["check"]
+        rows.append({"id": "nyc_apartments", "city": "nyc", "before": None, "after": c["medape_pct"], "n": c["n"],
+                     "since": "2026-01-01", "range_coverage": c.get("range_coverage_h2_pct"),
+                     "by_family": c.get("medape_by_family")})
+    sz = load("riyadh_size_adjustment.json")
+    if sz:
+        c = sz["check"]
+        rows.append({"id": "riyadh_deals", "city": "riyadh", "before": c["medape_before"], "after": c["medape_after"],
+                     "n": c["test_deals"], "since": c["fit_before"], "by_type": c.get("by_type")})
+    ranges = {}
+    for city in ("nyc", "riyadh"):
+        cf = load(f"conformal_{city}.json")
+        if cf:
+            t = cf["temporal_check"]
+            best = t.get("mondrian_borough_tier_recency") or t.get("mondrian_type_tier_recency") or {}
+            ranges[city] = {"coverage_pct": round(best.get("coverage", 0) * 100, 1),
+                            "median_half_width_pct": best.get("median_half_width_pct"), "level_pct": round(cf["level"] * 100)}
+    mon = load("monitor_benchmark.json")
+    return {"rows": rows, "ranges": ranges,
+            "monitor_baseline": (mon or {}).get("baseline", {}), "monitor_built": (mon or {}).get("built")}
 
 
 # Feature category mapping for UI grouping
@@ -1723,7 +1773,8 @@ def predict(req: PredictRequest):
     seg_medape  = result.get("segment_medape_pct", result["medape_test_pct"])
     qc_flags    = _build_qc_flags(seg_medape, comp_count,
                                    result["predicted_price"], req.borough)
-    _unit       = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _resolved_nta or None)
+    _unit       = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _resolved_nta or None,
+                                     area_sqft=req.gross_square_feet)
     _warnings   = _valuation_warnings(req.bldgclass, _unit)
     qc_flags   += _warnings
     avm_qc_dict = {
@@ -1928,7 +1979,8 @@ def predict_batch(requests: list[PredictRequest]):
             _nyc_derived_features(feat_dict)
             result        = _scorer.predict_single(**feat_dict)
             _nyc_calibrate(result, req.borough, req.bldgclass)
-            _u = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _b_nta or None)
+            _u = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _b_nta or None,
+                                    area_sqft=req.gross_square_feet)
             results.append({
                 "index":           i,
                 "predicted_price": _u["price"] if _u else result["predicted_price"],

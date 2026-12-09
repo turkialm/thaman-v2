@@ -325,3 +325,13 @@ def test_nyc_heatmap_prices_are_plausible(client):
     for n in ntas:
         assert 50_000 <= n["median_price_usd"] <= 100_000_000, n   # few-sale NTAs: whole buildings
         assert abs(n["median_price"] * 1000 - n["median_price_usd"]) <= 50, n
+
+
+def test_metrics_live_accuracy(client):
+    """/metrics live_accuracy feeds the analytics page: out-of-time rows for both cities + ranges."""
+    la = client.get("/metrics").json()["live_accuracy"]
+    ids = {r["id"] for r in la["rows"]}
+    assert {"nyc_buildings", "nyc_apartments", "riyadh_deals"} <= ids
+    for r in la["rows"]:
+        assert 0 < r["after"] < 60 and r["n"] > 100
+    assert set(la["ranges"]) == {"nyc", "riyadh"} and la["monitor_baseline"]["riyadh"]["medape_pct"] > 0
