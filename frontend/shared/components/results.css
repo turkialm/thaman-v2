@@ -134,6 +134,7 @@
 .th-result__actions [data-action="report"] { flex: 1 1 100%; }
 .th-result__actions .th-btn--icon { margin-inline-start: auto; }
 .th-result__note { margin-block-start: var(--th-s3); font-size: var(--th-fs-xs); color: var(--th-text-muted); }
+.th-result__warn { margin-block-start: var(--th-s3); padding: var(--th-s2) var(--th-s3); border-inline-start: 3px solid var(--th-warn); background: var(--th-warn-100); color: var(--th-text); font-size: var(--th-fs-sm); border-radius: 4px; }
 
 /* v2 additions: money with riyal sign, count-up layer, SHAP scope + "other factors" */
 .th-money { white-space: nowrap; font-variant-numeric: tabular-nums; }   /* plain inline text: line box is the font's, in every city */

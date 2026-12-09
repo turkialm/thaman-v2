@@ -59,3 +59,20 @@ def test_market_calibration_scales_price_and_range(client):
                                       "residential_units": 1}).json()
     assert r["confidence_low"] < r["predicted_price"] < r["confidence_high"]
     assert off["1|C"] < 0          # Manhattan walk-ups were over-predicted on unseen 2026 sales
+
+
+@pytest.mark.parametrize("cls,flagged", [("D4", True), ("R4", True), ("C6", True), ("A1", False), ("C1", False), ("D1", False)])
+def test_apartment_unit_warning(client, cls, flagged):
+    r = client.post("/predict", json={"latitude": 40.7589, "longitude": -73.9851, "gross_square_feet": 950,
+                                      "building_age": 40, "bldgclass": cls, "borough": 1, "numfloors": 10,
+                                      "residential_units": 1}).json()
+    assert ("APARTMENT_UNIT" in r["valuation_warnings"]) is flagged
+    assert ("APARTMENT_UNIT" in r["avm_qc"]["qc_flags"]) is flagged
+    assert r["market_calibration"] > 0
+
+
+def test_unified_passes_warnings(client):
+    r = client.post("/api/nyc/predict", json={"latitude": 40.7589, "longitude": -73.9851, "property_type": "D4",
+                                              "region": "1", "values": {"area": 950, "age": 40, "floors": 10,
+                                                                        "units": 1}}).json()
+    assert r.get("warnings") == ["APARTMENT_UNIT"], r

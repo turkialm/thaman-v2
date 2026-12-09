@@ -137,7 +137,7 @@ class AvmQc(BaseModel):
     comparables_radius_m: int   = Field(default=800, description="Radius used for comparable count")
     sparse_market:        bool  = Field(description="True if fewer than 5 comparables found within 800m")
     qc_flags:             List[str] = Field(default_factory=list,
-                              description="SPARSE_MARKET | LUXURY_SEGMENT | HIGH_UNCERTAINTY | METRO_CORE")
+                              description="SPARSE_MARKET | LUXURY_SEGMENT | HIGH_UNCERTAINTY | METRO_CORE | APARTMENT_UNIT")
 
 
 class SpatialFeatures(BaseModel):
@@ -187,6 +187,11 @@ class PredictResponse(BaseModel):
 
     # AVM Quality Control (2026 standard) — always present
     avm_qc: Optional[AvmQc] = None
+
+    # APARTMENT_UNIT: co-op/condo unit; the model values buildings, so the price is unreliable
+    valuation_warnings: List[str] = Field(default_factory=list)
+    # Market calibration factor e^c applied to the model price (scripts/fit_nyc_market_calibration.py)
+    market_calibration: Optional[float] = None
 
     # Resolved NTA code (for transparency / debugging)
     nta_code: Optional[str] = None

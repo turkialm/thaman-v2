@@ -1164,6 +1164,22 @@ def _count_comparables(lat: float, lon: float, radius_m: int = 800) -> int:
         return 0
 
 
+_UNIT_CLASSES = {"D0", "D4", "C6", "C8"}   # co-op apartments; plus every condo class R*
+
+
+def _is_unit_class(bldgclass: str) -> bool:
+    """Co-op / condo apartment classes. In the sales data these are 100% single-unit sales with no
+    unit floor area: v22 learned them against the WHOLE building's area/units (D4 median 356k sqft,
+    274 units). A user's own apartment size is far outside that, so the price is unreliable
+    (2026 unit sales, apartment-style input: +87% median bias)."""
+    c = (bldgclass or "").strip().upper()
+    return c[:2] in _UNIT_CLASSES or c[:1] == "R"
+
+
+def _valuation_warnings(bldgclass: str) -> list:
+    return ["APARTMENT_UNIT"] if _is_unit_class(bldgclass) else []
+
+
 def _build_qc_flags(seg_medape: float, comps: int, price: float, borough: int) -> list:
     """Produce list of AVM QC flag strings for the given prediction context."""
     flags = []
@@ -1627,6 +1643,8 @@ def predict(req: PredictRequest):
     seg_medape  = result.get("segment_medape_pct", result["medape_test_pct"])
     qc_flags    = _build_qc_flags(seg_medape, comp_count,
                                    result["predicted_price"], req.borough)
+    _warnings   = _valuation_warnings(req.bldgclass)
+    qc_flags   += _warnings
     avm_qc_dict = {
         "confidence_score":    result.get("confidence_score", 0),
         "confidence_grade":    result.get("confidence_grade", "D"),
@@ -1775,6 +1793,8 @@ def predict(req: PredictRequest):
         "top_drivers":        [d.model_dump() for d in drivers],
         "shap_base_value":    _shap_base,
         "avm_qc":             avm_qc_dict,
+        "valuation_warnings": _warnings,
+        "market_calibration": result.get("market_calibration"),
         "nta_code":           _resolved_nta or None,
         "asking_price_psqm":  int(round(_nyc_asking_psqm)) if _nyc_asking_psqm else None,
         "asking_price_total": _nyc_asking_total,
@@ -1828,6 +1848,7 @@ def predict_batch(requests: list[PredictRequest]):
                 "confidence_high": result["confidence_high"],
                 "borough_name":    BOROUGH_NAMES.get(req.borough, str(req.borough)),
                 "bldgclass":       req.bldgclass,
+                "valuation_warnings": _valuation_warnings(req.bldgclass),
             })
         except Exception as e:
             results.append({"index": i, "error": str(e)})

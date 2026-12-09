@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 158 tests
+python -m pytest tests/ -v               # run all 165 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -24,13 +24,15 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
 training/            train_stack_v12.py (NYC), train_stack_riyadh_v14.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               117 tests across 11 files — api, scorer, feature parity, shap, regression, golden, distribution, load
+tests/               165 tests across 17 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
 
-### NYC Stack v22
-- R² = 0.6495, MedAPE = 20.32%, 134 features
+### NYC Stack v22 (frozen — no retrain; serving-side fixes only)
+- Training holdout: R² = 0.6495, MedAPE = 20.32%, 134 features
+- Live accuracy on 7,999 unseen Feb–Oct 2026 sales through the real API (2026-12-09): MedAPE 16.37% after the serving-skew fixes (was 20.87%; NTA lookup had always failed), then market calibration (borough × class offsets; Manhattan 38.8 → 24.9% out of time). Manhattan remains the weakest borough.
+- Co-op/condo apartments (D0, D4, C6, C8, R*): trained against whole-building area/units, so single-apartment prices are unreliable → response carries `valuation_warnings: ["APARTMENT_UNIT"]` and the UI shows a warning.
 - Stack: XGB-A + XGB-B + LGB + CatBoost + Ridge meta
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
@@ -72,7 +74,7 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 158/158. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 165/165. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -105,15 +107,25 @@ POST /predict → feature_vector() → SpatialLookup enrichment → ThamanScorer
 
 ## Tests
 ```
-tests/test_api.py           22 tests — endpoints, validation, QC block, luxury flag
-tests/test_scorer.py        17 tests — feature names, predict, SHAP, confidence
-tests/test_feature_parity.py 15 tests — feature counts, NTA lookup, v11/v12/v22 features
-tests/test_shap.py          14 tests — SHAP drivers structure, sensitivity, Riyadh
-tests/test_regression.py     6 tests — pinned output regression (±5%)
-tests/test_golden.py         9 tests — known price ranges (broad ±40%)
-tests/test_distribution.py  12 tests — grid median, borough ordering, Riyadh range
-tests/test_load.py           5 tests — concurrent load (10 threads)
+tests/test_api.py               31 — endpoints, validation, QC block, luxury flag
+tests/test_scorer.py            15 — feature names, predict, SHAP, confidence
+tests/test_shap.py              14 — SHAP drivers structure, sensitivity, Riyadh
+tests/test_feature_parity.py    14 — feature counts, NTA lookup, v11/v12/v22 features
+tests/test_riyadh_market.py     13 — district trends, market index
+tests/test_nyc_serving_skew.py  12 — NTA lookup, lags, derived features, calibration, apartment warning
+tests/test_golden.py            11 — known price ranges (broad ±40%)
+tests/test_distribution.py      10 — grid median, borough ordering, Riyadh range
+tests/test_load.py               8 — concurrent load
+tests/test_conformal.py          7 — calibrated ranges
+tests/test_unified_api.py        6 — v2 unified endpoints
+tests/test_stack_shap.py         6 — exact stack SHAP additivity
+tests/test_regression.py         6 — pinned outputs (±5%)
+tests/test_accuracy_monitor.py   5 — monitor alert rules, benchmark, /health freshness
+tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon district, lag freshness
+tests/test_frontend_contract.py  2 — feature labels, i18n parity
+tests/test_dockerfile.py         1 — every imported module/data file is COPYed
 ```
+Sanity sweep (not a test): `python scripts/sanity_sweep.py` — 600 random predictions vs training data.
 
 ## Data Sources
 - NYC: Citywide Rolling Calendar Sales, PLUTO, ACS Census (income), NYC Open Data (311/NYPD/Parks/Schools), Overture Maps POIs, LIRR/Metro-North stations, MTA subway, Citi Bike, NYC coastline
