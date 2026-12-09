@@ -81,7 +81,9 @@
     "medapeNote": "Typical error is the model’s median error on held-out sales — a property of the model, not of this estimate.",
     "rangeLevel": "Calibrated range: about {pct}% of outcomes fall inside",
     "warn": {
-      "APARTMENT_UNIT": "This is a co-op or condo apartment. The model was trained on whole buildings, so this price is unreliable — compare with recent sales in the same building."
+      "APARTMENT_UNIT": "This is a co-op or condo apartment. The model was trained on whole buildings, so this price is unreliable — compare with recent sales in the same building.",
+      "UNIT_COMPS_BUILDING": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market. Unit sizes aren't recorded in NYC sales, so the floor area you entered isn't used — larger or higher-floor units sell above this.",
+      "UNIT_COMPS_AREA": "No recent sales in this building: estimate is the typical co-op/condo apartment price in this neighbourhood. The floor area you entered isn't used, so treat this as a rough guide."
     }
   },
   "shap": {

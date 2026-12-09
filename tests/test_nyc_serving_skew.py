@@ -62,17 +62,39 @@ def test_market_calibration_scales_price_and_range(client):
 
 
 @pytest.mark.parametrize("cls,flagged", [("D4", True), ("R4", True), ("C6", True), ("A1", False), ("C1", False), ("D1", False)])
-def test_apartment_unit_warning(client, cls, flagged):
+def test_apartment_units_use_building_comparables(client, cls, flagged):
     r = client.post("/predict", json={"latitude": 40.7589, "longitude": -73.9851, "gross_square_feet": 950,
                                       "building_age": 40, "bldgclass": cls, "borough": 1, "numfloors": 10,
                                       "residential_units": 1}).json()
-    assert ("APARTMENT_UNIT" in r["valuation_warnings"]) is flagged
-    assert ("APARTMENT_UNIT" in r["avm_qc"]["qc_flags"]) is flagged
+    unit_codes = {"UNIT_COMPS_BUILDING", "UNIT_COMPS_AREA"}
+    assert bool(unit_codes & set(r["valuation_warnings"])) is flagged
+    assert bool(unit_codes & set(r["avm_qc"]["qc_flags"])) is flagged
+    assert (r["valuation_method"] == "building_comparables") is flagged
     assert r["market_calibration"] > 0
+    if flagged:
+        u = r["unit_comparables"]
+        assert r["confidence_low"] < r["predicted_price"] < r["confidence_high"]
+        assert 100_000 < r["predicted_price"] < 10_000_000
+        assert r["top_drivers"] == []
+        assert u["evidence"] in ("b3", "b1", "near", "area")
+
+
+def test_unit_comps_prefer_the_building(client):
+    """A Manhattan co-op building with many recorded unit sales is matched by location."""
+    import json
+    from pathlib import Path
+    doc = json.loads((Path(__file__).resolve().parent.parent / "data/processed/nyc_unit_comps.json").read_text())
+    k, lat, lon, fam, bor, nta, n, m, addr = max((b for b in doc["buildings"] if b[3] == "coop" and b[4] == 1),
+                                                 key=lambda b: b[6])
+    r = client.post("/predict", json={"latitude": lat, "longitude": lon, "gross_square_feet": 900, "building_age": 50,
+                                      "bldgclass": "D4", "borough": 1, "numfloors": 12, "residential_units": 1}).json()
+    assert r["unit_comparables"]["building_sales"] == n and r["unit_comparables"]["building_address"] == addr
+    assert "UNIT_COMPS_BUILDING" in r["valuation_warnings"]
 
 
 def test_unified_passes_warnings(client):
     r = client.post("/api/nyc/predict", json={"latitude": 40.7589, "longitude": -73.9851, "property_type": "D4",
                                               "region": "1", "values": {"area": 950, "age": 40, "floors": 10,
                                                                         "units": 1}}).json()
-    assert r.get("warnings") == ["APARTMENT_UNIT"], r
+    assert r.get("warnings") and r["warnings"][0].startswith("UNIT_COMPS"), r
+    assert r.get("interval_level") == 0.8

@@ -36,7 +36,7 @@ export function shapChart(r, describe, { top = 8 } = {}) {
   const shown = sorted.slice(0, top), rest = sorted.slice(top);
   const max = Math.max(...shown.map((s) => effectSize(s.contribution, r)), 1e-9);
   const more = rest.length && h("details", { class: "th-shap__more" },
-    h("summary", {}, t("shap.more", { n: rest.length })),
+    h("summary", {}, h("span", { "data-variable": "" }, t("shap.more", { n: rest.length }))),   // count = data
     h("div", { class: "th-shap__rows" }, rest.map((s, i) => row(s, r, i, max, describe))));
   const card = h("section", { class: "th-card th-shap" },
     h("h2", { class: "th-card__title" }, t("shap.title"),

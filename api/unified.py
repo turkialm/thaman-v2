@@ -56,6 +56,9 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
         "medape": raw["medape_pct"], "model": raw["model"], "interval_level": raw.get("interval_level"),
         "region": raw.get("borough_name") if nyc else raw.get("district_ar"),
         "warnings": list(raw.get("valuation_warnings") or []),
+        "warning_vars": ({"n": (raw.get("unit_comparables") or {}).get("building_sales"),
+                          "addr": (raw.get("unit_comparables") or {}).get("building_address")}
+                         if raw.get("unit_comparables") else {}),
         "shap": [{"feature": d["feature"], "value": d["value"], "contribution": d["impact"]}
                  for d in raw.get("top_drivers", [])],
         "nearby": [{"feature": k, "value": v} for k, v in (raw.get("spatial_features") or {}).items()],
