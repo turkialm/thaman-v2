@@ -1,0 +1,264 @@
+/* Search bar (§4.4) and map chrome (§4.8). */
+
+/* ── Search / address bar ────────────────────────────────────────────── */
+.th-search { position: relative; }
+.th-search__box {
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-2);
+  block-size: 48px;
+  padding-inline: var(--th-space-4) var(--th-space-2);
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-lg);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow-2);
+  color: var(--th-text-muted);
+}
+.th-search__box:focus-within { border-color: var(--th-primary); box-shadow: var(--th-shadow-2), var(--th-focus-ring); }
+.th-search__input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--th-text);
+  font-size: var(--th-fs-body);
+}
+.th-search__input:focus-visible { outline: none; }
+.th-search__input::placeholder { color: var(--th-placeholder); }
+.th-search__input::-webkit-search-cancel-button { display: none; }
+.th-search__kbd {
+  display: grid; place-items: center;
+  inline-size: 22px; block-size: 22px;
+  border: 1px solid var(--th-border-strong);
+  border-radius: 4px;
+  font-size: var(--th-fs-xs);
+  color: var(--th-text-muted);
+}
+.th-search__clear { display: none; }
+.th-search[data-filled] .th-search__clear { display: inline-flex; }
+.th-search[data-filled] .th-search__kbd { display: none; }
+@media (max-width: 1023px) { .th-search__kbd { display: none; } }
+
+.th-search__results {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--th-space-2));
+  z-index: var(--th-z-dropdown);
+  margin: 0;
+  padding: var(--th-space-1);
+  list-style: none;
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-lg);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow-2);
+}
+.th-search__results:empty { display: none; }
+.th-search__result {
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-3);
+  min-block-size: 48px;
+  padding-inline: var(--th-space-3);
+  border-radius: var(--th-r-md);
+  cursor: pointer;
+}
+.th-search__result[aria-selected="true"], .th-search__result:hover { background: var(--th-primary-100); }
+.th-search__result > .th-icon { color: var(--th-text-muted); }
+.th-search__primary { color: var(--th-text); font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); }
+.th-search__primary mark { background: none; color: inherit; font-weight: 600; }
+.th-search__secondary { color: var(--th-text-muted); font-size: var(--th-fs-xs); line-height: var(--th-lh-xs); }
+.th-search__empty { padding: var(--th-space-3); color: var(--th-text-muted); font-size: var(--th-fs-sm); }
+
+/* Floating over the map on tablet/desktop */
+.th-map-search {
+  position: absolute;
+  z-index: var(--th-z-map-controls);
+  inset-block-start: var(--th-space-4);
+  inset-inline-start: var(--th-space-4);
+  inline-size: min(440px, calc(100% - 96px));
+}
+@media (max-width: 1023px) {
+  .th-map-search { inset-inline-start: calc(var(--th-panel-w) + var(--th-space-8)); inline-size: auto; inset-inline-end: 72px; }
+}
+@media (max-width: 1023px) and (max-width: 900px) { .th-map-search { display: none; } }
+
+/* ── Map controls ────────────────────────────────────────────────────── */
+.th-map-controls {
+  position: absolute;
+  z-index: var(--th-z-map-controls);
+  inset-block-start: var(--th-space-4);
+  inset-inline-end: var(--th-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--th-space-2);
+}
+.th-map-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-sm);
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: var(--th-shadow-2);
+  transition: background-color var(--th-dur-fast);
+}
+.th-map-btn:hover { background: var(--th-surface-2); }
+.th-map-btn[aria-pressed="true"], .th-map-btn[aria-expanded="true"] { background: var(--th-primary); color: var(--th-on-primary); border-color: transparent; }
+.th-map-btn-group { display: flex; flex-direction: column; gap: var(--th-space-2); }
+@media (max-width: 639px) { .th-map-btn { inline-size: 44px; block-size: 44px; } }
+
+/* Layers popover */
+.th-layers {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + var(--th-space-2));
+  z-index: var(--th-z-dropdown);
+  inline-size: 260px;
+  max-block-size: min(70vh, 520px);
+  overflow-y: auto;
+  padding: var(--th-space-3);
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-md);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow-2);
+}
+.th-layers[hidden] { display: none; }
+.th-layers__title { margin-block: var(--th-space-2) var(--th-space-1); padding-inline: var(--th-space-2); font-size: var(--th-fs-xs); font-weight: 600; color: var(--th-text-muted); }
+.th-layers__title:first-child { margin-block-start: 0; }
+.th-layer-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-2);
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: var(--th-space-2);
+  border: 0;
+  border-radius: var(--th-r-sm);
+  background: transparent;
+  color: var(--th-text);
+  font-size: var(--th-fs-sm);
+  text-align: start;
+}
+.th-layer-opt:hover { background: var(--th-surface-2); }
+.th-layer-opt[aria-checked="true"] { background: var(--th-primary-100); color: var(--th-primary); font-weight: 600; }
+.th-layer-opt .th-icon { color: var(--th-text-muted); }
+.th-layer-opt[aria-checked="true"] .th-icon { color: var(--th-primary); }
+
+/* ── Legend ──────────────────────────────────────────────────────────── */
+.th-legend {
+  position: absolute;
+  z-index: var(--th-z-map-controls);
+  inset-block-end: var(--th-space-6);
+  inset-inline-end: var(--th-space-4);
+  padding: var(--th-space-3);
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-md);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow-2);
+}
+.th-legend[hidden] { display: none; }
+.th-legend__title { margin-block-end: var(--th-space-2); font-size: var(--th-fs-xs); font-weight: 600; color: var(--th-text); }
+.th-legend__bar {
+  inline-size: 160px;
+  block-size: 8px;
+  border-radius: var(--th-r-full);
+  background: linear-gradient(90deg, var(--th-ramp-1), var(--th-ramp-2), var(--th-ramp-3),
+                              var(--th-ramp-4), var(--th-ramp-5), var(--th-ramp-6), var(--th-ramp-7));
+}
+[dir="rtl"] .th-legend__bar { transform: scaleX(-1); }
+.th-legend__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: var(--th-space-1);
+  font-size: var(--th-fs-xs);
+  color: var(--th-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) { .th-legend { inset-block-end: calc(120px + var(--th-space-4)); } }
+
+/* ── Leaflet overrides ───────────────────────────────────────────────── */
+.leaflet-container { font-family: var(--th-font); background: var(--th-surface-2); }
+/* base.css caps media at 100% width; Leaflet panes are 0px wide, so that would
+   collapse the vector canvas/svg (and marker images) to nothing. */
+.leaflet-container canvas,
+.leaflet-container svg,
+.leaflet-container img { max-inline-size: none; }
+.leaflet-container .th-icon { display: inline-block; }
+.leaflet-control-attribution {
+  font-size: var(--th-fs-xs) !important;
+  background: color-mix(in srgb, var(--th-surface) 85%, transparent) !important;
+  color: var(--th-text-muted) !important;
+}
+.leaflet-control-attribution a { color: var(--th-primary) !important; }
+.leaflet-popup-content-wrapper {
+  padding: 0;
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-md);
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: var(--th-shadow-2);
+}
+.leaflet-popup-content { margin: 12px; font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); }
+.leaflet-popup-tip-container { display: none; }   /* no default tip (§4.8) */
+.leaflet-popup-close-button { color: var(--th-text-muted) !important; }
+.th-popup__title { font-weight: 600; margin-block-end: 2px; }
+.th-popup__meta { color: var(--th-text-muted); font-size: var(--th-fs-xs); }
+
+/* Dark basemap: OSM tiles darkened with a filter (CARTO Dark Matter needs a key) */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.35);
+}
+
+/* Selected-property marker: the logo pin */
+.th-pin-marker { filter: drop-shadow(0 2px 3px rgba(15, 42, 68, .35)); animation: th-pin-drop var(--th-dur-base) var(--th-ease-enter); }
+.th-pin-marker svg { inline-size: 36px; block-size: 36px; }
+@keyframes th-pin-drop { from { transform: translateY(-12px); opacity: 0; } }
+
+/* POI marker: 24px white circle, category-colour border, icon inside */
+.th-poi {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1.5px solid var(--th-poi-color, var(--th-primary));
+  border-radius: 50%;
+  background: var(--th-white);
+  color: var(--th-poi-color, var(--th-primary));
+}
+.th-poi .th-icon { inline-size: 14px; block-size: 14px; }
+
+/* Clusters */
+.th-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--th-primary);
+  color: var(--th-on-primary);
+  font-size: var(--th-fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-primary) 25%, transparent);
+}
+.th-cluster--sm { inline-size: 32px; block-size: 32px; }
+.th-cluster--md { inline-size: 40px; block-size: 40px; }
+.th-cluster--lg { inline-size: 48px; block-size: 48px; }
+
+/* Hover tooltips on choropleth areas */
+.leaflet-tooltip.th-tooltip {
+  padding: 8px 10px;
+  border: 1px solid var(--th-border);
+  border-radius: var(--th-r-md);
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: var(--th-shadow-2);
+  font-family: var(--th-font);
+  font-size: var(--th-fs-sm);
+}
+.leaflet-tooltip.th-tooltip::before { display: none; }
+
+/* "No data" key: matches the red dashed outline on unavailable areas */
+.th-legend__nodata { display: flex; align-items: center; gap: var(--th-space-2); margin-block-start: var(--th-space-2); font-size: var(--th-fs-xs); color: var(--th-text-muted); }
+.th-legend__swatch { inline-size: 16px; block-size: 10px; border: 1.5px dashed var(--th-danger); border-radius: 2px; background: color-mix(in srgb, var(--th-danger) 8%, transparent); }

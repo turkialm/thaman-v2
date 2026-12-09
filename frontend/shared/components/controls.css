@@ -1,0 +1,211 @@
+/* Buttons, inputs, selects, steppers, chips, segmented control (spec §4.2, §4.3, §4.1). */
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.th-btn {
+  --th-btn-h: 40px;
+  --th-btn-px: 16px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--th-space-2);
+  block-size: var(--th-btn-h);
+  padding-inline: var(--th-btn-px);
+  border: 1px solid transparent;
+  border-radius: var(--th-r-md);
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--th-dur-fast) var(--th-ease-enter),
+              color var(--th-dur-fast) var(--th-ease-enter),
+              border-color var(--th-dur-fast) var(--th-ease-enter);
+}
+.th-btn--sm { --th-btn-h: 32px; --th-btn-px: 12px; border-radius: var(--th-r-sm); }
+.th-btn--lg { --th-btn-h: 48px; --th-btn-px: 20px; font-size: var(--th-fs-body); line-height: var(--th-lh-body); }
+.th-btn--block { inline-size: 100%; }
+.th-btn--icon { padding-inline: 0; inline-size: var(--th-btn-h); }
+
+.th-btn--primary   { background: var(--th-primary); color: var(--th-on-primary); }
+.th-btn--primary:hover:not(:disabled)   { background: var(--th-primary-500); }
+.th-btn--accent    { background: var(--th-accent); color: var(--th-on-accent); }
+.th-btn--accent:hover:not(:disabled)    { background: var(--th-accent-600); color: var(--th-on-accent-hover); }
+.th-btn--secondary { background: var(--th-surface); color: var(--th-primary); border-color: var(--th-border-strong); }
+.th-btn--secondary:hover:not(:disabled) { background: var(--th-primary-100); }
+.th-btn--ghost     { background: transparent; color: var(--th-text); }
+.th-btn--ghost:hover:not(:disabled)     { background: var(--th-surface-2); }
+.th-btn--danger    { background: var(--th-danger); color: var(--th-white); }
+.th-btn--danger:hover:not(:disabled)    { background: color-mix(in srgb, var(--th-danger) 92%, #000); }
+
+.th-btn:active:not(:disabled) { transform: translateY(1px); }
+.th-btn:disabled { opacity: .4; }
+
+/* Loading: spinner replaces the leading icon, label stays, width kept */
+.th-btn[aria-busy="true"] { pointer-events: none; }
+.th-btn[aria-busy="true"] > .th-icon:first-child { display: none; }
+.th-btn[aria-busy="true"]::before {
+  content: "";
+  inline-size: 16px; block-size: 16px;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: th-spin .8s linear infinite;
+}
+@keyframes th-spin { to { transform: rotate(360deg); } }
+
+/* ── Form fields ─────────────────────────────────────────────────────── */
+.th-field { display: flex; flex-direction: column; gap: 6px; min-inline-size: 0; }
+.th-field__label { font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); font-weight: 500; color: var(--th-text); }
+.th-field__help { font-size: var(--th-fs-xs); line-height: var(--th-lh-xs); color: var(--th-text-muted); }
+.th-field__error {
+  display: none;
+  align-items: center;
+  gap: var(--th-space-1);
+  font-size: var(--th-fs-xs);
+  line-height: var(--th-lh-xs);
+  color: var(--th-danger-text);
+}
+.th-field[data-invalid] .th-field__error { display: flex; }
+.th-field[data-invalid] .th-field__help { display: none; }
+
+.th-input-wrap { position: relative; display: flex; align-items: center; }
+.th-input,
+.th-select {
+  inline-size: 100%;
+  block-size: 44px;
+  padding-inline: 12px;
+  background: var(--th-surface-2);
+  border: 1px solid var(--th-border-strong);
+  border-radius: var(--th-r-sm);
+  color: var(--th-text);
+  font-size: var(--th-fs-body);
+  transition: border-color var(--th-dur-fast), box-shadow var(--th-dur-fast);
+}
+.th-input::placeholder { color: var(--th-placeholder); }
+.th-input:focus-visible,
+.th-select:focus-visible { outline: none; border-color: var(--th-primary); box-shadow: var(--th-focus-ring); }
+.th-input:disabled, .th-select:disabled { opacity: .4; }
+.th-field[data-invalid] .th-input,
+.th-field[data-invalid] .th-select { border-color: var(--th-danger); }
+.th-input--with-suffix { padding-inline-end: 52px; }
+.th-input__suffix {
+  position: absolute;
+  inset-inline-end: 12px;
+  color: var(--th-text-muted-2);
+  font-size: var(--th-fs-sm);
+  pointer-events: none;
+}
+.th-input[type="number"] { -moz-appearance: textfield; }
+.th-input[type="number"]::-webkit-inner-spin-button,
+.th-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.th-select {
+  appearance: none;
+  padding-inline-end: 40px;
+}
+.th-select-wrap { position: relative; }
+.th-select-wrap > .th-icon {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--th-text-muted);
+  pointer-events: none;
+}
+
+.th-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--th-space-3); }
+
+/* ── Stepper (− value +) ─────────────────────────────────────────────── */
+.th-stepper {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  block-size: 44px;
+  background: var(--th-surface-2);
+  border: 1px solid var(--th-border-strong);
+  border-radius: var(--th-r-sm);
+  overflow: hidden;
+}
+.th-stepper button {
+  display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--th-primary);
+}
+.th-stepper button:hover:not(:disabled) { background: var(--th-primary-100); }
+.th-stepper input {
+  inline-size: 100%; border: 0; background: transparent; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.th-stepper input:focus-visible { outline: none; box-shadow: inset var(--th-focus-ring); }
+
+/* ── Chips (property type) ───────────────────────────────────────────── */
+.th-chips { display: flex; flex-wrap: wrap; gap: var(--th-space-2); }
+.th-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 36px;
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border: 1px solid transparent;
+  border-radius: var(--th-r-full);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+  font-size: var(--th-fs-sm);
+  font-weight: 500;
+  transition: background-color var(--th-dur-fast), color var(--th-dur-fast);
+}
+.th-chip:hover:not([aria-pressed="true"]):not(:disabled) { background: var(--th-primary-100); }
+.th-chip[aria-pressed="true"] { background: var(--th-primary); color: var(--th-on-primary); }
+.th-chip:disabled { opacity: .4; }
+.th-chip .th-icon { inline-size: 16px; block-size: 16px; }
+
+/* ── Segmented control (city switcher) ───────────────────────────────── */
+.th-segmented {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  block-size: 36px;
+  padding: 3px;
+  border-radius: var(--th-r-full);
+  background: rgba(255, 255, 255, .08);
+  isolation: isolate;
+}
+.th-segmented__indicator {
+  position: absolute;
+  z-index: -1;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  inline-size: calc((100% - 6px) / var(--th-seg-count, 2));
+  border-radius: var(--th-r-full);
+  background: var(--th-surface);
+  transform: translateX(calc(var(--th-seg-index, 0) * 100%));
+  transition: transform var(--th-dur-base) var(--th-ease-enter);
+}
+[dir="rtl"] .th-segmented__indicator { transform: translateX(calc(var(--th-seg-index, 0) * -100%)); }
+.th-segmented button {
+  min-inline-size: 0;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--th-r-full);
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  font-size: var(--th-fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--th-dur-base) var(--th-ease-enter);
+}
+.th-segmented button[aria-checked="true"] { color: var(--th-primary); }
+.th-segmented button:hover:not([aria-checked="true"]) { color: var(--th-white); }
+.th-segmented button:focus-visible { outline-offset: -2px; }
+/* Light-surface variant (used inside panels / styleguide) */
+.th-segmented--on-light { background: var(--th-surface-2); }
+.th-segmented--on-light button { color: var(--th-text-muted); }
+.th-segmented--on-light button:hover:not([aria-checked="true"]) { color: var(--th-text); }
+.th-segmented--on-light .th-segmented__indicator { box-shadow: var(--th-shadow-1); }
+
+/* Dark theme: the spec's "selected = surface" pill disappears on the dark top bar
+   (surface ≈ bar colour). Use a light pill with dark text instead — same contrast
+   relationship as light mode. */
+[data-theme="dark"] .th-segmented:not(.th-segmented--on-light) .th-segmented__indicator { background: var(--th-text); }
+[data-theme="dark"] .th-segmented:not(.th-segmented--on-light) button[aria-checked="true"] { color: var(--th-bg); }

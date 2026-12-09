@@ -1,0 +1,199 @@
+{
+  "brand": {
+    "name": "THAMAN",
+    "tagline": "Value, made clear"
+  },
+  "nav": {
+    "app": "Valuation",
+    "analytics": "Analytics",
+    "batch": "Batch",
+    "api": "API",
+    "about": "About",
+    "skip": "Skip to valuation panel"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "lang": {
+    "en": "EN",
+    "ar": "ع",
+    "label": "Language"
+  },
+  "unit": {
+    "years": "years"
+  },
+  "loading": "Loading…",
+  "close": "Close",
+  "sheet": {
+    "peek": "Expand panel",
+    "half": "Expand panel to full height",
+    "full": "Collapse panel"
+  },
+  "search": {
+    "placeholder": "Search an address or district",
+    "label": "Search location",
+    "clear": "Clear search",
+    "none": "No matching places",
+    "hint": "Press / to search"
+  },
+  "form": {
+    "title": "Property details",
+    "location": "Location",
+    "locationNone": "No location yet — click the map or search",
+    "type": "Property type",
+    "area": "Area",
+    "year": "Year built",
+    "age": "Building age",
+    "floors": "Floors",
+    "units": "Residential units",
+    "more": "More details",
+    "submit": "Estimate value · احسب القيمة",
+    "pickFirst": "Pick a location first",
+    "required": "Required",
+    "areaRange": "Enter an area between {min} and {max} {unit}",
+    "yearRange": "Enter a year between {min} and {max}",
+    "ageRange": "Enter an age between 0 and {max} years",
+    "intRange": "Enter a whole number between {min} and {max}",
+    "optional": "Optional",
+    "bldgclass": "Building class",
+    "bldgclassHelp": "Overrides the property type with an exact NYC building class code",
+    "lat": "Latitude",
+    "lon": "Longitude"
+  },
+  "result": {
+    "overline": "Estimated market value · القيمة السوقية التقديرية",
+    "rangeAria": "Likely range from {low} to {high}",
+    "conf": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "pricePerUnit": "Price per {unit}",
+    "area": "Area",
+    "medape": "Model error (MedAPE)",
+    "download": "Download report (PDF)",
+    "compare": "Compare",
+    "share": "Share",
+    "copied": "Link copied",
+    "note": "Estimate from the {model} model. Typical error ±{medape}%."
+  },
+  "shap": {
+    "title": "Why this price?",
+    "base": "Base value",
+    "yours": "Your property",
+    "more": "+{n} other factors ({value})",
+    "sentence": "{label} changes the estimate by about {value}.",
+    "factor": "Factor",
+    "effect": "Effect on price"
+  },
+  "nearby": {
+    "title": "Around this location",
+    "groups": {
+      "transport": "Transport",
+      "education": "Education",
+      "amenities": "Amenities",
+      "safety": "Safety & demographics",
+      "projects": "Major projects",
+      "market": "Market"
+    }
+  },
+  "empty": {
+    "title": "Pick a location to start",
+    "hint": "Click anywhere on the map, search an address, or try an example."
+  },
+  "error": {
+    "retry": "Try again",
+    "predict": "We couldn't estimate this property. Check the details and try again.",
+    "network": "The valuation service isn't responding. Try again in a moment.",
+    "outside": "This location is outside THAMAN's coverage for {city}."
+  },
+  "map": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "locate": "Show my location",
+    "layers": "Map layers",
+    "layerNone": "No overlay",
+    "legendPrice": "Median price per {unit}",
+    "noData": "No data",
+    "locateFail": "Couldn't get your location",
+    "groups": {
+      "price": "Prices",
+      "activity": "Market activity",
+      "area": "Neighbourhood"
+    }
+  },
+  "compare": {
+    "title": "Compare valuations",
+    "empty": "Estimate two or more properties to compare them here.",
+    "add": "Added to comparison",
+    "clear": "Clear"
+  },
+  "report": {
+    "title": "Valuation report",
+    "generated": "Generated",
+    "disclaimer": "This is an automated estimate for research and educational use (BSc graduation project, Umm Al-Qura University). It is not a formal appraisal.",
+    "features": "Property and location details",
+    "map": "Location"
+  },
+  "footer": {
+    "disclaimer": "Automated estimate — not a formal appraisal."
+  },
+  "city": {
+    "switcher": "City"
+  },
+  "market": {
+    "priceCheck": "Price check",
+    "priceCheckNote": "THAMAN estimates from completed sales; listing asking prices usually run higher.",
+    "asking": "Typical asking price ({source})",
+    "gap": "Gap to estimate",
+    "reliability": "Reliability {score}/100",
+    "comps": "{n} comparable sales nearby",
+    "recent": "Recent sales nearby",
+    "trend": "Price trend",
+    "trendIn": "Price trend in {area}",
+    "trendAria": "Monthly median sale price",
+    "medianSource": "Median {value} · Source: {source}",
+    "sales": "{n} sales · {period}",
+    "viewListing": "View listing"
+  },
+  "compareCols": {
+    "perUnit": "Per unit",
+    "value": "Value"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "hint": "This page doesn't exist or has moved.",
+    "app": "Open the valuation app",
+    "home": "Home"
+  },
+  "landing": {
+    "title": "Property value, made clear",
+    "lead": "THAMAN estimates the market value of a home in New York City or Riyadh from real sales, its location and what's around it — and shows exactly why it reached that price.",
+    "cta": "Estimate a property",
+    "api": "Read the API docs",
+    "citiesTitle": "Two cities, one product",
+    "citiesLead": "Each city has its own model, trained on its own transactions. The interface, the explanation and the API are the same.",
+    "r2": "Holdout R²",
+    "medape": "Median error",
+    "features": "Model features",
+    "model": "Model",
+    "howTitle": "How it works",
+    "step1": "Pick a location",
+    "step1Text": "Click the map, search an address, or start from an example.",
+    "step2": "Describe the property",
+    "step2Text": "Type, area and the few details the model actually uses.",
+    "step3": "Read the estimate",
+    "step3Text": "A price, its likely range, and the factors that moved it up or down.",
+    "getTitle": "What you get",
+    "get1": "An estimate with its range",
+    "get1Text": "Every price comes with a likely range and a confidence level based on how wide that range is.",
+    "get2": "Why this price",
+    "get2Text": "The main factors behind each estimate, in the city's currency, adding up from a base value to your price.",
+    "get3": "Neighbourhood layers",
+    "get3Text": "Prices, transport, air quality, amenities and market activity drawn on the map.",
+    "get4": "Batch and API",
+    "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code.",
+    "credit": "BSc graduation project · Umm Al-Qura University · 2026"
+  }
+}
