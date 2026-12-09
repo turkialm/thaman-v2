@@ -237,7 +237,7 @@ switch to Riyadh.''
 ``The same stacking architecture, the same FastAPI backend, now running on a
 completely different market. Saudi Arabia's real estate data is published as
 district-level quarterly aggregates by the Ministry of Justice --- not individual
-transactions like NYC. The model had to learn from 6,910 district-quarter
+transactions like NYC. The model had to learn from 7,773 district-quarter
 observations instead of 185,000 individual sales.''
 \end{narration}
 
@@ -288,9 +288,9 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
 
 \begin{tcolorbox}[colback=blue!5,colframe=blue!60,title=\textbf{Metrics to highlight}]
 \begin{itemize}
-  \item OOF (training folds): $R^2 = 0.9348$, MedAPE $= 8.25\%$ ---
+  \item OOF (training folds): $R^2 = 0.9328$, MedAPE $= 8.40\%$ ---
         ``The model genuinely learned the Saudi market structure.''
-  \item Holdout Q1--Q3 2025: $R^2 = 0.8014$, MedAPE $= 15.59\%$ ---
+  \item Holdout Q1 2025--Q4 2026: $R^2 = 0.8142$, MedAPE $= 14.01\%$ ---
         ``A new-quarter stress test, not a random sample.''
 \end{itemize}
 \end{tcolorbox}
@@ -424,14 +424,14 @@ uvicorn api.main:app --port 8000
     NYC $R^2$ (holdout)     & 0.6495     & Stack v22 \\
     NYC MedAPE (holdout)    & 20.32\%    & Stack v22 \\
     \midrule
-    Riyadh total rows       & 6,910      & District-quarter obs., 2018--2025 \\
-    Riyadh training rows    & 5,531      & 2018--2024 (incl.\ Metro-era) \\
+    Riyadh total rows       & 7,773      & District-quarter obs., 2018--2025 \\
+    Riyadh training rows    & 5,793      & 2018--2024 (incl.\ Metro-era) \\
     Riyadh features         & 76         & Transit, QoL, macro, rental \\
-    Riyadh OOF $R^2$        & \textbf{0.9348} & 5-fold spatial GroupKFold \\
-    Riyadh OOF MedAPE       & \textbf{8.25\%} & In-sample cross-validation \\
-    Riyadh holdout $R^2$    & 0.8014     & 2025 Q1--Q3, $n=1{,}730$ \\
-    Riyadh holdout MedAPE   & 15.59\%    & Out-of-sample stress test \\
-    Riyadh holdout MAE      & 986 SAR/m$^2$ & Out-of-sample \\
+    Riyadh OOF $R^2$        & \textbf{0.9328} & 5-fold spatial GroupKFold \\
+    Riyadh OOF MedAPE       & \textbf{8.40\%} & In-sample cross-validation \\
+    Riyadh holdout $R^2$    & 0.8142     & 2025 Q1--2026 Q4, $n=1{,}980$ \\
+    Riyadh holdout MedAPE   & 14.01\%    & Out-of-sample stress test \\
+    Riyadh holdout MAE      & 960 SAR/m$^2$ & Out-of-sample \\
     \midrule
     Haraj validation MedAPE & 54.33\%    & Asking vs.\ transaction (expected) \\
     Haraj listings scraped  & 1,615      & 444 apts, 630 villas, 526 plots \\

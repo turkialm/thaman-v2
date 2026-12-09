@@ -127,9 +127,9 @@ def build_paper(path):
     )
     doc.add_paragraph(
         "The system is extended to Riyadh, Saudi Arabia, as a parallel AVM trained on "
-        "6,910 district-level real estate transactions (2018–2025). The Riyadh stack "
-        "achieves OOF R² = 0.9348 / MedAPE = 8.25% and holdout R² = 0.8014 / "
-        "MedAPE = 15.59% on a 2025 Q1–Q3 out-of-sample test set of 1,730 "
+        "7,773 district-level real estate transactions (2018–2026). The Riyadh stack "
+        "achieves OOF R² = 0.9328 / MedAPE = 8.40% and holdout R² = 0.8142 / "
+        "MedAPE = 14.01% on a 2025 Q1–2026 Q4 out-of-sample test set of 1,980 "
         "district-quarter observations."
     )
     kw = doc.add_paragraph()
@@ -176,7 +176,7 @@ def build_paper(path):
         "Segment-adaptive confidence intervals per borough × price tier.",
         "A formal AVM QC block with four risk flags.",
         "A bilingual (English/Arabic) interactive valuation interface with SHAP waterfall plots.",
-        "Riyadh Stack v12: holdout R² = 0.8014 / MedAPE = 15.59% on 2025 Q1–Q3 out-of-sample test.",
+        "Riyadh Stack v13: holdout R² = 0.8142 / MedAPE = 14.01% on 2025 Q1–2026 Q4 out-of-sample test.",
     ]:
         p = doc.add_paragraph(style="List Bullet")
         p.add_run(c)
@@ -408,11 +408,11 @@ def build_paper(path):
     set_heading(doc, "9. Riyadh Extension", level=1)
     set_heading(doc, "9.1 Dataset", level=2)
     doc.add_paragraph(
-        "6,910 district-quarter observations covering 163 Riyadh districts, "
+        "7,773 district-quarter observations covering 163 Riyadh districts, "
         "Q1 2018–Q3 2025. Sources: Saudi Open Data Portal quarterly reports (2018–2025) "
         "and SA_Aqar rental platform (district-level medians). Price range: "
-        "222–12,565 SAR/m². Training: 5,531 rows (2018–2024); holdout: 1,730 rows "
-        "(2025 Q1–Q3)."
+        "222–12,565 SAR/m². Training: 5,793 rows (2018–2024); holdout: 1,980 rows "
+        "(2025 Q1–2026 Q4)."
     )
 
     set_heading(doc, "9.2 Features (76 total)", level=2)
@@ -429,8 +429,8 @@ def build_paper(path):
         doc,
         headers=["Evaluation", "R²", "MedAPE", "MAE"],
         rows=[
-            ("OOF (5-fold spatial GroupKFold)",       "0.9348",  "8.25%", "—"),
-            ("Holdout (2025 Q1–Q3, n=1,730)",         "0.8014", "15.59%", "986 SAR/m²"),
+            ("OOF (5-fold spatial GroupKFold)",       "0.9328",  "8.40%", "—"),
+            ("Holdout (2025 Q1–2026 Q4, n=1,980)",         "0.8142", "14.01%", "960 SAR/m²"),
         ],
         caption="Riyadh model performance",
     )
@@ -508,7 +508,7 @@ def build_paper(path):
              "lender affiliation. Full audit trail."),
             ("4. Random sample testing",
              "15% time-based holdout (NYC, n=27,763) and fully out-of-sample "
-             "2025 holdout (Riyadh, n=1,730). Spatial GroupKFold CV."),
+             "2025 holdout (Riyadh, n=1,980). Spatial GroupKFold CV."),
             ("5. Nondiscrimination",
              "No protected-class attributes in feature set. SHAP enables "
              "post-hoc fairness auditing."),
@@ -568,7 +568,7 @@ def build_paper(path):
         "achieving R² = 0.6495 and MedAPE = 20.32% on 27,763 unseen holdout sales "
         "through a 4-model diverse stacking ensemble across 134 features. A parallel "
         "Riyadh extension demonstrates cross-market generalisability, achieving holdout "
-        "R² = 0.8014 / MedAPE = 15.59% on a 2025 Q1–Q3 out-of-sample horizon with "
+        "R² = 0.8142 / MedAPE = 14.01% on a 2025 Q1–2026 Q4 out-of-sample horizon with "
         "no architectural changes."
     )
     doc.add_paragraph(
@@ -732,10 +732,10 @@ def build_technical_report(path):
 
     set_heading(doc, "7. Riyadh Dataset", level=1)
     doc.add_paragraph(
-        "6,910 district-quarter aggregates; 163 Riyadh districts; Q1 2018–Q3 2025. "
+        "7,773 district-quarter aggregates; 163 Riyadh districts; Q1 2018–Q3 2025. "
         "Target: median(sale_price_sar_sqm) per district-quarter. "
-        "Training: 5,531 rows (cutoff: quarter_id < 20251 = end of 2024). "
-        "Holdout: 1,730 rows (2025 Q1–Q3). Price range: 221.82–12,565.21 SAR/m²."
+        "Training: 5,793 rows (cutoff: quarter_id < 20251 = end of 2024). "
+        "Holdout: 1,980 rows (2025 Q1–2026 Q4). Price range: 221.82–12,565.21 SAR/m²."
     )
 
     set_heading(doc, "Critical Bug Fixed: 2024 Quarter ID Encoding", level=2)
@@ -781,8 +781,8 @@ def build_technical_report(path):
         doc,
         headers=["Evaluation", "R²", "MedAPE", "MAE"],
         rows=[
-            ("OOF (5-fold GroupKFold)",         "0.9348",  "8.25%", "—"),
-            ("Holdout (2025 Q1–Q3, n=1,730)",   "0.8014", "15.59%", "986 SAR/m²"),
+            ("OOF (5-fold GroupKFold)",         "0.9328",  "8.40%", "—"),
+            ("Holdout (2025 Q1–2026 Q4, n=1,980)",   "0.8142", "14.01%", "960 SAR/m²"),
         ],
         caption="Riyadh model performance",
     )
@@ -790,7 +790,7 @@ def build_technical_report(path):
         "OOF-to-holdout gap explanation: (1) temporal distribution shift "
         "(holdout = new 2025 market conditions), (2) OOF temporal overlap "
         "(same quarter appears across GroupKFold folds), "
-        "(3) small dataset instability (5,531 rows, 163 districts)."
+        "(3) small dataset instability (5,793 rows, 163 districts)."
     )
 
     set_heading(doc, "11. NYC vs. Riyadh Key Differences", level=1)
@@ -799,14 +799,14 @@ def build_technical_report(path):
         headers=["Dimension", "NYC", "Riyadh"],
         rows=[
             ("Data granularity",  "Individual transactions",    "District-quarter aggregates"),
-            ("Dataset size",      "185,092 train rows",         "5,531 train rows"),
+            ("Dataset size",      "185,092 train rows",         "5,793 train rows"),
             ("Target unit",       "USD total price",            "SAR per m²"),
             ("Base learners",     "4 (XGB-A, XGB-B, LGB, CAT)", "3 (XGB, LGB, CAT)"),
             ("CV folds",          "10-fold GroupKFold",         "5-fold GroupKFold"),
             ("Meta-learner",      "Ridge (positive=True)",      "Ridge (positive=False)"),
             ("Features",          "134",                        "149"),
-            ("Holdout MedAPE",    "20.32%",                     "15.59%"),
-            ("Holdout R²",        "0.6495",                     "0.8014"),
+            ("Holdout MedAPE",    "20.32%",                     "14.01%"),
+            ("Holdout R²",        "0.6495",                     "0.8142"),
         ],
         caption="NYC vs. Riyadh comparison",
     )
@@ -861,8 +861,8 @@ def build_defense_qa(path):
                 "detail": [
                     "OOF cross-validation splits BY DISTRICT (GroupKFold). Each fold holds out entire districts, avoiding spatial autocorrelation leakage.",
                     "The training data is district-quarter aggregates — every row already encodes the district's median price. This inflates OOF metrics compared to a truly unseen market.",
-                    "The holdout period is 2025 Q1–Q3 — entirely new market conditions including post-2024 macro shifts (REI index, salary data).",
-                    "A gap of ~14 R² points (0.93 → 0.79) is expected and honest. The holdout metric is the number to cite: R²=0.79, MedAPE=15.59%.",
+                    "The holdout period is 2025 Q1–2026 Q4 — entirely new market conditions including post-2024 macro shifts (REI index, salary data).",
+                    "A gap of ~14 R² points (0.93 → 0.79) is expected and honest. The holdout metric is the number to cite: R²=0.79, MedAPE=14.01%.",
                 ],
             },
             {
@@ -870,17 +870,17 @@ def build_defense_qa(path):
                 "short": "Different targets. NYC predicts individual transaction price; Riyadh predicts district-quarter aggregates. Aggregates are smoother → higher R².",
                 "detail": [
                     "NYC: 185K individual transactions. High variance in sale price at parcel level. R²=0.65 is strong — state-of-art NYC AVM models report 0.60–0.70.",
-                    "Riyadh: 6,910 district-quarter aggregate rows. Averaging transactions removes micro-level noise.",
+                    "Riyadh: 7,773 district-quarter aggregate rows. Averaging transactions removes micro-level noise.",
                     "Comparing the two R² directly is misleading — apples and oranges.",
                 ],
             },
             {
-                "q": "MedAPE of 15.59% seems high. Is that good enough?",
-                "short": "Industry benchmark for AVM in emerging markets is 15–25%. 15.59% is within standard range for district aggregates without parcel-level data.",
+                "q": "MedAPE of 14.01% seems high. Is that good enough?",
+                "short": "Industry benchmark for AVM in emerging markets is 15–25%. 14.01% is within standard range for district aggregates without parcel-level data.",
                 "detail": [
                     "Zillow Zestimate (US, individual parcels, 30+ years of data): ~7% MedAPE.",
                     "Saudi Arabia has no open parcel-level register. We use MoJ quarterly summaries.",
-                    "By property type: apartment MedAPE=12.83%, villa=12.39%, plot=20.82%.",
+                    "By property type: apartment MedAPE=10.78%, villa=11.61%, plot=17.54%.",
                 ],
             },
         ]),
@@ -973,7 +973,7 @@ def build_defense_qa(path):
                     "Standard 1 — Accuracy: MedAPE=20.32% on 27,763 holdout transactions (NYC); borough and price-tier breakdowns published. Confidence score 0–100 with letter grade at inference.",
                     "Standard 2 — Data integrity: all training data from official government sources (NYC Open Data/PLUTO; Saudi Open Data Portal). No crowd-sourced or user-submitted prices influence training.",
                     "Standard 3 — Conflict of interest: open-source academic prototype (MIT licence, GitHub). No commercial lender affiliation.",
-                    "Standard 4 — Sample testing: 15% time-based holdout (NYC, n=27,763) and fully out-of-sample 2025 holdout (Riyadh, n=1,730); Spatial GroupKFold prevents geographic leakage.",
+                    "Standard 4 — Sample testing: 15% time-based holdout (NYC, n=27,763) and fully out-of-sample 2025 holdout (Riyadh, n=1,980); Spatial GroupKFold prevents geographic leakage.",
                     "Standard 5 — Nondiscrimination: no protected-class attributes in feature set; NTA/district encodings use sale price only; SHAP enables fairness auditing.",
                     "THAMAN is a research prototype — the rule targets lending institutions. But these design choices reflect 2026 best practices.",
                 ],
@@ -986,7 +986,7 @@ def build_defense_qa(path):
                     "Foreign ownership reform (Jan 2026): expanded GCC/international ownership rights in Riyadh urban zones. Drives premium district appreciation: Al Nakheel asking 26,000 SAR/m², Al Hada 20,000 SAR/m² — vs. THAMAN predictions of ~2,800–3,100 SAR/m² (transaction-price reference).",
                     "57,000-unit pipeline: northern/western corridors (Al Qirawan, Al Yasmin, Al Narjis). May moderate outer-ring appreciation; inner-ring supply-constrained districts maintain upward pressure.",
                     "REI yields: 8.5–9.5% gross rental yields in prime Riyadh — among highest in GCC. THAMAN's quarterly REI features will absorb these when retrained.",
-                    "For 2026 predictions: acknowledge the policy-shift caveat. The 15.59% holdout MedAPE is expected to widen slightly until retrained on 2025–2026 data.",
+                    "For 2026 predictions: acknowledge the policy-shift caveat. The 14.01% holdout MedAPE is expected to widen slightly until retrained on 2025–2026 data.",
                 ],
             },
         ]),
@@ -1105,7 +1105,7 @@ def build_demo_script(path):
               "\"Now here's what makes THAMAN distinctive — it's a dual-city system. I'll switch to Riyadh.\"\n\n"
               "\"The same stacking architecture, the same FastAPI backend, now running on a completely different market. "
               "Saudi Arabia's real estate data is published as district-level quarterly aggregates by the Ministry of "
-              "Justice — not individual transactions like NYC. The model learned from 6,910 district-quarter observations "
+              "Justice — not individual transactions like NYC. The model learned from 7,773 district-quarter observations "
               "instead of 185,000 individual sales.\""),
              ("Arabic",
               "\"الآن ننتقل إلى الرياض — وهذا ما يميّز ثمان. نفس البنية التقنية، لكن على سوق مختلف تماماً.\""),
@@ -1127,8 +1127,8 @@ def build_demo_script(path):
               "\"النموذج يُعطينا التقدير بالريال السعودي لكل متر مربع. في تحليل SHAP: القرب من المترو، "
               "الكثافة التجارية، جودة الهواء، والتاريخ السعري للحي.\""),
              ("Metrics to highlight",
-              "OOF (training folds): R²=0.9348, MedAPE=8.25% — model genuinely learned Saudi market structure.\n"
-              "Holdout Q1–Q3 2025: R²=0.8014, MedAPE=15.59% — new-quarter stress test, not a random sample."),
+              "OOF (training folds): R²=0.9328, MedAPE=8.40% — model genuinely learned Saudi market structure.\n"
+              "Holdout Q1 2025–Q4 2026: R²=0.8142, MedAPE=14.01% — new-quarter stress test, not a random sample."),
          ]),
         ("Step 4 — Listings Layer (30 seconds)",
          "Toggle on the Haraj active listings layer.",
@@ -1212,14 +1212,14 @@ def build_demo_script(path):
             ("NYC holdout rows",        "27,763",       "Newest 15% by date"),
             ("NYC R² (holdout)",        "0.6495",       "Stack v22"),
             ("NYC MedAPE (holdout)",    "20.32%",       "Stack v22"),
-            ("Riyadh total rows",       "6,910",        "District-quarter obs., 2018–2025"),
-            ("Riyadh training rows",    "5,531",        "2018–2024 (incl. Metro-era)"),
+            ("Riyadh total rows",       "7,773",        "District-quarter obs., 2018–2026"),
+            ("Riyadh training rows",    "5,793",        "2018–2024 (incl. Metro-era)"),
             ("Riyadh features",         "76",           "Transit, QoL, macro, rental"),
-            ("Riyadh OOF R²",           "0.9348",       "5-fold spatial GroupKFold"),
-            ("Riyadh OOF MedAPE",       "8.25%",        "In-sample cross-validation"),
-            ("Riyadh holdout R²",       "0.8014",       "2025 Q1–Q3, n=1,730"),
-            ("Riyadh holdout MedAPE",   "15.59%",       "Out-of-sample stress test"),
-            ("Riyadh holdout MAE",      "986 SAR/m²",   "Out-of-sample stress test"),
+            ("Riyadh OOF R²",           "0.9328",       "5-fold spatial GroupKFold"),
+            ("Riyadh OOF MedAPE",       "8.40%",        "In-sample cross-validation"),
+            ("Riyadh holdout R²",       "0.8142",       "2025 Q1–2026 Q4, n=1,980"),
+            ("Riyadh holdout MedAPE",   "14.01%",       "Out-of-sample stress test"),
+            ("Riyadh holdout MAE",      "960 SAR/m²",   "Out-of-sample stress test"),
             ("Haraj validation MedAPE", "54.33%",       "Asking vs. transaction (expected)"),
             ("Haraj listings",          "1,615",        "444 apts, 630 villas, 526 plots"),
             ("NYC NTA groups",          "212",          "Neighbourhood spatial units"),
