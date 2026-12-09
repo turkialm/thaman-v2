@@ -19,6 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code and runtime data
 COPY api/             api/
 COPY models/scorer.py models/scorer.py
+COPY models/stack_shap.py models/stack_shap.py
+COPY models/conformal.py models/conformal.py
 COPY frontend/        frontend/
 COPY download_models.py download_models.py
 COPY app.py           app.py
