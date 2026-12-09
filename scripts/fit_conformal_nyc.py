@@ -35,12 +35,15 @@ def tier(p):
     return next(name for lo, hi, name in TIERS if lo <= p < hi)
 
 
-def run_predictions(n):
+RAW = ROOT / "data/processed/nyc_oot_2026_preds_raw.csv"
+
+
+def run_predictions(n, since="2026-02-01", raw=False):
     from fastapi.testclient import TestClient
     import api.main as M
 
     d = pd.read_csv(SALES, low_memory=False, parse_dates=["sale_date"])
-    d = d[(d.sale_date >= "2026-02-01") & d.latitude.notna() & (d.gross_square_feet > 0) & d.bldgclass.notna()
+    d = d[(d.sale_date >= since) & d.latitude.notna() & (d.gross_square_feet > 0) & d.bldgclass.notna()
           & d.sale_price.between(100_000, 30_000_000) & d.yearbuilt.between(1800, 2026) & (d.numfloors > 0)]
     with TestClient(M.app) as c:
         types = {t["id"] for t in c.get("/api/nyc/meta").json()["property_types"]}
@@ -59,11 +62,12 @@ def run_predictions(n):
                     "numfloors": float(r.numfloors), "residential_units": int(max(r.residential_units or 0, 0))}
             j = c.post("/predict", json=body).json()
             if "predicted_price" in j:
+                f = float(j.get("market_calibration") or 1.0) if raw else 1.0   # raw = before calibration
                 rows.append({"sale_date": r.sale_date.date(), "borough": int(r.borough), "bldgclass": r.bldgclass,
-                             "sale_price": r.sale_price, "pred": j["predicted_price"],
-                             "low": j["confidence_low"], "high": j["confidence_high"]})
+                             "sale_price": r.sale_price, "pred": round(j["predicted_price"] / f),
+                             "low": round(j["confidence_low"] / f), "high": round(j["confidence_high"] / f)})
     out = pd.DataFrame(rows)
-    out.to_csv(PREDS, index=False)
+    out.to_csv(RAW if raw else PREDS, index=False)
     return out
 
 
@@ -73,8 +77,16 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.2)
     ap.add_argument("--rho", type=float, default=0.85)
     ap.add_argument("--reuse", action="store_true", help="reuse nyc_oot_2026_preds.csv")
+    ap.add_argument("--since", default="2026-02-01", help="score sales on/after this date")
+    ap.add_argument("--raw", action="store_true",
+                    help="write nyc_oot_2026_preds_raw.csv (scores before market calibration, the input of "
+                         "fit_nyc_market_calibration.py) and stop")
     a = ap.parse_args()
-    p = pd.read_csv(PREDS, parse_dates=["sale_date"]) if a.reuse and PREDS.exists() else run_predictions(a.n)
+    if a.raw:
+        p = run_predictions(a.n, a.since, raw=True)
+        print(f"wrote {RAW.name}: {len(p)} raw scores since {a.since}")
+        return
+    p = pd.read_csv(PREDS, parse_dates=["sale_date"]) if a.reuse and PREDS.exists() else run_predictions(a.n, a.since)
     p["sale_date"] = pd.to_datetime(p.sale_date)
     p["score"] = np.abs(np.log(p.sale_price) - np.log(p.pred))
     p["group"] = p.borough.astype(str) + "|" + p.pred.map(tier)

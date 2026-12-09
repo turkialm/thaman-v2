@@ -1232,9 +1232,12 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
     n, m = (bld[6], bld[7]) if bld else (0, 0.0)
     k = doc["k"]
     est = (n * m + k * area) / (n + k) if area is not None else m
+    if not np.isfinite(est):
+        return None
     grp = "b3" if n >= 3 else ("b1" if n >= 1 else ("near" if near is not None else "area"))
     qs = doc["interval_q10_q90"]
-    q = qs.get(f"{grp}|{borough}") or next((v for k_, v in qs.items() if k_.startswith(grp + "|")), [-0.6, 0.8])
+    q = (qs.get(f"{grp}|{borough}|{fam}") or qs.get(f"{grp}|{borough}")
+         or next((v for k_, v in qs.items() if k_.startswith(grp + "|") and k_.endswith(fam)), [-0.6, 0.8]))
     return {"price": int(round(float(np.exp(est)))), "low": int(round(float(np.exp(est + q[0])))),
             "high": int(round(float(np.exp(est + q[1])))), "building_sales": int(n),
             "building_address": bld[8] if bld else None, "family": fam, "evidence": grp,
@@ -2284,7 +2287,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         district_ar          = district_ar,
         model                = result.get("model", "riyadh_stack_v1"),
         r2_test              = result.get("r2_test", 0.675),
-        medape_pct           = round(conf_medape, 2),
+        # no villa deals in the 2026 holdout: the district/global error describes other types, so none is shown
+        medape_pct           = None if req.property_type in ("villa", "فيلا") else round(conf_medape, 2),
         spatial_features     = {k: round(v, 3) if isinstance(v, float) else v
                                  for k, v in feat_dict.items()
                                  if k in ("dist_metro_m", "metro_stations_1km",

@@ -133,7 +133,10 @@ def _model_stats(city: str) -> dict:
                 # (one mean per building class seen in training) is the real category list
                 "categories": set(m.get("bldgclass_means", {}))}
     return {"name": "Stack v12", "r2": m.get("holdout_r2"), "medape": m.get("holdout_medape_pct"),
-            "features": len(m.get("feature_names", [])), "categories": set(m.get("segment_by_type", {}))}
+            "features": len(m.get("feature_names", [])),
+            # segment_by_type = holdout metrics per type; v14's 2026 holdout had no villa deals, but the
+            # model has the is_villa flag (trained on 2018-25 villas; REGA Q1 2026 check 4,508 vs 4,460 SAR/m2)
+            "categories": set(m.get("segment_by_type", {})) | {f[3:] for f in m.get("feature_names", []) if f.startswith("is_")}}
 
 
 def city_meta(city: str) -> dict:

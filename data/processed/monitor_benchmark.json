@@ -3618,6 +3618,13 @@
    "medape_pct": 17.42,
    "bias_pct": 1.1,
    "coverage_pct": 75.3
+  },
+  "nyc_units": {
+   "n": 150,
+   "failed": 0,
+   "medape_pct": 15.51,
+   "bias_pct": 1.9,
+   "coverage_pct": 91.3
   }
  },
  "baseline_history": [
@@ -3658,7 +3665,2154 @@
      "coverage_pct": 80.0
     }
    }
+  },
+  {
+   "until": "2026-12-09",
+   "baseline": {
+    "nyc": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 18.64,
+     "bias_pct": 0.6,
+     "coverage_pct": 76.7
+    },
+    "riyadh": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 17.42,
+     "bias_pct": 1.1,
+     "coverage_pct": 75.3
+    }
+   }
+  },
+  {
+   "until": "2026-12-09",
+   "baseline": {
+    "nyc": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 18.64,
+     "bias_pct": 0.6,
+     "coverage_pct": 76.7
+    },
+    "riyadh": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 17.42,
+     "bias_pct": 1.1,
+     "coverage_pct": 75.3
+    },
+    "nyc_units": {
+     "n": 135,
+     "failed": 15,
+     "medape_pct": 16.32,
+     "bias_pct": 2.9,
+     "coverage_pct": 91.1
+    }
+   }
   }
  ],
- "rebaselined": "2026-12-09"
+ "rebaselined": "2026-12-09",
+ "nyc_units": [
+  {
+   "body": {
+    "latitude": 40.761463,
+    "longitude": -73.999816,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 740000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.780408,
+    "longitude": -73.982076,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 525000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.767297,
+    "longitude": -73.984231,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2520000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.728924,
+    "longitude": -74.000675,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R9",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 630000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.778158,
+    "longitude": -73.982651,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1570000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.803769,
+    "longitude": -73.953802,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 770000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.763038,
+    "longitude": -73.993726,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 650000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.768529,
+    "longitude": -73.981588,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 4750000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.779224,
+    "longitude": -73.948973,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3820000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.759488,
+    "longitude": -73.969729,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 625000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.775485,
+    "longitude": -73.99023,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3326000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.775922,
+    "longitude": -73.95611,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3195000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.708006,
+    "longitude": -74.006164,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1307500.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.706021,
+    "longitude": -74.011332,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 582500.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.838558,
+    "longitude": -73.936586,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 650000.0,
+   "group": "condo borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7745247,
+    "longitude": -73.9566886,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2400000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7738086,
+    "longitude": -73.9655671,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3100000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7636592,
+    "longitude": -73.9802394,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1067500.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7150554,
+    "longitude": -73.9818302,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 550000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7882657,
+    "longitude": -73.9798963,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2600000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7295107,
+    "longitude": -74.0036369,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 355000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7888706,
+    "longitude": -73.95461,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3250000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7398682,
+    "longitude": -73.9827653,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 410000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7764312,
+    "longitude": -73.947585,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1595000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7661197,
+    "longitude": -73.9628492,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 599000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.755122,
+    "longitude": -73.9642738,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1632000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7769721,
+    "longitude": -73.9542823,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 400000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7740084,
+    "longitude": -73.9559452,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 379000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7857849,
+    "longitude": -73.9693851,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 3075000.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7758797,
+    "longitude": -73.9478852,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1356750.0,
+   "group": "coop borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.839754,
+    "longitude": -73.857904,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 265000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.835006,
+    "longitude": -73.85825,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 370000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.834641,
+    "longitude": -73.860672,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 270000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.834578,
+    "longitude": -73.861312,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 225000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.838429,
+    "longitude": -73.854621,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 265000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.838564,
+    "longitude": -73.854646,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 245000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.822597,
+    "longitude": -73.8609644,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 310000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.839866,
+    "longitude": -73.857708,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 190000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8061454,
+    "longitude": -73.852362,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 550000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.837755,
+    "longitude": -73.859639,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 440000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.83751,
+    "longitude": -73.855086,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 270000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.835126,
+    "longitude": -73.857722,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 385000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.888361,
+    "longitude": -73.90422,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 375000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.888361,
+    "longitude": -73.90422,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 575000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.822597,
+    "longitude": -73.8609644,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 351000.0,
+   "group": "condo borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.832012,
+    "longitude": -73.9191419,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 350000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8526967,
+    "longitude": -73.8291641,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 161600.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8634228,
+    "longitude": -73.8987856,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 315000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8255772,
+    "longitude": -73.925603,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 180000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.9024806,
+    "longitude": -73.9062794,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 277000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8882708,
+    "longitude": -73.9162561,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 220000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8890786,
+    "longitude": -73.9032892,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 381165.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8767606,
+    "longitude": -73.9177315,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 625000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8804201,
+    "longitude": -73.8361192,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1983144.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.9031179,
+    "longitude": -73.9003639,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 282500.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8767606,
+    "longitude": -73.9177315,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 615000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8826177,
+    "longitude": -73.9215142,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 470000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8343748,
+    "longitude": -73.9148206,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 190000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8259118,
+    "longitude": -73.9252196,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 135000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.88178,
+    "longitude": -73.9206581,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 2,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 550000.0,
+   "group": "coop borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.675,
+    "longitude": -73.929657,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R2",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 290000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6967173,
+    "longitude": -73.9678753,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1610000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.715681,
+    "longitude": -73.940602,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 985000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.679004,
+    "longitude": -73.9634998,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1850000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.645843,
+    "longitude": -74.019077,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 685000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.685382,
+    "longitude": -73.978784,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1240000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6876801,
+    "longitude": -73.9159996,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 712775.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6095146,
+    "longitude": -74.0031874,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 702593.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6905169,
+    "longitude": -73.9066472,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 491790.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6905169,
+    "longitude": -73.9066472,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 943532.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.672668,
+    "longitude": -73.980061,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1700000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.610014,
+    "longitude": -73.995008,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R1",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 915000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.647979,
+    "longitude": -73.960623,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 529490.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.680309,
+    "longitude": -73.967923,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 998000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.584572,
+    "longitude": -73.942742,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 400000.0,
+   "group": "condo borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6270745,
+    "longitude": -73.9604012,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 437000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6733498,
+    "longitude": -73.973377,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 440000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6645488,
+    "longitude": -73.9814511,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2100000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6924686,
+    "longitude": -73.9810647,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 652000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6545565,
+    "longitude": -73.9743504,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 855000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6471618,
+    "longitude": -73.963301,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1450000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.5867949,
+    "longitude": -73.9843961,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 310000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6391633,
+    "longitude": -73.9726556,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 830000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6293945,
+    "longitude": -73.9720904,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 520000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.5883938,
+    "longitude": -73.9575402,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 165000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6735369,
+    "longitude": -73.9757562,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1486600.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6632655,
+    "longitude": -73.943309,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 275000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.5978117,
+    "longitude": -73.9350932,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 185000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6348954,
+    "longitude": -74.036386,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 259000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6143909,
+    "longitude": -74.0301509,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 3,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 295000.0,
+   "group": "coop borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.760757,
+    "longitude": -73.924177,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 4881650.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.755895,
+    "longitude": -73.830448,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 6358850.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.755121,
+    "longitude": -73.832114,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 11992650.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7303207,
+    "longitude": -73.8601936,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 9901100.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.75025,
+    "longitude": -73.895406,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 660000.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7303207,
+    "longitude": -73.8601936,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 9901100.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.755121,
+    "longitude": -73.832114,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 11992650.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.755895,
+    "longitude": -73.830448,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 6358850.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.754157,
+    "longitude": -73.822397,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 550000.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.761629,
+    "longitude": -73.8234198,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 612150.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7701309,
+    "longitude": -73.9033753,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 538000.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7549509,
+    "longitude": -73.8215823,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 692410.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.752549,
+    "longitude": -73.826699,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 8395800.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.743408,
+    "longitude": -73.958434,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 1060000.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7258987,
+    "longitude": -73.8600729,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 578000.0,
+   "group": "condo borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7423371,
+    "longitude": -73.8795617,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 458000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7643541,
+    "longitude": -73.8179038,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 300000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7599971,
+    "longitude": -73.8224423,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 190000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7507934,
+    "longitude": -73.8819466,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 425000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7546237,
+    "longitude": -73.8284447,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 380000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7851536,
+    "longitude": -73.8011638,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 350000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7592928,
+    "longitude": -73.8249854,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 470000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7208772,
+    "longitude": -73.8589471,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 190000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7322691,
+    "longitude": -73.8598828,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 410000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7478914,
+    "longitude": -73.8922664,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 720000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7567794,
+    "longitude": -73.7142153,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 260000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7568739,
+    "longitude": -73.7658242,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 205000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7435599,
+    "longitude": -73.7556544,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 590000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7533253,
+    "longitude": -73.8264845,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 340000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7491553,
+    "longitude": -73.8797588,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 4,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 510000.0,
+   "group": "coop borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.5529229,
+    "longitude": -74.1543475,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 475000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.578942,
+    "longitude": -74.10785,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2369575.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5797186,
+    "longitude": -74.084941,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 740000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6040785,
+    "longitude": -74.0733291,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 810000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.578942,
+    "longitude": -74.10785,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2369575.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5807599,
+    "longitude": -74.1549446,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 512000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.581246,
+    "longitude": -74.161138,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 330000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6106462,
+    "longitude": -74.1583167,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 535000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.602875,
+    "longitude": -74.0869331,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 530000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.578942,
+    "longitude": -74.10785,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 2369575.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6136879,
+    "longitude": -74.1518947,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 555000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5508162,
+    "longitude": -74.2163972,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 647500.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.575682,
+    "longitude": -74.126182,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 468800.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.578294,
+    "longitude": -74.1577936,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 600000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5483086,
+    "longitude": -74.199085,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "R3",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 650000.0,
+   "group": "condo borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6479155,
+    "longitude": -74.0852729,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 260000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6381162,
+    "longitude": -74.0739646,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D0",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 420000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6189755,
+    "longitude": -74.1070177,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 120000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6414224,
+    "longitude": -74.0799966,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 399999.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6081485,
+    "longitude": -74.0740971,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 400000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6414224,
+    "longitude": -74.0799966,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 300000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.555888,
+    "longitude": -74.1387505,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 198000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5846876,
+    "longitude": -74.0976129,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 235000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6201119,
+    "longitude": -74.1098327,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 222000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6384561,
+    "longitude": -74.0747937,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 630000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5846876,
+    "longitude": -74.0976129,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 248000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.545477,
+    "longitude": -74.1577701,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 160000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6081485,
+    "longitude": -74.0740971,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "C6",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 288000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6201119,
+    "longitude": -74.1098327,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 135000.0,
+   "group": "coop borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6414224,
+    "longitude": -74.0799966,
+    "gross_square_feet": 900.0,
+    "building_age": 50,
+    "bldgclass": "D4",
+    "borough": 5,
+    "numfloors": 10.0,
+    "residential_units": 1
+   },
+   "true": 440000.0,
+   "group": "coop borough 5"
+  }
+ ]
 }

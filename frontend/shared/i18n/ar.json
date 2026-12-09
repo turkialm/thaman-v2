@@ -73,6 +73,7 @@
     "pricePerUnit": "السعر لكل {unit}",
     "area": "المساحة",
     "medape": "متوسط خطأ النموذج",
+    "medapeNone": "غير مقيس",
     "download": "تنزيل التقرير (PDF)",
     "compare": "مقارنة",
     "share": "مشاركة",

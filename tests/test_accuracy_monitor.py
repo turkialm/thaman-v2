@@ -34,9 +34,10 @@ def test_freshness_policy():
 
 def test_benchmark_matches_local_api(client):
     bench = json.loads((ROOT / "data/processed/monitor_benchmark.json").read_text(encoding="utf-8"))
-    small = {"nyc": bench["nyc"][:10], "riyadh": bench["riyadh"][:10]}
+    small = {"nyc": bench["nyc"][:10], "riyadh": bench["riyadh"][:10], "nyc_units": bench["nyc_units"][::15]}
     cur = evaluate(lambda p, b: client.post(p, json=b).json(), small)
-    assert cur["nyc"]["failed"] == 0 and cur["riyadh"]["failed"] == 0
+    # nyc_units fail unless priced by building comparables (catches a broken apartment path)
+    assert cur["nyc"]["failed"] == 0 and cur["riyadh"]["failed"] == 0 and cur["nyc_units"]["failed"] == 0
 
 
 def test_health_reports_freshness(client):

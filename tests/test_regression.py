@@ -36,7 +36,7 @@ _NYC_PINS = [
             "bldgclass": "D4", "borough": 1,
             "numfloors": 12, "residential_units": 1,
         },
-        "expected_price":    397_321,  # 2026-12-09: co-op unit now priced from comparables (10 nearest co-op sales; model gave 2,247,486 = building-scale)
+        "expected_price":    367_141,  # 2026-12-09: co-op unit priced from comparables (model gave 2,247,486 = building-scale); 397,321 before the condo/2025 sales repair
         "tolerance_pct":   5.0,
     },
     {

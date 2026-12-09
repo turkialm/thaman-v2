@@ -266,7 +266,7 @@ class RiyadhPredictResponse(BaseModel):
     district_ar:          Optional[str] = None
     model:                str
     r2_test:              float
-    medape_pct:           float
+    medape_pct:           Optional[float] = Field(None, description="Held-out median error for this district/type; null when not measured (villas: no 2026 villa deals)")
     spatial_features:     dict
     top_drivers:          List[FeatureDriver] = Field(default_factory=list, description="Top SHAP feature drivers")
     shap_base_value:      Optional[float] = Field(None, description="Price (SAR, for the given area) the explanation starts from; base + contributions of all features = predicted_total_sar")

@@ -40,3 +40,18 @@ def test_unified_matches_legacy_endpoint(client):
 def test_unknown_city_404(client):
     assert client.get("/api/paris/meta").status_code == 404
     assert client.post("/api/paris/predict", json=REQS["nyc"]).status_code == 404
+
+
+def test_riyadh_villa_offered_and_unadjusted(client):
+    """v14's holdout had no villa deals (no segment metric), but villa is a trained type: offered,
+    priced, and carries no size adjustment (fitted on deals; none for villas)."""
+    types = [p["id"] for p in client.get("/api/riyadh/meta").json()["property_types"]]
+    assert "villa" in types
+    r = client.post("/api/riyadh/predict", json={"latitude": 24.7136, "longitude": 46.6753,
+                                                 "property_type": "villa", "values": {"area": 300}}).json()
+    assert r["prediction"] > 0
+    assert all(s["feature"] != "size_adjustment" for s in r["shap"])
+    assert r["medape"] is None          # no villa holdout: other types' error is not shown as the villa's
+    apt = client.post("/api/riyadh/predict", json={"latitude": 24.7136, "longitude": 46.6753,
+                                                   "property_type": "apartment", "values": {"area": 130}}).json()
+    assert apt["medape"] > 0
