@@ -67,17 +67,20 @@ def main():
     old = meta.get("district_type_lag_map", {})
     common = [k for k in lag_map if k in old]
     ratio = np.median([lag_map[k]["lag1"] / old[k]["lag1"] for k in common if old[k].get("lag1")])
-    print(f"{len(lag_map)} district×type cells (old {len(old)}), latest quarter {last}; "
-          f"median new/old lag1 = {ratio:.2f} over {len(common)} shared cells")
+    print(f"{len(lag_map)} district×type cells rebuilt from 2025+ rows (map has {len(old)}; the rest keep their "
+          f"values), latest quarter {last}; median new/old lag1 = {ratio:.2f} over {len(common)} shared cells")
     if a.dry_run:
         return
-    shutil.copy(META, META.with_suffix(".json.bak"))
     merged = dict(old)                                       # cells without 2025+ rows keep their old values
     for k, v in lag_map.items():
         merged[k] = {**old.get(k, {"std1": v["std1"]}), "lag1": v["lag1"], "lag2": v["lag2"], "quarter": v["quarter"]}
+    if merged == old and meta.get("serving_lags_asof_quarter") == last:
+        print("lags unchanged: riyadh_meta.json left as is")
+        return
+    shutil.copy(META, META.with_suffix(".json.bak"))
     meta["district_type_lag_map"] = merged
     meta["serving_lags_asof_quarter"] = last
-    META.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    META.write_text(json.dumps(meta, indent=2), encoding="utf-8")   # ASCII escapes, as the trainer writes it
     print(f"updated {META.name} (backup {META.with_suffix('.json.bak').name})")
 
 
