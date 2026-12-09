@@ -1539,7 +1539,6 @@ def predict(req: PredictRequest):
                 impact=d["impact"],
                 direction=d["direction"],
                 description=d["description"],
-                contribution=d.get("contribution"),
             )
             for d in scorer_drivers
         ]
@@ -2484,3 +2483,9 @@ def get_nyc_heatmap():
         media_type="application/json",
         headers={"Cache-Control": "public, max-age=3600"},
     )
+
+
+# ── v2 unified API: /api/{city}/meta and /api/{city}/predict ─────────────────
+from api.unified import build_router  # noqa: E402  (needs the handlers defined above)
+
+app.include_router(build_router(predict, predict_riyadh))

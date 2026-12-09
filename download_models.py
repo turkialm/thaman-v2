@@ -26,6 +26,14 @@ FILES = [
     "frontend/shared/brand/favicon-32.png",
     "frontend/shared/brand/app-icon-180.png",
     "frontend/shared/brand/app-icon-512.png",
+    "frontend/shared/brand/og-image.png",
+    "frontend/shared/fonts/plex-arabic-arabic-400.woff2",
+    "frontend/shared/fonts/plex-arabic-arabic-600.woff2",
+    "frontend/shared/fonts/plex-arabic-arabic-700.woff2",
+    "frontend/shared/fonts/plex-sans-latin-400.woff2",
+    "frontend/shared/fonts/plex-sans-latin-500.woff2",
+    "frontend/shared/fonts/plex-sans-latin-600.woff2",
+    "frontend/shared/fonts/plex-sans-latin-700.woff2",
 ]
 
 

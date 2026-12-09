@@ -4,18 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>THAMAN Property Valuation</title>
-  <meta name="description" content="THAMAN estimates property market value from real transactions, location and surroundings, with a plain-language explanation of every price." />
+  <meta name="description" content="Property market value from real sales, location and surroundings, with a plain-language explanation of every price." />
   <meta name="theme-color" content="#0F2A44" />
+  <meta property="og:title" content="THAMAN — Value, made clear" />
+  <meta property="og:image" content="/ui/shared/brand/og-image.png" />
   <link rel="icon" href="/ui/shared/brand/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/ui/shared/brand/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/ui/shared/brand/app-icon-180.png" />
   <link rel="manifest" href="/ui/manifest.json" />
-  <meta property="og:title" content="THAMAN — Value, made clear" />
-  <meta property="og:description" content="Property valuations with a plain-language explanation of every price." />
-  <meta property="og:type" content="website" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/ui/shared/tokens.css" />
   <link rel="stylesheet" href="/ui/shared/base.css" />
@@ -23,47 +19,23 @@
   <link rel="stylesheet" href="/ui/shared/components/controls.css" />
   <link rel="stylesheet" href="/ui/shared/components/layout.css" />
   <link rel="stylesheet" href="/ui/shared/components/results.css" />
+  <link rel="stylesheet" href="/ui/shared/components/shap.css" />
   <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
+  <link rel="stylesheet" href="/ui/shared/components/search.css" />
   <link rel="stylesheet" href="/ui/shared/components/map.css" />
   <link rel="stylesheet" href="/ui/app/app.css" />
-  <script>
-    /* Set theme + language before first paint (no flash) */
-    (function () {
-      var q = new URLSearchParams(location.search), t = q.get("theme"), l = q.get("lang");
+  <script>/* theme + direction before first paint (no flash) */
+    (function () { var q = new URLSearchParams(location.search), t = q.get("theme"), l = q.get("lang");
       try { t = t || localStorage.getItem("th-theme"); l = l || localStorage.getItem("th-lang"); } catch (e) {}
-      if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+      if (!t && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
       document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
-      if (l === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; }
-    })();
+      if (l === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; } })();
   </script>
 </head>
 <body>
-  <a class="th-skip-link" href="#panel" data-i18n="nav.skip">Skip to valuation panel</a>
-
+  <a class="th-skip-link" href="#panel" data-i18n="nav.skip"></a>
   <div class="th-app">
-    <header class="th-topbar">
-      <div class="th-topbar__start">
-        <a href="/" class="th-topbar__brand" id="brand" aria-label="THAMAN"></a>
-      </div>
-      <div class="th-topbar__center">
-        <div class="th-segmented" id="citySwitch" data-i18n-attr="aria-label:city.switcher">
-          <span class="th-segmented__indicator"></span>
-        </div>
-      </div>
-      <div class="th-topbar__end">
-        <nav class="th-topbar__nav" aria-label="Pages">
-          <a class="th-btn th-btn--ghost th-btn--sm" href="/ui/charts.html" id="navAnalytics"><span class="th-btn__icon" data-icon="bar-chart-3"></span><span class="th-btn__label" data-i18n="nav.analytics">Analytics</span></a>
-          <a class="th-btn th-btn--ghost th-btn--sm" href="/ui/batch.html" id="navBatch"><span class="th-btn__icon" data-icon="layers-2"></span><span class="th-btn__label" data-i18n="nav.batch">Batch</span></a>
-          <a class="th-btn th-btn--ghost th-btn--sm" href="/docs" target="_blank" rel="noopener"><span class="th-btn__icon" data-icon="external-link"></span><span class="th-btn__label" data-i18n="nav.api">API</span></a>
-        </nav>
-        <div class="th-lang" role="group" data-i18n-attr="aria-label:lang.label">
-          <button type="button" data-lang="en" lang="en">EN</button>
-          <button type="button" data-lang="ar" lang="ar">ع</button>
-        </div>
-        <button type="button" class="th-btn th-btn--ghost th-btn--icon" id="themeToggle"></button>
-      </div>
-    </header>
-
+    <div id="topbarSlot" style="display:contents"></div>
     <main class="th-main" id="main">
       <aside class="th-panel" id="panel" data-sheet="peek" tabindex="-1" aria-labelledby="formTitle">
         <button type="button" class="th-sheet-handle" id="sheetHandle"></button>
@@ -73,9 +45,8 @@
         <div id="results" class="th-stack"></div>
         <p class="th-panel-foot th-xs th-muted" data-i18n="footer.disclaimer"></p>
       </aside>
-
-      <section class="th-map-area" aria-label="Map">
-        <div id="map" class="th-map"></div>
+      <section class="th-map-area" data-i18n-attr="aria-label:map.layers">
+        <div id="map" class="th-map" data-variable></div>
         <div class="th-map-search" id="mapSearchSlot"></div>
         <div class="th-map-controls">
           <div class="th-map-btn-group">
@@ -88,22 +59,12 @@
             <div class="th-layers" id="layersMenu" role="menu" hidden></div>
           </div>
         </div>
-        <div class="th-legend" id="legend" hidden></div>
+        <div class="th-legend" id="legend" hidden data-variable></div>
       </section>
     </main>
   </div>
-
-  <!-- Print-only valuation report (§4.11); filled on demand -->
   <section class="th-report" id="report" aria-hidden="true"></section>
-
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/cities.js"></script>
-  <script src="/ui/shared/features.js"></script>
-  <script src="/ui/shared/api.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
-  <script src="/ui/app/app.js"></script>
+  <script type="module" src="/ui/app/main.js"></script>
 </body>
 </html>

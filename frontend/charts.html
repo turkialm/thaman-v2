@@ -10,10 +10,6 @@
   <link rel="stylesheet" href="/ui/shared/components/logo.css" />
   <link rel="stylesheet" href="/ui/shared/components/controls.css" />
   <link rel="stylesheet" href="/ui/shared/components/layout.css" />
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
   <script>(function(){var t;try{t=localStorage.getItem("th-theme")}catch(e){}if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";document.documentElement.dataset.theme=t==="dark"?"dark":"light";})();</script>
   <script>
   /* Read THAMAN tokens for Chart.js (canvas can't use CSS variables). */
@@ -99,7 +95,7 @@
     .purple-val { color: var(--purple); }
     .orange-val { color: var(--orange); }
     .dark-val   { color: var(--gray-900); }
-    .teal-val   { color: var(--th-teal); }
+    .teal-val   { color: var(--th-pos); }
 
     /* ── Chart cards ────────────────────────────────────────── */
     .chart-card {
@@ -162,7 +158,7 @@
       white-space: nowrap;
     }
     .cm-correct {
-      outline: 2px solid var(--th-teal);
+      outline: 2px solid var(--th-pos);
       outline-offset: -2px;
     }
     .cm-legend {
@@ -215,30 +211,29 @@
   <style>
     /* Legacy variable names used below, mapped onto THAMAN tokens */
     :root, :root[data-theme="dark"] {
-      --blue: var(--th-primary); --green: var(--th-teal); --orange: var(--th-accent-600); --purple: var(--th-ramp-4);
+      --blue: var(--th-primary); --green: var(--th-pos); --orange: var(--th-accent-text); --purple: var(--th-ramp-4);
       --gray-100: var(--th-surface-2); --gray-200: var(--th-border); --gray-500: var(--th-text-muted);
       --gray-700: var(--th-text); --gray-900: var(--th-text); --white: var(--th-surface);
       --radius: var(--th-r-md); --shadow-sm: var(--th-shadow-1); --header-h: 0px;
     }
     .badge { display: inline-flex; align-items: center; block-size: 24px; padding-inline: 10px; border-radius: var(--th-r-full); font-size: var(--th-fs-xs); font-weight: 600; }
-    .badge-green  { background: var(--th-teal-100); color: var(--th-teal); }
+    .badge-green  { background: var(--th-pos-100); color: var(--th-pos); }
     .badge-blue   { background: var(--th-primary-100); color: var(--th-primary); }
-    .badge-purple { background: var(--th-accent-100); color: var(--th-accent-600); }
+    .badge-purple { background: var(--th-accent-100); color: var(--th-accent-text); }
     .badge-gray   { background: var(--th-surface-2); color: var(--th-text-muted); }
-    .ch-head { max-inline-size: 1400px; margin-inline: auto; padding: var(--th-space-6) var(--th-space-6) 0; }
-    .ch-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--th-space-3); margin-block-end: var(--th-space-6); }
+    .ch-head { max-inline-size: 1400px; margin-inline: auto; padding: var(--th-s6) var(--th-s6) 0; }
+    .ch-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--th-s3); margin-block-end: var(--th-s6); }
   </style>
 </head>
 <body data-bilingual>
 
   <!-- ── Header ─────────────────────────────────────────────── -->
-  <header class="th-topbar" data-th-chrome data-current="analytics"></header>
+  <div id="topbarSlot" style="display:contents"></div>
 
   <!-- ── Content ────────────────────────────────────────────── -->
   <div class="ch-head">
     <div class="ch-switch">
-      <div class="th-segmented th-segmented--on-light" id="chCity"><span class="th-segmented__indicator"></span>
-        <button type="button" data-value="nyc" id="tabNYC">New York · نيويورك</button><button type="button" data-value="riyadh" id="tabRiyadh">Riyadh · الرياض</button></div>
+      <div id="chCity"></div>
       <span class="badge badge-green" id="hdrStack">Stack v22</span>
       <span class="badge badge-blue" id="hdrR2">R² = 0.6495</span>
       <span class="badge badge-purple" id="chartsFeaturesBadge">134 Features</span>
@@ -361,7 +356,7 @@
               <th>$1M–3M</th>
               <th>$3M–10M</th>
               <th>$10M+</th>
-              <th style="color:var(--th-text-subtle)">Row Total</th>
+              <th style="color:var(--th-text-muted)">Row Total</th>
             </tr>
           </thead>
           <tbody id="cmBody"></tbody>
@@ -384,7 +379,7 @@
             <span>70–100%</span>
           </div>
           <div class="cm-legend-item">
-            <div class="cm-legend-swatch" style="background:white; outline: 2px solid var(--th-teal); outline-offset:-2px;"></div>
+            <div class="cm-legend-swatch" style="background:white; outline: 2px solid var(--th-pos); outline-offset:-2px;"></div>
             <span>Correct prediction (diagonal)</span>
           </div>
         </div>
@@ -432,13 +427,13 @@
       <div style="overflow-x:auto;margin-top:20px">
         <table style="width:100%;border-collapse:collapse;font-size:.8rem">
           <thead>
-            <tr style="background:var(--th-teal-100);border-bottom:2px solid var(--th-teal-100)">
-              <th style="padding:8px 12px;text-align:left;color:var(--th-teal);font-weight:700">Riyadh Version</th>
-              <th style="padding:8px 12px;text-align:left;color:var(--th-teal);font-weight:700">Key Addition</th>
-              <th style="padding:8px 12px;text-align:center;color:var(--th-teal);font-weight:700">Hold R²</th>
-              <th style="padding:8px 12px;text-align:center;color:var(--th-teal);font-weight:700">MedAPE</th>
-              <th style="padding:8px 12px;text-align:center;color:var(--th-teal);font-weight:700">Features</th>
-              <th style="padding:8px 12px;text-align:center;color:var(--th-teal);font-weight:700">Δ MedAPE</th>
+            <tr style="background:var(--th-pos-100);border-bottom:2px solid var(--th-pos-100)">
+              <th style="padding:8px 12px;text-align:left;color:var(--th-pos);font-weight:700">Riyadh Version</th>
+              <th style="padding:8px 12px;text-align:left;color:var(--th-pos);font-weight:700">Key Addition</th>
+              <th style="padding:8px 12px;text-align:center;color:var(--th-pos);font-weight:700">Hold R²</th>
+              <th style="padding:8px 12px;text-align:center;color:var(--th-pos);font-weight:700">MedAPE</th>
+              <th style="padding:8px 12px;text-align:center;color:var(--th-pos);font-weight:700">Features</th>
+              <th style="padding:8px 12px;text-align:center;color:var(--th-pos);font-weight:700">Δ MedAPE</th>
             </tr>
           </thead>
           <tbody id="riyadhVersionTableBody">
@@ -496,7 +491,7 @@
     <div class="chart-card span-2" id="scatterCard">
       <h2>Predicted vs Actual — NYC Holdout (v22)</h2>
       <div class="chart-sub">2,000 randomly sampled holdout transactions · coloured by borough · diagonal = perfect prediction · full-stack R²=0.6495 · MedAPE=20.32%</div>
-      <div id="scatterLoading" style="text-align:center;padding:40px;color:var(--th-text-subtle);font-size:.85rem">Loading scatter data…</div>
+      <div id="scatterLoading" style="text-align:center;padding:40px;color:var(--th-text-muted);font-size:.85rem">Loading scatter data…</div>
       <div id="scatterWrap" style="display:none">
         <canvas id="scatterChart" style="max-height:420px"></canvas>
       </div>
@@ -512,35 +507,35 @@
     </div>
 
     <!-- Market Overview KPI cards -->
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-subtle);margin-bottom:6px">Market Overview</div>
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px">Market Overview</div>
     <div id="riyadhKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
 
     <!-- Model Performance KPI cards (hardcoded from Stack v2 training run) -->
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-subtle);margin-bottom:6px;margin-top:4px">Model Performance — Stack v12</div>
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v12</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-teal)">8.25%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-pos)">8.25%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">OOF MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-subtle)">5-fold GroupKFold CV · R²=0.9348</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold CV · R²=0.9348</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-600)">15.59%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.59%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-subtle)">2025 Q1–Q3 · 1,730 rows unseen</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">2025 Q1–Q3 · 1,730 rows unseen</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.8014</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R²</div>
-        <div style="font-size:.7rem;color:var(--th-text-subtle)">MAE = 986 SAR/m²</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 986 SAR/m²</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">5,531</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Training Rows</div>
-        <div style="font-size:.7rem;color:var(--th-text-subtle)">1,730 holdout · 149 features</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">1,730 holdout · 149 features</div>
       </div>
     </div>
 
@@ -590,7 +585,7 @@
     <div class="chart-card" style="padding:16px;margin-bottom:20px" id="riyadhScatterCard">
       <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Predicted vs Actual — Riyadh Holdout (v12)</h2>
       <div class="chart-sub">800 randomly sampled holdout transactions · coloured by property type · diagonal = perfect prediction · full-stack R²=0.8014 · MedAPE=15.59%</div>
-      <div id="riyadhScatterLoading" style="text-align:center;padding:40px;color:var(--th-text-subtle);font-size:.85rem">Loading scatter data…</div>
+      <div id="riyadhScatterLoading" style="text-align:center;padding:40px;color:var(--th-text-muted);font-size:.85rem">Loading scatter data…</div>
       <div id="riyadhScatterWrap" style="display:none">
         <div class="chart-wrap" style="height:380px"><canvas id="riyadhScatterChart"></canvas></div>
       </div>
@@ -621,7 +616,7 @@
     <div class="chart-card" style="padding:16px;margin-bottom:20px">
       <h2 style="font-size:.9rem;font-weight:700;margin-bottom:2px">NYC Median $/sqft by Borough</h2>
       <div class="chart-sub">NTA-level sales aggregated to borough · last 4 quarters · NYC Open Data rolling calendar</div>
-      <div id="nycBoroughLoading" style="text-align:center;padding:30px;color:var(--th-text-subtle);font-size:.85rem">Loading…</div>
+      <div id="nycBoroughLoading" style="text-align:center;padding:30px;color:var(--th-text-muted);font-size:.85rem">Loading…</div>
       <div id="nycBoroughWrap" style="display:none">
         <div class="chart-wrap" style="height:220px"><canvas id="nycBoroughChart"></canvas></div>
       </div>
@@ -830,7 +825,7 @@
       console.warn('Feature importance load failed:', e.message);
       // Fallback: render placeholder text in chart area
       const el = document.getElementById('shapChart');
-      if (el) el.parentElement.innerHTML += `<div style="color:var(--th-text-subtle);padding:2rem;text-align:center">Feature importance unavailable</div>`;
+      if (el) el.parentElement.innerHTML += `<div style="color:var(--th-text-muted);padding:2rem;text-align:center">Feature importance unavailable</div>`;
     }
   }
   loadFeatureImportance();
@@ -1627,7 +1622,7 @@ async function loadRiyadhCharts() {
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">${k.value}</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">${k.label}</div>
-        <div style="font-size:.7rem;color:var(--th-text-subtle)">${k.sub}</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">${k.sub}</div>
       </div>`).join('');
 
     // Price by year chart
@@ -1939,7 +1934,7 @@ async function loadRiyadhCharts() {
   } catch (e) {
     console.error('Riyadh stats load failed', e);
     const kpiEl = document.getElementById('riyadhKpis');
-    if (kpiEl) kpiEl.innerHTML = `<div style="color:var(--th-danger);padding:1rem">
+    if (kpiEl) kpiEl.innerHTML = `<div style="color:var(--th-neg);padding:1rem">
       Failed to load Riyadh data: ${e.message}</div>`;
   }
 }
@@ -2284,16 +2279,21 @@ async function loadNycBoroughChart() {
 loadNycBoroughChart();
 
   </script>
-<script src="/ui/shared/components/pagechrome.js"></script>
-<script>
-  /* Shared chrome → this page's own language + city switch; charts redraw on theme change */
-  document.addEventListener("th:lang", (e) => { if (typeof setLang === "function") setLang(e.detail); });
-  document.addEventListener("th:theme", () => { if (window.__thChartsReady) location.reload(); });
-  THChrome.ready.then(() => {
-    const seg = THUI.segmented(document.getElementById("chCity"), { onChange: (c) => showCity(c) });
-    seg.select("nyc");
-    window.__thChartsReady = true;
-  });
+<script type="module">
+  /* Shared top bar → this page's own language + city switch; charts redraw on theme change */
+  import { mountPage } from "/ui/shared/ui/page.js";
+  import { segmented } from "/ui/shared/ui/controls.js";
+  import { replace } from "/ui/shared/ui/dom.js";
+  import { t } from "/ui/shared/ui/i18n.js";
+  import { CITIES, cityIds, DEFAULT_CITY } from "/ui/shared/cities.js";
+  let ready = false;
+  document.addEventListener("th:theme", () => { if (ready) location.reload(); });
+  await mountPage({ current: "analytics", onRender: (lang) => {
+    if (typeof window.setLang === "function") window.setLang(lang);
+    replace(document.getElementById("chCity"), segmented(cityIds.map((id) => ({ value: id, label: CITIES[id].switch })),
+      { value: DEFAULT_CITY, onLight: true, label: t("city.switcher"), onChange: (c) => window.showCity(c) }));
+  } });
+  ready = true;
 </script>
 </body>
 </html>

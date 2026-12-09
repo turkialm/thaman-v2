@@ -12,27 +12,28 @@
   <link rel="stylesheet" href="/ui/shared/components/layout.css" />
   <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
 </head>
-<body data-bilingual>
+<body>
   <div class="th-page">
-    <header class="th-topbar" data-th-chrome></header>
+    <div id="topbarSlot" style="display:contents"></div>
     <main class="th-page__main" style="display:grid;place-items:center">
       <section class="th-card th-empty" style="max-inline-size:480px">
         <span class="th-empty__icon" id="icon404"></span>
         <p class="th-display th-num" style="color:var(--th-primary)">404</p>
         <h1 class="th-empty__title" data-i18n="notFound.title">Page not found</h1>
         <p class="th-empty__hint" data-i18n="notFound.hint">This page doesn't exist or has moved.</p>
-        <div class="th-chips" style="margin-block-start:var(--th-space-4)">
+        <div class="th-chips" style="margin-block-start:var(--th-s4)">
           <a class="th-btn th-btn--accent" href="/ui"><span data-i18n="notFound.app">Open the valuation app</span></a>
           <a class="th-btn th-btn--secondary" href="/"><span data-i18n="notFound.home">Home</span></a>
         </div>
       </section>
     </main>
   </div>
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
-  <script src="/ui/shared/components/pagechrome.js"></script>
-  <script>document.getElementById("icon404").innerHTML = THIcons.icon("map-pin", { size: 24 });</script>
+  <script type="module">
+    import { mountPage } from "/ui/shared/ui/page.js";
+    import { icon } from "/ui/shared/ui/icons.js";
+    import { replace } from "/ui/shared/ui/dom.js";
+    await mountPage();
+    replace(document.getElementById("icon404"), icon("map-pin", { size: 24 }));
+  </script>
 </body>
 </html>

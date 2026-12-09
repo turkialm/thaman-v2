@@ -11,99 +11,80 @@
   <link rel="stylesheet" href="/ui/shared/components/controls.css" />
   <link rel="stylesheet" href="/ui/shared/components/layout.css" />
   <link rel="stylesheet" href="/ui/shared/components/results.css" />
+  <link rel="stylesheet" href="/ui/shared/components/shap.css" />
   <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
   <style>
-    /* Embeddable widget: fits an iframe ≥ 320px wide; no map, coordinates in. */
+    /* Embeddable widget (iframe ≥ 320px): coordinates in, no map. */
     body { background: transparent; }
-    .wg { max-inline-size: 420px; margin-inline: auto; padding: var(--th-space-4); display: flex; flex-direction: column; gap: var(--th-space-4); }
-    .wg__head { display: flex; align-items: center; justify-content: space-between; gap: var(--th-space-3); flex-wrap: wrap; }
+    .wg { max-inline-size: 420px; margin-inline: auto; padding: var(--th-s4); display: flex; flex-direction: column; gap: var(--th-s4); }
+    .wg__head { display: flex; align-items: center; justify-content: space-between; gap: var(--th-s3); flex-wrap: wrap; }
     .wg .th-result__actions { display: none; }
     .wg__foot { text-align: center; font-size: var(--th-fs-xs); color: var(--th-text-muted); }
   </style>
 </head>
-<body data-bilingual>
+<body>
   <main class="wg">
-    <div class="wg__head">
-      <a href="/ui" target="_blank" rel="noopener" id="wgLogo" aria-label="THAMAN"></a>
-      <div class="th-segmented th-segmented--on-light" id="wgCity"><span class="th-segmented__indicator"></span></div>
-    </div>
+    <div class="wg__head"><a href="/ui" target="_blank" rel="noopener" id="wgLogo" aria-label="THAMAN"></a><div id="wgCity"></div></div>
     <form class="th-card th-stack" id="wgForm" novalidate></form>
     <div id="wgResult" class="th-stack"></div>
-    <p class="wg__foot"><span data-i18n="footer.disclaimer"></span> · <a href="/ui" target="_blank" rel="noopener">THAMAN</a></p>
+    <p class="wg__foot"><span data-i18n="footer.disclaimer"></span></p>
   </main>
+  <script type="module">
+    import { h, replace } from "/ui/shared/ui/dom.js";
+    import { icon } from "/ui/shared/ui/icons.js";
+    import { load, t, apply, current as lang } from "/ui/shared/ui/i18n.js";
+    import { unitLabel, useSvgSign } from "/ui/shared/ui/format.js";
+    import { logo } from "/ui/shared/ui/logo.js";
+    import { segmented, chips, field, numberInput, button } from "/ui/shared/ui/controls.js";
+    import { resultCard } from "/ui/shared/ui/result.js";
+    import { errorBanner, skeleton } from "/ui/shared/ui/feedback.js";
+    import { initTheme, setTheme } from "/ui/shared/ui/topbar.js";
+    import { CITIES, cityIds, getCity } from "/ui/shared/cities.js";
+    import { getMeta, predict } from "/ui/app/api.js";
 
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/cities.js"></script>
-  <script src="/ui/shared/api.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
-  <script>
-  (async function () {
-    "use strict";
-    const { icon } = THIcons, UI = THUI, t = (k, v) => THI18n.t(k, v), esc = UI.esc;
-    const L10N = (o) => (o ? o[THI18n.lang] || o.en : "");
     const q = new URLSearchParams(location.search);
-    UI.initTheme();
-    if (q.get("theme")) UI.setTheme(q.get("theme") === "dark" ? "dark" : "light", false);
-    await THI18n.load(q.get("lang") === "ar" ? "ar" : "en");
-    document.getElementById("wgLogo").innerHTML = THBrand.logo({ variant: "compact", size: 24 });
+    initTheme();
+    if (q.get("theme")) setTheme(q.get("theme") === "dark" ? "dark" : "light", false);
+    await load(q.get("lang") === "ar" ? "ar" : "en");
+    apply();
+    replace(document.getElementById("wgLogo"), logo({ variant: "compact", size: 24 }));
+    let city = getCity(q.get("city")), meta, type;
 
-    let city = THCities.get(q.get("city") || THCities.DEFAULT_CITY), type = null;
-    const sw = document.getElementById("wgCity");
-    THCities.ids.forEach((id) => { const b = document.createElement("button"); b.type = "button"; b.dataset.value = id; b.textContent = L10N(THCities.get(id).name); sw.appendChild(b); });
-    const seg = UI.segmented(sw, { onChange: (id) => { city = THCities.get(id); type = null; render(); } });
-    seg.select(city.id);
-
-    const unit = (f) => f.unitKey === "area" ? L10N(city.areaUnitLabel) : f.unitKey === "years" ? t("unit.years") : "";
-    function num(id, label, val, attrs, suffix) {
-      return `<div class="th-field"><label class="th-field__label" for="${id}">${esc(label)}</label><div class="th-input-wrap">
-        <input class="th-input th-num${suffix ? " th-input--with-suffix" : ""}" id="${id}" type="number" step="any" value="${esc(val ?? "")}" ${attrs || ""} required />
-        ${suffix ? `<span class="th-input__suffix">${esc(suffix)}</span>` : ""}</div>
-        <span class="th-field__error">${icon("circle-alert", { size: 16 })}<span>${esc(t("form.required"))}</span></span></div>`;
+    const num = (id, label, value, f = {}, unit = "") => field({ id, label,
+      control: numberInput({ id, value: value ?? "", min: f.min, max: f.max, unit, required: true }) });
+    async function render() {
+      meta = await getMeta(city);
+      if (meta.currency_svg_sign) useSvgSign(meta.currency);
+      const legacy = city.legacyTypes?.[q.get("rtype")] || q.get("bldg")?.toUpperCase();
+      type = meta.property_types.find((p) => p.id === (q.get("type") || legacy))?.id || meta.property_types[0].id;
+      const region = meta.regions.length > 0 && field({ id: "wReg", label: t("form.location"), control: h("div", { class: "th-select-wrap" },
+        h("select", { class: "th-select", id: "wReg" }, meta.regions.map((r) => h("option", { value: r, selected: q.get("boro") === r || null }, t(`regions.${r}`)))), icon("chevron-down")) });
+      replace(document.getElementById("wgForm"),
+        h("div", { class: "th-form-row" }, num("wLat", t("form.lat"), q.get("lat") ?? city.center[0]), num("wLon", t("form.lon"), q.get("lon") ?? city.center[1])),
+        region,
+        chips(meta.property_types.map((p) => ({ value: p.id, label: t(`types.${p.id}`), icon: p.icon })), { value: type, label: t("form.type"), onChange: (v) => { type = v; } }),
+        h("div", { class: "th-form-row" }, meta.fields.filter((f) => f.kind === "number").map((f) =>
+          num(`w-${f.id}`, t(`form.${f.id}`), q.get(f.id) ?? (f.id === "area" ? q.get("sqft") : null) ?? f.placeholder, f,
+            f.unit === "area" ? unitLabel(meta.area_unit, lang()) : f.unit === "years" ? t("unit.years") : ""))),
+        button(t("form.submit"), { variant: "accent", type: "submit", icon: "sparkles", attrs: { class: "th-btn th-btn--accent th-btn--block", id: "wBtn" } }));
+      replace(document.getElementById("wgResult"));
     }
-    function render() {
-      type = type || q.get("type") || city.propertyTypes.find((p) => p.api === q.get("rtype") || p.id === (q.get("bldg") || "").toUpperCase())?.id || city.propertyTypes[0].id;
-      const [lat0, lon0] = city.center;
-      const regions = city.regions ? `<div class="th-field"><label class="th-field__label" for="wReg">${esc(t("form.location"))}</label>
-        <div class="th-select-wrap"><select class="th-select" id="wReg">${Object.entries(city.regions).map(([k, v]) =>
-          `<option value="${k}" ${q.get("boro") === k ? "selected" : ""}>${esc(L10N(v))}</option>`).join("")}</select>${icon("chevron-down")}</div></div>` : "";
-      document.getElementById("wgForm").innerHTML = `
-        <div class="th-form-row">${num("wLat", t("form.lat"), q.get("lat") || lat0)}${num("wLon", t("form.lon"), q.get("lon") || lon0)}</div>
-        ${regions}
-        <div class="th-chips">${city.propertyTypes.map((p) => `<button type="button" class="th-chip" data-type="${p.id}" aria-pressed="${p.id === type}">${icon(p.icon, { size: 16 })}${esc(L10N(p.label))}</button>`).join("")}</div>
-        <div class="th-form-row">${city.fields.map((f) => num("w-" + f.id, f.label ? L10N(f.label) : t("form." + f.id),
-          q.get(f.id) ?? (f.id === "area" ? q.get("sqft") : null) ?? f.value ?? f.placeholder, `min="${f.min}" max="${f.max}"`, unit(f))).join("")}</div>
-        <button type="submit" class="th-btn th-btn--accent th-btn--block" id="wBtn">${icon("sparkles")}<span>${esc(t("form.submit"))}</span></button>`;
-      document.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => {
-        type = b.dataset.type; document.querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      }));
-      document.getElementById("wgResult").innerHTML = "";
-    }
-    document.getElementById("wgForm").addEventListener("submit", async (e) => {
+    async function estimate(e) {
       e.preventDefault();
-      const read = (id) => document.getElementById(id);
-      let ok = true;
-      document.querySelectorAll("#wgForm input[required]").forEach((el) => {
-        const bad = el.value === "" || !isFinite(+el.value) || (el.min && +el.value < +el.min) || (el.max && +el.value > +el.max);
-        el.closest(".th-field").toggleAttribute("data-invalid", bad); ok = ok && !bad;
-      });
-      if (!ok) return;
-      const values = Object.fromEntries(city.fields.map((f) => [f.id, read("w-" + f.id).value]));
-      const input = { lat: +read("wLat").value, lon: +read("wLon").value, region: city.regions ? +read("wReg").value : null, type, values };
-      const btn = read("wBtn"); btn.setAttribute("aria-busy", "true");
-      document.getElementById("wgResult").innerHTML = UI.resultSkeleton();
+      const read = (id) => document.getElementById(id)?.value ?? "";
+      const values = Object.fromEntries(meta.fields.map((f) => [f.id, read(`w-${f.id}`) || f.value || ""]));
+      const btn = document.getElementById("wBtn"), out = document.getElementById("wgResult");
+      btn.setBusy(true); replace(out, skeleton());
       try {
-        const r = await THApi.predict(city, input);
-        r.currency_label = L10N(city.currencyLabel); r.area_unit_label = L10N(city.areaUnitLabel);
-        document.getElementById("wgResult").innerHTML = UI.resultCard(r);
-        UI.animateResult(document.getElementById("wgResult"), r);
-      } catch (err) {
-        document.getElementById("wgResult").innerHTML = UI.errorBanner(err.status ? t("error.predict") : t("error.network"), { retry: false });
-      } finally { btn.removeAttribute("aria-busy"); }
-    });
+        const r = await predict(city, { lat: +read("wLat"), lon: +read("wLon"), region: meta.regions.length ? read("wReg") : null, type, values });
+        const card = resultCard(r); replace(out, card); card.animate();
+      } catch (err) { replace(out, errorBanner(err.status ? t("error.predict") : t("error.network"))); }
+      finally { btn.setBusy(false); }
+    }
+    replace(document.getElementById("wgCity"), segmented(cityIds.map((id) => ({ value: id, label: CITIES[id].name[lang()] || CITIES[id].name.en })),
+      { value: city.id, onLight: true, label: t("city.switcher"), onChange: (id) => { city = getCity(id); render(); } }));
+    document.getElementById("wgForm").addEventListener("submit", estimate);
     render();
-  })();
   </script>
 </body>
 </html>
