@@ -1328,11 +1328,6 @@ function getNum(id) {
   return v === '' ? null : parseFloat(v);
 }
 
-function getString(id) {
-  const v = document.getElementById(id).value.trim();
-  return v === '' ? null : v;
-}
-
 function markInvalid(id) {
   const el = document.getElementById(id);
   el.classList.add('invalid');
@@ -1378,13 +1373,6 @@ function buildSaleIcon(price) {
     className:  '',
     iconAnchor: [20, 10],
   });
-}
-
-function radiusForZoom(z) {
-  if (z <= 11) return 2000;
-  if (z <= 13) return 900;
-  if (z >= 15) return 400;
-  return 600;
 }
 
 // ── Render sale bubbles on map ────────────────────────────────────────
