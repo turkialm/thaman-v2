@@ -73,6 +73,7 @@
     "pricePerUnit": "Price per {unit}",
     "area": "Area",
     "medape": "Typical model error",
+    "medapeNone": "Not measured",
     "download": "Download report (PDF)",
     "compare": "Compare",
     "share": "Share",

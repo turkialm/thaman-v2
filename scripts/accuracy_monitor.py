@@ -22,17 +22,25 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "data/processed/monitor_benchmark.json"
 CITY = {"nyc": ("/predict", "predicted_price", "confidence_low", "confidence_high"),
-        "riyadh": ("/predict/riyadh", "predicted_price_sqm", "confidence_low_sqm", "confidence_high_sqm")}
+        "riyadh": ("/predict/riyadh", "predicted_price_sqm", "confidence_low_sqm", "confidence_high_sqm"),
+        # co-op/condo apartments: must come from same-building comparables (a model price = broken path).
+        # These sales are also in the comparables history, so read the number as a break detector.
+        "nyc_units": ("/predict", "predicted_price", "confidence_low", "confidence_high")}
+EXPECT_METHOD = {"nyc_units": "building_comparables"}
 
 
 def evaluate(post, bench):
     out = {}
     for city, (path, kp, klo, khi) in CITY.items():
+        if city not in bench:
+            continue
         pred, true, cov, fail = [], [], [], 0
         for case in bench[city]:
             try:
                 r = post(path, case["body"])
                 p, lo, hi = float(r[kp]), float(r[klo]), float(r[khi])
+                if city in EXPECT_METHOD and r.get("valuation_method") != EXPECT_METHOD[city]:
+                    raise ValueError("wrong valuation path")
             except Exception:
                 fail += 1
                 continue

@@ -34,3 +34,20 @@ def test_medians_step_reproduces_trainer_rows(tmp_path, monkeypatch):
 def test_quarter_gate():
     assert Q.quarter_ok(20264, dt.date(2026, 11, 15))       # Q4 started Oct 1 -> 45 days by Nov 15
     assert not Q.quarter_ok(20271, dt.date(2027, 1, 20))
+
+
+def test_nyc_refresh_clean_parses_rolling_sales():
+    """quarterly_refresh_nyc.clean: export column names, '2,021'-style numbers, BBL, dedup key."""
+    import pandas as pd
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import quarterly_refresh_nyc as Q
+    raw = pd.DataFrame({"borough": ["1"], "block": ["372"], "lot": ["1001"], "ease_ment": [None],
+                        "building_class_at_time_of": ["R4"], "address": [" 272 EAST 3 STREET, 5D "],
+                        "apartment_number": ["5D"], "gross_square_feet": ["2,021"], "sale_price": ["1,250,000"],
+                        "sale_date": ["2026-11-03T00:00:00.000"]})
+    d = Q.clean(raw)
+    assert d.bbl.iloc[0] == 1_003_721_001
+    assert d.gross_square_feet.iloc[0] == 2021 and d.sale_price.iloc[0] == 1_250_000
+    assert d.building_class_at_time_of_sale.iloc[0] == "R4" and "easement" in d
+    assert str(d.sale_date.iloc[0].date()) == "2026-11-03"
+    assert set(Q.KEY) <= set(d.columns)
