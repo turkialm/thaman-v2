@@ -1,13 +1,8 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
-# System dependencies required by geopandas / GDAL
-RUN apt-get update && apt-get install -y \
-    libgeos-dev \
-    libproj-dev \
-    gdal-bin \
-    libgdal-dev \
-    libspatialindex-dev \
-    build-essential \
+# Only system library needed: OpenMP runtime for XGBoost/LightGBM. GDAL, GEOS and PROJ come bundled in the
+# pyogrio/shapely/pyproj wheels, and every package installs from a binary wheel (no compilers).
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
