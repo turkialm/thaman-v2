@@ -16,9 +16,11 @@ def test_every_imported_models_module_is_copied():
 def test_model_libraries_match_the_lock():
     """Pickled models must be served by the library versions they were tested with (requirements.in pins)."""
     import importlib.metadata as md
-    pins = dict(re.findall(r"^([a-z_\-]+)(?:\[[^\]]*\])?==(\S+)", (ROOT / "requirements.in").read_text(), re.M))
+    lines = re.findall(r"^([a-z_\-]+)(?:\[[^\]]*\])?==(\S+)(.*)$", (ROOT / "requirements.in").read_text(), re.M)
+    pins = {n: v for n, v, mark in lines if "darwin" not in mark}          # what the Linux lock must contain
+    local = {("xgboost" if n == "xgboost-cpu" else n): v for n, v, _ in lines}
     for lib in ("xgboost", "lightgbm", "catboost", "scikit-learn", "numpy", "pandas", "shap"):
-        assert md.version(lib) == pins[lib], f"{lib} {md.version(lib)} != requirements.in {pins[lib]}"
+        assert md.version(lib) == local[lib], f"{lib} {md.version(lib)} != requirements.in {local[lib]}"
     lock = (ROOT / "requirements.txt").read_text()
     for lib, v in pins.items():
         assert f"{lib}=={v}" in lock.replace("huggingface-hub", "huggingface_hub"), f"requirements.txt lock is stale for {lib}"

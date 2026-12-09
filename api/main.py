@@ -1453,10 +1453,13 @@ def _lib_versions() -> dict:
     import platform
     out = {"python": platform.python_version()}
     for p in ("xgboost", "lightgbm", "catboost", "scikit-learn", "numpy", "pandas", "shap"):
-        try:
-            out[p] = md.version(p)
-        except md.PackageNotFoundError:
-            out[p] = None
+        out[p] = None
+        for dist in (p, f"{p}-cpu"):          # the Space installs xgboost-cpu (same code, no GPU library)
+            try:
+                out[p] = md.version(dist)
+                break
+            except md.PackageNotFoundError:
+                continue
     return out
 
 
