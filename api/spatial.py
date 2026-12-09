@@ -779,8 +779,11 @@ class RiyadhSpatialLookup:
         print(f"  Air quality: {len(self._aq_arr)} stations | {self._aq_components}")
 
     def _load_district_stats(self):
-        """Load per-district aggregated stats from features_riyadh.csv."""
-        feat_path = os.path.join(PROC, "features_riyadh.csv")
+        """Load per-district aggregated stats from features_riyadh_v2.csv (the training table:
+        features_riyadh.csv + 6 Bayut district features); features_riyadh.csv as fallback."""
+        feat_path = os.path.join(PROC, "features_riyadh_v2.csv")
+        if not os.path.exists(feat_path):
+            feat_path = os.path.join(PROC, "features_riyadh.csv")
         if not os.path.exists(feat_path):
             self._district_stats = {}
             self._district_feat_df = None
@@ -906,7 +909,45 @@ class RiyadhSpatialLookup:
         cents = np.array(list(zip(cent_lats, cent_lons)), dtype=np.float64)
         self._district_centroid_tree = cKDTree(cents)
         self._district_names = self._district_feat_df["district_ar"].tolist()
+        self._load_district_polygons()
         print(f"  District stats: {len(self._district_stats)} districts | predict features: {len(feat_cols)} | centroid-corrected: {_fixed}")
+
+    def _load_district_polygons(self):
+        """Point-in-polygon district resolution (OSM polygons, the ones the map draws).
+
+        A nearest-centroid query assigns a point to whichever district *centre* is closest, which
+        is wrong near the edges of large districts (e.g. points in النرجس resolved to العارض).
+        STRtree query is O(log n) + exact containment on the few candidate polygons."""
+        self._district_polys, self._district_poly_idx, self._district_strtree = [], [], None
+        path = os.path.join(PROC, "riyadh_district_polygons.geojson")
+        if not os.path.exists(path):
+            return
+        import json as _json
+        from shapely.geometry import shape as _shape
+        from shapely.strtree import STRtree as _STRtree
+        from api.riyadh_market import norm_district as _norm
+        by_name = {_norm(n): i for i, n in enumerate(self._district_names)}
+        for poly_name, model_name in (("العريجاء الغربية", "العريجاء الغربي"), ("سلام", "السلام")):  # OSM spelling
+            if _norm(model_name) in by_name:
+                by_name[_norm(poly_name)] = by_name[_norm(model_name)]
+        for f in _json.load(open(path, encoding="utf-8"))["features"]:
+            i = by_name.get(_norm(f["properties"].get("name_ar") or ""))
+            if i is not None:
+                self._district_polys.append(_shape(f["geometry"]))
+                self._district_poly_idx.append(i)
+        if self._district_polys:
+            self._district_strtree = _STRtree(self._district_polys)
+        print(f"  District polygons: {len(self._district_polys)} matched to model districts")
+
+    def district_index(self, lat: float, lon: float) -> int:
+        """Row of _district_feat_df for (lat, lon): containing polygon, else nearest centroid."""
+        if self._district_strtree is not None:
+            from shapely.geometry import Point as _Point
+            pt = _Point(lon, lat)
+            for k in self._district_strtree.query(pt, predicate="intersects"):
+                return self._district_poly_idx[int(k)]
+        _, idx = self._district_centroid_tree.query([[lat, lon]], k=1)
+        return int(idx[0])
 
     # ── Lookup ────────────────────────────────────────────────────────────────
 
@@ -1007,8 +1048,7 @@ class RiyadhSpatialLookup:
         # 3. Nearest district baseline features
         _matched_district: str = ""
         if self._district_centroid_tree is not None and self._district_feat_df is not None:
-            _, idx = self._district_centroid_tree.query([[lat, lon]], k=1)
-            row = self._district_feat_df.iloc[int(idx[0])].to_dict()
+            row = self._district_feat_df.iloc[self.district_index(lat, lon)].to_dict()
             _matched_district = str(row.get("district_ar", ""))
             feats.update({
                 k: v for k, v in row.items()
