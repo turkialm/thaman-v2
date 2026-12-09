@@ -24,6 +24,15 @@ def _stack(scorer, city):
     return [s["xgb"], s["lgb"], s["cat"]], s["meta"]
 
 
+def _predict(m, x):
+    """predict() as the scorer calls it: LightGBM was fitted on named columns, so give it names."""
+    names = getattr(m, "feature_name_", None)
+    if names is not None and type(m).__module__.startswith("lightgbm"):
+        import pandas as pd
+        return m.predict(pd.DataFrame(x, columns=names))
+    return m.predict(x)
+
+
 @pytest.mark.parametrize("city", ["nyc", "riyadh"])
 def test_local_accuracy_of_stack_attribution(scorer, city):
     models, meta = _stack(scorer, city)
@@ -31,7 +40,7 @@ def test_local_accuracy_of_stack_attribution(scorer, city):
     p = models[0].n_features_in_
     for x in _rows(p):
         x = x.reshape(1, -1)
-        f = float(meta.predict(np.column_stack([m.predict(x) for m in models]))[0])
+        f = float(meta.predict(np.column_stack([_predict(m, x) for m in models]))[0])
         phi, expected = ex.explain_row(x)
         assert phi.shape == (p,)
         assert abs(expected + phi.sum() - f) < 1e-3, city    # float32 tree outputs → ~1e-5 in practice
@@ -42,7 +51,7 @@ def test_each_base_model_is_additive_on_its_predict_tree_range(scorer, city):
     models, _ = _stack(scorer, city)
     x = _rows(models[0].n_features_in_, seed=1, n=4)
     for m in models:   # XGBoost with early stopping must use best_iteration, not all trees
-        assert np.abs(tree_contributions(m, x).sum(1) - m.predict(x)).max() < 1e-3, type(m).__name__
+        assert np.abs(tree_contributions(m, x).sum(1) - _predict(m, x)).max() < 1e-3, type(m).__name__
 
 
 def test_cache_returns_identical_result(scorer):
