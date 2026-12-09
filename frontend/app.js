@@ -93,10 +93,10 @@ const map = L.map('map', {
   zoomControl: true,
 });
 
-// CartoDB Voyager — cleaner, more professional than raw OSM (free, no API key)
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains: 'abcd',
+// OpenStreetMap standard tiles. CARTO basemaps (previously used here) began
+// requiring an API key in late 2026 and served "API KEY REQUIRED" placeholder tiles.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   maxZoom: 19,
 }).addTo(map);
 
