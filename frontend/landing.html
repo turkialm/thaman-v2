@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>THAMAN Property Valuation</title>
-  <meta name="description" content="THAMAN estimates property market value in New York City and Riyadh from real sales, location and surroundings, and explains every price." />
+  <meta name="description" content="THAMAN estimates property market value from real sales, location and surroundings, and explains every price." />
   <meta property="og:title" content="THAMAN — Value, made clear" />
-  <meta property="og:description" content="Property valuations for New York City and Riyadh, with a plain-language explanation of every price." />
+  <meta property="og:description" content="Property valuations in two cities, with a plain-language explanation of every price." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0F2A44" />
   <link rel="icon" href="/ui/shared/brand/favicon.svg" type="image/svg+xml" />
@@ -18,42 +18,42 @@
   <link rel="stylesheet" href="/ui/shared/components/layout.css" />
   <link rel="stylesheet" href="/ui/shared/components/results.css" />
   <style>
-    .lp-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--th-space-12); align-items: center; padding-block: var(--th-space-12) var(--th-space-16); }
+    .lp-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--th-s12); align-items: center; padding-block: var(--th-s12) var(--th-s12); }
     .lp-hero h1 { font-size: 48px; line-height: 56px; letter-spacing: -.01em; color: var(--th-primary-900); }
     [data-theme="dark"] .lp-hero h1 { color: var(--th-text); }
     :lang(ar) .lp-hero h1 { line-height: 72px; }
-    .lp-lead { margin-block: var(--th-space-5) var(--th-space-8); font-size: 18px; line-height: 30px; color: var(--th-text-muted); max-inline-size: 52ch; }
-    .lp-actions { display: flex; flex-wrap: wrap; gap: var(--th-space-3); }
-    .lp-section { padding-block: var(--th-space-12); border-block-start: 1px solid var(--th-border); }
-    .lp-section > h2 { margin-block-end: var(--th-space-2); }
-    .lp-section > p { margin-block-end: var(--th-space-8); color: var(--th-text-muted); max-inline-size: 65ch; }
+    .lp-lead { margin-block: var(--th-s5) var(--th-s8); font-size: 18px; line-height: 30px; color: var(--th-text-muted); max-inline-size: 52ch; }
+    .lp-actions { display: flex; flex-wrap: wrap; gap: var(--th-s3); }
+    .lp-section { padding-block: var(--th-s12); border-block-start: 1px solid var(--th-border); }
+    .lp-section > h2 { margin-block-end: var(--th-s2); }
+    .lp-section > p { margin-block-end: var(--th-s8); color: var(--th-text-muted); max-inline-size: 65ch; }
     .lp-cities { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--th-gap); }
-    .lp-city h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--th-space-2); margin-block-end: var(--th-space-4); }
+    .lp-city h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--th-s2); margin-block-end: var(--th-s4); }
     .lp-city h3 span { font-size: var(--th-fs-sm); font-weight: 500; color: var(--th-text-muted); }
-    .lp-city .th-metrics { grid-template-columns: repeat(3, 1fr); margin: 0 0 var(--th-space-4); }
+    .lp-city .th-metrics { grid-template-columns: repeat(3, 1fr); margin: 0 0 var(--th-s4); }
     .lp-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--th-gap); counter-reset: step; }
-    .lp-step { display: flex; flex-direction: column; gap: var(--th-space-2); }
+    .lp-step { display: flex; flex-direction: column; gap: var(--th-s2); }
     .lp-step__n { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: var(--th-primary); color: var(--th-on-primary); font-weight: 600; font-size: var(--th-fs-sm); }
-    .lp-step p, .lp-get p { color: var(--th-text-muted); font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); }
+    .lp-step p, .lp-get p { color: var(--th-text-muted); font-size: var(--th-fs-sm); line-height: var(--th-lh); }
     .lp-get-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--th-gap); }
-    .lp-get { display: flex; flex-direction: column; gap: var(--th-space-2); }
-    .lp-get__icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--th-r-md); background: var(--th-primary-100); color: var(--th-primary); margin-block-end: var(--th-space-2); }
+    .lp-get { display: flex; flex-direction: column; gap: var(--th-s2); }
+    .lp-get__icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--th-r-md); background: var(--th-primary-100); color: var(--th-primary); margin-block-end: var(--th-s2); }
     .lp-preview { position: relative; }
     .lp-preview .th-result { box-shadow: var(--th-shadow-3); }
     .lp-preview .th-result__actions { display: none; }
-    .lp-foot { padding-block: var(--th-space-8); border-block-start: 1px solid var(--th-border); color: var(--th-text-muted); font-size: var(--th-fs-sm); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--th-space-4); }
-    .lp-foot nav { display: flex; flex-wrap: wrap; gap: var(--th-space-4); }
+    .lp-foot { padding-block: var(--th-s8); border-block-start: 1px solid var(--th-border); color: var(--th-text-muted); font-size: var(--th-fs-sm); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--th-s4); }
+    .lp-foot nav { display: flex; flex-wrap: wrap; gap: var(--th-s4); }
     .lp-foot a { color: var(--th-text-muted); }
     @media (max-width: 899px) {
-      .lp-hero { grid-template-columns: 1fr; gap: var(--th-space-8); padding-block: var(--th-space-8) var(--th-space-10); }
+      .lp-hero { grid-template-columns: 1fr; gap: var(--th-s8); padding-block: var(--th-s8) var(--th-s10); }
       .lp-hero h1 { font-size: 36px; line-height: 44px; }
       :lang(ar) .lp-hero h1 { line-height: 56px; }
     }
   </style>
 </head>
-<body data-bilingual>
+<body>
   <div class="th-page">
-    <header class="th-topbar" data-th-chrome></header>
+    <div id="topbarSlot" style="display:contents"></div>
     <main class="th-page__main" style="padding-block-start:0">
       <section class="lp-hero">
         <div>
@@ -74,7 +74,7 @@
       </section>
 
       <section class="lp-section">
-        <h2 data-i18n="landing.howTitle" style="margin-block-end:var(--th-space-8)"></h2>
+        <h2 data-i18n="landing.howTitle" style="margin-block-end:var(--th-s8)"></h2>
         <ol class="lp-steps" role="list">
           <li class="lp-step"><span class="lp-step__n">1</span><h3 data-i18n="landing.step1"></h3><p data-i18n="landing.step1Text"></p></li>
           <li class="lp-step"><span class="lp-step__n">2</span><h3 data-i18n="landing.step2"></h3><p data-i18n="landing.step2Text"></p></li>
@@ -83,7 +83,7 @@
       </section>
 
       <section class="lp-section">
-        <h2 data-i18n="landing.getTitle" style="margin-block-end:var(--th-space-8)"></h2>
+        <h2 data-i18n="landing.getTitle" style="margin-block-end:var(--th-s8)"></h2>
         <div class="lp-get-grid">
           <div class="lp-get"><span class="lp-get__icon" data-icon="trending-up"></span><h3 data-i18n="landing.get1"></h3><p data-i18n="landing.get1Text"></p></div>
           <div class="lp-get"><span class="lp-get__icon" data-icon="bar-chart-3"></span><h3 data-i18n="landing.get2"></h3><p data-i18n="landing.get2Text"></p></div>
@@ -102,42 +102,40 @@
     </main>
   </div>
 
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/cities.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
-  <script src="/ui/shared/components/pagechrome.js"></script>
-  <script>
-  (async function () {
-    "use strict";
-    await THChrome.ready;
-    const { icon } = THIcons, UI = THUI, t = (k, v) => THI18n.t(k, v), esc = UI.esc;
-    const L10N = (o) => (o ? o[THI18n.lang] || o.en : "");
-    function render() {
-      THI18n.apply(document);
-      document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon, { size: 24 }); });
-      document.getElementById("lpCta").innerHTML = `${icon("sparkles")}<span>${esc(t("landing.cta"))}</span>`;
-      document.getElementById("lpApi").innerHTML = `${icon("external-link")}<span>${esc(t("landing.api"))}</span>`;
-      document.getElementById("lpCities").innerHTML = THCities.ids.map((id) => {
-        const c = THCities.get(id);
-        return `<article class="th-card lp-city"><h3>${esc(L10N(c.name))}<span>${esc(t("landing.model"))}: ${esc(c.model.name)}</span></h3>
-          <div class="th-metrics">
-            <div class="th-metric"><span class="th-metric__label">${esc(t("landing.r2"))}</span><span class="th-metric__value">${UI.number(c.model.r2, 4)}</span></div>
-            <div class="th-metric"><span class="th-metric__label">${esc(t("landing.medape"))}</span><span class="th-metric__value">${UI.number(c.model.medape, 2)}%</span></div>
-            <div class="th-metric"><span class="th-metric__label">${esc(t("landing.features"))}</span><span class="th-metric__value">${c.model.features}</span></div>
-          </div>
-          <a class="th-btn th-btn--secondary th-btn--block" href="/ui?city=${id}">${icon("map-pin", { size: 16 })}<span>${esc(L10N(c.name))}</span></a></article>`;
-      }).join("");
-      // Preview: a static result card with an example estimate (clearly an example, not live)
-      const c = THCities.get("riyadh");
-      const sample = { prediction: 1640100, low: 1384408, high: 1895791, confidence: "medium", currency: c.currency,
-        currency_label: L10N(c.currencyLabel), area: 300, area_unit: c.areaUnit, area_unit_label: L10N(c.areaUnitLabel), price_per_unit: 5467, medape: c.model.medape };
-      document.getElementById("lpPreview").innerHTML = UI.resultCard(sample);
+  <script type="module">
+    import { mountPage } from "/ui/shared/ui/page.js";
+    import { h, replace } from "/ui/shared/ui/dom.js";
+    import { icon } from "/ui/shared/ui/icons.js";
+    import { t } from "/ui/shared/ui/i18n.js";
+    import { num, useSvgSign } from "/ui/shared/ui/format.js";
+    import { resultCard } from "/ui/shared/ui/result.js";
+    import { CITIES, cityIds } from "/ui/shared/cities.js";
+    import { getMeta } from "/ui/app/api.js";
+
+    const metas = await Promise.all(cityIds.map((id) => getMeta(CITIES[id])));
+    metas.filter((m) => m.currency_svg_sign).forEach((m) => useSvgSign(m.currency));
+    const tile = (label, value) => h("div", { class: "th-metric" }, h("span", { class: "th-metric__label" }, label), h("span", { class: "th-metric__value" }, value));
+
+    function render(lang) {
+      document.querySelectorAll("[data-icon]").forEach((el) => replace(el, icon(el.dataset.icon, { size: 24 })));
+      replace(document.getElementById("lpCta"), icon("sparkles"), h("span", {}, t("landing.cta")));
+      replace(document.getElementById("lpApi"), icon("external-link"), h("span", {}, t("landing.api")));
+      replace(document.getElementById("lpCities"), ...metas.map((m) => {
+        const c = CITIES[m.id];
+        return h("article", { class: "th-card lp-city" },
+          h("h3", {}, c.name[lang] || c.name.en, h("span", {}, `${t("landing.model")}: ${m.model.name}`)),
+          h("div", { class: "th-metrics" }, tile(t("landing.r2"), num(m.model.r2, lang, 4)),
+            tile(t("landing.medape"), `${num(m.model.medape, lang, 2)}%`), tile(t("landing.features"), num(m.model.features, lang))),
+          h("a", { class: "th-btn th-btn--secondary th-btn--block", href: `/ui?city=${m.id}` }, icon("map-pin", { size: 16 }), h("span", {}, c.name[lang] || c.name.en)));
+      }));
+      // Illustrative card (labelled as an example) built from the last city's meta
+      const m = metas[metas.length - 1], ex = m.examples[0];
+      const card = resultCard({ prediction: 1640100, low: 1384408, high: 1895791, currency: m.currency, area_unit: m.area_unit,
+        area: ex.values.area, price_per_unit: 5467, medape: m.model.medape, target: "log", shap: [] });
+      replace(document.getElementById("lpPreview"), card);
+      card.animate();
     }
-    render();
-    document.addEventListener("th:lang", render);
-  })();
+    await mountPage({ onRender: render });
   </script>
 </body>
 </html>

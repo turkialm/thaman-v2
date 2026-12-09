@@ -3,7 +3,7 @@
   --th-logo-mark: 28px;
   display: inline-flex;
   align-items: center;
-  gap: var(--th-space-2);
+  gap: var(--th-s2);
   padding: calc(var(--th-logo-mark) / 3);
   margin: calc(var(--th-logo-mark) / -3);   /* clear space without shifting layout */
   color: var(--th-primary);
@@ -40,5 +40,5 @@
 /* Mono white for dark backgrounds (top bar) */
 .th-logo--mono,
 .th-logo--mono .th-logo__en,
-.th-logo--mono .th-logo__ar { color: var(--th-white); }
-.th-logo--mono .th-logo__divider { background: rgba(255, 255, 255, .28); }
+.th-logo--mono .th-logo__ar { color: var(--th-on-topbar); }
+.th-logo--mono .th-logo__divider { background: var(--th-divider-on-topbar); }

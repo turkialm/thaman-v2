@@ -9,7 +9,8 @@
     "batch": "Batch",
     "api": "API",
     "about": "About",
-    "skip": "Skip to valuation panel"
+    "skip": "Skip to valuation panel",
+    "pages": "Pages"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -71,21 +72,24 @@
     },
     "pricePerUnit": "Price per {unit}",
     "area": "Area",
-    "medape": "Model error (MedAPE)",
+    "medape": "Typical model error",
     "download": "Download report (PDF)",
     "compare": "Compare",
     "share": "Share",
     "copied": "Link copied",
-    "note": "Estimate from the {model} model. Typical error ±{medape}%."
+    "note": "Estimate from the {model} model. Typical error ±{medape}%.",
+    "medapeNote": "Typical error is the model’s median error on held-out sales — a property of the model, not of this estimate."
   },
   "shap": {
     "title": "Why this price?",
     "base": "Base value",
     "yours": "Your property",
-    "more": "+{n} other factors ({value})",
+    "more": "+{n} other factors",
     "sentence": "{label} changes the estimate by about {value}.",
     "factor": "Factor",
-    "effect": "Effect on price"
+    "effect": "Effect on price",
+    "scope": "Explained with the CatBoost model inside the stack, scaled by its weight. Effects are percentages because the model predicts the logarithm of price.",
+    "underOne": "<1%"
   },
   "nearby": {
     "title": "Around this location",
@@ -195,5 +199,143 @@
     "get4": "Batch and API",
     "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code.",
     "credit": "BSc graduation project · Umm Al-Qura University · 2026"
+  },
+  "sg": {
+    "logo": "Logo",
+    "logoNote": "Full, compact, icon and mono. Minimum: mark 20px, full logo 120px. Never mirrors in RTL.",
+    "colour": "Colour",
+    "colourNote": "Tokens switch with the theme. Every text pair passes WCAG AA (scripts/check_contrast.py).",
+    "type": "Typography",
+    "typeNote": "IBM Plex Sans / IBM Plex Sans Arabic, self-hosted. Western digits in both languages.",
+    "buttons": "Buttons",
+    "form": "Inputs & form",
+    "formNote": "44px fields, unit suffix, label above, helper or error below.",
+    "topbar": "Top bar & search",
+    "topbarNote": "City switcher, language, theme. Search is a combobox with keyboard navigation.",
+    "result": "Valuation result",
+    "resultNote": "Price counts up (screen readers hear the final value once), range bar, confidence, tiles.",
+    "confidence": "Confidence levels",
+    "shapNote": "Effects in percent because the model predicts log price. Raises in teal, lowers in red; mirrors in RTL.",
+    "feedback": "Feedback",
+    "feedbackNote": "Empty state, error, warning, toast, skeleton.",
+    "map": "Map chrome",
+    "mapNote": "Controls, markers, clusters, legend.",
+    "overlays": "Modal & sheet",
+    "overlaysNote": "Native dialog with focus trap; mobile bottom sheet.",
+    "sheet": "Bottom sheet"
+  },
+  "types": {
+    "A1": "Single-family",
+    "A5": "Row house",
+    "B2": "Two-family",
+    "C0": "3-unit walk-up",
+    "C1": "Walk-up 4–6",
+    "R1": "Condo (walk-up)",
+    "D4": "Elevator condo",
+    "C6": "Co-op",
+    "S1": "Mixed-use",
+    "apartment": "Apartment",
+    "villa": "Villa",
+    "building": "Building",
+    "residential_plot": "Residential plot"
+  },
+  "overlays": {
+    "psf": "Price per sq ft",
+    "hotness": "Price growth",
+    "income": "Median income",
+    "transit": "Distance to subway",
+    "crime": "Crime rate",
+    "noise": "Noise complaints",
+    "air": "PM2.5 air pollution",
+    "no2": "NO₂ pollution",
+    "trees": "Street trees",
+    "rats": "Rodent reports",
+    "heat311": "Heating complaints",
+    "hpd": "Housing violations",
+    "livability": "311 complaints",
+    "population": "Population",
+    "bldgage": "Building age",
+    "airbnb": "Airbnb listings",
+    "restaurant": "Restaurants",
+    "nightlife": "Cafés & bars",
+    "apt_price": "Median price per m²",
+    "price_trend": "Price trend per quarter",
+    "price_index": "Price index",
+    "metro_access": "Distance to metro",
+    "metro_density": "Metro stations within 1 km",
+    "bus_access": "Bus stops within 500 m",
+    "commercial": "Shops & services",
+    "connectivity": "Connectivity score",
+    "air_quality": "Air quality score",
+    "air_no2": "NO₂ level"
+  },
+  "activity": {
+    "sales_activity": "Sales activity",
+    "sales": "Recent sales",
+    "transactions": "Transaction activity",
+    "listings": "Asking-price listings"
+  },
+  "examples": {
+    "nyc1": "Bed-Stuy, Brooklyn",
+    "nyc2": "Times Square, Manhattan",
+    "nyc3": "Hillcrest, Queens",
+    "ruh1": "Al Wurud",
+    "ruh2": "Al Dubbat",
+    "ruh3": "Al Shuhada"
+  },
+  "fieldLabels": {
+    "land": "Land area",
+    "renovated": "Renovated since 2018",
+    "prior": "Last sale price",
+    "year": "Valuation year"
+  },
+  "fieldHelp": {
+    "year": "Year of the sale being valued. Leave empty for the latest quarter."
+  },
+  "options": {
+    "renovated": {
+      "empty": "Unknown",
+      "1": "Yes",
+      "0": "No"
+    }
+  },
+  "regions": {
+    "1": "Manhattan",
+    "2": "Bronx",
+    "3": "Brooklyn",
+    "4": "Queens",
+    "5": "Staten Island"
+  },
+  "batch": {
+    "title": "Batch valuation",
+    "lead": "Upload a CSV of up to 50 properties and get an estimate for each, using the same models as the valuation app.",
+    "required": "Required columns",
+    "optional": "Optional",
+    "typeValues": "{column} values",
+    "englishOk": "English names are also accepted.",
+    "drop": "Drop a CSV here or click to choose a file",
+    "max": "Maximum 50 rows",
+    "template": "Download template",
+    "example": "Load example (5 rows)",
+    "preview": "Preview",
+    "rows": "{n} rows",
+    "run": "Run batch valuation",
+    "clear": "Clear",
+    "results": "Results",
+    "estimated": "{n} estimated",
+    "download": "Download results CSV",
+    "missingCols": "Missing required columns: {cols}",
+    "badRows": "{n} row(s) have problems and will be skipped.",
+    "rejected": "The API rejected some rows — check the values against the required ranges.",
+    "check": "Check",
+    "ok": "OK",
+    "outside": "outside coverage",
+    "missing": "missing {col}",
+    "notNumber": "{col} is not a number",
+    "badRegion": "{col} must be one of {values}",
+    "area": "Area",
+    "value": "Estimated value",
+    "low": "Low",
+    "high": "High"
   }
 }

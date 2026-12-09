@@ -1,0 +1,155 @@
+/* "Why this price?" chart and nearby list (spec v2 §3). */
+
+/* ── SHAP chart ("Why this price?") ──────────────────────────────────── */
+.th-shap__summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--th-s2);
+  margin-block-end: var(--th-s4);
+  font-size: var(--th-fs-sm);
+  color: var(--th-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.th-shap__summary strong { color: var(--th-text); font-weight: 600; }
+.th-shap__rows { display: flex; flex-direction: column; gap: 10px; }
+.th-shap__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--th-s3);
+  row-gap: 2px;
+  padding: 4px 6px;
+  margin-inline: -6px;
+  border-radius: var(--th-r-sm);
+  outline-offset: 0;
+}
+.th-shap__row:hover, .th-shap__row:focus-visible { background: var(--th-surface-2); }
+.th-shap__label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-inline-size: 0;
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh);
+  color: var(--th-text);
+}
+.th-shap__label .th-icon { align-self: center; color: var(--th-text-muted); }
+.th-shap__label-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-shap__value { flex: none; color: var(--th-text-muted); font-size: var(--th-fs-xs); }
+/* Diverging bar: two halves around a centred zero axis */
+.th-shap__bar {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  block-size: 20px;
+}
+.th-shap__bar::after {
+  content: "";
+  position: absolute;
+  inset-block: -2px;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background: var(--th-border-input);
+}
+.th-shap__fill {
+  block-size: 20px;
+  inline-size: 0;
+  transition: inline-size var(--th-slow) var(--th-ease-in);
+  transition-delay: calc(var(--th-i, 0) * 30ms);
+}
+.th-shap__fill--pos {
+  grid-column: 2;
+  justify-self: start;
+  background: var(--th-pos);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+.th-shap__fill--neg {
+  grid-column: 1;
+  justify-self: end;
+  background: var(--th-neg);
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+.th-shap__contrib {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  font-size: var(--th-fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-shap__contrib--pos { color: var(--th-pos); }
+.th-shap__contrib--neg { color: var(--th-neg); }
+.th-shap__row:hover .th-shap__fill,
+.th-shap__row:focus-visible .th-shap__fill { filter: brightness(1.12); }
+.th-shap__more {
+  margin-block-start: var(--th-s3);
+  font-size: var(--th-fs-sm);
+  color: var(--th-text-muted);
+}
+.th-shap__tip {
+  grid-column: 1 / -1;
+  display: none;
+  font-size: var(--th-fs-xs);
+  line-height: var(--th-lh);
+  color: var(--th-text-muted);
+}
+.th-shap__row:hover .th-shap__tip,
+.th-shap__row:focus-visible .th-shap__tip { display: block; }
+
+/* ── Nearby / location features ──────────────────────────────────────── */
+.th-nearby__group + .th-nearby__group { margin-block-start: var(--th-s4); }
+.th-nearby__heading {
+  margin-block-end: var(--th-s1);
+  font-size: var(--th-fs-xs);
+  line-height: var(--th-lh);
+  font-weight: 600;
+  color: var(--th-text-muted);
+}
+.th-nearby__row {
+  display: flex;
+  align-items: center;
+  gap: var(--th-s3);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0 6px;
+  margin-inline: -6px;
+  border: 0;
+  border-radius: var(--th-r-sm);
+  background: transparent;
+  text-align: start;
+  color: var(--th-text);
+  font-size: var(--th-fs-sm);
+}
+.th-nearby__row:hover { background: var(--th-surface-2); }
+.th-nearby__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--th-primary-100);
+  color: var(--th-primary);
+}
+.th-nearby__label { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-nearby__value { flex: none; color: var(--th-text-muted); font-variant-numeric: tabular-nums; }
+
+/* v2 overrides (must follow the base rules above) */
+.th-shap__info { display: inline-grid; place-items: center; color: var(--th-text-muted); border-radius: var(--th-r-full); }
+.th-shap__more { margin-block-start: var(--th-s3); }
+.th-shap__more > summary { cursor: pointer; color: var(--th-text-muted); font-size: var(--th-fs-sm); min-block-size: 44px; display: flex; align-items: center; }
+.th-shap__more[open] > .th-shap__rows { margin-block-start: var(--th-s2); }
+/* Factor rows stay one line in every city/language (identity: row height never depends on label length) */
+.th-shap__label { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.th-shap__value { flex: none; }
+/* "Base value → Your property": always two lines so its height never depends on value length */
+.th-shap__summary { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--th-s2); row-gap: var(--th-s1); }
+.th-shap__summary > span { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-shap__summary > .th-icon { grid-row: 1 / span 2; grid-column: 1; }

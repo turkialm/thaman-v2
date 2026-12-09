@@ -8,8 +8,8 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 109 tests
-open frontend/index.html                  # open UI (or use API /ui)
+python -m pytest tests/ -v               # run all 117 tests
+open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
 ## Architecture
@@ -18,10 +18,13 @@ open frontend/index.html                  # open UI (or use API /ui)
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
 models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v12, 149 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
-frontend/            index.html + app.js + style.css — bilingual (EN/AR) map UI
+api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
+api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
+frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.js components,
+                     shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
 training/            train_stack_v12.py (NYC), train_stack_riyadh_v2.py (Riyadh)
-tests/               109 tests across 9 files — api, scorer, feature parity, shap, regression, golden, distribution, load
+tests/               117 tests across 11 files — api, scorer, feature parity, shap, regression, golden, distribution, load
 ```
 
 ## Models
@@ -56,12 +59,12 @@ tests/               109 tests across 9 files — api, scorer, feature parity, s
 2. Run training: `python training/train_stack_v12.py` (~70 min).
 3. Update `models/scorer.py` — add new version string to BOTH version lists in `__init__` and `_predict_raw`.
 4. Update `api/main.py` — add feature injection block for new features.
-5. Update `frontend/index.html` — model badges, disclaimer, compare modal.
-6. Update `frontend/app.js` — version strings in modelTag chain, metrics in copyResults.
+5. Model name/metrics reach the UI via the API response (`model`, `medape`) — no frontend edit. New model features need a label entry in `frontend/shared/features.js` (contract test enforces it).
+6. (removed — `app.js` deleted in v2 UI)
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 109/109.
+10. Run `pytest tests/ -v` — confirm 117/117. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -80,9 +83,9 @@ POST /predict → feature_vector() → SpatialLookup enrichment → ThamanScorer
 ```
 
 ## i18n
-- `setLang(lang)` in app.js — switches EN↔AR, updates RTL, re-renders all text
-- `TR` dict in app.js — all UI strings with `en`/`ar` keys
-- Arabic card titles set explicitly in `renderRiyadhResults()` and `setLang()`
+- All UI strings in `frontend/shared/i18n/{en,ar}.json` (key parity tested); `shared/ui/i18n.js` `t()`.
+- `setLang()` in `app/main.js` re-renders; RTL via `dir` + logical CSS properties.
+- Decisions/deviations from the UI spec: `DECISIONS.md`; migration summary: `CHANGELOG.md`.
 
 ## Tests
 ```

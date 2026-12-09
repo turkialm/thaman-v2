@@ -126,7 +126,6 @@ class FeatureDriver(BaseModel):
     impact: float = Field(description="SHAP value (log-price units)")
     direction: str = Field(description="'positive' or 'negative'")
     description: str = Field(description="Human-readable feature description")
-    contribution: Optional[float] = Field(None, description="Approximate effect on the predicted price, in the response currency")
 
 
 class AvmQc(BaseModel):

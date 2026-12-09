@@ -110,3 +110,6 @@ data/raw/saudi_listings_haraj_20260812.csv
 
 # Brand PNG icons: HF git remote rejects binaries — shipped via thaman-models hub + download_models.py
 frontend/shared/brand/*.png
+
+# Self-hosted font binaries: shipped via thaman-models hub (Space remote rejects binaries)
+frontend/shared/fonts/*.woff2

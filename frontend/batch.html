@@ -15,11 +15,11 @@
   <style>
     .bt-grid { display: grid; gap: var(--th-gap); }
     .bt-drop {
-      display: grid; place-items: center; gap: var(--th-space-2);
-      padding: var(--th-space-8) var(--th-space-4);
-      border: 1.5px dashed var(--th-border-strong); border-radius: var(--th-r-lg);
+      display: grid; place-items: center; gap: var(--th-s2);
+      padding: var(--th-s8) var(--th-s4);
+      border: 1.5px dashed var(--th-border-input); border-radius: var(--th-r-lg);
       background: var(--th-surface-2); color: var(--th-text-muted); text-align: center; cursor: pointer;
-      transition: border-color var(--th-dur-fast), background-color var(--th-dur-fast);
+      transition: border-color var(--th-fast), background-color var(--th-fast);
     }
     .bt-drop:hover, .bt-drop[data-over] { border-color: var(--th-primary); background: var(--th-primary-100); color: var(--th-primary); }
     .bt-drop .th-icon { inline-size: 32px; block-size: 32px; }
@@ -27,191 +27,50 @@
     .bt-cols code { padding: 1px 6px; border-radius: 4px; background: var(--th-surface-2); color: var(--th-text); font-size: var(--th-fs-xs); }
     .bt-table-wrap { overflow-x: auto; border: 1px solid var(--th-border); border-radius: var(--th-r-md); }
     .bt-table { inline-size: 100%; border-collapse: collapse; font-size: var(--th-fs-sm); }
-    .bt-table th, .bt-table td { padding: var(--th-space-2) var(--th-space-3); border-block-end: 1px solid var(--th-border); text-align: start; white-space: nowrap; }
+    .bt-table th, .bt-table td { padding: var(--th-s2) var(--th-s3); border-block-end: 1px solid var(--th-border); text-align: start; white-space: nowrap; }
     .bt-table th { position: sticky; inset-block-start: 0; background: var(--th-surface-2); color: var(--th-text-muted); font-weight: 500; font-size: var(--th-fs-xs); }
     .bt-table td.num { text-align: end; font-variant-numeric: tabular-nums; }
     .bt-table tr:last-child td { border-block-end: 0; }
-    .bt-row-bad td { background: var(--th-danger-100); color: var(--th-danger-text); }
+    .bt-row-bad td { background: var(--th-neg-100); color: var(--th-neg); }
     .bt-progress { block-size: 6px; border-radius: var(--th-r-full); background: var(--th-surface-2); overflow: hidden; }
-    .bt-progress > span { display: block; block-size: 100%; inline-size: 0; background: var(--th-accent); transition: inline-size var(--th-dur-base) var(--th-ease-enter); }
-    .bt-actions { display: flex; flex-wrap: wrap; gap: var(--th-space-2); }
+    .bt-progress > span { display: block; block-size: 100%; inline-size: 0; background: var(--th-accent); transition: inline-size var(--th-base) var(--th-ease-in); }
+    .bt-actions { display: flex; flex-wrap: wrap; gap: var(--th-s2); }
   </style>
 </head>
 <body>
   <div class="th-page">
-    <header class="th-topbar" data-th-chrome data-current="batch"></header>
+    <div id="topbarSlot" style="display:contents"></div>
     <main class="th-page__main bt-grid" style="max-inline-size:960px">
-      <div>
-        <h1 class="th-page-title">Batch valuation</h1>
-        <p class="th-page-lead">Upload a CSV of up to 50 properties and get an estimate for each, using the same models as the valuation app.</p>
-      </div>
-
+      <div><h1 class="th-page-title" data-i18n="batch.title"></h1><p class="th-page-lead" data-i18n="batch.lead"></p></div>
       <section class="th-card th-stack">
-        <div class="th-segmented th-segmented--on-light" id="btCity" aria-label="City"><span class="th-segmented__indicator"></span></div>
+        <div id="btCity"></div>
         <p class="bt-cols" id="btCols"></p>
         <label class="bt-drop" id="btDrop" tabindex="0">
           <input type="file" id="btFile" accept=".csv,text/csv" class="th-visually-hidden" />
-          <span id="btDropIcon"></span>
-          <strong>Drop a CSV here or click to choose a file</strong>
-          <span class="th-xs">Maximum 50 rows</span>
+          <span id="btDropIcon"></span><strong data-i18n="batch.drop"></strong><span class="th-xs" data-i18n="batch.max"></span>
         </label>
         <div class="bt-actions">
           <button type="button" class="th-btn th-btn--secondary th-btn--sm" id="btTemplate"></button>
           <button type="button" class="th-btn th-btn--ghost th-btn--sm" id="btExample"></button>
         </div>
       </section>
-
       <section class="th-card th-stack" id="btPreview" hidden>
-        <h2 class="th-card__title" style="margin:0">Preview <span class="th-muted th-sm" id="btPreviewCount"></span></h2>
+        <h2 class="th-card__title" style="margin:0"><span data-i18n="batch.preview"></span> <span class="th-muted th-sm" id="btPreviewCount"></span></h2>
         <div id="btStatus"></div>
         <div class="bt-table-wrap" style="max-block-size:320px" id="btPreviewTable"></div>
         <div class="bt-actions">
           <button type="button" class="th-btn th-btn--accent" id="btRun"></button>
-          <button type="button" class="th-btn th-btn--ghost" id="btClear">Clear</button>
+          <button type="button" class="th-btn th-btn--ghost" id="btClear" data-i18n="batch.clear"></button>
         </div>
         <div class="bt-progress" id="btProgress" hidden><span></span></div>
       </section>
-
       <section class="th-card th-stack" id="btResults" hidden>
-        <h2 class="th-card__title" style="margin:0">Results <span class="th-muted th-sm" id="btResultsCount"></span></h2>
+        <h2 class="th-card__title" style="margin:0"><span data-i18n="batch.results"></span> <span class="th-muted th-sm" id="btResultsCount"></span></h2>
         <div class="bt-actions"><button type="button" class="th-btn th-btn--secondary" id="btDownload"></button></div>
         <div class="bt-table-wrap" id="btResultsTable"></div>
       </section>
     </main>
   </div>
-
-  <script src="/ui/shared/icons.js"></script>
-  <script src="/ui/shared/brand/logo.js"></script>
-  <script src="/ui/shared/i18n.js"></script>
-  <script src="/ui/shared/cities.js"></script>
-  <script src="/ui/shared/api.js"></script>
-  <script src="/ui/shared/components/components.js"></script>
-  <script src="/ui/shared/components/pagechrome.js"></script>
-  <script>
-  (async function () {
-    "use strict";
-    await THChrome.ready;
-    const { icon } = THIcons, UI = THUI, esc = UI.esc, $ = (s) => document.querySelector(s);
-    let city = THCities.get(new URLSearchParams(location.search).get("city") || THCities.DEFAULT_CITY);
-    let headers = [], rows = [], results = [];
-
-    $("#btDropIcon").innerHTML = icon("download", { size: 24 });
-    $("#btTemplate").innerHTML = `${icon("file-text", { size: 16 })}<span>Download template</span>`;
-    $("#btExample").innerHTML = `${icon("sparkles", { size: 16 })}<span>Load example (5 rows)</span>`;
-    $("#btRun").innerHTML = `${icon("sparkles")}<span>Run batch valuation</span>`;
-    $("#btDownload").innerHTML = `${icon("download", { size: 16 })}<span>Download results CSV</span>`;
-
-    const sw = $("#btCity");
-    THCities.ids.forEach((id) => { const b = document.createElement("button"); b.type = "button"; b.dataset.value = id; b.textContent = THCities.get(id).name.en; sw.appendChild(b); });
-    const seg = UI.segmented(sw, { onChange: (id) => { city = THCities.get(id); clearAll(); renderCols(); } });
-    seg.select(city.id);
-
-    function renderCols() {
-      const b = city.batch;
-      const types = city.propertyTypes.map((p) => p.api).filter(Boolean);
-      $("#btCols").innerHTML = `Required columns: ${b.required.map((c) => `<code>${c}</code>`).join(" ")}` +
-        (b.optional.length ? `<br>Optional: ${b.optional.map((c) => `<code>${c}</code>`).join(" ")}` : "") +
-        (types.length ? `<br><code>${b.typeColumn}</code>: ${types.map((x) => `<code>${esc(x)}</code>`).join(" ")} (English names also accepted)` : "");
-    }
-
-    function parseCSV(text) {
-      const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
-      const split = (l) => { const out = []; let cur = "", q = false;
-        for (const ch of l) { if (ch === '"') q = !q; else if (ch === "," && !q) { out.push(cur); cur = ""; } else cur += ch; }
-        out.push(cur); return out.map((s) => s.trim()); };
-      headers = split(lines[0] || "").map((h) => h.toLowerCase());
-      rows = lines.slice(1, 51).map((l) => Object.fromEntries(split(l).map((v, i) => [headers[i], v])));
-      showPreview();
-    }
-    function validate(r) {
-      const lat = +r.latitude, lon = +r.longitude;
-      if (!isFinite(lat) || !isFinite(lon) || !THCities.inBBox(city, lat, lon)) return `outside ${city.name.en} coverage`;
-      for (const c of city.batch.required) if (r[c] == null || r[c] === "") return `missing ${c}`;
-      for (const c of city.batch.required) if (!city.batch.text.includes(c) && !isFinite(+r[c])) return `${c} is not a number`;
-      if (city.batch.regionColumn && !city.regions[r[city.batch.regionColumn]]) return `${city.batch.regionColumn} must be one of ${Object.keys(city.regions).join(", ")}`;
-      return null;
-    }
-    function table(cols, data, cls) {
-      return `<table class="bt-table"><thead><tr>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>` +
-        data.map((d) => `<tr class="${cls ? cls(d) : ""}">${cols.map((c) => `<td class="${c.num ? "num" : ""}"><bdi>${esc(c.get(d))}</bdi></td>`).join("")}</tr>`).join("") + "</tbody></table>";
-    }
-    function showPreview() {
-      const missing = city.batch.required.filter((c) => !headers.includes(c));
-      const errs = rows.map(validate);
-      const bad = errs.filter(Boolean).length;
-      $("#btPreview").hidden = false;
-      $("#btPreviewCount").textContent = `(${rows.length} rows)`;
-      $("#btStatus").innerHTML = missing.length ? UI.errorBanner(`Missing required columns: ${missing.join(", ")}`, { retry: false })
-        : bad ? `<div class="th-banner th-banner--warning">${icon("triangle-alert")}<span class="th-banner__msg">${bad} row(s) have problems and will be skipped.</span></div>` : "";
-      const cols = [{ label: "#", get: (d) => d.i + 1, num: true },
-        ...city.batch.required.map((c) => ({ label: c, get: (d) => d.r[c] ?? "", num: !city.batch.text.includes(c) })),
-        { label: "check", get: (d) => d.e || "OK" }];
-      $("#btPreviewTable").innerHTML = table(cols, rows.map((r, i) => ({ r, i, e: errs[i] })), (d) => d.e ? "bt-row-bad" : "");
-      $("#btRun").disabled = !!missing.length || bad === rows.length || !rows.length;
-    }
-    function payloadRow(r) {
-      const b = city.batch, o = {};
-      for (const c of [...b.required, ...b.optional]) {
-        if (r[c] == null || r[c] === "") continue;
-        o[c] = b.text.includes(c) ? r[c] : b.int.includes(c) ? Math.round(+r[c]) : +r[c];
-      }
-      return o;
-    }
-    async function run() {
-      const valid = rows.map((r, i) => ({ r, i })).filter(({ r }) => !validate(r));
-      const btn = $("#btRun"); btn.setAttribute("aria-busy", "true");
-      const bar = $("#btProgress"); bar.hidden = false; bar.firstElementChild.style.inlineSize = "35%";
-      try {
-        const res = await THApi.request(city.batch.endpoint, { method: "POST", body: valid.map(({ r }) => payloadRow(r)) });
-        bar.firstElementChild.style.inlineSize = "100%";
-        results = res.results.map((x) => {
-          const src = valid[x.index] || {};
-          if (x.error) return { i: src.i, error: x.error };
-          return { i: src.i, row: src.r, value: x.predicted_price ?? x.predicted_total_sar, low: x.confidence_low ?? x.confidence_low_sar,
-            high: x.confidence_high ?? x.confidence_high_sar, perUnit: x.predicted_price_sqm, place: x.borough_name || x.district_ar || "" };
-        });
-        showResults();
-      } catch (e) {
-        $("#btStatus").innerHTML = UI.errorBanner(e.status === 422 ? "The API rejected some rows — check the values against the required ranges." : "The valuation service isn't responding. Try again in a moment.", { retry: false });
-      } finally { btn.removeAttribute("aria-busy"); setTimeout(() => { bar.hidden = true; }, 600); }
-    }
-    function showResults() {
-      const money = (v) => UI.money(v, city.currency);
-      $("#btResults").hidden = false;
-      $("#btResultsCount").textContent = `(${results.filter((r) => !r.error).length} estimated)`;
-      const cols = [{ label: "#", get: (d) => d.i + 1, num: true },
-        { label: "Area", get: (d) => d.place },
-        { label: "Estimated value", get: (d) => d.error ? d.error : money(d.value), num: true },
-        { label: "Low", get: (d) => d.error ? "" : money(d.low), num: true },
-        { label: "High", get: (d) => d.error ? "" : money(d.high), num: true }];
-      $("#btResultsTable").innerHTML = table(cols, results, (d) => d.error ? "bt-row-bad" : "");
-      $("#btResults").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    function download(name, text) {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
-      a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }
-    function clearAll() { headers = []; rows = []; results = []; $("#btPreview").hidden = true; $("#btResults").hidden = true; $("#btFile").value = ""; }
-
-    $("#btFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) f.text().then(parseCSV); });
-    const drop = $("#btDrop");
-    drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#btFile").click(); } });
-    ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.setAttribute("data-over", ""); }));
-    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.removeAttribute("data-over"); }));
-    drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) f.text().then(parseCSV); });
-    $("#btTemplate").addEventListener("click", () => download(`thaman_${city.id}_template.csv`, [...city.batch.required, ...city.batch.optional].join(",") + "\n"));
-    $("#btExample").addEventListener("click", () => parseCSV([city.batch.required.join(","), ...city.batch.example.map((r) => r.join(","))].join("\n")));
-    $("#btRun").addEventListener("click", run);
-    $("#btClear").addEventListener("click", clearAll);
-    $("#btDownload").addEventListener("click", () => {
-      const head = [...headers, "estimated_value", "low", "high", "area", "error"];
-      const lines = results.map((r) => [...headers.map((h) => `"${(rows[r.i]?.[h] ?? "").replace(/"/g, '""')}"`),
-        r.value ?? "", r.low ?? "", r.high ?? "", `"${r.place || ""}"`, `"${r.error || ""}"`].join(","));
-      download(`thaman_${city.id}_results.csv`, [head.join(","), ...lines].join("\n"));
-    });
-    renderCols();
-  })();
-  </script>
+  <script type="module" src="/ui/app/batch.js"></script>
 </body>
 </html>

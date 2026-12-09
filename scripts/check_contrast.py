@@ -1,69 +1,85 @@
-"""WCAG AA contrast check for THAMAN design-token pairs (frontend/shared/tokens.css).
-Run: python scripts/check_contrast.py   — exits 1 if any pair fails."""
-import re, sys
+"""WCAG AA contrast check for THAMAN tokens (spec v2 §9).
+
+Reads frontend/shared/tokens.css and checks every text/background pair the
+components use, in both themes. Text ≥ 4.5:1, UI (borders, focus) ≥ 3:1.
+Run: python scripts/check_contrast.py   — exits 1 if any pair fails.
+"""
+import re
+import sys
 from pathlib import Path
 
 CSS = (Path(__file__).resolve().parent.parent / "frontend/shared/tokens.css").read_text()
 
-def block(selector):
-    m = re.search(re.escape(selector) + r"\s*\{(.*?)\n\}", CSS, re.S)
-    return dict(re.findall(r"(--th-[\w-]+):\s*(#[0-9A-Fa-f]{6})", m.group(1)))
 
-light = block(":root")
-dark = {**light, **block(':root[data-theme="dark"]')}
+def tokens(selector: str) -> dict:
+    out = {}
+    for block in re.findall(re.escape(selector) + r"\s*\{(.*?)\}", CSS, re.S):
+        out.update(dict(re.findall(r"(--th-[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})", block)))
+    return out
 
-def lum(h):
-    c = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]
-    c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]
-    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
 
-def ratio(a, b):
-    la, lb = sorted((lum(a), lum(b)), reverse=True)
-    return (la + .05) / (lb + .05)
+LIGHT = tokens(":root")
+DARK = {**LIGHT, **tokens('[data-theme="dark"]')}
+WHITE = "#FFFFFF"
 
-# (foreground, background, minimum, use)
-PAIRS = [
-    ("text", "bg", 4.5, "body text on page"),
-    ("text", "surface", 4.5, "body text on card"),
-    ("text", "surface-2", 4.5, "input text"),
-    ("text-muted", "surface", 4.5, "labels / captions"),
-    ("text-muted-2", "surface-2", 4.5, "metric-tile labels"),
-    ("text-muted", "bg", 4.5, "captions on page"),
-    ("placeholder", "surface-2", 4.5, "input placeholder"),
-    ("primary", "surface", 4.5, "price / links on card"),
-    ("primary", "primary-100", 3.0, "icon in nearby-row chip (non-text)"),
-    ("on-primary", "primary", 4.5, "primary button label"),
-    ("on-primary", "primary-500", 4.5, "primary button hover"),
-    ("on-accent", "accent", 4.5, "accent CTA label"),
-    ("accent-600", "surface", 3.0, "accent text, large/UI"),
-    ("teal", "surface", 3.0, "positive SHAP bar + value (600 weight)"),
-    ("danger", "surface", 4.5, "error text"),
-    ("danger-text", "danger-100", 4.5, "error banner text"),
-    ("warning-text", "surface", 4.5, "warning text"),
-    ("border-strong", "surface-2", 1.0, "input border (decorative ref)"),
-    ("focus", "surface", 3.0, "focus ring"),
+
+def lum(hexv: str) -> float:
+    c = [int(hexv[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def ratio(a: str, b: str) -> float:
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+TEXT, UI = 4.5, 3.0
+PAIRS = [  # (foreground, background, minimum, where it is used)
+    ("text", "bg", TEXT, "body on page"),
+    ("text", "surface", TEXT, "body on card"),
+    ("text", "surface-2", TEXT, "input value, metric tile"),
+    ("text-muted", "bg", TEXT, "captions on page"),
+    ("text-muted", "surface", TEXT, "labels on card"),
+    ("text-muted", "surface-2", TEXT, "tile labels, placeholders"),
+    ("primary", "surface", TEXT, "price, links, selected city segment"),
+    ("primary", "primary-100", TEXT, "nearby icon chip, selected row"),
+    ("on-primary", "primary", TEXT, "primary button, selected chip"),
+    ("on-primary", "primary-500", TEXT, "primary button hover"),
+    ("on-accent", "accent", TEXT, "accent CTA"),
+    ("on-accent", "accent-hover", TEXT, "accent CTA hover"),
+    ("accent-text", "surface", TEXT, "accent text on card"),
+    ("accent-text", "accent-100", TEXT, "medium-confidence chip"),
+    ("pos", "surface", TEXT, "SHAP raises value label"),
+    ("pos", "pos-100", TEXT, "high-confidence chip"),
+    ("neg", "surface", TEXT, "SHAP lowers value label, error text"),
+    ("neg", "neg-100", TEXT, "error banner"),
+    ("warn", "surface", TEXT, "warning text"),
+    ("warn", "warn-100", TEXT, "low-confidence chip, warning banner"),
+    ("on-topbar", "topbar", TEXT, "top bar text, toast"),
+    ("on-neg", "neg", TEXT, "danger button"),
+    ("border-input", "surface", UI, "input / secondary button border"),
+    ("border-input", "surface-2", UI, "input border on its fill"),
+    ("focus", "surface", UI, "focus ring on card"),
+    ("focus", "bg", UI, "focus ring on page"),
 ]
 
-fails = 0
-for theme, t in (("light", light), ("dark", dark)):
-    print(f"\n{theme}")
+
+def check(name: str, t: dict) -> int:
+    fails = 0
+    print(f"\n{name}")
     for fg, bg, need, use in PAIRS:
-        if f"--th-{fg}" not in t or f"--th-{bg}" not in t:
+        a, b = t.get(f"--th-{fg}", WHITE if fg in ("on-neg",) else None), t.get(f"--th-{bg}")
+        if a is None or b is None:
+            print(f"  SKIP  {fg} on {bg} (not a hex token)")
             continue
-        r = ratio(t[f"--th-{fg}"], t[f"--th-{bg}"])
+        r = ratio(a, b)
         ok = r >= need
         fails += not ok
-        print(f"  {'PASS' if ok else 'FAIL'} {r:5.2f}:1 (need {need})  {fg} on {bg}  — {use}")
-# Hard-coded AA overrides in components (results.css confidence chips, light theme)
-for name, fg, bg in (("conf chip high", "#176B6B", light["--th-teal-100"]),
-                     ("conf chip medium", "#7E6415", light["--th-accent-100"]),
-                     ("conf chip low", light["--th-warning-text"], "#FCF0DE")):
-    r = ratio(fg, bg); fails += r < 4.5
-    print(f"  {'PASS' if r >= 4.5 else 'FAIL'} {r:5.2f}:1  {name}")
-# Pairs whose foreground is a var() alias (resolved here)
-for name, fg, bg in (("light accent CTA", light["--th-primary-900"], light["--th-accent"]),
-                     ("light accent CTA hover", light["--th-primary-900"], light["--th-accent-600"])):
-    r = ratio(fg, bg); fails += r < 4.5
-    print(f"  {'PASS' if r >= 4.5 else 'FAIL'} {r:5.2f}:1  {name}")
-print(f"\n{fails} failing pair(s)")
-sys.exit(1 if fails else 0)
+        print(f"  {'PASS' if ok else 'FAIL'} {r:5.2f}:1 ≥{need}  {fg} on {bg} — {use}")
+    return fails
+
+
+failed = check("light", LIGHT) + check("dark", DARK)
+print(f"\n{failed} failing pair(s)")
+sys.exit(1 if failed else 0)

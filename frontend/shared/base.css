@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* IBM Plex Sans + IBM Plex Sans Arabic, weights 400–700 only, swap (§3.4) */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("fonts/fonts.css");   /* self-hosted Plex (spec v2 §2.2) */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -21,8 +21,8 @@ body {
   color: var(--th-text);
   font-family: var(--th-font);
   font-size: var(--th-fs-body);
-  line-height: var(--th-lh-body);
-  font-weight: var(--th-fw-body);
+  line-height: var(--th-lh);
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -37,13 +37,13 @@ h1, h2, h3, h4, p, figure, ul, ol, dl { margin: 0; }
 ul[role="list"], ol[role="list"] { padding: 0; list-style: none; }
 
 /* ── Type scale (§3.4) ─────────────────────────────────────────────── */
-.th-display { font-size: var(--th-fs-display); line-height: var(--th-lh-display); font-weight: var(--th-fw-display); }
-.th-h1, h1  { font-size: var(--th-fs-h1); line-height: var(--th-lh-h1); font-weight: var(--th-fw-h1); }
-.th-h2, h2  { font-size: var(--th-fs-h2); line-height: var(--th-lh-h2); font-weight: var(--th-fw-h2); }
-.th-h3, h3  { font-size: var(--th-fs-h3); line-height: var(--th-lh-h3); font-weight: var(--th-fw-h3); }
-.th-body    { font-size: var(--th-fs-body); line-height: var(--th-lh-body); }
-.th-sm      { font-size: var(--th-fs-sm); line-height: var(--th-lh-sm); }
-.th-xs      { font-size: var(--th-fs-xs); line-height: var(--th-lh-xs); font-weight: var(--th-fw-xs); }
+.th-display { font-size: var(--th-fs-display); line-height: var(--th-lh-tight); font-weight: 700; }
+.th-h1, h1  { font-size: var(--th-fs-h1); line-height: var(--th-lh-tight); font-weight: 700; }
+.th-h2, h2  { font-size: var(--th-fs-h2); line-height: var(--th-lh-tight); font-weight: 600; }
+.th-h3, h3  { font-size: var(--th-fs-h3); line-height: var(--th-lh-tight); font-weight: 600; }
+.th-body    { font-size: var(--th-fs-body); line-height: var(--th-lh); }
+.th-sm      { font-size: var(--th-fs-sm); line-height: var(--th-lh); }
+.th-xs      { font-size: var(--th-fs-xs); line-height: var(--th-lh); font-weight: 500; }
 .th-muted   { color: var(--th-text-muted); }
 
 /* Numbers and tables: tabular figures, Western digits in both languages */
@@ -75,23 +75,23 @@ ul[role="list"], ol[role="list"] { padding: 0; list-style: none; }
 
 .th-skip-link {
   position: absolute;
-  inset-inline-start: var(--th-space-4);
+  inset-inline-start: var(--th-s4);
   inset-block-start: -100px;
   z-index: var(--th-z-toast);
-  padding: var(--th-space-2) var(--th-space-4);
+  padding: var(--th-s2) var(--th-s4);
   background: var(--th-surface);
   color: var(--th-primary);
   border-radius: var(--th-r-md);
   box-shadow: var(--th-shadow-2);
 }
-.th-skip-link:focus-visible { inset-block-start: var(--th-space-4); }
+.th-skip-link:focus-visible { inset-block-start: var(--th-s4); }
 
 /* ── Icons (Lucide, §3.7) ─────────────────────────────────────────── */
 .th-icon {
   inline-size: 20px; block-size: 20px;
   flex: none;
   stroke: currentColor;
-  stroke-width: var(--th-icon-stroke);
+  stroke-width: 1.75;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -106,14 +106,11 @@ ul[role="list"], ol[role="list"] { padding: 0; list-style: none; }
   display: block;
   border-radius: var(--th-r-sm);
   background:
-    linear-gradient(90deg, transparent 0, rgba(255,255,255,.55) 50%, transparent 100%)
+    linear-gradient(90deg, transparent 0, var(--th-shimmer) 50%, transparent 100%)
     var(--th-surface-2);
   background-size: 200% 100%;
   background-repeat: no-repeat;
   animation: th-shimmer 1.2s linear infinite;
-}
-[data-theme="dark"] .th-skeleton {
-  background-image: linear-gradient(90deg, transparent 0, rgba(255,255,255,.06) 50%, transparent 100%);
 }
 [dir="rtl"] .th-skeleton { animation-direction: reverse; }
 @keyframes th-shimmer {

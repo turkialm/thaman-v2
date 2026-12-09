@@ -56,6 +56,7 @@ COPY data/processed/bayut_listings_riyadh.json    data/processed/bayut_listings_
 COPY data/raw/weerate_riyadh_jun2026.json         data/raw/weerate_riyadh_jun2026.json
 COPY data/processed/nta_layer_stats.json         data/processed/nta_layer_stats.json
 COPY data/raw/suhail_riyadh_quarterly.csv        data/raw/suhail_riyadh_quarterly.csv
+COPY data/processed/coverage_outline_nyc.geojson data/processed/coverage_outline_nyc.geojson
 
 # Create model dirs so download_models.py can write into them at runtime
 RUN mkdir -p models data/raw data/processed
