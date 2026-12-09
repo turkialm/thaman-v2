@@ -44,11 +44,11 @@ _NYC_GOLDEN = [
         "min": 400_000, "max": 1_200_000,
     },
     {
-        "desc": "Manhattan luxury condo (Upper West Side)",
+        "desc": "Manhattan co-op apartment (Upper West Side), typical unit",
         "req":  {"latitude": 40.7830, "longitude": -73.9800,
                  "gross_square_feet": 1500, "building_age": 20,
                  "bldgclass": "D4", "borough": 1, "numfloors": 30, "residential_units": 1},
-        "min": 1_500_000, "max": 8_000_000,
+        "min": 500_000, "max": 3_000_000,   # same-building comparables: size-blind, typical unit
     },
 ]
 

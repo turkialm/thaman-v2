@@ -3608,16 +3608,57 @@
   "nyc": {
    "n": 150,
    "failed": 0,
-   "medape_pct": 19.07,
-   "bias_pct": -0.6,
-   "coverage_pct": 79.3
+   "medape_pct": 18.64,
+   "bias_pct": 0.6,
+   "coverage_pct": 76.7
   },
   "riyadh": {
    "n": 150,
    "failed": 0,
-   "medape_pct": 22.0,
-   "bias_pct": -3.3,
-   "coverage_pct": 80.0
+   "medape_pct": 17.42,
+   "bias_pct": 1.1,
+   "coverage_pct": 75.3
   }
- }
+ },
+ "baseline_history": [
+  {
+   "until": "2026-12-09",
+   "baseline": {
+    "nyc": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 19.07,
+     "bias_pct": -0.6,
+     "coverage_pct": 79.3
+    },
+    "riyadh": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 22.0,
+     "bias_pct": -3.3,
+     "coverage_pct": 80.0
+    }
+   }
+  },
+  {
+   "until": "2026-12-09",
+   "baseline": {
+    "nyc": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 18.64,
+     "bias_pct": 0.6,
+     "coverage_pct": 76.7
+    },
+    "riyadh": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 22.0,
+     "bias_pct": -3.3,
+     "coverage_pct": 80.0
+    }
+   }
+  }
+ ],
+ "rebaselined": "2026-12-09"
 }

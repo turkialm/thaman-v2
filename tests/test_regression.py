@@ -36,7 +36,7 @@ _NYC_PINS = [
             "bldgclass": "D4", "borough": 1,
             "numfloors": 12, "residential_units": 1,
         },
-        "expected_price":  2_247_486,  # re-pinned 2026-12-09: serving-skew fix (was 1,886,124)
+        "expected_price":    397_321,  # 2026-12-09: co-op unit now priced from comparables (10 nearest co-op sales; model gave 2,247,486 = building-scale)
         "tolerance_pct":   5.0,
     },
     {
@@ -71,8 +71,8 @@ _RYD_PINS = [
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  4831,          # re-pinned 2026-12-09: Riyadh v14 (4499 on v13; MOJ الحمراء 2025 7,154 / 2026 4,847)
-        "expected_total": 2_898_600,
+        "expected_psqm":  3913,          # 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
+        "expected_total": 2_347_800,
         "tolerance_pct":  5.0,
     },
 ]

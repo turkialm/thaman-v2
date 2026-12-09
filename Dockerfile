@@ -53,6 +53,8 @@ COPY data/processed/conformal_riyadh.json  data/processed/conformal_riyadh.json
 COPY data/processed/conformal_nyc.json  data/processed/conformal_nyc.json
 COPY data/processed/nyc_nta_feature_stats.json  data/processed/nyc_nta_feature_stats.json
 COPY data/processed/nyc_market_calibration.json  data/processed/nyc_market_calibration.json
+COPY data/processed/nyc_unit_comps.json  data/processed/nyc_unit_comps.json
+COPY data/processed/riyadh_size_adjustment.json  data/processed/riyadh_size_adjustment.json
 COPY data/processed/nta_simplified.geojson        data/processed/nta_simplified.geojson
 COPY data/processed/district_centroids.csv        data/processed/district_centroids.csv
 COPY data/processed/scatter_nyc.json              data/processed/scatter_nyc.json

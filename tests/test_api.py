@@ -92,10 +92,11 @@ def test_predict_confidence_range(client):
 
 
 def test_predict_manhattan_d4(client):
-    """Manhattan D4 elevator building should be > Brooklyn A1."""
-    r_bk = client.post("/predict", json=BROOKLYN_A1).json()
+    """A Manhattan co-op apartment should price above a Queens (Flushing) co-op apartment."""
+    r_qn = client.post("/predict", json={**MANHATTAN_D4, "latitude": 40.7590, "longitude": -73.8300, "borough": 4}).json()
     r_mn = client.post("/predict", json=MANHATTAN_D4).json()
-    assert r_mn["predicted_price"] > r_bk["predicted_price"]
+    assert r_mn["valuation_method"] == r_qn["valuation_method"] == "building_comparables"
+    assert r_mn["predicted_price"] > r_qn["predicted_price"]
 
 
 def test_predict_shap_drivers(client):

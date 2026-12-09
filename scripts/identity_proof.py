@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8000/ui"
 STATE = {"nyc": "lat=40.6892&lon=-73.9442&type=A1&area=1800&age=55&floors=2&units=1",
-         "riyadh": "lat=24.7136&lon=46.6753&type=villa&area=300"}
+         "riyadh": "lat=24.7136&lon=46.6753&type=apartment&area=130"}   # villa isn't a UI type
 COMPONENTS = [".th-topbar", ".th-map-controls", ".th-search__box", ".th-result", ".th-shap"]
 LIFT = {".th-result", ".th-shap"}   # panel cards: position depends on city-specific content above
 HIDE = "[data-variable]{visibility:hidden!important} .leaflet-pane,.leaflet-control-container{visibility:hidden!important}"

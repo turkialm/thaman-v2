@@ -32,7 +32,8 @@ tests/               167 tests across 18 files — api, scorer, parity, SHAP, re
 ### NYC Stack v22 (frozen — no retrain; serving-side fixes only)
 - Training holdout: R² = 0.6495, MedAPE = 20.32%, 134 features
 - Live accuracy on 7,999 unseen Feb–Oct 2026 sales through the real API (2026-12-09): MedAPE 16.37% after the serving-skew fixes (was 20.87%; NTA lookup had always failed), then market calibration (borough × class offsets; Manhattan 38.8 → 24.9% out of time). Manhattan remains the weakest borough.
-- Co-op/condo apartments (D0, D4, C6, C8, R*): trained against whole-building area/units, so single-apartment prices are unreliable → response carries `valuation_warnings: ["APARTMENT_UNIT"]` and the UI shows a warning.
+- Co-op/condo apartments (co-op D0 D4 C6 C8; residential condo R0–R4 R6 R9 RD RM RR): the model learned them against whole-building area/units, so they are priced from **same-building comparables** instead (`valuation_method: building_comparables`): log p = (n_b·m_b + 0.5·m_near)/(n_b + 0.5), m_near = 10 nearest same-family unit sales ≤ 1 km. 2026 out of time: MedAPE 25.6%, bias −1%, range 78.6%. Table `data/processed/nyc_unit_comps.json` ← `python scripts/build_nyc_unit_comps.py`. Size-blind (no unit areas in the data); condo sales vanish from sales_geocoded after 2024.
+- Calibration has a separate borough|MF group for 7+ unit rentals in BX/BK/QN (2026 rent-stabilised distress; multifamily 69% → 45% MedAPE out of time).
 - Stack: XGB-A + XGB-B + LGB + CatBoost + Ridge meta
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
@@ -41,6 +42,7 @@ tests/               167 tests across 18 files — api, scorer, parity, SHAP, re
 - v13 recipe trained through 2025 (7,294 rows); holdout = all of 2026 (479 rows): R² 0.7462, MedAPE 15.45% (apt 13.78 / plot 18.02 / bldg 14.91; no 2026 villa deals). OOF R² 0.9243, MedAPE 8.63%.
 - Live v13 on the identical 2026 rows: R² 0.6942, MedAPE 18.09% → v14 adopted. Trainer: `training/train_stack_riyadh_v14.py` (CUTOFF env, default 20261).
 - After any retrain: `python scripts/refresh_riyadh_serving_lags.py`, `python scripts/fit_conformal_riyadh.py`, `python scripts/scatter_riyadh_from_holdout.py`.
+- Size adjustment (serving, model unchanged): psqm × exp(b·clip(log(area/a0)) + c) per type, `data/processed/riyadh_size_adjustment.json` ← `python scripts/fit_riyadh_size_adjustment.py` (fits on `riyadh_deals_serving_preds_raw.csv` = pre-adjustment scores; never on the adjusted file). Individual deals out of time 25.3 → 20.4%; apartments 21 → 14%. Shown as a `size_adjustment` driver. Villas unadjusted (no deals).
 
 ### Riyadh Stack v13 (previous; v12 archived in models/archive/riyadh_v12/)
 - Holdout (2025 Q1 → 2026 Q4, 1,980 rows): R² = 0.8142, MedAPE = 14.01%, 149 features (same list as v12)
