@@ -216,7 +216,7 @@
     "logo": "Logo",
     "logoNote": "Full, compact, icon and mono. Minimum: mark 20px, full logo 120px. Never mirrors in RTL.",
     "colour": "Colour",
-    "colourNote": "Tokens switch with the theme. Every text pair passes WCAG AA (scripts/check_contrast.py).",
+    "colourNote": "Tokens switch with the theme. Every text pair passes WCAG AA (scripts/ui_checks/check_contrast.py).",
     "type": "Typography",
     "typeNote": "IBM Plex Sans / IBM Plex Sans Arabic, self-hosted. Western digits in both languages.",
     "buttons": "Buttons",

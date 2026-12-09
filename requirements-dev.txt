@@ -1,0 +1,9 @@
+# Local development, scripts and tests (not installed in the Space image).
+-r requirements.txt
+pytest==9.0.2
+playwright==1.61.0
+matplotlib==3.10.8
+beautifulsoup4==4.14.3
+lxml==6.0.2
+requests==2.34.2
+pyarrow==23.0.0

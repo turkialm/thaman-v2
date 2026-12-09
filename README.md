@@ -169,7 +169,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── manifest.json     # PWA manifest
 │   └── sw.js             # Service worker (cache-first static)
 ├── training/
-│   ├── train_stack_v12.py        # NYC v22+ training pipeline
+│   ├── train_nyc_stack.py        # NYC v22+ training pipeline
 │   ├── train_stack_riyadh_v2.py  # Riyadh v12 recipe (archived model)
 │   └── train_stack_riyadh_v13.py # Riyadh v13 — candidate run, compared with live model on same holdout
 ├── scripts/

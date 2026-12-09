@@ -51,4 +51,4 @@ def test_serving_lags_are_from_the_latest_holdout_quarter():
     meta = json.loads((ROOT / "models/riyadh_meta.json").read_text(encoding="utf-8"))
     import pandas as pd
     latest = int(pd.read_csv(ROOT / "data/processed/riyadh_district_type_quarter_medians.csv", encoding="utf-8-sig").quarter_id.max())
-    assert meta.get("serving_lags_asof_quarter") == latest, "run scripts/refresh_riyadh_serving_lags.py"
+    assert meta.get("serving_lags_asof_quarter") == latest, "run scripts/serving_fits/refresh_riyadh_serving_lags.py"

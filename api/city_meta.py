@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from fastapi import APIRouter, HTTPException
+from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent.parent

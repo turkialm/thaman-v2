@@ -59,7 +59,7 @@ class ThamanScorer:
 
         self.feature_names    = self.meta["feature_names"]
         self.winsorize        = self.meta["winsorize_p99"]
-        # Missing prior sale → ACRIS median. train_stack_v12.py reads as if v22 was trained with
+        # Missing prior sale → ACRIS median. train_nyc_stack.py reads as if v22 was trained with
         # fill_null(0), but the model measurably expects the median: on 1,500 unseen 2026 sales,
         # feeding 0 raised MedAPE 22.7% → 27.8% (bias −18%). Keep the median (2026-12-09 ablation).
         self.acris_medians    = self.meta["acris_medians"]
@@ -81,7 +81,7 @@ class ThamanScorer:
                 label = "XGB + LGB + Ridge (v3)"
             print(f"  [scorer] Stack loaded: {label}")
         else:
-            print(f"  [scorer] Stack not found — using XGBoost only")
+            print("  [scorer] Stack not found — using XGBoost only")
 
         # Luxury sub-model (Manhattan $3M+) — optional
         luxury_path = os.path.join(_DIR, "luxury_model.json")
@@ -196,9 +196,11 @@ class ThamanScorer:
         return self._predict_from_array(self._prepare(df))
 
     # ── Single property convenience method ─────────────────────────
-    def predict_single(self, **kwargs) -> dict:
+    def predict_single(self, _explain: str = "full", **kwargs) -> dict:
         """
         Predict price for one property. Pass feature values as keyword args.
+        _explain: "full" = exact SHAP drivers in the result; "later" = no drivers, but start them in the
+        background so a follow-up "full" call is a cache hit (price-first UI); "none" = skip (batch).
         """
         defaults = {feat: 0.0 for feat in self.feature_names}
         for col in self.acris_medians:
@@ -254,6 +256,7 @@ class ThamanScorer:
         }
 
         # ── NYC SHAP drivers ──────────────────────────────────────────────────
+        result["explained"] = _explain == "full"
         try:
             stk = self._stack
             if stk and all(k in stk for k in ("xgb_a", "xgb_b", "lgb", "cat", "meta")):
@@ -262,6 +265,11 @@ class ThamanScorer:
                     self._nyc_shap_explainer = StackExplainer(
                         [stk["xgb_a"], stk["xgb_b"], stk["lgb"], stk["cat"]],
                         stk["meta"].coef_, stk["meta"].intercept_)
+                if _explain != "full":
+                    if _explain == "later":
+                        self._nyc_shap_explainer.prefetch(Xv)
+                    result["top_drivers"] = []
+                    return result
                 feat_names = self.meta.get("feature_names", self.feature_names)
                 sv_scaled, expected_log = self._nyc_shap_explainer.explain_row(Xv)
                 result["shap_total_log"] = float(sv_scaled.sum())

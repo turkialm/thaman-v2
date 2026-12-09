@@ -1,0 +1,12 @@
+# Lint: python -m ruff check .  (or: uvx ruff check .)
+target-version = "py311"
+line-length = 140
+extend-exclude = ["training/archive", "models/archive", "notebooks"]
+
+[lint]
+select = ["F", "E9", "B", "UP"]
+ignore = [
+  "B905",   # zip() without strict=: our zips pair equal-length columns by construction
+  "B008",   # FastAPI Depends()/Query() defaults are the framework's pattern
+  "UP045", "UP006", "UP035",  # Optional[X]/List[X] kept: pydantic models read better as written
+]

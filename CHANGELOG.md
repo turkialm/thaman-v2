@@ -28,7 +28,7 @@ SHAP shown as % (`expm1`) for the log target · CatBoost-scope tooltip · confid
 - `/riyadh/stats` reported an old model's metrics; now read from `riyadh_meta.json`.
 
 ### Checks
-`pytest` 117 pass · contrast script 0 failures (both themes) · i18n key parity + feature-label coverage tests · identity proof (`scripts/identity_proof.py`) 0 differing components over 8 combinations · Lighthouse accessibility 100 (NYC EN light, Riyadh AR dark).
+`pytest` 117 pass · contrast script 0 failures (both themes) · i18n key parity + feature-label coverage tests · identity proof (`scripts/ui_checks/identity_proof.py`) 0 differing components over 8 combinations · Lighthouse accessibility 100 (NYC EN light, Riyadh AR dark).
 
 ### Known gap
 `frontend/charts.html` (Analytics, 2,299 lines) keeps its own model-history content, which names the cities; it uses the shared chrome and tokens but is not yet split into modules or fed from the backend.
