@@ -67,7 +67,7 @@ export function resultCard(r, actions = {}) {
       ...(r.price_per_unit == null ? [] : [   // apartment comparables don't use the entered area
         metric(t("result.pricePerUnit", { unit: unitLabel(r.area_unit, L) }), moneyNode(r.price_per_unit, r.currency, L)),
         metric(t("result.area"), h("bdi", {}, num(r.area, L), " ", h("span", { class: "th-metric__unit" }, unitLabel(r.area_unit, L))))]),
-      metric(t("result.medape"), h("bdi", {}, `±${num(r.medape, L, 2)}%`))),
+      metric(t("result.medape"), r.medape == null ? t("result.medapeNone") : h("bdi", {}, `±${num(r.medape, L, 2)}%`))),
     h("div", { class: "th-result__actions" },
       button(t("result.download"), { variant: "secondary", icon: "download", onclick: actions.onReport, attrs: { dataset: { action: "report" } } }),
       button(t("result.compare"), { variant: "ghost", icon: "git-compare-arrows", onclick: actions.onCompare }),

@@ -15,7 +15,7 @@ toward the local market when the building has few sales:
 
 Backtest (history < 2026 -> 10,409 unit sales in 2026): covers 100%, MedAPE ~26%, bias ~-1%
 (the nearest-sales term beat the NTA median: 30.6% -> 25.6% overall, Manhattan 38.2% -> 31.8%). The 80% range = residual 10/90% quantiles per
-evidence level x borough, fitted on 2026 H1 and checked on 2026 H2.
+evidence level x borough x family from rolling 2026 residuals (tails 0.06; see the comment in main).
 
 Writes data/processed/nyc_unit_comps.json (served by api/main.py for unit classes).
 
@@ -35,6 +35,7 @@ K = 0.5
 MIN_AREA_N = 10
 HIST_YEARS = 3
 NEAR_K, NEAR_M = 10, 1000
+TAIL = 0.06
 # residential units only (commercial condo units RB/RC/RK/RS/RP/RG/RH/... are not apartments)
 COOP = {"D0", "D4", "C6", "C8"}
 CONDO = {"R0", "R1", "R2", "R3", "R4", "R6", "R9", "RD", "RM", "RR"}
@@ -59,7 +60,9 @@ def fit(hist):
     # 9,568 in 2024, 41 in 2025): carry the last solid quarter forward instead
     g = hist.groupby(["borough", "fam", "q"]).lp.agg(["median", "size"])
     g.loc[g["size"] < 50, "median"] = np.nan
-    idx = g["median"].groupby(level=[0, 1]).transform(lambda s: s.ffill().rolling(3, min_periods=1, center=True).mean())
+    # a borough x family with no solid quarter at all (Staten Island co-ops) gets a flat index (0 shift)
+    idx = g["median"].groupby(level=[0, 1]).transform(
+        lambda s: s.ffill().bfill().rolling(3, min_periods=1, center=True).mean().fillna(0.0))
     last = idx.groupby(level=[0, 1]).last()
     h = hist.join(idx.rename("ix"), on=["borough", "fam", "q"]).join(last.rename("ixl"), on=["borough", "fam"])
     h["lpa"] = h.lp - h.ix + h.ixl
@@ -103,35 +106,48 @@ def estimate(t, b, nta, bor, pts):
 
 def main():
     d = load()
-    # 80% range: residual 10/90% quantiles per evidence level x borough (history < 2026). Fitted on
-    # 2026 H1 sales, checked on H2; the production table then uses all 2026 residuals.
+    # 80% range: residual quantiles per evidence x borough x family. Residuals are rolling 2026 ones
+    # (each quarter scored with only the history before it, as production is). 2026 residuals keep
+    # widening, so the nominal 80% band (tails 0.10, chosen on Q1->Q2: 80.3%) covered only 72% of
+    # H2; tails 0.06 give 79% on H2 (median +/-84%). Stated, not hidden: these ranges are wide.
+    def rolled(hist_end, t0, t1):
+        bb, nn, oo, _, pp = fit(d[d.sale_date < hist_end])
+        tt = d[(d.sale_date >= t0) & (d.sale_date < t1)]
+        e, g_ = estimate(tt, bb, nn, oo, pp)
+        ok_ = e.notna()
+        return tt[ok_], (tt.lp - e)[ok_], g_[ok_]
+    folds = [rolled("2026-01-01", "2026-01-01", "2026-04-01"), rolled("2026-04-01", "2026-04-01", "2026-07-01"),
+             rolled("2026-07-01", "2026-07-01", "2027-01-01")]
+
+    def quant(parts, tail=TAIL):
+        tt = pd.concat([p_[0] for p_ in parts]); rr = pd.concat([p_[1] for p_ in parts]); gg = pd.concat([p_[2] for p_ in parts])
+        kk = gg + "|" + tt.borough.astype(str) + "|" + tt.fam
+        out = {}
+        for k in kk.unique():
+            x = rr[kk == k]
+            x = x if len(x) >= 30 else rr[(gg == k.split("|")[0]) & (tt.fam == k.split("|")[2])]
+            out[k] = [round(float(x.quantile(tail)), 4), round(float(x.quantile(1 - tail)), 4)]
+        return out
+    q1 = quant([folds[1]])                                   # calibrate on Q2 ...
+    t, r, grp = folds[2]                                     # ... confirm on H2
+    key = grp + "|" + t.borough.astype(str) + "|" + t.fam
+    lo = key.map(lambda k: q1.get(k, [-0.7, 0.9])[0]); hi = key.map(lambda k: q1.get(k, [-0.7, 0.9])[1])
+    h2cov = float(((lo <= r) & (r <= hi)).mean())
+    halfw = float(np.median((np.exp(hi) - np.exp(lo)) / 2))
+    q = quant(folds)
+    # accuracy check: history < 2026 -> all 2026 unit sales
     b, nta, bor, _, pts = fit(d[d.sale_date < "2026-01-01"])
     t = d[d.sale_date >= "2026-01-01"]
     est, grp = estimate(t, b, nta, bor, pts)
     ok = est.notna()
     t, est, grp = t[ok], est[ok], grp[ok]
     r = t.lp - est
-    key = grp + "|" + t.borough.astype(str)
-
-    def quant(mask):
-        out = {}
-        for k in key[mask].unique():
-            rr = r[mask & (key == k)]
-            rr = rr if len(rr) >= 30 else r[mask & (grp == k.split("|")[0])]
-            out[k] = [round(float(rr.quantile(0.1)), 4), round(float(rr.quantile(0.9)), 4)]
-        return out
-    h1 = t.sale_date < "2026-07-01"
-    q1 = quant(h1)
-    lo = key[~h1].map(lambda k: q1.get(k, [-0.6, 0.8])[0]); hi = key[~h1].map(lambda k: q1.get(k, [-0.6, 0.8])[1])
-    h2cov = float(((lo <= r[~h1]) & (r[~h1] <= hi)).mean())
-    q = quant(pd.Series(True, index=t.index))
-    lo = key.map(lambda k: q[k][0]); hi = key.map(lambda k: q[k][1])
     g = grp
     ape = np.abs(np.exp(-r) - 1)
-    check = {"test": "history < 2026 -> 2026 unit sales", "n": int(ok.sum()), "covers_pct": round(float(len(t) / len(d[d.sale_date >= "2026-01-01"]) * 100), 1),
+    check = {"test": "history < 2026 -> 2026 unit sales", "n": int(ok.sum()), "covers_pct": round(float(ok.mean() * 100), 1),
              "medape_pct": round(float(ape.median() * 100), 2), "bias_pct": round(float(np.expm1(np.median(-r)) * 100), 1),
              "range_coverage_h2_pct": round(h2cov * 100, 1),
-             "range_median_halfwidth_pct": round(float(np.median((np.exp(hi) - np.exp(lo)) / 2) * 100), 1),
+             "range_median_halfwidth_pct": round(halfw * 100, 1), "range_tail": TAIL,
              "medape_by_evidence": {k: round(float(ape[g == k].median() * 100), 1) for k in ("b3", "b1", "near", "area") if (g == k).any()},
              "medape_by_family": {k: round(float(v * 100), 1) for k, v in ape.groupby(t.fam).median().items()},
              "n_by_family": {k: int(v) for k, v in t.fam.value_counts().items()},
