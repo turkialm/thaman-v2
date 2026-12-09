@@ -51,13 +51,24 @@ function nearbyRows(r, meta) {
 }
 
 /** Render everything for prediction r. actions = { onReport, onCompare, onShare, onNearby }. */
+const explanation = (r, meta) => (r.shap.length && r.base_value != null ? shapChart(r, describer(meta))
+  : r.explained === false ? h("div", { class: "th-shap-pending", "data-variable": "" }, skeleton()) : null);
+
 export function renderResults(el, r, meta, input, actions) {
-  const card = resultCard(r, actions), chart = r.shap.length && r.base_value != null ? shapChart(r, describer(meta)) : null;
+  const card = resultCard(r, actions), chart = explanation(r, meta);
   const rows = nearbyRows(r, meta);
   const market = h("div", { id: "market", class: "th-stack" });
   replace(el, card, chart, priceCheck(r), rows.length > 0 && nearby(rows, { onPick: (row) => actions.onNearby(row, r) }), market);
-  card.animate(); chart?.animate();
+  card.animate(); if (chart && !chart.classList.contains("th-shap-pending")) chart.animate();
   loadMarket(market, meta, input, r);
+}
+
+/** Price-first flow: swap the explanation placeholder for the chart once the full response arrives. */
+export function fillExplanation(el, r, meta) {
+  const slot = el.querySelector(".th-shap-pending");
+  if (!slot) return;
+  const chart = explanation(r, meta);
+  if (chart) { slot.replaceWith(chart); chart.animate(); } else slot.remove();
 }
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

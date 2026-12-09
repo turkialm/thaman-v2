@@ -185,6 +185,7 @@ class PredictResponse(BaseModel):
 
     # SHAP explanations
     top_drivers: List[FeatureDriver]
+    explained: bool = True   # False on a price-first request (explain=false): drivers follow on a second call
 
     # AVM Quality Control (2026 standard) — always present
     avm_qc: Optional[AvmQc] = None
@@ -196,7 +197,7 @@ class PredictResponse(BaseModel):
     valuation_notes: List[str] = Field(default_factory=list)
     valuation_method: str = "model"            # model | building_comparables
     unit_comparables: Optional[dict] = None    # building_sales, building_address, evidence, asof_quarter, ...
-    # Market calibration factor e^c applied to the model price (scripts/fit_nyc_market_calibration.py)
+    # Market calibration factor e^c applied to the model price (scripts/serving_fits/fit_nyc_market_calibration.py)
     market_calibration: Optional[float] = None
 
     # Resolved NTA code (for transparency / debugging)

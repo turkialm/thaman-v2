@@ -12,7 +12,7 @@ Endpoints:
   POST /batch        → batch prediction for multiple properties
 
 Usage:
-  cd new_try
+  cd thaman-app
   uvicorn api.main:app --reload --port 8000
 
 Then open: http://localhost:8000/docs
@@ -45,7 +45,7 @@ sys.path.insert(0, BASE)
 from models.scorer import ThamanScorer
 from api.spatial import SpatialLookup, RiyadhSpatialLookup
 from api.models import (
-    PredictRequest, PredictResponse, FeatureDriver,
+    PredictRequest, FeatureDriver,
     BOROUGH_NAMES, BLDGCLASS_DESCRIPTIONS,
     RiyadhPredictRequest, RiyadhPredictResponse,
 )
@@ -110,10 +110,10 @@ def _build_nta_geojson() -> str:
     if not os.path.exists(geojson_path):
         return ""
 
-    with open(geojson_path, "r") as f:
+    with open(geojson_path) as f:
         geojson = json.load(f)
 
-    # Prefer precomputed per-NTA stats (git-tracked; built by scripts/build_nta_layer_stats.py).
+    # Prefer precomputed per-NTA stats (git-tracked; built by scripts/data_nyc/build_nta_layer_stats.py).
     # The source feature CSVs are training-only and never ship to the Space.
     stats_path = os.path.join(BASE, "data", "processed", "nta_layer_stats.json")
     if os.path.exists(stats_path):
@@ -405,7 +405,7 @@ def _startup_riyadh_heatmap():
     """Pre-build Suhail transaction heatmap JSON — district centroids + recent tx stats."""
     global _riyadh_heatmap_cache
     try:
-        import pandas as _pd, numpy as _np
+        import pandas as _pd
 
         tx_path = os.path.join(BASE, "data", "raw", "suhail_riyadh_quarterly.csv")
         # Centroids: git-tracked district_centroids.csv first, hub-shipped features_riyadh.csv as fallback
@@ -832,7 +832,7 @@ def _build_feature_row(req: PredictRequest, spatial_feats: dict) -> dict:
 
     # ── Renovation ────────────────────────────────────────────────────
     feat["renovated_since_2018"]   = req.renovated_since_2018   or 0
-    # training (feature_engineering.py step 10): no permit → years since build
+    # training (nyc_feature_engineering.py step 10): no permit → years since build
     feat["years_since_renovation"] = (req.years_since_renovation if req.years_since_renovation is not None
                                       else float(req.building_age))
 
@@ -882,7 +882,6 @@ def _build_feature_row(req: PredictRequest, spatial_feats: dict) -> dict:
         v = raw_comps[comp]
         if comp in ws_params:
             d_min  = ws_params[comp]["data_min"]
-            d_max  = ws_params[comp]["data_max"]
             scale  = ws_params[comp]["scale"]
             normed = float(np.clip((v - d_min) * scale, 0.0, 1.0))
         else:
@@ -927,7 +926,7 @@ def _nyc_lot_attributes(feat: dict, req: PredictRequest, max_m: float = 25.0) ->
 
 
 def _nyc_derived_features(feat: dict) -> None:
-    """v5/v6 engineered features, same formulas as training/train_stack_v12.py (lines ~296-320).
+    """v5/v6 engineered features, same formulas as training/train_nyc_stack.py (lines ~296-320).
     They were never computed at serving, so the model saw 0 for all of them."""
     g   = max(float(feat.get("gross_square_feet") or 0), 1.0)
     fl  = max(float(feat.get("numfloors") or 0), 1.0)
@@ -1064,7 +1063,7 @@ def _latest_lag_quarter(lag_map: dict, prefix: str, yrq: int) -> int:
 
 
 def _lookup_v22_bt_features(ntacode: str, bldgclass: str) -> dict:
-    """v22 NTA x building-type lags as train_stack_v12.py defines them. Kept for a future retrain but
+    """v22 NTA x building-type lags as train_nyc_stack.py defines them. Kept for a future retrain but
     not called at serving: the frozen v22 model scores unseen 2026 sales better with them at 0."""
     if _scorer is None:
         return {}
@@ -1182,7 +1181,7 @@ _UNIT_COMPS: dict = {}
 
 
 def _unit_comps():
-    """data/processed/nyc_unit_comps.json (scripts/build_nyc_unit_comps.py) + KD-tree over buildings."""
+    """data/processed/nyc_unit_comps.json (scripts/serving_fits/build_nyc_unit_comps.py) + KD-tree over buildings."""
     if "doc" not in _UNIT_COMPS:
         path = os.path.join(BASE, "data", "processed", "nyc_unit_comps.json")
         doc = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
@@ -1443,8 +1442,25 @@ def health():
         "last_trained_date": last_trained,
         "integrity":         _integrity,
         "data_freshness":    _data_freshness(),
+        "libs":              _LIBS,
         "timestamp":         datetime.datetime.now().isoformat(),
     }
+
+
+def _lib_versions() -> dict:
+    """Installed versions of the libraries the models were pickled with (must match requirements.in)."""
+    import importlib.metadata as md
+    import platform
+    out = {"python": platform.python_version()}
+    for p in ("xgboost", "lightgbm", "catboost", "scikit-learn", "numpy", "pandas", "shap"):
+        try:
+            out[p] = md.version(p)
+        except md.PackageNotFoundError:
+            out[p] = None
+    return out
+
+
+_LIBS = _lib_versions()
 
 
 def _data_freshness() -> dict:
@@ -1468,7 +1484,7 @@ def _data_freshness() -> dict:
             out["riyadh_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
                                                 "alert_if_stale": True}
     # NYC market layer (apartment comparables, calibration): latest sale it was fitted on
-    # (scripts/quarterly_refresh_nyc.py moves it forward)
+    # (scripts/refresh/quarterly_refresh_nyc.py moves it forward)
     try:
         cal = json.load(open(os.path.join(BASE, "data", "processed", "nyc_market_calibration.json"), encoding="utf-8"))
         d = datetime.date.fromisoformat(cal["period"][1])
@@ -1687,14 +1703,14 @@ def feature_importance(city: str = "nyc", top_n: int = 25):
 @app.get("/scatter", tags=["Info"])
 def scatter_data(city: str = "nyc"):
     """Return predicted-vs-actual scatter plot data for thesis charts.
-    Generated by scripts/generate_scatter.py; cached as JSON files in data/processed/.
+    Generated by scripts/figures/generate_scatter.py; cached as JSON files in data/processed/.
     """
     fname = "scatter_nyc.json" if city == "nyc" else "scatter_riyadh.json"
     path  = os.path.join(BASE, "data", "processed", fname)
     if not os.path.exists(path):
         raise HTTPException(status_code=404,
             detail=f"Scatter data for '{city}' not yet generated. "
-                   f"Run: python scripts/generate_scatter.py")
+                   f"Run: python scripts/figures/generate_scatter.py")
     with open(path) as f:
         return json.load(f)
 
@@ -1719,7 +1735,7 @@ def get_bldgclasses():
 
 
 @app.post("/predict", response_model=None, tags=["Prediction"])
-def predict(req: PredictRequest):
+def predict(req: PredictRequest, explain: bool = True):
     """
     Predict the market value of a NYC property.
 
@@ -1738,7 +1754,7 @@ def predict(req: PredictRequest):
     try:
         spatial_feats = _spatial.lookup(req.latitude, req.longitude)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Spatial lookup failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Spatial lookup failed: {e}") from e
 
     # 2. Build full feature row
     feat_dict = _build_feature_row(req, spatial_feats)
@@ -1773,10 +1789,10 @@ def predict(req: PredictRequest):
     # 3. Run prediction
     try:
         _nyc_derived_features(feat_dict)   # after NTA overrides (income/crime may change)
-        result = _scorer.predict_single(**feat_dict)
+        result = _scorer.predict_single(_explain="full" if explain else "later", **feat_dict)
         _nyc_calibrate(result, req.borough, req.bldgclass)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Model prediction failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Model prediction failed: {e}") from e
 
     # 3b. AVM QC: comparable count (hit rate) + quality flags
     comp_count  = _count_comparables(req.latitude, req.longitude)
@@ -1812,8 +1828,10 @@ def predict(req: PredictRequest):
             )
             for d in scorer_drivers
         ]
-    else:
+    elif explain:
         drivers = _get_shap_drivers(feat_dict)
+    else:
+        drivers = []   # price-first request: the client asks again with explain=true (cache hit)
 
     # 5. Build response
     bc_desc = BLDGCLASS_DESCRIPTIONS.get(
@@ -1941,6 +1959,7 @@ def predict(req: PredictRequest):
         "spatial_features":   spatial_summary,
         "top_drivers":        [d.model_dump() for d in drivers],
         "shap_base_value":    _shap_base,
+        "explained":          bool(explain or _unit),
         "avm_qc":             avm_qc_dict,
         "valuation_warnings": _split_warnings(_warnings)[0],
         "valuation_notes":    _split_warnings(_warnings)[1],
@@ -1989,7 +2008,7 @@ def predict_batch(requests: list[PredictRequest]):
             _b_nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
             feat_dict["bbl_hist_psf"] = _lookup_v21_bbl_feature(req.latitude, req.longitude, _b_nta_psf)
             _nyc_derived_features(feat_dict)
-            result        = _scorer.predict_single(**feat_dict)
+            result        = _scorer.predict_single(_explain="none", **feat_dict)
             _nyc_calibrate(result, req.borough, req.bldgclass)
             _u = _nyc_unit_estimate(req.latitude, req.longitude, req.bldgclass, req.borough, _b_nta or None,
                                     area_sqft=req.gross_square_feet)
@@ -2192,7 +2211,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
             year=year, quarter=quarter,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Feature build failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Feature build failed: {e}") from e
 
     # Resolve district name (needed for v2 feature maps)
     district_ar = None
@@ -2298,14 +2317,14 @@ def predict_riyadh(req: RiyadhPredictRequest):
     try:
         result = _scorer.predict_riyadh(**feat_dict)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Riyadh prediction failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Riyadh prediction failed: {e}") from e
 
     psqm  = result["predicted_price_sqm"]
     psqm  = int(round(psqm))
     _riy_base, _riy_drivers = _shap_in_currency(
         [dict(d) for d in result.get("top_drivers", [])], float(psqm),
         result.get("shap_total_log"), scale=float(req.area_sqm))
-    # Size adjustment (scripts/fit_riyadh_size_adjustment.py): the model prices a district x type median;
+    # Size adjustment (scripts/serving_fits/fit_riyadh_size_adjustment.py): the model prices a district x type median;
     # per-m2 prices fall with size. Shown as its own driver so base + contributions still add up.
     _ptype_en = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type)
@@ -2405,7 +2424,7 @@ _NYC_CALIBRATION: dict = {}
 
 
 def _nyc_calibrate(result: dict, borough: int, bldgclass: str) -> None:
-    """Market calibration e^c (scripts/fit_nyc_market_calibration.py): borough x class-letter
+    """Market calibration e^c (scripts/serving_fits/fit_nyc_market_calibration.py): borough x class-letter
     log-offset fitted on unseen 2026 sales, shrunk for small groups. Scales price and range."""
     if "off" not in _NYC_CALIBRATION:
         path = os.path.join(BASE, "data", "processed", "nyc_market_calibration.json")
@@ -2806,7 +2825,7 @@ def district_layer(request: Request):
     if not _district_geojson_cache:
         raise HTTPException(
             status_code=503,
-            detail="District layer not available. Run scripts/riyadh_feature_engineering.py first.",
+            detail="District layer not available. Run scripts/data_riyadh/riyadh_feature_engineering.py first.",
         )
     etag = f'"{_district_etag}"' if _district_etag else ""
     if etag and request.headers.get("If-None-Match") == etag:

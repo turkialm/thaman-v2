@@ -6,7 +6,6 @@ Run with:  pytest tests/ -v
 """
 
 import pytest
-import numpy as np
 import polars as pl
 from models.scorer import ThamanScorer
 

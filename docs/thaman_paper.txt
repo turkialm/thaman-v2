@@ -961,7 +961,7 @@ Arabic typography: Tajawal font — tech-forward, high legibility at all weights
 
 9.5 Automated Retraining
 -------------------------
-A launchd plist (com.thaman.retrain) triggers scripts/retrain.sh on
+A launchd plist (com.thaman.retrain) triggers scripts/archive/retrain.sh on
 1 January and 1 July at 03:00.
 
 retrain.sh logic:

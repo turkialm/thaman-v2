@@ -6,7 +6,7 @@ import pytest
 
 from api.riyadh_market import norm_district
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "data_riyadh"))
 from build_riyadh_deals import norm  # noqa: E402
 
 

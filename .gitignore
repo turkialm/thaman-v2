@@ -30,7 +30,6 @@ models/X_train.npy
 models/X_test.npy
 models/y_train.npy
 models/y_test.npy
-# models/*.png — tracked (SHAP figures)
 catboost_info/
 
 # ── Cache / build dirs ───────────────────────────────────────────────────
@@ -125,7 +124,13 @@ data/processed/riyadh_deals_2020_2026.csv
 models/candidates/
 models/archive/
 
-# canonical Suhail deal history (raw, 6 MB+): kept by scripts/quarterly_refresh_riyadh.py
+# canonical Suhail deal history (raw, 6 MB+): kept by scripts/refresh/quarterly_refresh_riyadh.py
 data/raw/suhail_riyadh_tx_combined.csv
 data/raw/suhail_fetch_*/
 data/raw/dof_condo_units/
+
+# tool caches and backups
+*.bak
+*.bak-*
+.pytest_cache/
+.ruff_cache/

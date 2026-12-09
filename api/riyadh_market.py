@@ -4,7 +4,7 @@ Riyadh market context endpoints (display only — not model inputs).
   GET /riyadh/district-trend?district=<Arabic name>  yearly median deed SAR/m² for one district
   GET /riyadh/market-index                            GASTAT REPI, Riyadh + KSA by type, quarterly
 
-Data: data/processed/riyadh_market.json ← scripts/build_riyadh_market_json.py
+Data: data/processed/riyadh_market.json ← scripts/data_riyadh/build_riyadh_market_json.py
 """
 import json
 import os
@@ -19,7 +19,7 @@ _CACHE = {"Cache-Control": "public, max-age=3600"}
 
 
 def norm_district(name: str) -> str:
-    """Matching key for Arabic district names. Must equal scripts/build_riyadh_deals.norm (tested)."""
+    """Matching key for Arabic district names. Must equal scripts/data_riyadh/build_riyadh_deals.norm (tested)."""
     s = str(name or "").strip()
     s = re.sub(r"^\s*حي\s+", "", s)
     s = re.sub("[إأآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه").replace("ـ", "")
@@ -39,7 +39,7 @@ def _data() -> dict:
 def district_trend(response: Response, district: str = Query(..., min_length=1, max_length=80)):
     d = _data()
     if not d:
-        raise HTTPException(503, "Riyadh market data not available. Run scripts/build_riyadh_market_json.py.")
+        raise HTTPException(503, "Riyadh market data not available. Run scripts/data_riyadh/build_riyadh_market_json.py.")
     t = d["district_trends"].get(norm_district(district))
     response.headers.update(_CACHE)
     if t is None:
@@ -52,6 +52,6 @@ def district_trend(response: Response, district: str = Query(..., min_length=1, 
 def market_index(response: Response):
     d = _data()
     if not d:
-        raise HTTPException(503, "Riyadh market data not available. Run scripts/build_riyadh_market_json.py.")
+        raise HTTPException(503, "Riyadh market data not available. Run scripts/data_riyadh/build_riyadh_market_json.py.")
     response.headers.update(_CACHE)
     return d["index"]

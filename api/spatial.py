@@ -18,7 +18,6 @@ Data loaded (all from local raw/ files):
 
 import os
 import json
-import math
 import numpy as np
 import polars as pl
 import geopandas as gpd
@@ -194,7 +193,7 @@ class SpatialLookup:
 
     def _load_nta_stats(self):
         """Per-NTA feature medians + boundaries. Stats come from data/processed/nyc_nta_feature_stats.json
-        (built from the training table features_v7.csv by scripts/build_nyc_nta_feature_stats.py, so
+        (built from the training table features_v7.csv by scripts/data_nyc/build_nyc_nta_feature_stats.py, so
         local and the Space serve the same values); falls back to computing from a features CSV."""
         stats_json = os.path.join(PROC, "nyc_nta_feature_stats.json")
         if os.path.exists(stats_json):
@@ -475,7 +474,7 @@ class SpatialLookup:
         # ── Distance features ──────────────────────────────────────────
         feats["dist_subway_m"]          = self._kdtree_dist_m(self._subway_tree,  lat, lon)
         feats["dist_express_subway_m"]  = self._kdtree_dist_m(self._express_tree, lat, lon)
-        # training definition (scripts/update_nyc_v7.py): an express station within 400 m
+        # training definition (scripts/data_nyc/update_nyc_v7.py): an express station within 400 m
         feats["nearest_station_is_express"] = int(feats["dist_express_subway_m"] < 400)
         feats["dist_bus_m"]             = self._kdtree_dist_m(self._bus_tree,     lat, lon)
         feats["dist_school_m"]          = self._kdtree_dist_m(self._hs_tree,      lat, lon)
@@ -1061,7 +1060,6 @@ class RiyadhSpatialLookup:
         feats["sale_year"]         = float(year)
         feats["sale_quarter_sin"]  = float(np.sin(2 * np.pi * quarter / 4))
         feats["sale_quarter_cos"]  = float(np.cos(2 * np.pi * quarter / 4))
-        quarter_id = year * 10 + quarter
 
         # 3. Nearest district baseline features
         _matched_district: str = ""

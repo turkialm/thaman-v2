@@ -13,7 +13,7 @@
 ### Launch Locally
 
 ```bash
-cd /Users/totam/Desktop/THAMAN/new_try
+cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000
 # Open: http://localhost:8000/ui
 ```
