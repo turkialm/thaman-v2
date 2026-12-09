@@ -9,13 +9,10 @@ Run with:  pytest tests/test_feature_parity.py -v
 """
 
 import pytest
-import numpy as np
 from models.scorer import ThamanScorer
 from api.main import (
     _lookup_nta, _lookup_v11_features, _lookup_v12_features,
-    _build_feature_row,
 )
-from api.main import PredictRequest
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────

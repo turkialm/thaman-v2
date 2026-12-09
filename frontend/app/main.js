@@ -11,7 +11,7 @@ import { getMeta, predict, geocode, latest } from "./api.js";
 import * as M from "./map.js";
 import * as LY from "./layers.js";
 import { renderForm, renderLocation, enteredRows } from "./form.js";
-import { renderResults, showLoading, showError, scrollToResult } from "./results.js";
+import { renderResults, showLoading, showError, scrollToResult, fillExplanation } from "./results.js";
 import { share, addToCompare, printReport } from "./report.js";
 
 const S = { city: null, meta: null, loc: null, type: null, values: {}, last: null, input: null, form: null };
@@ -90,11 +90,21 @@ async function estimate() {
   showLoading($("#results"));
   if (mobile()) sheet.set("full");
   try {
-    const r = await predictCh.run((signal) => predict(S.city, input, signal));
+    const r = await predictCh.run((signal) => predict(S.city, input, signal, { explain: false }));
     Object.assign(S, { last: r, input });
     showResults();
     syncUrl();
     scrollToResult($("#results"));
+    if (r.explained === false) {   // NYC: the explanation is still being computed on the server
+      btn?.setBusy?.(false);
+      try {
+        const full = await predictCh.run((signal) => predict(S.city, input, signal));
+        S.last = full;
+        fillExplanation($("#results"), full, S.meta);
+      } catch (err) {   // keep the price on screen; only the explanation is lost
+        if (err.name !== "AbortError") $("#results .th-shap-pending")?.remove();
+      }
+    }
   } catch (err) {
     if (err.name !== "AbortError") showError($("#results"), err, estimate);
   } finally { btn?.setBusy?.(false); }

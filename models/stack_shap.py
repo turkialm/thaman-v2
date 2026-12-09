@@ -27,11 +27,12 @@ from __future__ import annotations
 import threading
 import warnings
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 
 import numpy as np
 
 _POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="stack-shap")
+_BG = ThreadPoolExecutor(max_workers=2, thread_name_prefix="stack-shap-prefetch")   # never waits on itself
 
 
 def tree_contributions(model, X: np.ndarray) -> np.ndarray:
@@ -70,6 +71,16 @@ class StackExplainer:
         self._cache: OrderedDict[bytes, tuple[np.ndarray, float]] = OrderedDict()
         self._size = cache_size
         self._lock = threading.Lock()
+        self._pending: dict[bytes, Future] = {}
+
+    def prefetch(self, x: np.ndarray) -> None:
+        """Start explaining x in the background (price-first responses); explain_row then waits or hits the cache."""
+        x = np.ascontiguousarray(x, dtype=np.float32).reshape(1, -1)
+        key = x.tobytes()
+        with self._lock:
+            if key in self._cache or key in self._pending:
+                return
+            self._pending[key] = _BG.submit(self._compute, key, x)
 
     def explain_row(self, x: np.ndarray) -> tuple[np.ndarray, float]:
         """x: (1, p). Returns (φ with shape (p,), E[f]) in the stack's output (log) space."""
@@ -80,6 +91,19 @@ class StackExplainer:
             if hit is not None:
                 self._cache.move_to_end(key)
                 return hit
+            fut = self._pending.get(key)
+        if fut is not None:
+            return fut.result()
+        return self._compute(key, x)
+
+    def _compute(self, key: bytes, x: np.ndarray) -> tuple[np.ndarray, float]:
+        try:
+            return self._compute_uncached(key, x)
+        finally:
+            with self._lock:
+                self._pending.pop(key, None)
+
+    def _compute_uncached(self, key: bytes, x: np.ndarray) -> tuple[np.ndarray, float]:
         futures = [_POOL.submit(tree_contributions, m, x) for m in self.models]
         C = np.vstack([f.result()[0] for f in futures]).astype(np.float64)   # (M, p + 1)
         combined = self.weights @ C                                          # (p + 1,)

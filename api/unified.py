@@ -80,6 +80,7 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
                           "addr": (raw.get("unit_comparables") or {}).get("building_address")}
                          if raw.get("unit_comparables") else {}),
         "shap": _explanation(raw, nyc),
+        "explained": bool(raw.get("explained", True)),
         "nearby": [{"feature": k, "value": v} for k, v in (raw.get("spatial_features") or {}).items()],
         "extras": {k: raw.get(k) for k in ("avm_qc", "asking_price_total", "asking_price_psqm",
                                            "asking_spread_pct", "asking_price_source") if raw.get(k) is not None},
@@ -102,14 +103,15 @@ def build_router(predict_nyc, predict_riyadh) -> APIRouter:
         return FileResponse(ROOT / f, media_type="application/geo+json")
 
     @router.post("/{city}/predict")
-    def predict(city: str, req: UnifiedRequest):
+    def predict(city: str, req: UnifiedRequest, explain: bool = True):
+        """explain=false: price first (NYC explanation starts in the background; ask again with explain=true)."""
         if city not in CITIES:
             raise HTTPException(status_code=404, detail=f"Unknown city '{city}'")
         try:
             inner = _nyc_request(req) if city == "nyc" else _riyadh_request(req)
         except ValidationError as e:
             raise HTTPException(status_code=422, detail=e.errors(include_url=False)) from None
-        raw = predict_nyc(inner) if city == "nyc" else predict_riyadh(inner)
+        raw = predict_nyc(inner, explain=explain) if city == "nyc" else predict_riyadh(inner)
         raw = raw.model_dump() if hasattr(raw, "model_dump") else raw
         return _shape(city, raw, req)
 

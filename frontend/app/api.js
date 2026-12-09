@@ -37,8 +37,9 @@ export function latest() {
 }
 
 /** POST {api}/predict. input = { lat, lon, type, region, values }. */
-export function predict(city, input, signal) {
-  return request(`${city.api}/predict`, { method: "POST", signal, body: {
+/** explain=false: price first; the NYC explanation is computed in the background and comes with the next call. */
+export function predict(city, input, signal, { explain = true } = {}) {
+  return request(`${city.api}/predict${explain ? "" : "?explain=false"}`, { method: "POST", signal, body: {
     latitude: input.lat, longitude: input.lon, property_type: input.type,
     region: input.region == null ? null : String(input.region), values: input.values } });
 }

@@ -68,3 +68,15 @@ def test_explanation_adds_up(client, city, body):
     import math
     r = client.post(f"/api/{city}/predict", json=body).json()
     assert abs(math.log(r["prediction"] / r["base_value"]) - sum(s["contribution"] for s in r["shap"])) < 0.006
+
+
+def test_price_first_then_explanation_is_identical(client):
+    """explain=false returns the same price without drivers; the follow-up full call returns the exact explanation."""
+    body = {**REQS["nyc"], "latitude": 40.6871}
+    first = client.post("/api/nyc/predict?explain=false", json=body).json()
+    full = client.post("/api/nyc/predict", json=body).json()
+    assert first["explained"] is False and first["shap"] == []
+    assert full["explained"] is True and full["shap"]
+    assert first["prediction"] == full["prediction"] and (first["low"], first["high"]) == (full["low"], full["high"])
+    total = math.log(full["base_value"]) + sum(s["contribution"] for s in full["shap"])
+    assert abs(math.exp(total) - full["prediction"]) / full["prediction"] < 0.01

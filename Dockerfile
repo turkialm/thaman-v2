@@ -13,8 +13,10 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app
 
 # Install Python dependencies (cached layer)
+# requirements.txt is a lock (exact versions of the tested local env) compiled from requirements.in;
+# uv installs it several times faster than pip.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir uv==0.12.* && uv pip install --system --no-cache -r requirements.txt
 
 # Copy application code and runtime data
 COPY api/             api/

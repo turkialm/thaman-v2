@@ -31,7 +31,7 @@
 | R21 | District Centroids | `data/processed/district_centroids.csv` | 147 centroids | Derived from OSM polygon centroids |
 
 **Processed output:** `data/processed/features_riyadh.csv` — 6,910 rows × 87 columns  
-**Pipeline:** `scripts/riyadh_feature_engineering.py` (Polars-native)
+**Pipeline:** `scripts/data_riyadh/riyadh_feature_engineering.py` (Polars-native)
 
 ---
 
@@ -39,21 +39,21 @@
 
 | Date | File | Change |
 |---|---|---|
-| 2026-03-08 | `feature_engineering.py` | Initial pipeline created — 26 columns: property sales, NTA assignment, KD-tree distances (subway, school, park, hospital), BallTree POI count, crime/noise rates, building age |
+| 2026-03-08 | `nyc_feature_engineering.py` | Initial pipeline created — 26 columns: property sales, NTA assignment, KD-tree distances (subway, school, park, hospital), BallTree POI count, crime/noise rates, building age |
 | 2026-03-08 | `data/raw/overture_places.geojson` | Replaced broken OSM POI export (12,886 records) with Overture Maps via leafmap (425,387 records) |
 | 2026-03-08 | `data/raw/nta_boundaries.geojson` | Added `population_2020` (Census 2020 Decennial) and `median_income_nta` (ACS 5-year 2020) enriched into NTA file via census tract spatial join |
 | 2026-03-08 | `data/raw/mta_bus_stops.csv` | Added bus stop locations from MTA GTFS S3 feeds (4 boroughs, 9,747 stops); added `dist_bus_m` feature |
-| 2026-03-08 | `feature_engineering.py` | Added grouped imputation for `gross_square_feet`, `land_square_feet`, `residential_units` (35.8% null → 0% null) using median by `bldgclass` + `borough` |
-| 2026-03-08 | `feature_engineering.py` | Added `renovated_since_2018` and `years_since_renovation` from DOB A1/A2 permits via NYC Open Data |
-| 2026-03-08 | `feature_engineering.py` | Added `mortgage_rate_30yr` from FRED MORTGAGE30US; joined to sales via `merge_asof` on sale date |
-| 2026-03-08 | `feature_engineering.py` | Added `is_landmark` and `is_historic_district` from LPC dataset (endpoint: ncre-qhxs); matched via BBL |
-| 2026-03-08 | `feature_engineering.py` | Added `dist_waterfront_m` from OSM Overpass coastline query (33,507 points) via KD-tree |
-| 2026-03-08 | `feature_engineering.py` | Added `dist_bike_lane_m` from OSM Overpass cycleway query (4,155 segments) via KD-tree |
-| 2026-03-08 | `feature_engineering.py` | Added `dist_elem_school_m` from NYC elementary school directory (423 schools) via KD-tree |
-| 2026-03-08 | `feature_engineering.py` | Added `dist_express_subway_m` and `nearest_station_is_express` from MTA GTFS Daytime Routes column (380 express stations) |
-| 2026-03-08 | `feature_engineering.py` | Added `livability_complaint_rate` from 311 heat/rodent/dirty complaints (383,778 records); normalized per 1k NTA residents |
-| 2026-03-08 | `feature_engineering.py` | Added `borough_income_deviation` (NTA median income minus borough median income) |
-| 2026-03-08 | `feature_engineering.py` | Added `sale_year` and `sale_month` for temporal/seasonality signals |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added grouped imputation for `gross_square_feet`, `land_square_feet`, `residential_units` (35.8% null → 0% null) using median by `bldgclass` + `borough` |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `renovated_since_2018` and `years_since_renovation` from DOB A1/A2 permits via NYC Open Data |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `mortgage_rate_30yr` from FRED MORTGAGE30US; joined to sales via `merge_asof` on sale date |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `is_landmark` and `is_historic_district` from LPC dataset (endpoint: ncre-qhxs); matched via BBL |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `dist_waterfront_m` from OSM Overpass coastline query (33,507 points) via KD-tree |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `dist_bike_lane_m` from OSM Overpass cycleway query (4,155 segments) via KD-tree |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `dist_elem_school_m` from NYC elementary school directory (423 schools) via KD-tree |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `dist_express_subway_m` and `nearest_station_is_express` from MTA GTFS Daytime Routes column (380 express stations) |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `livability_complaint_rate` from 311 heat/rodent/dirty complaints (383,778 records); normalized per 1k NTA residents |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `borough_income_deviation` (NTA median income minus borough median income) |
+| 2026-03-08 | `nyc_feature_engineering.py` | Added `sale_year` and `sale_month` for temporal/seasonality signals |
 | 2026-03-08 | `DATA_CATALOG.md` | Added raw data source entries #14–20 (DOB permits, FRED, elementary schools, 311 livability, LPC landmarks, OSM coastline, OSM bike lanes) |
 | 2026-03-08 | `DATA_CATALOG.md` | Expanded "What Could Further Improve the Model" from 7 → 15 items with difficulty/notes columns |
 | 2026-03-08 | `data/processed/features.csv` | Added FAR/zoning fields from PLUTO: `residfar`, `commfar`, `facilfar`, `builtfar`, `maxallwfar`, `far_utilization` (40 → 46 cols). Fix: actual column is `commfar` not `comfar`; `maxallwfar` computed as max(residfar, commfar, facilfar) |
@@ -64,8 +64,8 @@
 | 2026-03-08 | `data/processed/features.csv` | Added school district quality composite: `school_district`, `district_avg_score`, `district_school_count` (57 → 60 cols). District boundaries from ArcGIS REST (NYC Open Data GeoJSON endpoint returned 400). 272 HS schools across 19 of 33 districts; 56.9% null (districts without HS data) |
 | 2026-03-09 | `models/xgboost_model.json` | XGBoost trained: 917 trees, R²=0.735, MedAPE=17.8%, MAE=$726,593 on test set. Ridge baseline R²=0.238. Pre-processing: log1p target, winsorize 3 cols, label-encode bldgclass, 80/20 split by borough |
 | 2026-03-09 | `models/scorer.py` | ThamanScorer class created — loads model, encodes inputs, returns predicted price + confidence range ±17.8% |
-| 2026-03-09 | `models/shap_importance.png` | SHAP top-20 chart: gross_sqft #1, bldgclass #2, land_sqft #3, longitude #4, latitude #5, school_district #6 |
-| 2026-03-09 | `models/actual_vs_predicted.png` | Actual vs Predicted scatter (properties < $10M, R²=0.735) |
+| 2026-03-09 | `docs/figures/shap_importance.png` | SHAP top-20 chart: gross_sqft #1, bldgclass #2, land_sqft #3, longitude #4, latitude #5, school_district #6 |
+| 2026-03-09 | `docs/figures/actual_vs_predicted.png` | Actual vs Predicted scatter (properties < $10M, R²=0.735) |
 | 2026-03-09 | `models/error_by_borough.png` | % error by borough boxplot |
 | 2026-03-08 | `data/processed/features.csv` | Full audit + 6 data quality fixes: (1) building_age capped at 200 — 984 outliers fixed; (2) years_since_prior_sale clipped to 0 — 542 negatives fixed; (3) added `has_prior_sale` binary flag + corrected `is_flip` logic; (4) district_avg_score imputed with borough→global median — 0% null; (5) numfloors imputed by bldgclass+borough — 0% null; (6) far_utilization nulls filled with 0. Final: 36,203 × 61 cols, all non-ACRIS cols 0% null |
 | 2026-03-09 | `api/main.py` | FastAPI backend created — `POST /predict` returns predicted price + SHAP top-10 drivers; `POST /batch` handles up to 50 properties; CORS enabled for frontend |

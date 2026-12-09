@@ -4,7 +4,7 @@ generate_docx.py
 Generates Word (.docx) copies of all THAMAN documentation.
 
 Run from the docs/ directory:
-    cd /Users/totam/Desktop/new_try/docs
+    cd /Users/totam/Desktop/THAMAN/thaman-app/docs
     python generate_docx.py
 
 Output:
@@ -828,7 +828,7 @@ def build_technical_report(path):
     doc.add_paragraph("Hugging Face Space: https://huggingface.co/spaces/Turki-Almurahhem/thaman")
     doc.add_paragraph("GitHub: https://github.com/turkialm/thaman-v2")
     doc.add_paragraph(
-        "To run locally: cd /path/to/new_try && uvicorn api.main:app --port 8000. "
+        "To run locally: cd /path/to/thaman-app && uvicorn api.main:app --port 8000. "
         "Cold-start time: ~30s. API latency (warm): 200–400ms local; ~0.7–1.2s on the live Space (free-tier CPU + network)."
     )
 
@@ -1191,7 +1191,7 @@ def build_demo_script(path):
         "Switch to showing the paper/slides and explain the model architecture verbally.",
         "Keep refreshing the HF tab in the background — typically loads in 45–90 seconds.",
         "If HF completely unavailable: open Terminal and run:\n"
-        "    cd /Users/totam/Desktop/THAMAN/new_try && uvicorn api.main:app --port 8000\n"
+        "    cd /Users/totam/Desktop/THAMAN/thaman-app && uvicorn api.main:app --port 8000\n"
         "    Then open: http://localhost:8000/ui",
         "API startup time: ~30 seconds (spatial KD-tree indexes loading).",
     ]:

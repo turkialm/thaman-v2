@@ -159,7 +159,7 @@ If the HF Space is still cold-starting (spinning/loading > 30 sec):
 3. Keep refreshing the HF tab in the background — it typically loads in 45–90 seconds.
 4. **If HF is completely unavailable:** Start the local API — open Terminal and run:
    ```
-   cd /Users/totam/Desktop/THAMAN/new_try && uvicorn api.main:app --port 8000
+   cd /Users/totam/Desktop/THAMAN/thaman-app && uvicorn api.main:app --port 8000
    ```
    Then open: `http://localhost:8000/ui` in the browser.
    The local version is identical to the deployed version.

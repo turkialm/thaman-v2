@@ -1,4 +1,4 @@
-"""scripts/quarterly_refresh_riyadh.py: the Suhail -> district x type x quarter medians step must
+"""scripts/refresh/quarterly_refresh_riyadh.py: the Suhail -> district x type x quarter medians step must
 reproduce the trainer's rows exactly (otherwise refreshed lags drift from the feature definition)."""
 import datetime as dt
 import shutil
@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "refresh"))
 import quarterly_refresh_riyadh as Q  # noqa: E402
 
 SRC = Q.CANON if Q.CANON.exists() else Q.SEED
@@ -39,7 +39,7 @@ def test_quarter_gate():
 def test_nyc_refresh_clean_parses_rolling_sales():
     """quarterly_refresh_nyc.clean: export column names, '2,021'-style numbers, BBL, dedup key."""
     import pandas as pd
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "refresh"))
     import quarterly_refresh_nyc as Q
     raw = pd.DataFrame({"borough": ["1"], "block": ["372"], "lot": ["1001"], "ease_ment": [None],
                         "building_class_at_time_of": ["R4"], "address": [" 272 EAST 3 STREET, 5D "],

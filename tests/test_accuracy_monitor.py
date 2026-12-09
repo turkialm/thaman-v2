@@ -1,10 +1,10 @@
-"""scripts/accuracy_monitor.py: alert rules + benchmark sanity."""
+"""scripts/monitoring/accuracy_monitor.py: alert rules + benchmark sanity."""
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
 from accuracy_monitor import alerts, evaluate  # noqa: E402
 
 BASE = {"nyc": {"medape_pct": 19.0, "bias_pct": 0.0, "coverage_pct": 80.0}}

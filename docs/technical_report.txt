@@ -1304,7 +1304,7 @@ to 2025 market conditions with limited training depth.
 ────────────────────────────────────────────────────────────────────────────────
 
 Source:    Haraj.com.sa (Saudi Arabia's largest classifieds marketplace)
-Script:    scripts/scrape_saudi_listings.py
+Script:    scripts/data_riyadh/scrape_saudi_listings.py
 CSV:       data/raw/saudi_listings_haraj_20260518.csv
 
 Listings:  1,615 active listings at time of scrape
@@ -1531,19 +1531,19 @@ GitHub:             https://github.com/turkialm/thaman-v2
 
 To reproduce NYC model:
   1. Download raw data files (see Section 3)
-  2. Run: python scripts/prepare_v11_features.py
+  2. Run: python scripts/data_nyc/prepare_v11_features.py
   3. Run: python training/train_stack_v11.py
   4. Output: models/thaman_stack.pkl, models/xgboost_model.json, models/meta.json
 
 To reproduce Riyadh model:
   1. Download raw data files (see Section 7)
-  2. Run: python scripts/riyadh_feature_engineering.py
+  2. Run: python scripts/data_riyadh/riyadh_feature_engineering.py
   3. Run: python scripts/fix_riyadh_2024_quarters.py (patches the CSV)
   4. Run: python training/train_stack_riyadh_v1.py
   5. Output: models/riyadh_stack.pkl, models/riyadh_meta.json
 
 To run locally:
-  cd /path/to/new_try
+  cd /path/to/thaman-app
   uvicorn api.main:app --port 8000
   Open: http://localhost:8000/ui
 

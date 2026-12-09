@@ -1040,22 +1040,22 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
 
 \section{Reproduce NYC Model}
 \begin{lstlisting}[language=bash]
-python scripts/prepare_v12_features.py
-python training/train_stack_v12.py
+python scripts/data_nyc/prepare_v12_features.py
+python training/train_nyc_stack.py
 # Output: models/thaman_stack.pkl, models/xgboost_model.json, models/meta.json
 \end{lstlisting}
 
 \section{Reproduce Riyadh Model}
 \begin{lstlisting}[language=bash]
-python scripts/riyadh_feature_engineering.py
+python scripts/data_riyadh/riyadh_feature_engineering.py
 python scripts/fix_riyadh_2024_quarters.py
-python training/train_stack_riyadh_v2.py
+python training/archive/train_stack_riyadh_v2.py
 # Output: models/riyadh_stack.pkl, models/riyadh_meta.json
 \end{lstlisting}
 
 \section{Run Locally}
 \begin{lstlisting}[language=bash]
-cd /path/to/new_try
+cd /path/to/thaman-app
 uvicorn api.main:app --port 8000
 # Open: http://localhost:8000/ui
 \end{lstlisting}

@@ -3,7 +3,7 @@
 Searched 2026-12-09. Ranked by value to THAMAN, with effort and risk.
 Dates come from the sources; a few arXiv dates looked inconsistent, so those are flagged.
 Nothing here is adopted yet. Each item that touches the model should go through the
-v13 candidate harness (`training/train_stack_riyadh_v13.py`, same holdout, `comparison.json`).
+v13 candidate harness (`training/archive/train_stack_riyadh_v13.py`, same holdout, `comparison.json`).
 
 ## Do next (high value, low risk)
 

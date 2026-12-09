@@ -2198,7 +2198,7 @@ async function loadRiyadhScatterChart() {
     const res = await fetch('/scatter?city=riyadh');
     if (!res.ok) {
       document.getElementById('riyadhScatterLoading').textContent =
-        'Scatter data not yet generated — run: python scripts/generate_scatter.py';
+        'Scatter data not yet generated — run: python scripts/figures/generate_scatter.py';
       return;
     }
     const data = await res.json();
@@ -2280,7 +2280,7 @@ async function loadScatterChart() {
     const res = await fetch('/scatter?city=nyc');
     if (!res.ok) {
       document.getElementById('scatterLoading').textContent =
-        'Scatter data not yet generated — run: python scripts/generate_scatter.py';
+        'Scatter data not yet generated — run: python scripts/figures/generate_scatter.py';
       return;
     }
     const data = await res.json();

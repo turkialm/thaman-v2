@@ -4,9 +4,6 @@ THAMAN API — Unit Tests
 Run with:  pytest tests/ -v
 """
 
-import pytest
-from fastapi.testclient import TestClient
-from api.main import app
 
 # ── Fixtures ──────────────────────────────────────────────────────────
 
