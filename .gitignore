@@ -99,3 +99,8 @@ docs/figures/
 docs/*.png
 data/raw/overture_poi_buckets.npz
 holdout_preds_riyadh.csv
+
+# ── Generated analysis artifacts (local only) ────────────────────────────
+data/processed/oof_preds_riyadh.csv
+data/processed/holdout_preds_riyadh.csv
+data/raw/suhail_riyadh_q_summary.txt
