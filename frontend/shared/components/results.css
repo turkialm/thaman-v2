@@ -74,6 +74,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--th-text-muted);
 }
+.th-range__caption { margin-block: var(--th-s1) 0; font-size: var(--th-fs-xs); color: var(--th-text-muted); }
 
 /* Confidence chip */
 .th-conf {

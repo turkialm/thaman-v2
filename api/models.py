@@ -251,6 +251,8 @@ class RiyadhPredictResponse(BaseModel):
     confidence_high_sqm:  int
     confidence_low_sar:   int
     confidence_high_sar:  int
+    interval_level:       Optional[float] = Field(None, description="Target coverage of the confidence range (e.g. 0.8 = 80% of outcomes fall inside), from conformal calibration")
+    interval_method:      Optional[str] = None
     area_sqm:             float
     property_type:        str
     district_ar:          Optional[str] = None

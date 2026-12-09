@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/new_try
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 117 tests
+python -m pytest tests/ -v               # run all 143 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -53,6 +53,8 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
 | `models/scorer.py` | ThamanScorer.predict(), explain(), adaptive_confidence() |
 | `api/spatial.py` | SpatialLookup — all geospatial feature enrichment (NYC) |
+| `models/stack_shap.py` | Exact stack SHAP: φ(f)=Σ w_m φ(g_m), per-model TreeSHAP on predict()'s tree range, threaded + LRU cache |
+| `models/conformal.py` | Mondrian split-conformal ranges (80%), tables `data/processed/conformal_{nyc,riyadh}.json` ← `scripts/fit_conformal_{nyc,riyadh}.py` (refit after any model change) |
 
 ## Adding New Model Versions
 
@@ -65,7 +67,7 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 117/117. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 143/143. UI checks: `python scripts/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -74,6 +76,10 @@ A new data file the API reads must go in one of those two places, or the live Sp
 silently degrades. Map-layer stats are precomputed:
 - `data/processed/nta_layer_stats.json` ← `python scripts/build_nta_layer_stats.py`
 - `data/raw/suhail_riyadh_quarterly.csv` ← `python scripts/aggregate_suhail_quarterly.py`
+- `data/processed/riyadh_market.json` (district trends + GASTAT REPI, `/riyadh/district-trend`, `/riyadh/market-index`) ← `python scripts/build_riyadh_market_json.py`
+- `data/processed/riyadh_district_polygons.geojson` overlay props (rent, price-to-rent, growth_5y) ← `python scripts/enrich_district_polygons_market.py`
+- `data/processed/scatter_riyadh.json` ← `python scripts/scatter_riyadh_from_holdout.py`
+- Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/capture_deck_screens.py` (then `python ../Reports/build_pptx_v7.py`)
 
 ## Inference Pipeline (NYC)
 

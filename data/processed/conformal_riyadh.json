@@ -1,0 +1,48 @@
+{
+  "alpha": 0.2,
+  "level": 0.8,
+  "method": "mondrian split conformal, recency-weighted",
+  "score": "|log y - log yhat|",
+  "groups": "property type | liquidity",
+  "group_sep": "|",
+  "thick_if_deeds_ge": 14.0,
+  "rho_per_quarter": 0.7,
+  "calibration_rows": 1980,
+  "calibration_quarters": [
+    20251,
+    20264
+  ],
+  "temporal_check": {
+    "calibrate": 2025,
+    "test": "> 2025",
+    "test_rows": 479,
+    "global": {
+      "coverage": 0.714,
+      "median_half_width_pct": 35.5
+    },
+    "mondrian_type_liquidity": {
+      "coverage": 0.7954,
+      "median_half_width_pct": 57.5
+    },
+    "mondrian_type_liquidity_recency": {
+      "coverage": 0.8038,
+      "median_half_width_pct": 62.2
+    }
+  },
+  "quantiles": {
+    "__all__": 0.3586,
+    "apartment|thick": 0.20267,
+    "apartment|thin": 0.36634,
+    "building|thick": 0.26977,
+    "building|thin": 0.56877,
+    "residential_plot|thick": 0.32337,
+    "residential_plot|thin": 0.51434,
+    "villa|thick": 0.34586,
+    "villa|thin": 0.3513,
+    "apartment": 0.30717,
+    "building": 0.41333,
+    "residential_plot": 0.40409,
+    "villa": 0.32903
+  },
+  "fitted": "2026-12-09"
+}
