@@ -79,7 +79,10 @@
     "copied": "Link copied",
     "note": "Estimate from the {model} model. Typical error ±{medape}%.",
     "medapeNote": "Typical error is the model’s median error on held-out sales — a property of the model, not of this estimate.",
-    "rangeLevel": "Calibrated range: about {pct}% of outcomes fall inside"
+    "rangeLevel": "Calibrated range: about {pct}% of outcomes fall inside",
+    "warn": {
+      "APARTMENT_UNIT": "This is a co-op or condo apartment. The model was trained on whole buildings, so this price is unreliable — compare with recent sales in the same building."
+    }
   },
   "shap": {
     "title": "Why this price?",
