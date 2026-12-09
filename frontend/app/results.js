@@ -1,7 +1,7 @@
 // Results panel: result card, "Why this price?", price check, nearby, market context.
 import { h, replace, svg } from "../shared/ui/dom.js";
 import { t, current as lang } from "../shared/ui/i18n.js";
-import { moneyNode, num, unitLabel } from "../shared/ui/format.js";
+import { money as moneyText, moneyNode, num, unitLabel } from "../shared/ui/format.js";
 import { resultCard } from "../shared/ui/result.js";
 import { shapChart } from "../shared/ui/shap.js";
 import { nearby } from "../shared/ui/nearby.js";
@@ -57,7 +57,7 @@ export function renderResults(el, r, meta, input, actions) {
   const market = h("div", { id: "market", class: "th-stack" });
   replace(el, card, chart, priceCheck(r), rows.length > 0 && nearby(rows, { onPick: (row) => actions.onNearby(row, r) }), market);
   card.animate(); chart?.animate();
-  loadMarket(market, meta, input);
+  loadMarket(market, meta, input, r);
 }
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,8 +74,9 @@ function sparkline(values) {
     <path class="th-trend__area" d="${d} L${w} ${hh} L0 ${hh} Z"/><path class="th-trend__line" d="${d}"/></svg>`);
 }
 
-async function loadMarket(el, meta, input) {
+async function loadMarket(el, meta, input, r) {
   const m = meta.market || {};
+  if (m.district_trend && r.region) districtTrendCard(el, meta, r);
   if (!m.nearby_sales) return;
   const card = h("section", { class: "th-card", "data-variable": "" }, h("h2", { class: "th-card__title" }, t("market.recent")), skeleton());
   el.append(card);
@@ -89,13 +90,34 @@ async function loadMarket(el, meta, input) {
   if (m.comps) trendCard(el, meta, input);
 }
 
+/* Riyadh: yearly median deed price per m² in the predicted district (one source, see riyadh_market.py) */
+async function districtTrendCard(el, meta, r) {
+  try {
+    const d = await request(`${meta.market.district_trend}?district=${encodeURIComponent(r.region)}`);
+    if (!d.available || d.years.length < 3) return;
+    const L = lang(), n = d.years.length, money = (v) => moneyText(v, meta.currency, L);   // plain text: the SVG riyal sign cannot live in a string
+    const year = (i) => (i === n - 1 && d.last_year_partial && d.years[i] === d.last_year ? t("market.partialYear", { year: d.years[i] }) : String(d.years[i]));
+    const first = d.median_psqm[0], last = d.median_psqm[n - 1], pct = Math.round((last / first - 1) * 100);
+    const iso = (x) => `\u2066${x}\u2069`;   // LTR-isolate numbers/ranges inside Arabic sentences
+    const vars = { area: d.district, range: iso(`${year(0)}–${year(n - 1)}`), from: iso(money(first)), to: iso(money(last)),
+      unit: unitLabel(meta.area_unit, L), change: iso(`${pct > 0 ? "+" : ""}${num(pct, L)}%`) };
+    el.prepend(h("section", { class: "th-card", "data-variable": "" },
+      h("h2", { class: "th-card__title" }, t("market.trendIn", { area: d.district })),
+      sparkline(d.median_psqm),
+      h("div", { class: "th-trend__labels", dir: "ltr" }, h("bdi", {}, year(0)), h("bdi", {}, year(n - 1))),
+      h("p", { class: "th-visually-hidden" }, t("market.districtTrendAria", vars)),
+      h("p", { class: "th-card__subtitle", "aria-hidden": "true" }, t("market.districtTrendNote", vars)),
+      h("p", { class: "th-card__subtitle" }, t("market.districtTrendSource"))));
+  } catch (_) { /* optional card */ }
+}
+
 async function trendCard(el, meta, input) {
   try {
     const c = await request(`${meta.market.comps}?lat=${input.lat}&lon=${input.lon}`);
     if (!c.available || !c.trend || c.trend.length < 3) return;
     el.append(h("section", { class: "th-card", "data-variable": "" }, h("h2", { class: "th-card__title" }, t("market.trendIn", { area: c.summary.zip_code })),
       sparkline(c.trend.map((p) => p.median)),
-      h("div", { class: "th-trend__labels" }, h("bdi", {}, c.trend[0].month), h("bdi", {}, c.trend[c.trend.length - 1].month)),
+      h("div", { class: "th-trend__labels", dir: "ltr" }, h("bdi", {}, c.trend[0].month), h("bdi", {}, c.trend[c.trend.length - 1].month)),
       h("p", { class: "th-card__subtitle" }, t("market.medianSource", { value: moneyNode(c.summary.median_price, meta.currency, lang()).textContent, source: c.summary.source }))));
   } catch (_) { /* optional card */ }
 }

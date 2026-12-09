@@ -553,6 +553,13 @@
       </div>
     </div>
 
+    <!-- Official price index (GASTAT REPI) — /riyadh/market-index -->
+    <div class="chart-card" style="padding:16px;margin-bottom:20px" id="riyadhIndexCard">
+      <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Official Price Index — Riyadh vs Saudi Arabia</h2>
+      <div class="chart-sub" id="riyadhIndexSub">GASTAT Real Estate Price Index · base 2023 = 100 · quarterly</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="riyadhIndexChart" role="img" aria-label="GASTAT real estate price index, Riyadh and Saudi Arabia, quarterly"></canvas></div>
+    </div>
+
     <!-- Charts row 2: MedAPE by property type + OOF vs Holdout -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
       <div class="chart-card" style="padding:16px">
@@ -1847,6 +1854,7 @@ async function loadRiyadhCharts() {
 
     // Scatter chart (non-blocking)
     loadRiyadhScatterChart();
+    loadRiyadhIndexChart();
 
     // ── weerate benchmark charts ──────────────────────────────────
     const mb = data.market_benchmarks || {};
@@ -2069,6 +2077,37 @@ const RIYADH_TYPE_COLORS = {
   'Building':  TH('ramp-4', .65),
   'Other':     'rgba(107,114,128,.5)',
 };
+
+async function loadRiyadhIndexChart() {
+  const card = document.getElementById('riyadhIndexCard');
+  try {
+    const res = await fetch(`${API_BASE}/riyadh/market-index`);
+    if (!res.ok) throw new Error(`/riyadh/market-index returned ${res.status}`);
+    const d = await res.json(), s = d.series, last = d.quarters.length - 1;
+    const yoy = s.riyadh_yoy[last];
+    document.getElementById('riyadhIndexSub').textContent =
+      `GASTAT Real Estate Price Index · base 2023 = 100 · Riyadh ${d.quarters[last]}: ${s.riyadh_index[last].toFixed(1)}` +
+      (yoy != null ? ` (${yoy > 0 ? '+' : ''}${yoy.toFixed(1)}% YoY)` : '');
+    new Chart(document.getElementById('riyadhIndexChart'), {
+      type: 'line',
+      data: { labels: d.quarters, datasets: [
+        { label: 'Riyadh (all residential)', data: s.riyadh_index, borderColor: TH('primary'), backgroundColor: TH('primary', .12),
+          fill: true, tension: .3, pointRadius: 2, borderWidth: 2.5 },
+        { label: 'Saudi Arabia — residential', data: s.ksa_total_residential_index, borderColor: TH('text-muted'),
+          borderDash: [6, 4], tension: .3, pointRadius: 0, borderWidth: 1.5 },
+        { label: 'Saudi Arabia — residential plots', data: s.ksa_residential_plot_index, borderColor: TH('accent'),
+          borderDash: [2, 3], tension: .3, pointRadius: 0, borderWidth: 1.5 },
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom' },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y?.toFixed(1)}` } } },
+        scales: { y: { title: { display: true, text: 'Index (2023 = 100)' } } } }
+    });
+  } catch (e) {
+    console.warn('Riyadh index chart unavailable:', e);
+    card?.remove();
+  }
+}
 
 async function loadRiyadhScatterChart() {
   try {

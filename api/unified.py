@@ -53,7 +53,7 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
         "price_per_unit": raw["price_per_sqft"] if nyc else raw["predicted_price_sqm"],
         "area": float(req.values.get("area") or 0) if nyc else raw["area_sqm"],
         "base_value": raw.get("shap_base_value"),
-        "medape": raw["medape_pct"], "model": raw["model"],
+        "medape": raw["medape_pct"], "model": raw["model"], "interval_level": raw.get("interval_level"),
         "region": raw.get("borough_name") if nyc else raw.get("district_ar"),
         "shap": [{"feature": d["feature"], "value": d["value"], "contribution": d["impact"]}
                  for d in raw.get("top_drivers", [])],

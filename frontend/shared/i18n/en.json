@@ -78,7 +78,8 @@
     "share": "Share",
     "copied": "Link copied",
     "note": "Estimate from the {model} model. Typical error ±{medape}%.",
-    "medapeNote": "Typical error is the model’s median error on held-out sales — a property of the model, not of this estimate."
+    "medapeNote": "Typical error is the model’s median error on held-out sales — a property of the model, not of this estimate.",
+    "rangeLevel": "Calibrated range: about {pct}% of outcomes fall inside"
   },
   "shap": {
     "title": "Why this price?",
@@ -159,7 +160,11 @@
     "trendAria": "Monthly median sale price",
     "medianSource": "Median {value} · Source: {source}",
     "sales": "{n} sales · {period}",
-    "viewListing": "View listing"
+    "viewListing": "View listing",
+    "partialYear": "{year} (partial)",
+    "districtTrendNote": "Median deed price {from} → {to} per {unit} ({change}), {range}",
+    "districtTrendAria": "Median deed price per {unit} in {area}, {range}: {from} to {to} ({change}).",
+    "districtTrendSource": "Source: Ministry of Justice residential deeds — one source for every year; medians, not quality-adjusted."
   },
   "compareCols": {
     "perUnit": "Per unit",
@@ -269,7 +274,8 @@
     "air_quality": "Air quality score",
     "air_no2": "NO₂ level",
     "rent": "Apartment rent per m² / year",
-    "price_to_rent": "Price-to-rent (years)"
+    "price_to_rent": "Price-to-rent (years)",
+    "growth_5y": "Price change 2020→2025"
   },
   "activity": {
     "sales_activity": "Sales activity",

@@ -83,10 +83,11 @@
 .th-sale__price { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 .th-sale__meta { grid-column: 1 / -1; color: var(--th-text-muted); font-size: var(--th-fs-xs); line-height: var(--th-lh); }
 
-.th-trend { inline-size: 100%; block-size: 64px; margin-block: var(--th-s2) var(--th-s1); color: var(--th-primary); }
+/* time axis runs left→right in both languages (sparkline is drawn LTR; labels carry dir=ltr) */
+.th-trend { direction: ltr; inline-size: 100%; block-size: 64px; margin-block: var(--th-s2) var(--th-s1); color: var(--th-primary); }
 .th-trend path.th-trend__area { fill: var(--th-primary-100); stroke: none; }
 .th-trend path.th-trend__line { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.th-trend__labels { display: flex; justify-content: space-between; font-size: var(--th-fs-xs); color: var(--th-text-muted); font-variant-numeric: tabular-nums; }
+.th-trend__labels { display: flex; justify-content: space-between; margin-block-end: var(--th-s2); font-size: var(--th-fs-xs); color: var(--th-text-muted); font-variant-numeric: tabular-nums; }
 
 .th-compare-table { inline-size: 100%; border-collapse: collapse; font-size: var(--th-fs-sm); }
 .th-compare-table th, .th-compare-table td { padding: var(--th-s2); border-block-end: 1px solid var(--th-border); text-align: start; }

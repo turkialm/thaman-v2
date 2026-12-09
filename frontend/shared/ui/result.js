@@ -2,12 +2,14 @@
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { t, current as lang } from "./i18n.js";
-import { moneyNode, num, unitLabel } from "./format.js";
+import { moneyNode, num, unitLabel, money } from "./format.js";
 import { button } from "./controls.js";
 
 /** Trap 3: confidence from relative interval width w = (high − low) / prediction. */
 export function confidence(r) {
   const w = (r.high - r.low) / Math.max(r.prediction, 1);
+  // Calibrated 80% range [ŷe^-q, ŷe^q] has relative width 2·sinh(q): q < 0.3 (±35%) high, q < 0.5 medium.
+  if (r.interval_level) return w < 0.61 ? "high" : w < 1.05 ? "medium" : "low";
   return w < 0.25 ? "high" : w < 0.5 ? "medium" : "low";
 }
 
@@ -38,11 +40,13 @@ function rangeBar(r) {
   const pad = (r.high - r.low) * 0.25, lo = r.low - pad, hi = r.high + pad;
   const pct = (v) => `${(((v - lo) / (hi - lo)) * 100).toFixed(1)}%`;
   const bar = h("div", { class: "th-range", role: "img", "data-variable": "",
-    "aria-label": t("result.rangeAria", { low: moneyNode(r.low, r.currency, lang()).textContent, high: moneyNode(r.high, r.currency, lang()).textContent }) },
+    "aria-label": t("result.rangeAria", { low: money(r.low, r.currency, lang()), high: money(r.high, r.currency, lang()) }) },
     h("div", { class: "th-range__track" }, h("div", { class: "th-range__fill" }), h("div", { class: "th-range__dot" })),
     h("div", { class: "th-range__labels" }, moneyNode(r.low, r.currency, lang()), moneyNode(r.high, r.currency, lang())));
   bar.style.cssText = `--th-range-lo:${pct(r.low)};--th-range-hi:${pct(r.high)};--th-range-pt:${pct(r.prediction)}`;
-  return bar;
+  if (!r.interval_level) return bar;
+  // calibrated range (conformal): say what it means
+  return h("div", {}, bar, h("p", { class: "th-range__caption" }, t("result.rangeLevel", { pct: Math.round(r.interval_level * 100) })));
 }
 
 function metric(label, value) {
