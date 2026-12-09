@@ -104,3 +104,6 @@ holdout_preds_riyadh.csv
 data/processed/oof_preds_riyadh.csv
 data/processed/holdout_preds_riyadh.csv
 data/raw/suhail_riyadh_q_summary.txt
+
+# Newer Haraj snapshot — kept local for a future post-defense retrain (v12 trains on 20260518)
+data/raw/saudi_listings_haraj_20260812.csv
