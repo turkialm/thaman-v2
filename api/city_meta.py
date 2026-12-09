@@ -1,0 +1,163 @@
+"""City facts + unified API for the v2 frontend (spec v2 §4.1, §4.4).
+
+GET  /api/{city}/meta     property types (validated against the trained model's
+                          categories), form fields, examples, map layers, model stats.
+POST /api/{city}/predict  one response shape for both cities; wraps the existing
+                          /predict and /predict/riyadh handlers (models untouched).
+
+Display strings are NOT here: the frontend looks up labels in i18n/{en,ar}.json by id.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# ── Per-city facts (ids only; labels live in i18n) ───────────────────────────
+CITY_META = {
+    "nyc": {
+        "currency": "USD", "area_unit": "sqft", "currency_svg_sign": False,
+        "coverage": {"bbox": [[40.47, -74.27], [40.93, -73.68]], "polygons": "/layers/nta",
+                     "region_prop": "borocode", "outline": "/api/nyc/outline",
+                     "outline_file": "data/processed/coverage_outline_nyc.geojson"},
+        "regions": ["1", "2", "3", "4", "5"],
+        "choropleth": "/layers/nta",
+        "geocoder": {"suffix": ", New York City", "countrycodes": "us", "viewbox": "-74.26,40.47,-73.70,40.92"},
+        "property_types": [  # chips shown; each must be a trained building class
+            {"id": "A1", "icon": "house", "defaults": {"floors": 2, "units": 1}},
+            {"id": "A5", "icon": "house", "defaults": {"floors": 3, "units": 1}},
+            {"id": "B2", "icon": "house", "defaults": {"floors": 2, "units": 2}},
+            {"id": "C0", "icon": "building", "defaults": {"floors": 3, "units": 3}},
+            {"id": "C1", "icon": "building", "defaults": {"floors": 4, "units": 5}},
+            {"id": "R1", "icon": "building-2", "defaults": {"floors": 4, "units": 1}},
+            {"id": "D4", "icon": "building-2", "defaults": {"floors": 12, "units": 1}},
+            {"id": "C6", "icon": "building-2", "defaults": {"floors": 6, "units": 1}},
+            {"id": "S1", "icon": "store", "defaults": {"floors": 2, "units": 1}},
+        ],
+        "fields": [
+            {"id": "area", "kind": "number", "unit": "area", "min": 100, "max": 500000, "required": True, "placeholder": 1800},
+            {"id": "age", "kind": "number", "unit": "years", "min": 0, "max": 200, "required": True, "placeholder": 55, "int": True},
+            {"id": "floors", "kind": "stepper", "min": 1, "max": 120, "required": True, "value": 2},
+            {"id": "units", "kind": "stepper", "min": 0, "max": 2000, "required": True, "value": 1},
+        ],
+        "more_fields": [
+            {"id": "bldgclass", "kind": "bldgclass"},
+            {"id": "land", "kind": "number", "unit": "area", "min": 0, "max": 2000000},
+            {"id": "renovated", "kind": "select", "options": ["", "1", "0"]},
+            {"id": "prior", "kind": "number", "unit": "currency", "min": 0, "max": 500000000},
+        ],
+        "examples": [
+            {"id": "nyc1", "lat": 40.6892, "lon": -73.9442, "type": "A1", "values": {"area": 1800, "age": 55}},
+            {"id": "nyc2", "lat": 40.7589, "lon": -73.9851, "type": "D4", "values": {"area": 950, "age": 40, "floors": 12}},
+            {"id": "nyc3", "lat": 40.7282, "lon": -73.7949, "type": "A1", "values": {"area": 1600, "age": 70}},
+        ],
+        "overlays": [
+            ("psf", "price_psf", "price", "money", False), ("hotness", "price_appreciation", "price", "percent", False),
+            ("income", "median_income_nta", "area", "money", False), ("transit", "dist_subway_m", "area", "distance", True),
+            ("crime", "crime_rate_nta", "area", "dec1", True), ("noise", "noise_density_nta", "area", "dec1", True),
+            ("air", "pm25_mean", "area", "dec2", True), ("no2", "no2_mean", "area", "dec2", True),
+            ("trees", "tree_count_200m", "area", "count", False), ("rats", "rat_density_nta", "area", "dec2", True),
+            ("heat311", "heat_density_nta", "area", "dec2", True), ("hpd", "hpd_viol_rate_nta", "area", "dec2", True),
+            ("livability", "livability_complaint_rate", "area", "dec1", True), ("population", "population_2020", "area", "count", False),
+            ("bldgage", "building_age", "area", "years", False), ("airbnb", "airbnb_count_500m", "area", "count", False),
+            ("restaurant", "poi_restaurant_500m", "area", "count", False), ("nightlife", "poi_nightlife_500m", "area", "count", False),
+        ],
+        "activity": [{"id": "sales_activity", "kind": "heatmap", "url": "/layers/nyc-heatmap"},
+                     {"id": "sales", "kind": "sales", "url": "/sales/tile", "grid": {"tile": 0.05, "min_lat": 40.45, "min_lon": -74.30}}],
+        "market": {"nearby_sales": "/nearby", "comps": "/market/comps", "bldgclasses": "/bldgclasses"},
+        "batch": {"endpoint": "/batch",
+                  "response": {"value": "predicted_price", "low": "confidence_low", "high": "confidence_high", "place": "borough_name"},
+                  "required": ["latitude", "longitude", "gross_square_feet", "building_age", "bldgclass", "borough", "numfloors", "residential_units"],
+                  "optional": ["land_square_feet", "has_elevator", "is_condo", "is_multifamily", "is_single_fam", "builtfar", "residfar",
+                               "prior_sale_price", "has_prior_sale", "is_flip", "renovated_since_2018"],
+                  "text": ["bldgclass"], "int": ["building_age", "borough", "residential_units"], "region_column": "borough",
+                  "example": [[40.7580, -73.9855, 1200, 45, "R4", 1, 12, 1], [40.6782, -73.9442, 900, 70, "A1", 3, 2, 1],
+                              [40.7282, -73.7949, 2400, 30, "D4", 4, 6, 4], [40.8448, -73.8648, 1800, 55, "B1", 2, 3, 2],
+                              [40.5795, -74.1502, 1600, 85, "A2", 5, 2, 1]]},
+        "meta_file": "meta.json",
+    },
+    "riyadh": {
+        "currency": "SAR", "area_unit": "m2", "currency_svg_sign": True,
+        "coverage": {"bbox": [[24.35, 46.30], [25.10, 47.20]]},
+        "regions": [],
+        "choropleth": "/layers/district",
+        "geocoder": {"suffix": ", Riyadh, Saudi Arabia", "countrycodes": "sa", "viewbox": "46.30,24.35,47.20,25.10"},
+        "property_types": [  # ids are the trained segment_by_type categories
+            {"id": "apartment", "icon": "building-2"}, {"id": "villa", "icon": "house"},
+            {"id": "residential_plot", "icon": "land-plot"}, {"id": "building", "icon": "building"},
+        ],
+        "fields": [{"id": "area", "kind": "number", "unit": "area", "min": 20, "max": 20000, "required": True, "placeholder": 300}],
+        "more_fields": [{"id": "year", "kind": "number", "min": 2018, "max": 2030, "int": True, "placeholder": 2026}],
+        "examples": [
+            {"id": "ruh1", "lat": 24.7136, "lon": 46.6753, "type": "villa", "values": {"area": 300}},
+            {"id": "ruh2", "lat": 24.6877, "lon": 46.7219, "type": "apartment", "values": {"area": 150}},
+            {"id": "ruh3", "lat": 24.7743, "lon": 46.7382, "type": "residential_plot", "values": {"area": 600}},
+        ],
+        "overlays": [
+            ("apt_price", "district_median_price_sqm", "price", "money", False), ("price_trend", "district_price_trend_slope", "price", "signed", False),
+            ("price_index", "rei_residential_qtr_idx", "price", "dec1", False), ("metro_access", "dist_metro_m", "area", "distance", True),
+            ("metro_density", "metro_stations_1km", "area", "count", False), ("bus_access", "bus_stops_500m", "area", "count", False),
+            ("commercial", "commercial_count_1km", "area", "count", False), ("connectivity", "riyadh_connectivity_score", "area", "dec0", False),
+            ("air_quality", "air_quality_score", "area", "dec0", False), ("air_no2", "no2_nearest_mean", "area", "dec1", True),
+        ],
+        "activity": [{"id": "transactions", "kind": "heatmap", "url": "/layers/riyadh-heatmap"},
+                     {"id": "listings", "kind": "listings", "url": "/layers/listings",
+                      "fields": {"price": "price_sar", "area": "area_sqm", "ppu": "price_per_sqm", "type": "type_en", "place": "district"}}],
+        "market": {},
+        "batch": {"endpoint": "/batch/riyadh",
+                  "response": {"value": "predicted_total_sar", "low": "confidence_low_sar", "high": "confidence_high_sar", "place": "district_ar"},
+                  "required": ["latitude", "longitude", "property_type", "area_sqm"],
+                  "optional": ["year", "quarter"], "text": ["property_type"], "int": ["year", "quarter"],
+                  "type_values": ["شقة", "فيلا", "قطعة أرض-سكنى", "عمارة"],
+                  "example": [[24.7500, 46.6800, "شقة", 150], [24.8000, 46.7200, "فيلا", 400], [24.6900, 46.7100, "شقة", 120],
+                              [24.7200, 46.6500, "قطعة أرض-سكنى", 600], [24.7800, 46.7500, "عمارة", 800]]},
+        "meta_file": "riyadh_meta.json",
+    },
+}
+CITIES = tuple(CITY_META)
+
+
+def _model_stats(city: str) -> dict:
+    m = json.loads((ROOT / "models" / CITY_META[city]["meta_file"]).read_text())
+    if city == "nyc":
+        s = m.get("stack", {})
+        return {"name": "Stack v22", "r2": s.get("r2_holdout"), "medape": s.get("medape_holdout"),
+                "features": len(m.get("feature_names", [])),
+                # bldgclass_classes is empty in meta.json; the trained target encoding
+                # (one mean per building class seen in training) is the real category list
+                "categories": set(m.get("bldgclass_means", {}))}
+    return {"name": "Stack v12", "r2": m.get("holdout_r2"), "medape": m.get("holdout_medape_pct"),
+            "features": len(m.get("feature_names", [])), "categories": set(m.get("segment_by_type", {}))}
+
+
+def city_meta(city: str) -> dict:
+    """Public meta for one city. Property types not in the trained model are dropped."""
+    if city not in CITY_META:
+        raise HTTPException(status_code=404, detail=f"Unknown city '{city}'")
+    c, stats = CITY_META[city], _model_stats(city)
+    cats = stats.pop("categories")
+    out = {k: v for k, v in c.items() if k not in ("meta_file", "overlays")}
+    out["coverage"] = {k: v for k, v in c["coverage"].items() if k != "outline_file"}
+    out["id"], out["target"], out["model"] = city, "log", stats
+    out["property_types"] = [p for p in c["property_types"] if p["id"] in cats]
+    out["overlays"] = [{"id": i, "key": k, "group": g, "format": f, "invert": inv} for i, k, g, f, inv in c["overlays"]]
+    return out
+
+
+# ── Unified predict ──────────────────────────────────────────────────────────
+class UnifiedRequest(BaseModel):
+    latitude: float
+    longitude: float
+    property_type: str = Field(..., description="An id from /api/{city}/meta property_types")
+    values: dict = Field(default_factory=dict, description="Field id → value (see meta fields)")
+    region: str | None = Field(None, description="Region code (NYC borough) when the city has regions")
+
+
+def _base_value(prediction: float, total_log) -> float | None:
+    """log1p(pred) = log1p(base) + Σ SHAP  →  base (same units as prediction)."""
+    if total_log is None or prediction <= 0:
+        return None
+    return float(np.expm1(np.log1p(prediction) - total_log))

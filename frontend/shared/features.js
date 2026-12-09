@@ -3,9 +3,7 @@
    format: distance | count | currency | currency_area | area | years | pct | index | flag | none
    "none" = internal model value (encoding, log, lag) — shown by label only, never as a raw number.
    Unknown features fall back to the API's English description. */
-(function (g) {
-  "use strict";
-  const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
+const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
 
   const FEATURES = {
     // ── Property itself ──────────────────────────────────────────────────
@@ -35,6 +33,9 @@
     nta_bt_lag2q_mean_logp:   F("Recent neighbourhood prices", "الأسعار الحديثة في الحي", "trending-up", "market", "none"),
     nta_sale_count:           F("Neighbourhood sales volume", "حجم المبيعات في الحي", "bar-chart-3", "market", "count"),
     dist_midtown_manhattan_m: F("Distance to city centre", "المسافة إلى مركز المدينة", "ruler", "transport", "distance"),
+    dist_downtown_manhattan_m: F("Distance to the financial district", "المسافة إلى الحي المالي", "ruler", "transport", "distance"),
+    dist_long_island_city_m:  F("Distance to the second business hub", "المسافة إلى مركز الأعمال الثاني", "ruler", "transport", "distance"),
+    log_deed_count:           F("Recent sales volume", "حجم الصفقات الأخيرة", "bar-chart-3", "market", "none"),
     district_type_encoded:    F("District × property type", "الحي × نوع العقار", "map-pin", "market", "none"),
     district_type_lag1q_psqm: F("District price last quarter (this type)", "سعر الحي الربع الماضي (لهذا النوع)", "trending-up", "market", "none"),
     district_type_lag2q_psqm: F("District price two quarters ago (this type)", "سعر الحي قبل ربعين (لهذا النوع)", "trending-up", "market", "none"),
@@ -170,5 +171,4 @@
     return { label: fallback, icon: "info", group: "market", format: "none" };
   }
 
-  g.THFeatures = { FEATURES, describe, formatValue };
-})(window);
+  export { FEATURES, describe, formatValue };

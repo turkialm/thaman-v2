@@ -1,0 +1,93 @@
+"""/api/{city}/meta and /api/{city}/predict (spec v2 §4.4).
+
+The predict route adapts the existing per-city handlers to one response shape:
+{ prediction, low, high, currency, area_unit, area, price_per_unit, target,
+  base_value, medape, model, region, shap: [{feature, value, contribution}],
+  nearby: [{feature, value}], extras: {...city-only fields...} }
+`contribution` is the raw log-space SHAP value (target = "log"): the UI shows it
+as a percentage, expm1(c) — never as currency (trap 1).
+"""
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import ValidationError
+
+from api.city_meta import CITIES, CITY_META, ROOT, UnifiedRequest, city_meta
+from api.models import PredictRequest, RiyadhPredictRequest
+
+
+def _num(values: dict, key: str, cast=float):
+    v = values.get(key)
+    return None if v in (None, "") else cast(v)
+
+
+def _nyc_request(req: UnifiedRequest) -> PredictRequest:
+    v = req.values
+    body = {
+        "latitude": req.latitude, "longitude": req.longitude,
+        "gross_square_feet": _num(v, "area"), "building_age": _num(v, "age", int),
+        "bldgclass": (v.get("bldgclass") or req.property_type).upper(),
+        "borough": int(req.region) if req.region else None,
+        "numfloors": _num(v, "floors"), "residential_units": _num(v, "units", int),
+        "land_square_feet": _num(v, "land"), "renovated_since_2018": _num(v, "renovated", int),
+        "prior_sale_price": _num(v, "prior"),
+    }
+    if body["prior_sale_price"] is not None:
+        body["has_prior_sale"] = 1
+    return PredictRequest(**{k: x for k, x in body.items() if x is not None})
+
+
+def _riyadh_request(req: UnifiedRequest) -> RiyadhPredictRequest:
+    body = {"latitude": req.latitude, "longitude": req.longitude, "property_type": req.property_type,
+            "area_sqm": _num(req.values, "area"), "year": _num(req.values, "year", int)}
+    return RiyadhPredictRequest(**{k: x for k, x in body.items() if x is not None})
+
+
+def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
+    meta = CITY_META[city]
+    nyc = city == "nyc"
+    return {
+        "city": city, "target": "log", "currency": meta["currency"], "area_unit": meta["area_unit"],
+        "prediction": raw["predicted_price"] if nyc else raw["predicted_total_sar"],
+        "low": raw["confidence_low"] if nyc else raw["confidence_low_sar"],
+        "high": raw["confidence_high"] if nyc else raw["confidence_high_sar"],
+        "price_per_unit": raw["price_per_sqft"] if nyc else raw["predicted_price_sqm"],
+        "area": float(req.values.get("area") or 0) if nyc else raw["area_sqm"],
+        "base_value": raw.get("shap_base_value"),
+        "medape": raw["medape_pct"], "model": raw["model"],
+        "region": raw.get("borough_name") if nyc else raw.get("district_ar"),
+        "shap": [{"feature": d["feature"], "value": d["value"], "contribution": d["impact"]}
+                 for d in raw.get("top_drivers", [])],
+        "nearby": [{"feature": k, "value": v} for k, v in (raw.get("spatial_features") or {}).items()],
+        "extras": {k: raw.get(k) for k in ("avm_qc", "asking_price_total", "asking_price_psqm",
+                                           "asking_spread_pct", "asking_price_source") if raw.get(k) is not None},
+    }
+
+
+def build_router(predict_nyc, predict_riyadh) -> APIRouter:
+    router = APIRouter(prefix="/api", tags=["Unified (v2)"])
+
+    @router.get("/{city}/meta")
+    def meta(city: str):
+        return city_meta(city)
+
+    @router.get("/{city}/outline")
+    def outline(city: str):
+        """Dissolved city boundary (red out-of-coverage mask). 404 if the city has none."""
+        f = CITY_META.get(city, {}).get("coverage", {}).get("outline_file")
+        if not f or not (ROOT / f).exists():
+            raise HTTPException(status_code=404, detail="No outline for this city")
+        return FileResponse(ROOT / f, media_type="application/geo+json")
+
+    @router.post("/{city}/predict")
+    def predict(city: str, req: UnifiedRequest):
+        if city not in CITIES:
+            raise HTTPException(status_code=404, detail=f"Unknown city '{city}'")
+        try:
+            inner = _nyc_request(req) if city == "nyc" else _riyadh_request(req)
+        except ValidationError as e:
+            raise HTTPException(status_code=422, detail=e.errors(include_url=False)) from None
+        raw = predict_nyc(inner) if city == "nyc" else predict_riyadh(inner)
+        raw = raw.model_dump() if hasattr(raw, "model_dump") else raw
+        return _shape(city, raw, req)
+
+    return router

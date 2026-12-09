@@ -1,186 +1,97 @@
-/* ==========================================================================
-   THAMAN design tokens — single source of truth for every page.
-   Brand: "Value, made clear". Spec: THAMAN_Unified_UI_Prompt.md §3.
-   Light theme is the default; dark theme via [data-theme="dark"] on <html>.
-   ========================================================================== */
+/* THAMAN design tokens — the only place visual values live (spec v2 §2.2).
+   Block 1 is the spec, verbatim. Block 2 holds values the spec leaves open,
+   each derived from block 1 and logged in DECISIONS.md (D8–D11). */
 
-:root {
-  color-scheme: light;
-
-  /* ── 3.1 Color — light ─────────────────────────────────────────────── */
-  --th-primary-900: #0A1D30;
-  --th-primary:     #0F2A44;
-  --th-primary-500: #2B4A6B;
-  --th-primary-100: #E6EDF5;
-  --th-accent:      #C9A227;
-  --th-accent-600:  #A8861C;
-  --th-accent-100:  #FAF3DC;
-  --th-teal:        #1F8A8A;
-  --th-teal-100:    #E3F3F3;
-  --th-danger:      #C2413A;
-  --th-danger-100:  #FBE9E7;
-  --th-warning:     #D98A1C;
-  --th-bg:          #F7F8FA;
-  --th-surface:     #FFFFFF;
-  --th-surface-2:   #F1F3F6;
-  --th-border:      #E2E6EC;
-  --th-border-strong: #C8CFD9;
-  --th-text:        #1A1F2B;
-  --th-text-muted:  #6B7280;
-  --th-text-subtle: #9AA3AF;
-  --th-focus:       #3B82F6;
-
-  /* Derived (not in spec table): text colours placed ON coloured fills, and
-     AA-safe text variants of accent/warning for use on white. */
-  --th-white:       #FFFFFF;          /* text/icons on dark fills (top bar, toast, markers) */
-  --th-on-primary:  #FFFFFF;
-  --th-on-accent:   var(--th-primary-900);
-  --th-teal-text:   #176B6B;          /* teal text on teal-100 (AA 5.48:1) */
-  --th-accent-text: #7E6415;          /* accent text on accent-100 (AA 5.08:1) */
-  --th-topbar-bg:   var(--th-primary);
-  --th-warning-text: #9A5B0C;   /* warning as text on white passes AA (5.4:1) */
-  --th-warning-100: #FCF0DE;
-  /* AA fixes (contrast report): spec pairs that fall just short of 4.5:1 */
-  --th-text-muted-2: #686F7D;  /* muted text on surface-2 (spec muted = 4.35:1) */
-  --th-placeholder:  #686F7D;  /* placeholders (spec text-subtle = 2.29:1) */
-  --th-danger-text:  #B93C35;  /* danger text on danger-100 (spec = 4.36:1) */
-  --th-on-accent-hover: var(--th-primary-900); /* spec: white on accent-600 = 3.45:1 */
-  --th-backdrop:    rgba(10, 29, 48, .45);
-  --th-focus-ring:  0 0 0 3px rgba(15, 42, 68, .12);
-
-  /* ── 3.3 Data-visualisation ramp (low → high) ──────────────────────── */
-  --th-ramp-1: #E6EDF5;
-  --th-ramp-2: #B9CDE3;
-  --th-ramp-3: #7FA3C9;
-  --th-ramp-4: #4C79A8;
-  --th-ramp-5: #2B4A6B;
-  --th-ramp-6: #A8861C;
-  --th-ramp-7: #C9A227;
-  --th-choropleth-opacity: .55;
-  --th-choropleth-border: rgba(15, 42, 68, .25);
-
-  /* POI category colours (§4.8) */
-  --th-poi-transit:   #2B4A6B;
-  --th-poi-education: #1F8A8A;
-  --th-poi-amenities: #7A5AF8;
-  --th-poi-health:    #C2413A;
-  --th-poi-worship:   #A8861C;
-  --th-poi-projects:  #0F2A44;
-
-  /* ── 3.4 Typography ────────────────────────────────────────────────── */
-  --th-font: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
-  /* size / line-height / weight — Latin */
-  --th-fs-display: 40px; --th-lh-display: 48px; --th-fw-display: 700;
-  --th-fs-h1: 32px;      --th-lh-h1: 40px;      --th-fw-h1: 700;
-  --th-fs-h2: 24px;      --th-lh-h2: 32px;      --th-fw-h2: 600;
-  --th-fs-h3: 20px;      --th-lh-h3: 28px;      --th-fw-h3: 600;
-  --th-fs-body: 16px;    --th-lh-body: 24px;    --th-fw-body: 400;
-  --th-fs-sm: 14px;      --th-lh-sm: 20px;      --th-fw-sm: 400;
-  --th-fs-xs: 12px;      --th-lh-xs: 16px;      --th-fw-xs: 500;
-
-  /* ── 3.5 Spacing (4px base), radius, elevation, z-index ─────────────── */
-  --th-space-1: 4px;  --th-space-2: 8px;  --th-space-3: 12px; --th-space-4: 16px;
-  --th-space-5: 20px; --th-space-6: 24px; --th-space-8: 32px; --th-space-10: 40px;
-  --th-space-12: 48px; --th-space-16: 64px;
-
-  --th-r-sm: 6px;
-  --th-r-md: 8px;
-  --th-r-lg: 12px;
-  --th-r-full: 999px;
-
-  --th-shadow-1: 0 1px 2px rgba(15,42,68,.06), 0 1px 3px rgba(15,42,68,.08);
-  --th-shadow-2: 0 4px 12px rgba(15,42,68,.10);
-  --th-shadow-3: 0 12px 32px rgba(15,42,68,.18);
-
-  --th-z-map: 0;
-  --th-z-map-controls: 400;
-  --th-z-panel: 500;
-  --th-z-topbar: 600;
-  --th-z-dropdown: 700;
-  --th-z-modal: 800;
-  --th-z-toast: 900;
-
-  /* ── 3.6 Layout ────────────────────────────────────────────────────── */
-  --th-topbar-h: 64px;
-  --th-panel-w: 420px;
-  --th-panel-pad: 24px;
-  --th-gap: 16px;
-
-  /* ── 3.7 Icons ─────────────────────────────────────────────────────── */
-  --th-icon-stroke: 1.75;
-
-  /* ── 3.8 Motion ────────────────────────────────────────────────────── */
-  --th-dur-fast: 120ms;
-  --th-dur-base: 200ms;
-  --th-dur-slow: 320ms;
-  --th-dur-flyto: 900ms;
-  --th-ease-enter: cubic-bezier(.2, .8, .2, 1);
-  --th-ease-exit:  cubic-bezier(.4, 0, 1, 1);
+/* ── 1. Spec tokens (verbatim) ─────────────────────────────────────────── */
+:root{
+  /* brand */
+  --th-primary-900:#0A1D30; --th-primary:#0F2A44; --th-primary-500:#2B4A6B; --th-primary-100:#E6EDF5;
+  --th-accent:#C9A227;      /* fills/decoration only — never text on light bg (2.4:1) */
+  --th-accent-hover:#B8931F; --th-accent-text:#8A6D12; --th-accent-100:#FBF6E6;
+  --th-on-accent:#0A1D30;   /* text on gold buttons: 7:1 */
+  --th-on-primary:#FFFFFF;
+  --th-topbar:#0F2A44; --th-on-topbar:#FFFFFF;   /* separate so dark mode keeps a navy bar */
+  /* semantic */
+  --th-pos:#177373; --th-pos-100:#E3F3F3;   /* raises price */
+  --th-neg:#A8361F; --th-neg-100:#FBE9E7;   /* lowers price, errors */
+  --th-warn:#B45309; --th-warn-100:#FEF3E2;
+  /* neutrals */
+  --th-bg:#F7F8FA; --th-surface:#FFFFFF; --th-surface-2:#F1F3F6;
+  --th-border:#E2E6EC;          /* decorative dividers */
+  --th-border-input:#7C8594;    /* form controls: 3.3:1 */
+  --th-text:#1A1F2B; --th-text-muted:#5F6B7A; /* muted also used for placeholders */
+  --th-focus:#2563EB;
+  /* data viz: cividis — perceptually uniform, color-blind safe, navy→gold = low→high */
+  --th-ramp-1:#00224E; --th-ramp-2:#2A3F6D; --th-ramp-3:#575D6D; --th-ramp-4:#7D7C78;
+  --th-ramp-5:#A59C74; --th-ramp-6:#D2C060; --th-ramp-7:#FEE838;
+  /* POI categories */
+  --th-cat-transit:#2B4A6B; --th-cat-edu:#177373; --th-cat-amenity:#6D4FD8;
+  --th-cat-health:#A8361F; --th-cat-worship:#8A6D12; --th-cat-project:#0F2A44;
+  /* type */
+  --th-font:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;
+  --th-fs-display:40px; --th-fs-h1:32px; --th-fs-h2:24px; --th-fs-h3:20px;
+  --th-fs-body:16px; --th-fs-sm:14px; --th-fs-xs:12px;
+  --th-lh:1.5;                  /* :lang(ar) → 1.75 */
+  /* space (4px grid) */
+  --th-s1:4px; --th-s2:8px; --th-s3:12px; --th-s4:16px; --th-s5:20px; --th-s6:24px; --th-s8:32px; --th-s10:40px; --th-s12:48px;
+  /* shape */
+  --th-r-sm:6px; --th-r-md:8px; --th-r-lg:12px; --th-r-full:999px;
+  --th-shadow-1:0 1px 2px rgb(15 42 68/.06),0 1px 3px rgb(15 42 68/.08);
+  --th-shadow-2:0 4px 12px rgb(15 42 68/.10);
+  --th-shadow-3:0 12px 32px rgb(15 42 68/.18);
+  /* motion */
+  --th-fast:120ms; --th-base:200ms; --th-slow:320ms;
+  --th-ease-in:cubic-bezier(.2,.8,.2,1); --th-ease-out:cubic-bezier(.4,0,1,1);
+  /* layers (Leaflet panes live inside .th-map, which is isolated) */
+  --th-z-panel:500; --th-z-topbar:600; --th-z-dropdown:700; --th-z-modal:800; --th-z-toast:900;
 }
-
-/* Arabic: larger line-heights (§3.4) */
-:root:lang(ar) {
-  --th-lh-display: 60px;
-  --th-lh-h1: 48px;
-  --th-lh-h2: 38px;
-  --th-lh-h3: 32px;
-  --th-lh-body: 28px;
-  --th-lh-sm: 24px;
-  --th-lh-xs: 20px;
+[data-theme="dark"]{
+  --th-bg:#0B1220; --th-surface:#111A2B; --th-surface-2:#18233A;
+  --th-border:#22304A; --th-border-input:#62769C;
+  --th-text:#E7ECF3; --th-text-muted:#9BA8BB;
+  --th-primary:#7FB0E0; --th-on-primary:#0B1220; --th-primary-100:#1B2A44;
+  --th-topbar:#0A1D30;
+  --th-accent:#E0BC4A; --th-accent-text:#E0BC4A; --th-accent-100:#2A2614;
+  --th-pos:#3FB5B5; --th-pos-100:#12302F; --th-neg:#E46A62; --th-neg-100:#3A1C1A;
+  --th-warn:#F0A24A; --th-warn-100:#36260F; --th-focus:#93C5FD;
+  --th-shadow-1:0 1px 3px rgb(0 0 0/.4); --th-shadow-2:0 4px 12px rgb(0 0 0/.4); --th-shadow-3:0 12px 32px rgb(0 0 0/.5);
 }
+:lang(ar){ --th-lh:1.75; letter-spacing:0 }
+.th-map{ position:relative; isolation:isolate }   /* keeps Leaflet z-indexes (400–1000) below app chrome */
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:1ms!important; transition-duration:1ms!important } }
 
-/* Layout breakpoints (§3.6) */
-@media (max-width: 1023px) {
-  :root { --th-topbar-h: 56px; --th-panel-w: 400px; }
+/* ── 2. Derived tokens (DECISIONS.md D8–D11) ───────────────────────────── */
+:root{
+  /* D8 line-heights: headings tighter than body; Arabic +0.25 like --th-lh */
+  --th-lh-tight:1.25;
+  /* D9 overlay colours: the spec names these literals in component rules */
+  --th-on-neg:#FFFFFF;                          /* danger button label */
+  --th-focus-ring:0 0 0 3px rgb(15 42 68/.12);  /* input focus (spec §3 Inputs) */
+  --th-track-on-topbar:rgb(255 255 255/.08);    /* city switcher track (spec §3 Top bar) */
+  --th-backdrop:rgb(10 29 48/.45);              /* modal backdrop (spec §3 Modal) */
+  --th-on-topbar-muted:rgb(255 255 255/.85);    /* unselected labels on the bar */
+  --th-hover-on-topbar:rgb(255 255 255/.10);
+  --th-active-on-topbar:rgb(255 255 255/.14);
+  --th-divider-on-topbar:rgb(255 255 255/.28);
+  --th-shimmer:rgb(255 255 255/.55);            /* skeleton highlight */
+  --th-pin-shadow:0 2px 3px rgb(15 42 68/.35);  /* property marker lift */
+  --th-map-border:rgb(15 42 68/.25);            /* price-layer area borders (spec §3 Map) */
+  --th-marker-outline:#FFFFFF;                  /* property pin / POI fill (spec §3 Map: "white") */
+  /* D10 layout from spec §2.3 */
+  --th-topbar-h:64px; --th-panel-w:420px; --th-panel-pad:24px; --th-gap:16px;
+  --th-sheet-peek:120px;
+  /* D11 map controls sit at Leaflet's control level, inside the isolated .th-map */
+  --th-z-map-controls:400; --th-z-coverage:350;
 }
-@media (max-width: 639px) {
-  :root { --th-panel-pad: 16px; }
+[data-theme="dark"]{
+  /* D16: dark values the spec leaves open — chosen to pass AA with the dark labels */
+  --th-primary-500:#A9CBEE;   /* primary hover, one step lighter than #7FB0E0 */
+  --th-on-neg:#0B1220;        /* dark label on the light dark-theme red */
+  --th-focus-ring:0 0 0 3px rgb(127 176 224/.30);
+  --th-map-border:rgb(231 236 243/.25);
+  --th-shimmer:rgb(255 255 255/.06);
 }
-@media (min-width: 1440px) {
-  :root { --th-panel-w: 460px; }
-}
-
-/* ── 3.2 Color — dark ─────────────────────────────────────────────────── */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --th-bg:          #0B1220;
-  --th-surface:     #111A2B;
-  --th-surface-2:   #18233A;
-  --th-border:      #22304A;
-  --th-border-strong: #2E3F5E;
-  --th-text:        #E7ECF3;
-  --th-text-muted:  #9BA8BB;
-  --th-text-subtle: #6B7A90;
-  --th-primary:     #5B8BC0;
-  --th-accent:      #E0BC4A;
-  --th-teal:        #3FB5B5;
-  --th-danger:      #E46A62;
-
-  /* Derived for dark (spec gives no value): */
-  --th-primary-900: #0A1D30;   /* top bar in dark mode (§3.1 usage note) */
-  --th-topbar-bg:   var(--th-primary-900);
-  --th-primary-500: #7BA3D0;   /* hover = one step lighter than primary */
-  --th-primary-100: #1A2C47;   /* selected/subtle fill on dark surfaces */
-  --th-accent-600:  #EACB6B;
-  --th-accent-100:  #2E2814;
-  --th-teal-100:    #12302F;
-  --th-danger-100:  #3A1D1D;
-  --th-warning:     #E9A13F;
-  --th-warning-text: #E9A13F;
-  --th-warning-100: #33240F;
-  --th-teal-text:   var(--th-teal);
-  --th-accent-text: var(--th-accent);
-  --th-text-muted-2: #9BA8BB;
-  --th-placeholder:  #8593A8;
-  --th-danger-text:  #E46A62;
-  --th-on-accent-hover: #0B1220;
-  --th-focus:       #60A5FA;
-  --th-on-primary:  #0B1220;   /* dark text on the light-blue primary passes AA */
-  --th-on-accent:   #0B1220;
-  --th-focus-ring:  0 0 0 3px rgba(91, 139, 192, .30);
-
-  --th-shadow-1: 0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.4);
-  --th-shadow-2: 0 4px 12px rgba(0,0,0,.4);
-  --th-shadow-3: 0 12px 32px rgba(0,0,0,.4);
-  --th-choropleth-border: rgba(231, 236, 243, .25);
-}
+:lang(ar){ --th-lh-tight:1.5 }
+@media (max-width:1023px){ :root{ --th-topbar-h:56px; --th-panel-w:400px } }
+@media (max-width:639px){ :root{ --th-panel-pad:16px } }
+@media (min-width:1440px){ :root{ --th-panel-w:460px } }
