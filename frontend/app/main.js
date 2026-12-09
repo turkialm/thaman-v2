@@ -10,7 +10,7 @@ import { CITIES, DEFAULT_CITY, cityIds, getCity } from "../shared/cities.js";
 import { getMeta, predict, geocode, latest } from "./api.js";
 import * as M from "./map.js";
 import * as LY from "./layers.js";
-import { renderForm, renderLocation } from "./form.js";
+import { renderForm, renderLocation, enteredRows } from "./form.js";
 import { renderResults, showLoading, showError, scrollToResult } from "./results.js";
 import { share, addToCompare, printReport } from "./report.js";
 
@@ -106,7 +106,7 @@ function showResults() {
       ppu: S.last.price_per_unit, prediction: S.last.prediction, currency: S.last.currency }),
     onReport: () => printReport({ reportEl: $("#report"), mapEl: $("#map"), map: m.map, r: S.last, meta: S.meta, city: S.city, loc: S.loc,
       rows: [[t("form.location"), `${S.loc.label} · ${S.loc.sub}`], [t("form.type"), t(`types.${S.type}`)],
-        ...Object.entries(S.values).filter(([, v]) => v !== "").map(([k, v]) => [k, v])] }),
+        ...enteredRows(S.meta, S.values, lang())] }),
     onNearby: (row, r) => ringNearby(row, r),
   });
 }
