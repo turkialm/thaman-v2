@@ -688,6 +688,17 @@ oof_meta_r2 = r2_score(y_work, oof_meta)
 oof_meta_medape = medape(y_work, oof_meta)
 print(f"OOF meta: R²={oof_meta_r2:.4f} | MedAPE={oof_meta_medape:.2f}%")
 
+# Per-row OOF prediction dump — error-analysis / calibration artifact
+_oof_dump = work[["district_ar", "quarter_id", "is_apartment", "is_villa",
+                  "is_residential_plot", "is_building", "deed_counts"]].copy()
+_oof_dump["y_true_psqm"] = np.expm1(y_work)
+_oof_dump["y_pred_psqm"] = np.expm1(oof_meta)
+_oof_dump["ape_pct"] = (np.abs(_oof_dump["y_true_psqm"] - _oof_dump["y_pred_psqm"])
+                        / _oof_dump["y_true_psqm"] * 100)
+_oof_dump_path = PROC / "oof_preds_riyadh.csv"
+_oof_dump.to_csv(_oof_dump_path, index=False, encoding="utf-8-sig")
+print(f"OOF predictions dumped: {_oof_dump_path} ({len(_oof_dump)} rows)")
+
 # ── Retrain final models on full work set ─────────────────────────────────────
 
 print("\nRetraining final models on full work set...")
