@@ -16,14 +16,14 @@ open http://localhost:8000/ui             # open UI (ES modules need the server)
 
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
-models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v12, 149 features)
+models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v13, 149 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
 frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.js components,
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — model versions, borough breakdown, feature importance
-training/            train_stack_v12.py (NYC), train_stack_riyadh_v2.py (Riyadh)
+training/            train_stack_v12.py (NYC), train_stack_riyadh_v13.py (Riyadh; v2 = old v12 recipe)
 tests/               117 tests across 11 files — api, scorer, feature parity, shap, regression, golden, distribution, load
 ```
 
@@ -35,18 +35,19 @@ tests/               117 tests across 11 files — api, scorer, feature parity, 
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Riyadh Stack v12
-- Holdout R² = 0.8014, MedAPE = 15.59%, 149 features
-- OOF R² = 0.9348, MedAPE = 8.25%
-- Stack: XGB-A + XGB-B + LGB + CatBoost + Ridge meta
-- Key features: district encoding, type-stratified temporal lags, metro proximity, hub distances, Haraj asking prices, Suhail transaction density
-- 5-fold GroupKFold CV by district
+### Riyadh Stack v13 (adopted 2026-12-09; v12 archived in models/archive/riyadh_v12/)
+- Holdout (2025 Q1 → 2026 Q4, 1,980 rows): R² = 0.8142, MedAPE = 14.01%, 149 features (same list as v12)
+- Live v12 on the same holdout: R² 0.7875, MedAPE 15.90% → v13 adopted. (v12's own thesis holdout, 2025 Q1–2026 Q2, 1,730 rows: R² 0.8014, MedAPE 15.59%)
+- OOF R² = 0.9328, MedAPE = 8.40%; trained on 2018–2024 (5,793 rows incl. 2024 Q2 gap fill)
+- Training: `training/train_stack_riyadh_v13.py` (VARIANT=A) — writes to models/candidates/ and scores live model on the same holdout (`comparison.json`); promote by copying pkl + meta.
+- New data inputs: Suhail combined (fixed paging) to Dec 2026, Haraj 2026-12-09, REGA typed aggregates (2024 Q2). Variant B (+30 district features: megaproject distances, OSM amenities, rents) gave no gain → not adopted.
+- Stack: XGB-A + XGB-B + LGB + CatBoost + Ridge meta; 5-fold GroupKFold CV by district
 
 ## Key Files
 | File | Purpose |
 |---|---|
 | `models/thaman_stack.pkl` | NYC v22 trained stack (134 features) |
-| `models/riyadh_stack.pkl` | Riyadh v12 trained stack (149 features) |
+| `models/riyadh_stack.pkl` | Riyadh v13 trained stack (149 features) |
 | `models/meta.json` | NYC feature names, NTA encodings, BBL lookup, income lookup |
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup, Haraj lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
@@ -101,4 +102,4 @@ tests/test_load.py           5 tests — concurrent load (10 threads)
 
 ## Data Sources
 - NYC: Citywide Rolling Calendar Sales, PLUTO, ACS Census (income), NYC Open Data (311/NYPD/Parks/Schools), Overture Maps POIs, LIRR/Metro-North stations, MTA subway, Citi Bike, NYC coastline
-- Riyadh: Suhail transaction data (33,837 tx May 2025–May 2026), Haraj listings (May 2026, 1,824 listings), OSM POIs, Riyadh Metro (94 stations), REI indices
+- Riyadh: MOJ deals 2020–2025 + Suhail transactions (57,145 tx Jun 2025–Dec 2026), REGA sales/rent indicators, GASTAT REPI, Haraj listings (Dec 2026), OSM POIs, Riyadh Metro (94 stations). New-data log: data/new_data_2026-12-09/NEW_DATA.md

@@ -29,7 +29,8 @@ from pathlib import Path
 import requests
 
 BASE = Path(__file__).resolve().parent.parent
-OUT_DIR = BASE / "data" / "raw"
+import os
+OUT_DIR = Path(os.environ.get("QOL_OUT", BASE / "data" / "raw"))
 
 # Riyadh city bounding box (generous)
 BBOX = "24.4,46.4,25.1,47.0"   # south,west,north,east

@@ -75,10 +75,21 @@ export async function findArea(m, meta, lat, lon) {
   return hit ? hit.f.properties : null;
 }
 
-/** Trap 7: is (lat, lon) covered? Cities with coverage polygons also need a polygon hit. */
+/** City outline GeoJSON, fetched once per city (mask + click check share it). */
+function outlineOf(m, meta) {
+  m.outlines ??= new Map();
+  if (!m.outlines.has(meta.id)) m.outlines.set(meta.id, request(meta.coverage.outline));
+  return m.outlines.get(meta.id);
+}
+
+/** Trap 7: is (lat, lon) covered? Inside the bbox, the outline (if any) and a polygon (if any). */
 export async function covers(m, meta, lat, lon) {
   const [[s, w], [n, e]] = meta.coverage.bbox;
   if (lat < s || lat > n || lon < w || lon > e) return { ok: false };
+  if (meta.coverage.outline) {
+    const gj = await outlineOf(m, meta).catch(() => null);
+    if (gj && !featureHas(gj.geometry ? gj : { geometry: gj }, lon, lat)) return { ok: false };
+  }
   const props = await findArea(m, meta, lat, lon);
   if (meta.coverage.polygons && !props) return { ok: false };
   const rp = meta.coverage.region_prop;
@@ -91,7 +102,7 @@ export async function drawMask(m, meta) {
   let holes = [];
   if (meta.coverage.outline) {
     try {
-      const gj = await request(meta.coverage.outline), g = gj.geometry || gj;
+      const gj = await outlineOf(m, meta), g = gj.geometry || gj;
       holes = (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((p) => p[0].map(([x, y]) => [y, x]));
     } catch (_) { holes = []; }
   }

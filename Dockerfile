@@ -43,7 +43,7 @@ COPY data/raw/riyadh_schools.csv                 data/raw/riyadh_schools.csv
 COPY data/raw/riyadh_hospitals.csv               data/raw/riyadh_hospitals.csv
 COPY data/raw/riyadh_parks.csv                   data/raw/riyadh_parks.csv
 COPY data/raw/rcrc_entertainment.csv             data/raw/rcrc_entertainment.csv
-COPY data/raw/saudi_listings_haraj_20260518.csv  data/raw/saudi_listings_haraj_20260518.csv
+COPY data/raw/saudi_listings_haraj_20261209.csv  data/raw/saudi_listings_haraj_20261209.csv
 
 COPY data/processed/riyadh_district_polygons.geojson  data/processed/riyadh_district_polygons.geojson
 COPY data/processed/nta_simplified.geojson        data/processed/nta_simplified.geojson
@@ -57,6 +57,7 @@ COPY data/raw/weerate_riyadh_jun2026.json         data/raw/weerate_riyadh_jun202
 COPY data/processed/nta_layer_stats.json         data/processed/nta_layer_stats.json
 COPY data/raw/suhail_riyadh_quarterly.csv        data/raw/suhail_riyadh_quarterly.csv
 COPY data/processed/coverage_outline_nyc.geojson data/processed/coverage_outline_nyc.geojson
+COPY data/processed/coverage_outline_riyadh.geojson data/processed/coverage_outline_riyadh.geojson
 
 # Create model dirs so download_models.py can write into them at runtime
 RUN mkdir -p models data/raw data/processed

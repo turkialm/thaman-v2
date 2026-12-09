@@ -57,22 +57,22 @@ _RYD_PINS = [
     {
         "desc": "Al-Wurud villa 300m²",
         "req":  {"latitude": 24.7136, "longitude": 46.6753, "property_type": "villa",     "area_sqm": 300},
-        "expected_psqm":  5467,          # re-pinned 2026-12-09: English types now map to the Arabic flags
-        "expected_total": 1_640_100,
+        "expected_psqm":  6842,          # re-pinned 2026-12-09: Riyadh v13 (was 5467 on v12)
+        "expected_total": 2_052_600,
         "tolerance_pct":  5.0,
     },
     {
         "desc": "Al-Dubbat apartment 150m²",
         "req":  {"latitude": 24.6877, "longitude": 46.7219, "property_type": "apartment", "area_sqm": 150},
-        "expected_psqm":  2725,
-        "expected_total": 408_750,
+        "expected_psqm":  3225,          # re-pinned 2026-12-09: Riyadh v13 (was 2725 on v12)
+        "expected_total": 483_750,
         "tolerance_pct":  5.0,
     },
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  3583,          # "plot" was previously unrecognised (all type flags 0)
-        "expected_total": 2_149_800,
+        "expected_psqm":  3972,          # re-pinned 2026-12-09: Riyadh v13 (was 3583 on v12)
+        "expected_total": 2_383_200,
         "tolerance_pct":  5.0,
     },
 ]

@@ -113,3 +113,14 @@ frontend/shared/brand/*.png
 
 # Self-hosted font binaries: shipped via thaman-models hub (Space remote rejects binaries)
 frontend/shared/fonts/*.woff2
+
+# New-data pulls: keep notes in git, not the bulk files
+data/new_data_*/**/*.csv
+data/new_data_*/**/*.xlsx
+data/new_data_*/**/*.json
+data/new_data_*/**/*.pdf
+data/new_data_*/**/*.log
+data/new_data_*/**/*.txt
+data/processed/riyadh_deals_2020_2026.csv
+models/candidates/
+models/archive/

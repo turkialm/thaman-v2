@@ -81,7 +81,8 @@ CITY_META = {
     },
     "riyadh": {
         "currency": "SAR", "area_unit": "m2", "currency_svg_sign": True,
-        "coverage": {"bbox": [[24.35, 46.30], [25.10, 47.20]]},
+        "coverage": {"bbox": [[24.35, 46.30], [25.10, 47.20]], "outline": "/api/riyadh/outline",
+                     "outline_file": "data/processed/coverage_outline_riyadh.geojson"},
         "regions": [],
         "choropleth": "/layers/district",
         "geocoder": {"suffix": ", Riyadh, Saudi Arabia", "countrycodes": "sa", "viewbox": "46.30,24.35,47.20,25.10"},
@@ -102,6 +103,7 @@ CITY_META = {
             ("metro_density", "metro_stations_1km", "area", "count", False), ("bus_access", "bus_stops_500m", "area", "count", False),
             ("commercial", "commercial_count_1km", "area", "count", False), ("connectivity", "riyadh_connectivity_score", "area", "dec0", False),
             ("air_quality", "air_quality_score", "area", "dec0", False), ("air_no2", "no2_nearest_mean", "area", "dec1", True),
+            ("rent", "rent_apartment_psqm", "price", "money", False), ("price_to_rent", "price_to_rent", "price", "years", False),
         ],
         "activity": [{"id": "transactions", "kind": "heatmap", "url": "/layers/riyadh-heatmap"},
                      {"id": "listings", "kind": "listings", "url": "/layers/listings",
