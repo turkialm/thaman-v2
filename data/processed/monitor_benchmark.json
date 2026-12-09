@@ -1,0 +1,3623 @@
+{
+ "built": "2026-12-09",
+ "nyc": [
+  {
+   "body": {
+    "latitude": 40.8071657,
+    "longitude": -73.9514007,
+    "gross_square_feet": 20060.0,
+    "building_age": 116,
+    "bldgclass": "C4",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 20
+   },
+   "true": 1850000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.798582,
+    "longitude": -73.938065,
+    "gross_square_feet": 4224.0,
+    "building_age": 136,
+    "bldgclass": "C3",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 4
+   },
+   "true": 3567200.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7442186,
+    "longitude": -73.9831034,
+    "gross_square_feet": 3712.0,
+    "building_age": 106,
+    "bldgclass": "S9",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 2
+   },
+   "true": 4000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7740182,
+    "longitude": -73.960173,
+    "gross_square_feet": 29500.0,
+    "building_age": 97,
+    "bldgclass": "D3",
+    "borough": 1,
+    "numfloors": 10.0,
+    "residential_units": 38
+   },
+   "true": 14036644.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7914629,
+    "longitude": -73.9774937,
+    "gross_square_feet": 7120.0,
+    "building_age": 133,
+    "bldgclass": "C1",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 10
+   },
+   "true": 6000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7844793,
+    "longitude": -73.9728776,
+    "gross_square_feet": 7320.0,
+    "building_age": 141,
+    "bldgclass": "A4",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 1
+   },
+   "true": 8436250.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8226264,
+    "longitude": -73.9446762,
+    "gross_square_feet": 3876.0,
+    "building_age": 125,
+    "bldgclass": "C1",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 12
+   },
+   "true": 1100000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7743149,
+    "longitude": -73.9537678,
+    "gross_square_feet": 6325.0,
+    "building_age": 116,
+    "bldgclass": "C7",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 11
+   },
+   "true": 8000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7631201,
+    "longitude": -73.964024,
+    "gross_square_feet": 2711.0,
+    "building_age": 153,
+    "bldgclass": "A4",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 1
+   },
+   "true": 4550000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7277534,
+    "longitude": -73.9870041,
+    "gross_square_feet": 11058.0,
+    "building_age": 129,
+    "bldgclass": "C7",
+    "borough": 1,
+    "numfloors": 6.0,
+    "residential_units": 24
+   },
+   "true": 5300000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.764046,
+    "longitude": -73.9671533,
+    "gross_square_feet": 5237.0,
+    "building_age": 116,
+    "bldgclass": "S9",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 6
+   },
+   "true": 11500000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7744495,
+    "longitude": -73.9538905,
+    "gross_square_feet": 5505.0,
+    "building_age": 116,
+    "bldgclass": "C7",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 10
+   },
+   "true": 8000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8688234,
+    "longitude": -73.922297,
+    "gross_square_feet": 47202.0,
+    "building_age": 90,
+    "bldgclass": "D1",
+    "borough": 1,
+    "numfloors": 6.0,
+    "residential_units": 48
+   },
+   "true": 5875000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7326233,
+    "longitude": -74.0031067,
+    "gross_square_feet": 3830.0,
+    "building_age": 103,
+    "bldgclass": "K2",
+    "borough": 1,
+    "numfloors": 2.0,
+    "residential_units": 0
+   },
+   "true": 7208750.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7217621,
+    "longitude": -73.9938742,
+    "gross_square_feet": 7225.0,
+    "building_age": 126,
+    "bldgclass": "K4",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 0
+   },
+   "true": 6100000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.745208,
+    "longitude": -73.9997654,
+    "gross_square_feet": 6720.0,
+    "building_age": 173,
+    "bldgclass": "C5",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 20
+   },
+   "true": 3034850.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7966954,
+    "longitude": -73.9363151,
+    "gross_square_feet": 3200.0,
+    "building_age": 127,
+    "bldgclass": "S1",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 1
+   },
+   "true": 1150000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7576375,
+    "longitude": -73.9817031,
+    "gross_square_feet": 5600.0,
+    "building_age": 106,
+    "bldgclass": "K4",
+    "borough": 1,
+    "numfloors": 4.0,
+    "residential_units": 0
+   },
+   "true": 18000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7854939,
+    "longitude": -73.952897,
+    "gross_square_feet": 4475.0,
+    "building_age": 104,
+    "bldgclass": "A4",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 1
+   },
+   "true": 8740000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8065323,
+    "longitude": -73.9410413,
+    "gross_square_feet": 3840.0,
+    "building_age": 117,
+    "bldgclass": "C3",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 4
+   },
+   "true": 2050000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7206391,
+    "longitude": -73.9883331,
+    "gross_square_feet": 13650.0,
+    "building_age": 106,
+    "bldgclass": "C7",
+    "borough": 1,
+    "numfloors": 6.0,
+    "residential_units": 23
+   },
+   "true": 16388000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7196461,
+    "longitude": -74.0012157,
+    "gross_square_feet": 42000.0,
+    "building_age": 137,
+    "bldgclass": "O5",
+    "borough": 1,
+    "numfloors": 6.0,
+    "residential_units": 0
+   },
+   "true": 1289544.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7265271,
+    "longitude": -74.004279,
+    "gross_square_feet": 4872.0,
+    "building_age": 197,
+    "bldgclass": "B1",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 7800000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8071771,
+    "longitude": -73.9406361,
+    "gross_square_feet": 2754.0,
+    "building_age": 117,
+    "bldgclass": "C3",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 4
+   },
+   "true": 1705000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7334522,
+    "longitude": -74.0003608,
+    "gross_square_feet": 2450.0,
+    "building_age": 127,
+    "bldgclass": "A4",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 1
+   },
+   "true": 7500000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.777034,
+    "longitude": -73.9583659,
+    "gross_square_feet": 2800.0,
+    "building_age": 127,
+    "bldgclass": "B3",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 3800000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7437752,
+    "longitude": -73.99917,
+    "gross_square_feet": 9891.0,
+    "building_age": 126,
+    "bldgclass": "C7",
+    "borough": 1,
+    "numfloors": 3.0,
+    "residential_units": 17
+   },
+   "true": 10300000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.7174529,
+    "longitude": -73.9949316,
+    "gross_square_feet": 13465.0,
+    "building_age": 126,
+    "bldgclass": "HR",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 0
+   },
+   "true": 12000000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8209341,
+    "longitude": -73.9363713,
+    "gross_square_feet": 2008.0,
+    "building_age": 56,
+    "bldgclass": "K5",
+    "borough": 1,
+    "numfloors": 1.0,
+    "residential_units": 0
+   },
+   "true": 1050000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.802077,
+    "longitude": -73.9586175,
+    "gross_square_feet": 12650.0,
+    "building_age": 126,
+    "bldgclass": "C1",
+    "borough": 1,
+    "numfloors": 5.0,
+    "residential_units": 16
+   },
+   "true": 4980000.0,
+   "group": "borough 1"
+  },
+  {
+   "body": {
+    "latitude": 40.8255116,
+    "longitude": -73.8245258,
+    "gross_square_feet": 1600.0,
+    "building_age": 91,
+    "bldgclass": "B1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 799999.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8515774,
+    "longitude": -73.8906092,
+    "gross_square_feet": 1320.0,
+    "building_age": 41,
+    "bldgclass": "A5",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 640000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8637687,
+    "longitude": -73.8551155,
+    "gross_square_feet": 1968.0,
+    "building_age": 91,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 738000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8426424,
+    "longitude": -73.8710314,
+    "gross_square_feet": 15000.0,
+    "building_age": 63,
+    "bldgclass": "C9",
+    "borough": 2,
+    "numfloors": 3.0,
+    "residential_units": 18
+   },
+   "true": 730000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.882095,
+    "longitude": -73.8957303,
+    "gross_square_feet": 1516.0,
+    "building_age": 125,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 870000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8341986,
+    "longitude": -73.8701262,
+    "gross_square_feet": 2948.0,
+    "building_age": 96,
+    "bldgclass": "C3",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 4
+   },
+   "true": 907608.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8968027,
+    "longitude": -73.865497,
+    "gross_square_feet": 3026.0,
+    "building_age": 116,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 1400000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8566605,
+    "longitude": -73.8995045,
+    "gross_square_feet": 1268.0,
+    "building_age": 125,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 675000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8947308,
+    "longitude": -73.8440052,
+    "gross_square_feet": 1732.0,
+    "building_age": 66,
+    "bldgclass": "B9",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 750000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8377946,
+    "longitude": -73.8321296,
+    "gross_square_feet": 1548.0,
+    "building_age": 116,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 681000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8757064,
+    "longitude": -73.8537045,
+    "gross_square_feet": 1920.0,
+    "building_age": 76,
+    "bldgclass": "A5",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 630000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8278128,
+    "longitude": -73.8198874,
+    "gross_square_feet": 1760.0,
+    "building_age": 66,
+    "bldgclass": "B1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 970000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8393741,
+    "longitude": -73.8490031,
+    "gross_square_feet": 2832.0,
+    "building_age": 125,
+    "bldgclass": "B2",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 999000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8313021,
+    "longitude": -73.8669881,
+    "gross_square_feet": 3645.0,
+    "building_age": 106,
+    "bldgclass": "C0",
+    "borough": 2,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 410000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8346603,
+    "longitude": -73.8949049,
+    "gross_square_feet": 1152.0,
+    "building_age": 37,
+    "bldgclass": "A5",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 785000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8266181,
+    "longitude": -73.8247794,
+    "gross_square_feet": 1646.0,
+    "building_age": 76,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 1.0,
+    "residential_units": 2
+   },
+   "true": 795000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8842956,
+    "longitude": -73.9079143,
+    "gross_square_feet": 3300.0,
+    "building_age": 34,
+    "bldgclass": "C0",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 3
+   },
+   "true": 1541666.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8639144,
+    "longitude": -73.8488317,
+    "gross_square_feet": 2280.0,
+    "building_age": 81,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 860000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8147038,
+    "longitude": -73.8463423,
+    "gross_square_feet": 1902.0,
+    "building_age": 26,
+    "bldgclass": "B2",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1050000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8734486,
+    "longitude": -73.8836199,
+    "gross_square_feet": 2456.0,
+    "building_age": 116,
+    "bldgclass": "B1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1050000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.904253,
+    "longitude": -73.8487942,
+    "gross_square_feet": 2044.0,
+    "building_age": 116,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 1175000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8850247,
+    "longitude": -73.8006373,
+    "gross_square_feet": 1580.0,
+    "building_age": 74,
+    "bldgclass": "A7",
+    "borough": 2,
+    "numfloors": 1.0,
+    "residential_units": 1
+   },
+   "true": 1250000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8243799,
+    "longitude": -73.8794205,
+    "gross_square_feet": 1482.0,
+    "building_age": 86,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 685000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8323657,
+    "longitude": -73.8177502,
+    "gross_square_feet": 570.0,
+    "building_age": 101,
+    "bldgclass": "A2",
+    "borough": 2,
+    "numfloors": 1.5,
+    "residential_units": 1
+   },
+   "true": 700000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8777638,
+    "longitude": -73.9052041,
+    "gross_square_feet": 9500.0,
+    "building_age": 71,
+    "bldgclass": "K1",
+    "borough": 2,
+    "numfloors": 1.0,
+    "residential_units": 0
+   },
+   "true": 7000000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8638908,
+    "longitude": -73.8629171,
+    "gross_square_feet": 3360.0,
+    "building_age": 91,
+    "bldgclass": "C2",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 5
+   },
+   "true": 1250000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8445794,
+    "longitude": -73.8564801,
+    "gross_square_feet": 1764.0,
+    "building_age": 106,
+    "bldgclass": "B3",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 725000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8970749,
+    "longitude": -73.8757727,
+    "gross_square_feet": 2210.0,
+    "building_age": 101,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 900000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8368473,
+    "longitude": -73.8519397,
+    "gross_square_feet": 1504.0,
+    "building_age": 106,
+    "bldgclass": "A1",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 820000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.8948991,
+    "longitude": -73.8596159,
+    "gross_square_feet": 2470.0,
+    "building_age": 96,
+    "bldgclass": "B2",
+    "borough": 2,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 920000.0,
+   "group": "borough 2"
+  },
+  {
+   "body": {
+    "latitude": 40.6458337,
+    "longitude": -73.9983964,
+    "gross_square_feet": 3300.0,
+    "building_age": 96,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 500000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.69794,
+    "longitude": -73.9485339,
+    "gross_square_feet": 1800.0,
+    "building_age": 116,
+    "bldgclass": "B2",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1650000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6631613,
+    "longitude": -73.9929461,
+    "gross_square_feet": 3322.0,
+    "building_age": 116,
+    "bldgclass": "B9",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 1100000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6894559,
+    "longitude": -73.9374812,
+    "gross_square_feet": 2532.0,
+    "building_age": 127,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 3
+   },
+   "true": 1350000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.7272714,
+    "longitude": -73.9574445,
+    "gross_square_feet": 4235.0,
+    "building_age": 96,
+    "bldgclass": "C4",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 5
+   },
+   "true": 2350000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6897337,
+    "longitude": -73.8718933,
+    "gross_square_feet": 1218.0,
+    "building_age": 116,
+    "bldgclass": "B2",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 605000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.7066413,
+    "longitude": -73.9287366,
+    "gross_square_feet": 5250.0,
+    "building_age": 96,
+    "bldgclass": "S4",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 4
+   },
+   "true": 2700000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6281539,
+    "longitude": -74.0117264,
+    "gross_square_feet": 2242.0,
+    "building_age": 116,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 3
+   },
+   "true": 1600000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6348353,
+    "longitude": -73.9988975,
+    "gross_square_feet": 2640.0,
+    "building_age": 116,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 3
+   },
+   "true": 2500000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6929728,
+    "longitude": -73.9574339,
+    "gross_square_feet": 2442.0,
+    "building_age": 18,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 550000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.7040987,
+    "longitude": -73.9365658,
+    "gross_square_feet": 7500.0,
+    "building_age": 95,
+    "bldgclass": "F4",
+    "borough": 3,
+    "numfloors": 1.0,
+    "residential_units": 0
+   },
+   "true": 12000000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6098642,
+    "longitude": -73.945843,
+    "gross_square_feet": 1997.0,
+    "building_age": 96,
+    "bldgclass": "A1",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 2190000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6193098,
+    "longitude": -73.9847956,
+    "gross_square_feet": 1440.0,
+    "building_age": 101,
+    "bldgclass": "A5",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1675000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6617653,
+    "longitude": -73.877732,
+    "gross_square_feet": 1400.0,
+    "building_age": 76,
+    "bldgclass": "S1",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 930000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.592889,
+    "longitude": -73.9908723,
+    "gross_square_feet": 1152.0,
+    "building_age": 66,
+    "bldgclass": "A5",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1195000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6803145,
+    "longitude": -73.9795791,
+    "gross_square_feet": 1470.0,
+    "building_age": 125,
+    "bldgclass": "A4",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 2200000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6825414,
+    "longitude": -73.9153174,
+    "gross_square_feet": 5585.0,
+    "building_age": 119,
+    "bldgclass": "C2",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 6
+   },
+   "true": 2388000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6315128,
+    "longitude": -74.017286,
+    "gross_square_feet": 2280.0,
+    "building_age": 101,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 3
+   },
+   "true": 1960000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6300489,
+    "longitude": -74.0339192,
+    "gross_square_feet": 1648.0,
+    "building_age": 101,
+    "bldgclass": "B3",
+    "borough": 3,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 1726500.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.7013764,
+    "longitude": -73.9158994,
+    "gross_square_feet": 3060.0,
+    "building_age": 127,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 1955000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6929588,
+    "longitude": -73.9290181,
+    "gross_square_feet": 2058.0,
+    "building_age": 33,
+    "bldgclass": "B9",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1250000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.5904924,
+    "longitude": -73.9621475,
+    "gross_square_feet": 1728.0,
+    "building_age": 81,
+    "bldgclass": "B3",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1200000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6282212,
+    "longitude": -73.9671373,
+    "gross_square_feet": 2502.0,
+    "building_age": 101,
+    "bldgclass": "A9",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 3475000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6472648,
+    "longitude": -73.9680973,
+    "gross_square_feet": 3495.0,
+    "building_age": 121,
+    "bldgclass": "A1",
+    "borough": 3,
+    "numfloors": 2.75,
+    "residential_units": 1
+   },
+   "true": 695000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6237137,
+    "longitude": -73.9171212,
+    "gross_square_feet": 3265.0,
+    "building_age": 56,
+    "bldgclass": "C0",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 1100000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6593105,
+    "longitude": -73.8904343,
+    "gross_square_feet": 1444.0,
+    "building_age": 106,
+    "bldgclass": "B3",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 390000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.5958324,
+    "longitude": -73.9345334,
+    "gross_square_feet": 1540.0,
+    "building_age": 71,
+    "bldgclass": "B9",
+    "borough": 3,
+    "numfloors": 1.0,
+    "residential_units": 2
+   },
+   "true": 838000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.703458,
+    "longitude": -73.9297968,
+    "gross_square_feet": 2148.0,
+    "building_age": 37,
+    "bldgclass": "B9",
+    "borough": 3,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1180000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.6028679,
+    "longitude": -73.9597241,
+    "gross_square_feet": 1958.0,
+    "building_age": 96,
+    "bldgclass": "B2",
+    "borough": 3,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 2300000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.685962,
+    "longitude": -73.992035,
+    "gross_square_feet": 2720.0,
+    "building_age": 111,
+    "bldgclass": "B1",
+    "borough": 3,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 4500000.0,
+   "group": "borough 3"
+  },
+  {
+   "body": {
+    "latitude": 40.7238828,
+    "longitude": -73.892114,
+    "gross_square_feet": 2652.0,
+    "building_age": 3,
+    "bldgclass": "B1",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 1680113.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7564116,
+    "longitude": -73.8098908,
+    "gross_square_feet": 2254.0,
+    "building_age": 86,
+    "bldgclass": "B3",
+    "borough": 4,
+    "numfloors": 1.75,
+    "residential_units": 2
+   },
+   "true": 1320000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7375321,
+    "longitude": -73.7979861,
+    "gross_square_feet": 2960.0,
+    "building_age": 61,
+    "bldgclass": "C0",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 284000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.5942597,
+    "longitude": -73.7594342,
+    "gross_square_feet": 2383.0,
+    "building_age": 20,
+    "bldgclass": "B1",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 722000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.576815,
+    "longitude": -73.8550936,
+    "gross_square_feet": 1368.0,
+    "building_age": 86,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 901000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7235814,
+    "longitude": -73.7360438,
+    "gross_square_feet": 2687.0,
+    "building_age": 106,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 1125000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7517784,
+    "longitude": -73.8665116,
+    "gross_square_feet": 2192.0,
+    "building_age": 101,
+    "bldgclass": "B2",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1410000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7673373,
+    "longitude": -73.9182746,
+    "gross_square_feet": 1800.0,
+    "building_age": 106,
+    "bldgclass": "S1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1875000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7933927,
+    "longitude": -73.8262537,
+    "gross_square_feet": 4720.0,
+    "building_age": 37,
+    "bldgclass": "A3",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 2800000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7664262,
+    "longitude": -73.9266799,
+    "gross_square_feet": 2034.0,
+    "building_age": 125,
+    "bldgclass": "B3",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 2875000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7366459,
+    "longitude": -73.9269508,
+    "gross_square_feet": 1844.0,
+    "building_age": 76,
+    "bldgclass": "B3",
+    "borough": 4,
+    "numfloors": 1.0,
+    "residential_units": 2
+   },
+   "true": 855000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7778391,
+    "longitude": -73.7997378,
+    "gross_square_feet": 1056.0,
+    "building_age": 66,
+    "bldgclass": "A5",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 237500.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.6637328,
+    "longitude": -73.7390128,
+    "gross_square_feet": 1672.0,
+    "building_age": 101,
+    "bldgclass": "B3",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 390000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7052887,
+    "longitude": -73.8604264,
+    "gross_square_feet": 1736.0,
+    "building_age": 96,
+    "bldgclass": "B2",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 970000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.6884469,
+    "longitude": -73.845483,
+    "gross_square_feet": 2293.0,
+    "building_age": 71,
+    "bldgclass": "B1",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 825000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7237049,
+    "longitude": -73.8528368,
+    "gross_square_feet": 1680.0,
+    "building_age": 81,
+    "bldgclass": "A5",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1380000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7011074,
+    "longitude": -73.7849327,
+    "gross_square_feet": 1528.0,
+    "building_age": 106,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 471510.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.6767516,
+    "longitude": -73.8415696,
+    "gross_square_feet": 1409.0,
+    "building_age": 101,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 765000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7142304,
+    "longitude": -73.8531824,
+    "gross_square_feet": 1334.0,
+    "building_age": 106,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1040000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7228706,
+    "longitude": -73.7734404,
+    "gross_square_feet": 1452.0,
+    "building_age": 76,
+    "bldgclass": "A2",
+    "borough": 4,
+    "numfloors": 1.5,
+    "residential_units": 1
+   },
+   "true": 1390000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.6737341,
+    "longitude": -73.8448682,
+    "gross_square_feet": 1185.0,
+    "building_age": 96,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 650000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7358197,
+    "longitude": -73.9044209,
+    "gross_square_feet": 2109.0,
+    "building_age": 66,
+    "bldgclass": "B1",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 1300000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7341102,
+    "longitude": -73.7584819,
+    "gross_square_feet": 1296.0,
+    "building_age": 86,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1300000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7638527,
+    "longitude": -73.7849466,
+    "gross_square_feet": 1344.0,
+    "building_age": 106,
+    "bldgclass": "A1",
+    "borough": 4,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 879000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7734603,
+    "longitude": -73.9255096,
+    "gross_square_feet": 3040.0,
+    "building_age": 71,
+    "bldgclass": "C0",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 3
+   },
+   "true": 1323725.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7682701,
+    "longitude": -73.8317922,
+    "gross_square_feet": 4800.0,
+    "building_age": 40,
+    "bldgclass": "C3",
+    "borough": 4,
+    "numfloors": 3.0,
+    "residential_units": 4
+   },
+   "true": 1568000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7060243,
+    "longitude": -73.7914343,
+    "gross_square_feet": 1348.0,
+    "building_age": 101,
+    "bldgclass": "A5",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 705000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.765953,
+    "longitude": -73.9096736,
+    "gross_square_feet": 1880.0,
+    "building_age": 106,
+    "bldgclass": "B1",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1520000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7658935,
+    "longitude": -73.7367353,
+    "gross_square_feet": 1478.0,
+    "building_age": 71,
+    "bldgclass": "A0",
+    "borough": 4,
+    "numfloors": 1.67,
+    "residential_units": 1
+   },
+   "true": 1200000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.7736223,
+    "longitude": -73.8476033,
+    "gross_square_feet": 1072.0,
+    "building_age": 101,
+    "bldgclass": "A9",
+    "borough": 4,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 920000.0,
+   "group": "borough 4"
+  },
+  {
+   "body": {
+    "latitude": 40.6187731,
+    "longitude": -74.1373179,
+    "gross_square_feet": 1029.0,
+    "building_age": 97,
+    "bldgclass": "A2",
+    "borough": 5,
+    "numfloors": 1.5,
+    "residential_units": 1
+   },
+   "true": 610000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5615741,
+    "longitude": -74.1844154,
+    "gross_square_feet": 1354.0,
+    "building_age": 27,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 3.0,
+    "residential_units": 1
+   },
+   "true": 490000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5719597,
+    "longitude": -74.0912951,
+    "gross_square_feet": 2011.0,
+    "building_age": 2,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 845148.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6175473,
+    "longitude": -74.1191037,
+    "gross_square_feet": 2152.0,
+    "building_age": 66,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 795000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5599916,
+    "longitude": -74.1783757,
+    "gross_square_feet": 1200.0,
+    "building_age": 52,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 610000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.630721,
+    "longitude": -74.0830965,
+    "gross_square_feet": 1024.0,
+    "building_age": 127,
+    "bldgclass": "A1",
+    "borough": 5,
+    "numfloors": 2.5,
+    "residential_units": 1
+   },
+   "true": 559378.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.614276,
+    "longitude": -74.1449337,
+    "gross_square_feet": 2974.0,
+    "building_age": 1,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1527375.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5877455,
+    "longitude": -74.0940746,
+    "gross_square_feet": 1326.0,
+    "building_age": 71,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 750000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5657894,
+    "longitude": -74.1333722,
+    "gross_square_feet": 1092.0,
+    "building_age": 71,
+    "bldgclass": "A2",
+    "borough": 5,
+    "numfloors": 1.0,
+    "residential_units": 1
+   },
+   "true": 862000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5571118,
+    "longitude": -74.1987333,
+    "gross_square_feet": 1480.0,
+    "building_age": 51,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 620000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5873816,
+    "longitude": -74.0927239,
+    "gross_square_feet": 2099.0,
+    "building_age": 71,
+    "bldgclass": "A1",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1197700.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5311298,
+    "longitude": -74.2016455,
+    "gross_square_feet": 1720.0,
+    "building_age": 71,
+    "bldgclass": "A2",
+    "borough": 5,
+    "numfloors": 1.0,
+    "residential_units": 1
+   },
+   "true": 775000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5445579,
+    "longitude": -74.2029561,
+    "gross_square_feet": 2520.0,
+    "building_age": 15,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1400000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5561446,
+    "longitude": -74.174011,
+    "gross_square_feet": 1381.0,
+    "building_age": 34,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 3.0,
+    "residential_units": 1
+   },
+   "true": 600000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6300552,
+    "longitude": -74.1020853,
+    "gross_square_feet": 1760.0,
+    "building_age": 56,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 975000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.616568,
+    "longitude": -74.1533312,
+    "gross_square_feet": 1200.0,
+    "building_age": 66,
+    "bldgclass": "A1",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 660000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6097779,
+    "longitude": -74.083607,
+    "gross_square_feet": 1230.0,
+    "building_age": 94,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 1.5,
+    "residential_units": 2
+   },
+   "true": 760000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6153703,
+    "longitude": -74.1659279,
+    "gross_square_feet": 1484.0,
+    "building_age": 11,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 755000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.634233,
+    "longitude": -74.1316211,
+    "gross_square_feet": 2597.0,
+    "building_age": 1,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 814600.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5599288,
+    "longitude": -74.1450534,
+    "gross_square_feet": 1932.0,
+    "building_age": 42,
+    "bldgclass": "B9",
+    "borough": 5,
+    "numfloors": 3.0,
+    "residential_units": 2
+   },
+   "true": 875000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6436474,
+    "longitude": -74.0814838,
+    "gross_square_feet": 2164.0,
+    "building_age": 106,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.5,
+    "residential_units": 2
+   },
+   "true": 885000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5389731,
+    "longitude": -74.2024499,
+    "gross_square_feet": 1480.0,
+    "building_age": 43,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 752000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5627175,
+    "longitude": -74.1187612,
+    "gross_square_feet": 1008.0,
+    "building_age": 71,
+    "bldgclass": "A2",
+    "borough": 5,
+    "numfloors": 1.0,
+    "residential_units": 1
+   },
+   "true": 999999.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5711446,
+    "longitude": -74.1181931,
+    "gross_square_feet": 1528.0,
+    "building_age": 127,
+    "bldgclass": "A1",
+    "borough": 5,
+    "numfloors": 2.75,
+    "residential_units": 1
+   },
+   "true": 850000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.51307,
+    "longitude": -74.2369578,
+    "gross_square_feet": 2646.0,
+    "building_age": 12,
+    "bldgclass": "A3",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 1575000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5932913,
+    "longitude": -74.0643875,
+    "gross_square_feet": 1444.0,
+    "building_age": 27,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 3.0,
+    "residential_units": 1
+   },
+   "true": 680000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5546931,
+    "longitude": -74.1624269,
+    "gross_square_feet": 1320.0,
+    "building_age": 56,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 780000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6053714,
+    "longitude": -74.1675345,
+    "gross_square_feet": 2303.0,
+    "building_age": 56,
+    "bldgclass": "B2",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 2
+   },
+   "true": 1075000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.6145143,
+    "longitude": -74.077425,
+    "gross_square_feet": 1024.0,
+    "building_age": 33,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 465000.0,
+   "group": "borough 5"
+  },
+  {
+   "body": {
+    "latitude": 40.5517976,
+    "longitude": -74.1436503,
+    "gross_square_feet": 1110.0,
+    "building_age": 51,
+    "bldgclass": "A5",
+    "borough": 5,
+    "numfloors": 2.0,
+    "residential_units": 1
+   },
+   "true": 750000.0,
+   "group": "borough 5"
+  }
+ ],
+ "riyadh": [
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "apartment",
+    "area_sqm": 192.2
+   },
+   "true": 3642.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 77.8
+   },
+   "true": 7447.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 200.8
+   },
+   "true": 7620.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 272.1
+   },
+   "true": 3749.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 108.0
+   },
+   "true": 5091.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 116.1
+   },
+   "true": 10250.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 75.2
+   },
+   "true": 6662.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.57872175,
+    "longitude": 46.67339359638446,
+    "property_type": "apartment",
+    "area_sqm": 169.5
+   },
+   "true": 4544.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 72.0
+   },
+   "true": 7845.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 81.9
+   },
+   "true": 6281.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.57872175,
+    "longitude": 46.67339359638446,
+    "property_type": "apartment",
+    "area_sqm": 128.0
+   },
+   "true": 5155.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "apartment",
+    "area_sqm": 164.5
+   },
+   "true": 3586.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "apartment",
+    "area_sqm": 94.9
+   },
+   "true": 6849.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 75.6
+   },
+   "true": 6612.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 101.3
+   },
+   "true": 8876.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "apartment",
+    "area_sqm": 95.3
+   },
+   "true": 7238.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 81.9
+   },
+   "true": 6281.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.60818335,
+    "longitude": 46.7455112829316,
+    "property_type": "apartment",
+    "area_sqm": 81.5
+   },
+   "true": 5155.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 188.6
+   },
+   "true": 3126.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 66.2
+   },
+   "true": 8382.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "apartment",
+    "area_sqm": 130.1
+   },
+   "true": 6828.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 87.8
+   },
+   "true": 4781.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.81944365,
+    "longitude": 46.82371593105677,
+    "property_type": "apartment",
+    "area_sqm": 101.3
+   },
+   "true": 5874.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 282.1
+   },
+   "true": 3013.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.60141175,
+    "longitude": 46.70784550430038,
+    "property_type": "apartment",
+    "area_sqm": 331.7
+   },
+   "true": 3768.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 257.3
+   },
+   "true": 3109.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "apartment",
+    "area_sqm": 257.9
+   },
+   "true": 2869.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 169.0
+   },
+   "true": 4793.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 114.8
+   },
+   "true": 3764.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.81944365,
+    "longitude": 46.82371593105677,
+    "property_type": "apartment",
+    "area_sqm": 94.0
+   },
+   "true": 7071.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "apartment",
+    "area_sqm": 153.4
+   },
+   "true": 3461.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "apartment",
+    "area_sqm": 127.2
+   },
+   "true": 3262.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 118.0
+   },
+   "true": 8477.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 99.2
+   },
+   "true": 9873.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 223.7
+   },
+   "true": 3845.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 124.4
+   },
+   "true": 10695.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.79208405,
+    "longitude": 46.84051408336398,
+    "property_type": "apartment",
+    "area_sqm": 148.0
+   },
+   "true": 3905.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 153.4
+   },
+   "true": 3586.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "apartment",
+    "area_sqm": 56.8
+   },
+   "true": 2331.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.71542045,
+    "longitude": 46.65982697218155,
+    "property_type": "apartment",
+    "area_sqm": 92.4
+   },
+   "true": 15042.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "apartment",
+    "area_sqm": 56.8
+   },
+   "true": 2331.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 171.2
+   },
+   "true": 4382.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.6892297,
+    "longitude": 46.58692902366748,
+    "property_type": "apartment",
+    "area_sqm": 133.3
+   },
+   "true": 7502.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 139.7
+   },
+   "true": 4153.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 121.0
+   },
+   "true": 4512.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 77.3
+   },
+   "true": 7376.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 77.3
+   },
+   "true": 6297.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "apartment",
+    "area_sqm": 72.9
+   },
+   "true": 7543.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "apartment",
+    "area_sqm": 56.8
+   },
+   "true": 2331.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 174.2
+   },
+   "true": 3537.0,
+   "group": "apartment"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 435.0
+   },
+   "true": 13177.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "building",
+    "area_sqm": 446.8
+   },
+   "true": 4476.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6818234,
+    "longitude": 46.81149556241621,
+    "property_type": "building",
+    "area_sqm": 405.0
+   },
+   "true": 3210.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6233407,
+    "longitude": 46.75423065899626,
+    "property_type": "building",
+    "area_sqm": 440.0
+   },
+   "true": 4345.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 508.0
+   },
+   "true": 3051.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 542.6
+   },
+   "true": 2138.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 342.9
+   },
+   "true": 3587.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6818234,
+    "longitude": 46.81149556241621,
+    "property_type": "building",
+    "area_sqm": 168.3
+   },
+   "true": 5495.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 58.7
+   },
+   "true": 5251.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 375.0
+   },
+   "true": 1650.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 58.7
+   },
+   "true": 5253.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "building",
+    "area_sqm": 400.0
+   },
+   "true": 2500.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 360.0
+   },
+   "true": 2778.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "building",
+    "area_sqm": 200.0
+   },
+   "true": 8600.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6892297,
+    "longitude": 46.58692902366748,
+    "property_type": "building",
+    "area_sqm": 616.0
+   },
+   "true": 4870.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.7968893,
+    "longitude": 46.64012086414345,
+    "property_type": "building",
+    "area_sqm": 217.6
+   },
+   "true": 12407.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.80100305,
+    "longitude": 46.600724624434626,
+    "property_type": "building",
+    "area_sqm": 212.9
+   },
+   "true": 22945.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6892297,
+    "longitude": 46.58692902366748,
+    "property_type": "building",
+    "area_sqm": 660.1
+   },
+   "true": 3939.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "building",
+    "area_sqm": 217.3
+   },
+   "true": 2761.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "building",
+    "area_sqm": 360.0
+   },
+   "true": 3889.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 192.8
+   },
+   "true": 3164.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.80100305,
+    "longitude": 46.600724624434626,
+    "property_type": "building",
+    "area_sqm": 562.5
+   },
+   "true": 12500.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.7310662,
+    "longitude": 46.8199813709912,
+    "property_type": "building",
+    "area_sqm": 775.2
+   },
+   "true": 1935.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "building",
+    "area_sqm": 204.1
+   },
+   "true": 3160.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 80.2
+   },
+   "true": 7735.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 360.0
+   },
+   "true": 2500.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "building",
+    "area_sqm": 232.0
+   },
+   "true": 3017.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.805867300000003,
+    "longitude": 46.68296766288232,
+    "property_type": "building",
+    "area_sqm": 520.0
+   },
+   "true": 10192.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "building",
+    "area_sqm": 263.6
+   },
+   "true": 2637.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.7310662,
+    "longitude": 46.8199813709912,
+    "property_type": "building",
+    "area_sqm": 750.0
+   },
+   "true": 2200.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 208.9
+   },
+   "true": 2561.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.7310662,
+    "longitude": 46.8199813709912,
+    "property_type": "building",
+    "area_sqm": 750.0
+   },
+   "true": 2535.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 300.0
+   },
+   "true": 2750.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "building",
+    "area_sqm": 200.0
+   },
+   "true": 4950.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.80100305,
+    "longitude": 46.600724624434626,
+    "property_type": "building",
+    "area_sqm": 75.1
+   },
+   "true": 13319.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 625.0
+   },
+   "true": 2200.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 74.3
+   },
+   "true": 3538.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "building",
+    "area_sqm": 350.0
+   },
+   "true": 4381.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.795288749999997,
+    "longitude": 46.66392533447022,
+    "property_type": "building",
+    "area_sqm": 399.0
+   },
+   "true": 11654.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 299.0
+   },
+   "true": 3177.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "building",
+    "area_sqm": 216.0
+   },
+   "true": 4630.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.81944365,
+    "longitude": 46.82371593105677,
+    "property_type": "building",
+    "area_sqm": 405.0
+   },
+   "true": 6768.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.6314013,
+    "longitude": 46.814921110396625,
+    "property_type": "building",
+    "area_sqm": 1128.6
+   },
+   "true": 2074.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "building",
+    "area_sqm": 200.0
+   },
+   "true": 4950.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "building",
+    "area_sqm": 262.5
+   },
+   "true": 2610.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.7799259,
+    "longitude": 46.626795041322026,
+    "property_type": "building",
+    "area_sqm": 900.0
+   },
+   "true": 7111.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.598262599999998,
+    "longitude": 46.716906220304324,
+    "property_type": "building",
+    "area_sqm": 375.0
+   },
+   "true": 2667.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.646040857106858,
+    "longitude": 46.72337455756302,
+    "property_type": "building",
+    "area_sqm": 400.0
+   },
+   "true": 5625.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "building",
+    "area_sqm": 94.9
+   },
+   "true": 6407.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "building",
+    "area_sqm": 300.0
+   },
+   "true": 14673.0,
+   "group": "building"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 280.0
+   },
+   "true": 10714.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 443.1
+   },
+   "true": 1217.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 231.7
+   },
+   "true": 3669.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 397.5
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 1500.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.62572255,
+    "longitude": 46.65663275173523,
+    "property_type": "residential_plot",
+    "area_sqm": 772.1
+   },
+   "true": 2000.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 180.2
+   },
+   "true": 6378.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 700.5
+   },
+   "true": 1142.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 155.1
+   },
+   "true": 3256.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 182.9
+   },
+   "true": 2187.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.6233407,
+    "longitude": 46.75423065899626,
+    "property_type": "residential_plot",
+    "area_sqm": 852.3
+   },
+   "true": 2200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 220.4
+   },
+   "true": 4537.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 302.5
+   },
+   "true": 4132.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.822279350000002,
+    "longitude": 46.64003277811649,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 7200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1000.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 86.2
+   },
+   "true": 6382.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 520.0
+   },
+   "true": 6400.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 195.1
+   },
+   "true": 3075.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.63367765,
+    "longitude": 46.556130758338256,
+    "property_type": "residential_plot",
+    "area_sqm": 377.5
+   },
+   "true": 4503.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.6645246,
+    "longitude": 46.65687818583924,
+    "property_type": "residential_plot",
+    "area_sqm": 1200.0
+   },
+   "true": 5500.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 190.7
+   },
+   "true": 3842.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 210.4
+   },
+   "true": 2757.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 312.0
+   },
+   "true": 1575.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 207.8
+   },
+   "true": 2887.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 750.0
+   },
+   "true": 2600.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 239.8
+   },
+   "true": 3419.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 325.0
+   },
+   "true": 1300.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 5000.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 186.7
+   },
+   "true": 3750.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 397.5
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 295.4
+   },
+   "true": 6263.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 397.5
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.63367765,
+    "longitude": 46.556130758338256,
+    "property_type": "residential_plot",
+    "area_sqm": 123.4
+   },
+   "true": 6482.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 226.9
+   },
+   "true": 3173.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.79208405,
+    "longitude": 46.84051408336398,
+    "property_type": "residential_plot",
+    "area_sqm": 168.5
+   },
+   "true": 4867.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.569763299999998,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 295.1
+   },
+   "true": 3558.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.822279350000002,
+    "longitude": 46.64003277811649,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 6800.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.7968893,
+    "longitude": 46.64012086414345,
+    "property_type": "residential_plot",
+    "area_sqm": 218.1
+   },
+   "true": 7564.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 262.2
+   },
+   "true": 2466.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 90.6
+   },
+   "true": 13239.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.65382035,
+    "longitude": 46.77326266253847,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 3400.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.909827749999998,
+    "longitude": 46.63243051537853,
+    "property_type": "residential_plot",
+    "area_sqm": 219.2
+   },
+   "true": 10721.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.79208405,
+    "longitude": 46.84051408336398,
+    "property_type": "residential_plot",
+    "area_sqm": 204.1
+   },
+   "true": 4165.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.7590981,
+    "longitude": 46.66100425035668,
+    "property_type": "residential_plot",
+    "area_sqm": 190.5
+   },
+   "true": 10500.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.541830400000002,
+    "longitude": 46.83170730867528,
+    "property_type": "residential_plot",
+    "area_sqm": 397.5
+   },
+   "true": 1200.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.63367765,
+    "longitude": 46.556130758338256,
+    "property_type": "residential_plot",
+    "area_sqm": 511.9
+   },
+   "true": 4884.0,
+   "group": "residential_plot"
+  },
+  {
+   "body": {
+    "latitude": 24.81944365,
+    "longitude": 46.82371593105677,
+    "property_type": "residential_plot",
+    "area_sqm": 720.0
+   },
+   "true": 2500.0,
+   "group": "residential_plot"
+  }
+ ],
+ "baseline": {
+  "nyc": {
+   "n": 150,
+   "failed": 0,
+   "medape_pct": 19.07,
+   "bias_pct": -0.6,
+   "coverage_pct": 79.3
+  },
+  "riyadh": {
+   "n": 150,
+   "failed": 0,
+   "medape_pct": 22.0,
+   "bias_pct": -3.3,
+   "coverage_pct": 80.0
+  }
+ }
+}

@@ -1,0 +1,72 @@
+"""
+fit_nyc_market_calibration.py
+=============================
+Post-model market calibration for the frozen NYC v22 model: a log-offset per borough × building-class
+letter, shrunk toward 0 for small groups (empirical Bayes):
+
+    c_g = n_g / (n_g + k) · median_g( log y − log ŷ ),      price = ŷ · e^{c_g}
+
+Fitted on unseen 2026 sales scored by the real serving pipeline (nyc_oot_2026_preds_raw.csv, written
+by fit_conformal_nyc.py BEFORE calibration existed). Unit sales (one apartment's price against the
+whole building's floor area) are excluded. Out-of-time check: fit Feb–Jun, test Jul–Oct.
+
+  python scripts/fit_nyc_market_calibration.py [--k 10]
+"""
+import argparse
+import json
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data/processed/nyc_oot_2026_preds_raw.csv"
+SALES = ROOT / "data/raw/sales_geocoded.csv"
+OUT = ROOT / "data/processed/nyc_market_calibration.json"
+
+
+def offsets(df, k):
+    g = df.groupby(df.borough.astype(str) + "|" + df.bldgclass.str[0]).r.agg(["median", "size"])
+    return {key: round(float(m * n / (n + k)), 5) for key, (m, n) in g.iterrows()}
+
+
+def score(df, off):
+    c = (df.borough.astype(str) + "|" + df.bldgclass.str[0]).map(off).fillna(0.0)
+    p = df.pred * np.exp(c)
+    return (p / df.sale_price - 1).abs()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--k", type=float, default=10.0)
+    ap.add_argument("--split", default="2026-07-01")
+    a = ap.parse_args()
+    p = pd.read_csv(RAW, parse_dates=["sale_date"])
+    s = pd.read_csv(SALES, low_memory=False, parse_dates=["sale_date"],
+                    usecols=["sale_date", "sale_price", "bldgclass", "borough", "apartment_number", "address"])
+    m = p.merge(s.drop_duplicates(["sale_date", "sale_price", "bldgclass", "borough"]),
+                on=["sale_date", "sale_price", "bldgclass", "borough"], how="left")
+    unit = m.apartment_number.notna() | m.address.str.contains(",", na=False)
+    m = m[~unit].copy()
+    m["r"] = np.log(m.sale_price / m.pred)
+    cal, test = m[m.sale_date < a.split], m[m.sale_date >= a.split]
+    before, after = score(test, {}), score(test, offsets(cal, a.k))
+    by = {b: [round(before[test.borough == b].median() * 100, 1), round(after[test.borough == b].median() * 100, 1)]
+          for b in range(1, 6)}
+    print(f"out-of-time ({len(cal)} fit → {len(test)} test): MedAPE {before.median():.2%} → {after.median():.2%}; "
+          f"by borough [before, after] {by}")
+    off = offsets(m, a.k)
+    OUT.write_text(json.dumps({
+        "method": "log-offset per borough|class letter, shrunk n/(n+k)", "k": a.k,
+        "fit_rows": int(len(m)), "period": [str(m.sale_date.min().date()), str(m.sale_date.max().date())],
+        "temporal_check": {"fit_before": a.split, "test_rows": int(len(test)),
+                           "medape_before": round(float(before.median() * 100), 2),
+                           "medape_after": round(float(after.median() * 100), 2), "by_borough": by},
+        "offsets": off, "fitted": date.today().isoformat()}, indent=2), encoding="utf-8")
+    big = {k: f"{np.expm1(v):+.0%}" for k, v in off.items() if abs(v) > 0.05}
+    print(f"wrote {OUT.name}: {len(off)} groups; |offset| > 5%: {big}")
+
+
+if __name__ == "__main__":
+    main()

@@ -96,6 +96,8 @@ _NEARBY_COLS = [
     "zip_code",  # needed for v11 HPD/DOB ZIP-level feature lookup
     "bbl",       # needed for v21 building-level price history
 ]
+# Lot-level PLUTO attributes reused for a request at the same lot (see _nyc_lot_attributes)
+_NEARBY_LOT_COLS = ["land_square_feet", "assesstot", "assessland", "builtfar", "residfar", "commfar", "facilfar"]
 
 
 def _build_nta_geojson() -> str:
@@ -282,7 +284,7 @@ def _startup_nearby_df():
                 os.path.join(BASE, "data", "processed", "features_v*.csv")))
             if candidates:
                 _nearby_path = candidates[-1]
-        available = [c for c in _NEARBY_COLS
+        available = [c for c in _NEARBY_COLS + _NEARBY_LOT_COLS
                      if c in pl.read_csv(_nearby_path, n_rows=0).columns]
         _nearby_df = (
             pl.read_csv(_nearby_path, columns=available)
@@ -818,7 +820,7 @@ def _build_feature_row(req: PredictRequest, spatial_feats: dict) -> dict:
     else:
         maf = float(feat.get("maxallwfar", 0) or 0)
         blt = float(feat.get("builtfar",   0) or 0)
-        feat["far_utilization"] = min(blt / maf, 5.0) if maf > 0 else 0.0
+        feat["far_utilization"] = min(blt / maf, 5.0) if maf > 0 else feat.get("far_utilization", 0.0)  # NTA median
 
     # ── ACRIS prior-sale data ─────────────────────────────────────────
     feat["prior_sale_price"]       = req.prior_sale_price
@@ -829,7 +831,9 @@ def _build_feature_row(req: PredictRequest, spatial_feats: dict) -> dict:
 
     # ── Renovation ────────────────────────────────────────────────────
     feat["renovated_since_2018"]   = req.renovated_since_2018   or 0
-    feat["years_since_renovation"] = req.years_since_renovation or 0.0
+    # training (feature_engineering.py step 10): no permit → years since build
+    feat["years_since_renovation"] = (req.years_since_renovation if req.years_since_renovation is not None
+                                      else float(req.building_age))
 
     # ── Time features — v2 uses cyclical month encoding ───────────────
     now   = datetime.datetime.now()
@@ -895,7 +899,47 @@ def _build_feature_row(req: PredictRequest, spatial_feats: dict) -> dict:
     feat["bldgclass_encoded"]    = float(bldg_means.get(bc, global_mean))
     feat["borough_bldg_encoded"] = float(bb_means.get(bb_key, global_mean))
 
+    _nyc_lot_attributes(feat, req)
+    _nyc_derived_features(feat)
     return feat
+
+
+def _nyc_lot_attributes(feat: dict, req: PredictRequest, max_m: float = 25.0) -> None:
+    """Lot-level PLUTO attributes (land area, assessed values, FAR) from the nearest recorded sale
+    within max_m (same or adjacent lot). Training rows carry these from PLUTO; serving had 0 or a
+    0.9 x floor-area guess. User-supplied values win."""
+    if _nearby_df is None or _nearby_tree is None or not _NEARBY_LOT_COLS:
+        return
+    d, i = _nearby_tree.query([req.latitude, req.longitude], k=1)
+    if float(d) * 111_000.0 > max_m:
+        return
+    row = _nearby_df.row(int(i), named=True)
+    for col in _NEARBY_LOT_COLS:
+        if getattr(req, col, None) is not None:
+            continue
+        v = row.get(col)
+        if v is not None and not (isinstance(v, float) and np.isnan(v)) and float(v) > 0:
+            feat[col] = float(v)
+    maf = float(feat.get("maxallwfar", 0) or 0)
+    if req.far_utilization is None and maf > 0:
+        feat["far_utilization"] = min(float(feat.get("builtfar", 0) or 0) / maf, 5.0)
+
+
+def _nyc_derived_features(feat: dict) -> None:
+    """v5/v6 engineered features, same formulas as training/train_stack_v12.py (lines ~296-320).
+    They were never computed at serving, so the model saw 0 for all of them."""
+    g   = max(float(feat.get("gross_square_feet") or 0), 1.0)
+    fl  = max(float(feat.get("numfloors") or 0), 1.0)
+    lnd = max(float(feat.get("land_square_feet") or 0), 1.0)
+    feat["sqft_per_floor"]    = g / fl
+    feat["income_over_crime"] = float(feat.get("median_income_nta") or 0) / (float(feat.get("crime_rate_nta") or 0) + 1.0)
+    feat["density_index"]     = float(feat.get("residential_units") or 0) / g * 1000.0
+    feat["log_sqft_x_floors"] = float(np.log1p(g) * np.log1p(fl))
+    feat["log_land_sqft"]     = float(np.log1p(lnd))
+    feat["lot_coverage"]      = min(g / lnd, 10.0)
+    feat["bldg_vol_proxy"]    = float(np.log1p(g * fl))
+    psp = feat.get("prior_sale_price")
+    feat["prior_price_psf"]   = float(psp) / g if psp else 0.0
 
 
 def _lookup_nta(lat: float, lon: float, bldgclass: str) -> dict:
@@ -1001,6 +1045,41 @@ def _lookup_v11_features(ntacode: str, lat: float, lon: float,
     return out
 
 
+_LAG_INDEX: dict = {}
+
+
+def _latest_lag_quarter(lag_map: dict, prefix: str, yrq: int) -> int:
+    """Largest quarter q <= yrq with f"{prefix}_{q}" in lag_map (index built once per map)."""
+    idx = _LAG_INDEX.get(id(lag_map))
+    if idx is None:
+        idx = {}
+        for key in lag_map:
+            p, q = key.rsplit("_", 1)
+            idx.setdefault(p, []).append(int(q))
+        idx = {p: sorted(qs) for p, qs in idx.items()}
+        _LAG_INDEX[id(lag_map)] = idx
+    qs = [q for q in idx.get(prefix, []) if q <= yrq]
+    return qs[-1] if qs else yrq
+
+
+def _lookup_v22_bt_features(ntacode: str, bldgclass: str) -> dict:
+    """v22 NTA x building-type lags as train_stack_v12.py defines them. Kept for a future retrain but
+    not called at serving: the frozen v22 model scores unseen 2026 sales better with them at 0."""
+    if _scorer is None:
+        return {}
+    import datetime as _dt
+    meta = _scorer.meta
+    m1, m2 = meta.get("nta_bt_lag_q_map", {}), meta.get("nta_bt_lag_q2_map", {})
+    g = float(meta.get("nta_bt_lag_global_logp", 13.0))
+    now = _dt.date.today()
+    yrq = (now.year - 2018) * 4 + (now.month - 1) // 3
+    prefix = f"{ntacode}_{(bldgclass or ' ')[0].upper()}"
+    k = _latest_lag_quarter(m1, prefix, yrq)
+    l1 = float(m1.get(f"{prefix}_{k}", g))
+    l2 = float(m2.get(f"{prefix}_{k}", g))
+    return {"nta_bt_lag1q_mean_logp": l1, "nta_bt_lag2q_mean_logp": l2, "nta_bt_logp_momentum": l1 - l2}
+
+
 def _lookup_v12_features(ntacode: str) -> dict:
     """
     Resolve v12 quarterly NTA temporal features for inference.
@@ -1020,9 +1099,11 @@ def _lookup_v12_features(ntacode: str) -> dict:
 
     now = _dt.date.today()
     yrq = (now.year - 2018) * 4 + (now.month - 1) // 3
-
-    key1 = f"{ntacode}_{yrq}"
-    key2 = f"{ntacode}_{yrq}"
+    # The maps end where training data ended (yrq 30 = 2025 Q3); asking for today's quarter
+    # always missed and served the city-wide constant. Use the latest quarter available for this
+    # NTA, with lag2 aligned to the same quarter (training semantics: Q-1 and Q-2 of one quarter).
+    k = _latest_lag_quarter(lag1_map, ntacode, yrq)
+    key1 = key2 = f"{ntacode}_{k}"
     r1   = lag1_map.get(key1, {})
     r2   = lag2_map.get(key2)
 
@@ -1253,8 +1334,32 @@ def health():
         "model_version":     model_version,
         "last_trained_date": last_trained,
         "integrity":         _integrity,
+        "data_freshness":    _data_freshness(),
         "timestamp":         datetime.datetime.now().isoformat(),
     }
+
+
+def _data_freshness() -> dict:
+    """How old the price lookups behind the top features are (stale lookups silently bias prices:
+    both cities shipped v12-era / 2025-Q3 lags until 2026-12-09). quarters_stale = today − latest."""
+    now = datetime.date.today()
+    cur = now.year * 4 + (now.month - 1) // 3
+    out = {}
+    if _scorer is not None:
+        keys = _scorer.meta.get("nta_lag_q_map", {})
+        if keys:
+            q = max(int(k.rsplit("_", 1)[1]) for k in keys) - 1          # key quarter q holds Q-1 data
+            y, qq = 2018 + q // 4, q % 4 + 1
+            # informational: the frozen v22 model barely uses these (ablation 2026-12-09) and the
+            # trainer's row population can't be rebuilt from the sales file, so no refresh/alert
+            out["nyc_nta_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
+                                   "alert_if_stale": False}
+        rq = (_scorer._riyadh_meta or {}).get("serving_lags_asof_quarter") if hasattr(_scorer, "_riyadh_meta") else None
+        if rq:
+            y, qq = int(rq) // 10, int(rq) % 10
+            out["riyadh_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
+                                                "alert_if_stale": True}
+    return out
 
 
 @app.get("/metrics", tags=["Info"])
@@ -1501,6 +1606,9 @@ def predict(req: PredictRequest):
 
     # 2d. v12 features: quarterly NTA temporal lookback
     feat_dict.update(_lookup_v12_features(_resolved_nta))
+    # v22 NTA x building-type lags are NOT served (left 0): filling them with the stored lag values
+    # made unseen-2026 MedAPE worse (22.7% → 24.7%, more negative bias); the deployed model behaves as
+    # if trained without them. See _lookup_v22_bt_features / 2026-12-09 ablation.
 
     # 2e. v21 features: BBL building-level price history
     _nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
@@ -1508,7 +1616,9 @@ def predict(req: PredictRequest):
 
     # 3. Run prediction
     try:
+        _nyc_derived_features(feat_dict)   # after NTA overrides (income/crime may change)
         result = _scorer.predict_single(**feat_dict)
+        _nyc_calibrate(result, req.borough, req.bldgclass)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Model prediction failed: {e}")
 
@@ -1708,7 +1818,9 @@ def predict_batch(requests: list[PredictRequest]):
             # v21 BBL building-level price history
             _b_nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
             feat_dict["bbl_hist_psf"] = _lookup_v21_bbl_feature(req.latitude, req.longitude, _b_nta_psf)
+            _nyc_derived_features(feat_dict)
             result        = _scorer.predict_single(**feat_dict)
+            _nyc_calibrate(result, req.borough, req.bldgclass)
             results.append({
                 "index":           i,
                 "predicted_price": result["predicted_price"],
@@ -2097,6 +2209,25 @@ def predict_riyadh(req: RiyadhPredictRequest):
         asking_spread_pct    = round(float(_spread_pct), 1) if _spread_pct is not None else None,
         asking_price_source  = "Bayut.sa",
     )
+
+
+_NYC_CALIBRATION: dict = {}
+
+
+def _nyc_calibrate(result: dict, borough: int, bldgclass: str) -> None:
+    """Market calibration e^c (scripts/fit_nyc_market_calibration.py): borough x class-letter
+    log-offset fitted on unseen 2026 sales, shrunk for small groups. Scales price and range."""
+    if "off" not in _NYC_CALIBRATION:
+        path = os.path.join(BASE, "data", "processed", "nyc_market_calibration.json")
+        _NYC_CALIBRATION["off"] = (json.load(open(path, encoding="utf-8"))["offsets"]
+                                   if os.path.exists(path) else {})
+    c = float(_NYC_CALIBRATION["off"].get(f"{borough}|{(bldgclass or ' ')[0].upper()}", 0.0))
+    result["market_calibration"] = round(float(np.exp(c)), 4)
+    if c:
+        f = float(np.exp(c))
+        for k in ("predicted_price", "confidence_low", "confidence_high"):
+            if result.get(k) is not None:
+                result[k] = int(round(result[k] * f))
 
 
 _CONFORMAL: dict = {}

@@ -59,6 +59,9 @@ class ThamanScorer:
 
         self.feature_names    = self.meta["feature_names"]
         self.winsorize        = self.meta["winsorize_p99"]
+        # Missing prior sale → ACRIS median. train_stack_v12.py reads as if v22 was trained with
+        # fill_null(0), but the model measurably expects the median: on 1,500 unseen 2026 sales,
+        # feeding 0 raised MedAPE 22.7% → 27.8% (bias −18%). Keep the median (2026-12-09 ablation).
         self.acris_medians    = self.meta["acris_medians"]
         self.bldgclass_means    = self.meta["bldgclass_means"]
         self.borough_bldg_means = self.meta["borough_bldg_means"]
