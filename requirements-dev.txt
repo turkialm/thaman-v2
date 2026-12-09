@@ -1,4 +1,5 @@
 # Local development, scripts and tests (not installed in the Space image).
+# requirements.txt is a Linux lock; on macOS install requirements.in instead of the -r line below.
 -r requirements.txt
 pytest==9.0.2
 playwright==1.61.0

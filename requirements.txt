@@ -1,142 +1,142 @@
 annotated-doc==0.0.4
     # via
-    #   local env
+    #   -c local env
     #   fastapi
     #   typer
 annotated-types==0.7.0
     # via
-    #   local env
+    #   -c local env
     #   pydantic
 anyio==4.12.1
     # via
-    #   local env
+    #   -c local env
     #   httpx
     #   starlette
     #   watchfiles
 catboost==1.2.8
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 certifi==2026.1.4
     # via
-    #   local env
+    #   -c local env
     #   httpcore
     #   httpx
     #   pyogrio
     #   pyproj
 click==8.3.1
     # via
-    #   local env
+    #   -c local env
     #   typer
     #   uvicorn
 cloudpickle==3.1.2
     # via
-    #   local env
+    #   -c local env
     #   shap
 contourpy==1.3.3
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 cycler==0.12.1
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 fastapi==0.128.1
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 filelock==3.20.3
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
 fonttools==4.61.1
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 fsspec==2026.1.0
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
 geopandas==1.1.2
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 graphviz==0.21
     # via
-    #   local env
+    #   -c local env
     #   catboost
 h11==0.16.0
     # via
-    #   local env
+    #   -c local env
     #   httpcore
     #   uvicorn
 hf-xet==1.4.3
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
 httpcore==1.0.9
     # via
-    #   local env
+    #   -c local env
     #   httpx
 httptools==0.7.1
     # via
-    #   local env
+    #   -c local env
     #   uvicorn
 httpx==0.28.1
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   huggingface-hub
 huggingface-hub==1.11.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 idna==3.18
     # via
-    #   local env
+    #   -c local env
     #   anyio
     #   httpx
 joblib==1.5.3
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   scikit-learn
 kiwisolver==1.4.9
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 lightgbm==4.6.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 llvmlite==0.46.0
     # via
-    #   local env
+    #   -c local env
     #   numba
     #   shap
 markdown-it-py==4.0.0
     # via
-    #   local env
+    #   -c local env
     #   rich
 matplotlib==3.10.8
     # via
-    #   local env
+    #   -c local env
     #   catboost
 mdurl==0.1.2
     # via
-    #   local env
+    #   -c local env
     #   markdown-it-py
 narwhals==2.16.0
     # via
-    #   local env
+    #   -c local env
     #   plotly
 numba==0.64.0
     # via
-    #   local env
+    #   -c local env
     #   shap
 numpy==2.4.2
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   catboost
     #   contourpy
@@ -150,12 +150,10 @@ numpy==2.4.2
     #   scipy
     #   shap
     #   shapely
-    #   xgboost
-nvidia-nccl-cu12==2.32.7
-    # via xgboost
+    #   xgboost-cpu
 packaging==26.0
     # via
-    #   local env
+    #   -c local env
     #   geopandas
     #   huggingface-hub
     #   matplotlib
@@ -164,131 +162,131 @@ packaging==26.0
     #   shap
 pandas==2.3.3
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   catboost
     #   geopandas
     #   shap
 pillow==12.1.0
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 plotly==6.5.2
     # via
-    #   local env
+    #   -c local env
     #   catboost
 polars==1.40.1
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 polars-runtime-32==1.40.1
     # via
-    #   local env
+    #   -c local env
     #   polars
 pydantic==2.13.4
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   fastapi
 pydantic-core==2.46.4
     # via
-    #   local env
+    #   -c local env
     #   pydantic
 pygments==2.19.2
     # via
-    #   local env
+    #   -c local env
     #   rich
 pyogrio==0.12.1
     # via
-    #   local env
+    #   -c local env
     #   geopandas
 pyparsing==3.3.2
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
 pyproj==3.7.2
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   geopandas
 python-dateutil==2.9.0.post0
     # via
-    #   local env
+    #   -c local env
     #   matplotlib
     #   pandas
 python-dotenv==1.2.2
     # via
-    #   local env
+    #   -c local env
     #   uvicorn
 pytz==2025.2
     # via
-    #   local env
+    #   -c local env
     #   pandas
 pyyaml==6.0.3
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
     #   uvicorn
 rich==15.0.0
     # via
-    #   local env
+    #   -c local env
     #   typer
 scikit-learn==1.8.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   shap
 scipy==1.17.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   catboost
     #   lightgbm
     #   scikit-learn
     #   shap
-    #   xgboost
+    #   xgboost-cpu
 shap==0.51.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 shapely==2.1.2
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
     #   geopandas
 shellingham==1.5.4
     # via
-    #   local env
+    #   -c local env
     #   typer
 six==1.17.0
     # via
-    #   local env
+    #   -c local env
     #   catboost
     #   python-dateutil
 slicer==0.0.8
     # via
-    #   local env
+    #   -c local env
     #   shap
 starlette==0.50.0
     # via
-    #   local env
+    #   -c local env
     #   fastapi
 threadpoolctl==3.6.0
     # via
-    #   local env
+    #   -c local env
     #   scikit-learn
 tqdm==4.67.3
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
     #   shap
 typer==0.24.1
     # via
-    #   local env
+    #   -c local env
     #   huggingface-hub
 typing-extensions==4.15.0
     # via
-    #   local env
+    #   -c local env
     #   anyio
     #   fastapi
     #   huggingface-hub
@@ -299,29 +297,27 @@ typing-extensions==4.15.0
     #   typing-inspection
 typing-inspection==0.4.2
     # via
-    #   local env
+    #   -c local env
     #   pydantic
 tzdata==2025.3
     # via
-    #   local env
+    #   -c local env
     #   pandas
 uvicorn==0.40.0
     # via
-    #   local env
+    #   -c local env
     #   -r requirements.in
 uvloop==0.22.1
     # via
-    #   local env
+    #   -c local env
     #   uvicorn
 watchfiles==1.1.1
     # via
-    #   local env
+    #   -c local env
     #   uvicorn
 websockets==16.0
     # via
-    #   local env
+    #   -c local env
     #   uvicorn
-xgboost==3.1.3
-    # via
-    #   local env
-    #   -r requirements.in
+xgboost-cpu==3.1.3
+    # via -r requirements.in
