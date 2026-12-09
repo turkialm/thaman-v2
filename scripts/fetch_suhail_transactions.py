@@ -4,7 +4,7 @@ fetch_suhail_transactions.py
 Fetches individual MOJ deed-transfer transactions from Suhail.ai API
 for all Riyadh-region neighbourhoods (IDs 1003000–1004999).
 
-Covers roughly May 2025 → May 2026 (last 12 months from API).
+Covers the last ~12 months the API serves. Busy districts span many pages.
 
 Output:
   data/raw/suhail_riyadh_tx_raw.csv        — individual transactions
@@ -22,14 +22,17 @@ from pathlib import Path
 import requests
 
 BASE    = Path(__file__).resolve().parent.parent
-OUT_TX  = BASE / "data" / "raw" / "suhail_riyadh_tx_raw.csv"
-OUT_MAP = BASE / "data" / "raw" / "suhail_nh_id_map.csv"
+import os
+OUT_DIR = Path(os.environ.get("SUHAIL_OUT", BASE / "data" / "raw"))
+OUT_TX  = OUT_DIR / "suhail_riyadh_tx_raw.csv"
+OUT_MAP = OUT_DIR / "suhail_nh_id_map.csv"
 
 API_BASE = "https://api2.suhail.ai/transactions/neighbourhood"
 REGION_ID = 10
 PAGE_SIZE = 500
 ID_RANGE  = range(1003000, 1005000)   # 2 000 IDs to scan
-MAX_WORKERS = 25
+MAX_WORKERS = 8      # polite: ~2k IDs, several pages for busy districts
+MAX_PAGES = 60       # safety stop (30k rows per district)
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
     "Referer": "https://www.suhail.ai/",
@@ -55,18 +58,17 @@ def fetch_nh(nh_id: int) -> list[dict]:
     first = fetch_page(nh_id, 1)
     if not first or not first.get("status"):
         return []
-    pagination = first.get("meta", {}).get("pagination", {})
-    total = pagination.get("total", 0)
-    if total == 0:
-        return []
-
     rows = list(first.get("data", []))
-    page_count = (total + PAGE_SIZE - 1) // PAGE_SIZE
-    for p in range(2, page_count + 1):
+    # The API's pagination meta is wrong (pageCount=1, total=pageSize even when
+    # more exist), so keep paging until a short/empty page comes back.
+    p = 2
+    last = rows
+    while len(last) == PAGE_SIZE and p <= MAX_PAGES:
         page_data = fetch_page(nh_id, p)
-        if page_data and page_data.get("data"):
-            rows.extend(page_data["data"])
-        time.sleep(0.05)
+        last = (page_data or {}).get("data") or []
+        rows.extend(last)
+        p += 1
+        time.sleep(0.1)
     return rows
 
 

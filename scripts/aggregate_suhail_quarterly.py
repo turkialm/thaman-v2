@@ -23,7 +23,8 @@ from collections import defaultdict
 import statistics
 
 BASE   = Path(__file__).resolve().parent.parent
-IN_TX  = BASE / "data" / "raw" / "suhail_riyadh_tx_raw.csv"
+import os
+IN_TX  = Path(os.environ.get("SUHAIL_TX", BASE / "data" / "raw" / "suhail_riyadh_tx_raw.csv"))
 OUT_Q  = BASE / "data" / "raw" / "suhail_riyadh_quarterly.csv"
 OUT_SUM = BASE / "data" / "raw" / "suhail_riyadh_q_summary.txt"
 
