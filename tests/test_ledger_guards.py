@@ -241,3 +241,12 @@ def test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix():
     assert r["alerts"] == [] and all(v["psi"]["x"] > 1 for v in r["months"].values())
     served["2026-09"]["median_ratio"] = 1.2
     assert any("2026-09 bias" in a for a in D.drift(ref, cur, "m", {"x": "x"}, served)["alerts"])
+
+
+def test_L21_click_shows_feedback_before_the_coverage_check():
+    """L-21: live NYC clicks showed nothing for ~0.5 s (up to 2.5 s) while covers() awaited the area polygons."""
+    main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
+    body = main[main.index("async function setLocation"):]
+    assert body.index("M.placeMarker(m, lat, lon, onDrag") < body.index("await M.covers(")
+    intro = main[main.index("function renderIntro"):]
+    assert intro.index('showLoading($("#results"))') < intro.index("await setLocation(")
