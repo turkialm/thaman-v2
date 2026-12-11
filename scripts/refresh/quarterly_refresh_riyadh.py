@@ -119,7 +119,7 @@ def main():
     run("scripts/data_riyadh/aggregate_suhail_quarterly.py", env={"SUHAIL_TX": str(CANON)})
     split = (pd.Timestamp(today) - pd.DateOffset(months=6)).date().isoformat()
     run("scripts/serving_fits/fit_conformal_riyadh.py", "--split", split)
-    run("scripts/serving_fits/score_riyadh_deals_pit.py")                  # honest scores for the learning reports
+    # (fit_conformal_riyadh.py also writes the point-in-time scores the learning reports read)
     run("scripts/monitoring/backtest.py")
     subprocess.run([sys.executable, "scripts/monitoring/drift_report.py"], cwd=ROOT)   # exit 1 = drift alert: read it
     if not a.no_tests:

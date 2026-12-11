@@ -259,3 +259,21 @@ def test_L22_background_explanations_never_slow_a_user_explanation():
     src = (ROOT / "models/stack_shap.py").read_text(encoding="utf-8")
     assert SS._BG_POOL is not SS._POOL and "pool = _BG_POOL if background else _POOL" in src
     assert "if not background:\n            with _ACTIVE_LOCK:\n                _ACTIVE[0] += 1" in src
+
+
+def test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots():
+    """L-23: bulk subdivision batches (identical deeds) made plot ranges too narrow (67% coverage)."""
+    import json
+    import sys
+
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    from fit_conformal_riyadh import ALPHA_BY_TYPE, market_deals
+    d = pd.DataFrame({"date": pd.to_datetime(["2025-12-26"] * 5 + ["2025-12-27"]), "district_ar": ["a"] * 6,
+                      "ptype": ["residential_plot"] * 6, "psqm": [1000.0] * 5 + [1100.0], "pred_psqm": [1000.0] * 6})
+    assert len(market_deals(d)) == 2
+    assert ALPHA_BY_TYPE == {"residential_plot": 0.15}
+    doc = json.loads((ROOT / "data/processed/conformal_riyadh.json").read_text(encoding="utf-8"))
+    assert doc["alpha_by_type"] == ALPHA_BY_TYPE
+    for f in ("scoreboard.py", "backtest.py"):
+        assert "fit_ranges(" in (ROOT / "scripts/monitoring" / f).read_text(encoding="utf-8"), f

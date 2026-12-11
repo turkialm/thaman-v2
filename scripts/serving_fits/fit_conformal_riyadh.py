@@ -23,6 +23,12 @@ Q4 2026 plots, decomposed: no bias (-1.3%), scatter up (0.147 -> 0.228) from a f
 n/(n+k)) made ALL types worse (20.7 -> 22.0% etc.). Plots only, k=10: 15.7->15.5, 18.3->17.4,
 22.2->21.5% on the Apr/Jul/Sep splits -- small, k picked on these splits, and the input preds carry a
 size fit that saw the test period -> not adopted; recheck on post-refresh data (Feb 2027).
+2026-12-11 (ledger L-23): calibrated on POINT-IN-TIME scores (score_riyadh_deals_pit.py; today's lag
+map made past deals look easier, rule 1) with the served size adjustment applied, and bulk sales
+collapsed to one deal (same date, district, type and SAR/m²: 77% of 2025 Q4 plot deals were
+subdivision batches, e.g. 127 identical deeds in Al-Farouq on one day, which made plots look
+predictable). Plot coverage on later distinct deals, 3 splits: 66 -> 72 (point in time) -> 78% (bulk
+collapsed); all deals 78 -> 82%. Still open: lt3k tier ~72%, apartments ~89%.
 Honest check: calibrate on deals before --split, test on later deals. The production table is then
 fitted on all deals (newest data matters most under drift; recency weights).
 
@@ -54,6 +60,34 @@ TIERS = [(0, 3000, "lt3k"), (3000, 6000, "3k-6k"), (6000, None, "gt6k")]
 
 def tier(psqm):
     return next(n for lo, hi, n in TIERS if psqm >= lo and (hi is None or psqm < hi))
+
+
+BULK_KEY = ["date", "district_ar", "ptype", "psqm"]
+# Plots are calibrated at a higher nominal level: their errors keep widening (2025 Q4 -> 2026 Q4), so an
+# 80% table built on the past covered ~75% of later plot deals; 85% nominal covers 83% (3 splits,
+# ledger L-23). Other types stay at --alpha.
+ALPHA_BY_TYPE = {"residential_plot": 0.15}
+
+
+def fit_ranges(score, group, age, alpha=0.2, rho=0.85):
+    """Mondrian table (group -> log half-width), ALPHA_BY_TYPE applied to that type's keys."""
+    fb = lambda g: g.split("|")[0]  # noqa: E731
+    t = fit_mondrian(score, group, age, alpha, rho, fallback=fb)
+    for typ, a_t in ALPHA_BY_TYPE.items():
+        tt = fit_mondrian(score, group, age, a_t, rho, fallback=fb)
+        t.update({k: v for k, v in tt.items() if k == typ or k.startswith(typ + "|")})
+    return t
+
+
+def market_deals(p: pd.DataFrame) -> pd.DataFrame:
+    """Arm's-length market sales, each counted once: bulk batches (identical date, district, type and
+    SAR/m²) collapsed to one deal (ledger L-23), then the IAAO 1.5×IQR non-market trim."""
+    p = p.drop_duplicates(BULK_KEY).copy()
+    half = p.date.dt.year * 2 + (p.date.dt.month > 6)
+    cell = p.groupby([p.district_ar, p.ptype, half]).psqm
+    rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
+    q1, q3 = rel[big].quantile([0.25, 0.75])
+    return p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))].copy()
 
 
 def run_predictions(n_per_type):
@@ -93,15 +127,18 @@ def main():
     ap.add_argument("--split", default="2026-07-01")
     ap.add_argument("--reuse", action="store_true")
     a = ap.parse_args()
-    p = pd.read_csv(PREDS) if a.reuse and PREDS.exists() else run_predictions(a.n_per_type)
-    p["date"] = pd.to_datetime(p.date)
-    half = p.date.dt.year * 2 + (p.date.dt.month > 6)
-    cell = p.groupby([p.district_ar, p.ptype, half]).psqm
-    rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
-    q1, q3 = rel[big].quantile([0.25, 0.75])
-    keep = ~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))
-    print(f"IAAO trim: dropped {int((~keep).sum())} of {len(p)} deals as non-market outliers")
-    p = p[keep].copy()
+    import fit_riyadh_size_adjustment as A
+    import score_riyadh_deals_pit as PIT
+    if not (a.reuse and PREDS.exists()):
+        run_predictions(a.n_per_type)                      # redraws the deal sample (served scores)
+    if not (a.reuse and PIT.OUT.exists()):
+        PIT.main()                                         # point-in-time raw scores of the same deals
+    p = pd.read_csv(PIT.OUT, parse_dates=["date"])
+    size = json.loads((ROOT / "data/processed/riyadh_size_adjustment.json").read_text(encoding="utf-8"))["types"]
+    p["pred_psqm"] = A.apply(p, size)                      # as served: raw score × size adjustment
+    n0 = len(p)
+    p = market_deals(p)
+    print(f"bulk collapse + IAAO trim: kept {len(p)} of {n0} deals")
     p["score"] = np.abs(np.log(p.psqm) - np.log(p.pred_psqm))
     p["group"] = p.ptype + "|" + p.pred_psqm.map(tier)
     p["age"] = p.date.dt.year * 12 + p.date.dt.month
@@ -114,9 +151,10 @@ def main():
     look = lambda t, g: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k]))
     ev = {}
     for name, rho, grp in [("global", None, False), ("mondrian_type_tier", None, True),
-                           ("mondrian_type_tier_recency", a.rho, True)]:
-        t = fit_mondrian(cal.score, cal.group if grp else np.full(len(cal), "__all__"), cal.age, a.alpha, rho,
-                         fallback=fb if grp else None)
+                           ("mondrian_type_tier_recency", a.rho, True), ("served: recency + plot level", a.rho, "served")]:
+        t = (fit_ranges(cal.score, cal.group, cal.age, a.alpha, rho) if grp == "served" else
+             fit_mondrian(cal.score, cal.group if grp else np.full(len(cal), "__all__"), cal.age, a.alpha, rho,
+                          fallback=fb if grp else None))
         q = test.group.map(lambda g: look(t, g)) if grp else pd.Series(t["__all__"], index=test.index)  # noqa: B023 (map runs in this iteration)
         cov = float((test.score <= q).mean())
         by = test.assign(c=test.score <= q).groupby("ptype").c.mean().round(3).to_dict()
@@ -124,10 +162,11 @@ def main():
         print(f"{name:28} calib <{a.split} → test after ({len(test)}): coverage {cov:.1%} (target {1 - a.alpha:.0%}), "
               f"median ±{ev[name]['median_half_width_pct']}%, by type {by}")
 
-    table = fit_mondrian(p.score, p.group, p.age, a.alpha, a.rho, fallback=fb)
+    table = fit_ranges(p.score, p.group, p.age, a.alpha, a.rho)
     doc = {"alpha": a.alpha, "level": 1 - a.alpha, "method": "mondrian split conformal, recency-weighted",
            "score": "|log y - log yhat| on individual deals (IAAO 1.5xIQR non-market trim)", "groups": "property type | predicted-price tier",
            "group_sep": "|", "tiers": [list(t) for t in TIERS], "rho_per_month": a.rho,
+           "alpha_by_type": ALPHA_BY_TYPE,
            "calibration_rows": int(len(p)), "calibration_period": [str(p.date.min().date()), str(p.date.max().date())],
            "deal_medape_pct": round(float(ape.median() * 100), 2),
            "temporal_check": {"calibrate_before": a.split, "test_rows": int(len(test)), **ev},

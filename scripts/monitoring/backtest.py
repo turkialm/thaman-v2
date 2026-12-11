@@ -15,7 +15,7 @@ under three refit policies:
 Inputs: NYC nyc_oot_2026_preds_raw.csv (v22 serving scores, trained to Jan 2026); Riyadh
 riyadh_deals_pit_preds_raw.csv (v14, trained to 2025; POINT-IN-TIME scores, i.e. lag map built from
 earlier quarters only, ← scripts/serving_fits/score_riyadh_deals_pit.py; ledger L-19). Only 2026 deals
-are Riyadh test months; the IAAO 1.5×IQR non-market trim of scoreboard.py is applied.
+are Riyadh test months; bulk batches counted once + IAAO trim (fit_conformal_riyadh.market_deals).
 Per month and overall: MedAPE, median ratio (actual/pred bias), 80% range coverage.
 """
 from __future__ import annotations
@@ -124,19 +124,17 @@ RIYADH_PIT = ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv"
 
 
 def riyadh_data(path=RIYADH_PIT):
-    p = pd.read_csv(path, parse_dates=["date"])
-    half = p.date.dt.year * 2 + (p.date.dt.month > 6)
-    cell = p.groupby([p.district_ar, p.ptype, half]).psqm
-    rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
-    q1, q3 = rel[big].quantile([0.25, 0.75])
-    p = p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))].copy()
+    from fit_conformal_riyadh import market_deals          # bulk batches once + IAAO trim (L-23)
+    p = market_deals(pd.read_csv(path, parse_dates=["date"]))
     p["age"] = p.date.dt.year * 12 + p.date.dt.month
     return p
 
 
 def riyadh(months=None, path=RIYADH_PIT) -> dict:
     import fit_riyadh_size_adjustment as A
+    from fit_conformal_riyadh import fit_ranges
     p = riyadh_data(path)
+    raw = pd.read_csv(path, parse_dates=["date"])           # the served size fit uses all deals (bulk included)
     months = months or list(pd.period_range("2026-01", p.date.max(), freq="M"))
 
     def prep(d, par):
@@ -149,8 +147,10 @@ def riyadh(months=None, path=RIYADH_PIT) -> dict:
     scored = {}
     for pol in POLICIES:
         def fit(hist, pol=pol):
-            par = None if pol == "raw" else A.fit(hist)
-            return par, ranges_fit(prep(hist, par), "group", lambda g: g.split("|")[0])
+            par = None if pol == "raw" else A.fit(raw[raw.date <= hist.date.max()])
+            h = prep(hist, par)
+            t = fit_ranges(h.score, h.group, h.age, ALPHA, RHO)
+            return par, lambda g, t=t: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k]))
 
         def apply(test, fitted):
             par, look = fitted
