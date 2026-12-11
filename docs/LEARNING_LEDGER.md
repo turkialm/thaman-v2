@@ -1,0 +1,142 @@
+# THAMAN Learning Ledger
+
+Every mistake gets a root cause, a fix, a guardrail (a test in `tests/test_ledger_guards.py`) and the advantage it left behind.
+No entry without a guardrail. Check "Applies elsewhere?" the same day.
+
+## What we learned so far
+- Measure before optimizing: the server already answers a warm price in 4 ms (NYC) / 9 ms (Riyadh); live latency (~500 ms) is network to the Space, not compute.
+- Prompts and documents drift from the deployed models. `/metrics` and the model files are the source of truth (L-6).
+- A fix found in one file must be searched for everywhere (L-1 found a second copy in the price hot path; L-9 found a layer that bypassed L-2's fix).
+- A faster call is not a faster system: check what it does to other requests (L-7: the 2.5x faster SHAP path held the GIL and made price-only requests 15x slower until it was confined to callers who wait for it).
+- Measure the user's path, not the function: a server step hidden behind a network round trip gains nothing (L-10).
+- Prove training is reproducible before comparing experiments: seed-to-seed and run-to-run noise (±0.4 pp) was as large as most "gains" (L-11). Every experiment now runs 3 seeds.
+- Some targets are properties of the data, not the model: PRD > 1.03 comes from sorting on noisy sale prices; predictions are unbiased given the estimate (L-13). The worst NYC misses are non-market sales (L-14).
+- Phase 2 feature families on Riyadh's district aggregates: fixing how missing lags are filled helps (−0.7 pp); shrinking or spatially smoothing lags hurts — the district × type lag is already the strongest signal.
+
+---
+
+### L-1: Thread-unsafe warning suppression on the request path
+- Date / phase: 2026-12-11, audit; second copy found in Phase 0
+- What happened: pytest showed `X does not have valid feature names` from `tests/test_load.py::test_concurrent_requests_no_errors`, although the code suppressed it.
+- Root cause: `warnings.catch_warnings()` swaps the process-wide filter list. Concurrent threads restore each other's filters, so suppression leaks (and can drop unrelated filters). It was used in `models/stack_shap.py` (SHAP) and `models/scorer.py::_lgb_predict` (every price).
+- Fix: call `model.booster_.predict(X)`, which skips the sklearn feature-name check and uses the same best iteration. Proven identical: max abs diff 0.0 on 2,000 random rows per city. Commits 188f098 (SHAP), Phase 0 (scorer).
+- Guardrail: `test_L1_no_catch_warnings_on_the_request_path` (AST scan of `api/` and `models/`).
+- Advantage gained: thread-safe, and the LightGBM call skips sklearn input validation on every request.
+- Applies elsewhere?: searched all serving code; both copies removed. Training scripts are single-threaded, not affected.
+
+### L-2: Map layer shipped 15-decimal coordinates
+- Date / phase: 2026-12-11, audit
+- What happened: `/layers/nta` was 644 KB raw / 160 KB gzipped, the page's slowest request (2–3.5 s live; server time 0.7 s, the rest transfer).
+- Root cause: GeoJSON serialized at full float precision (15 decimals ≈ nanometres) with pretty separators; nobody measured payload size.
+- Fix: coordinates at 5 decimals (~1 m), property floats at 4, compact JSON → 441 KB / 85 KB gzipped, live 1.3 s. All 262 neighbourhoods and property values unchanged. Commit 188f098.
+- Guardrail: `test_L2_L9_map_layers_are_compact` (size cap, ≤ 5 decimals, UTF-8 Arabic; all three layers).
+- Advantage gained: largest UI request halved.
+- Applies elsewhere?: yes, see L-9 (district and listings layers, Phase 1).
+
+### L-3: Price-first placeholder crashed the result card
+- Date / phase: 2026-12-10, price-first UI
+- What happened: after the price-first change the result card stayed blank with "1 argument required".
+- Root cause: `chart.animate()` ran on the plain placeholder div, whose `animate` is the Web Animations API (needs keyframes), not the chart's method.
+- Fix: skip animation for `.th-shap-pending`; animate once the real chart replaces it.
+- Guardrail: `test_L3_pending_explanation_placeholder_is_never_animated`.
+- Advantage gained: price appears first (NYC live ~1,280 → ~580 ms to price), explanation fills in after.
+- Applies elsewhere?: report.js renders from completed results only; not affected.
+
+### L-4: Lint scope missed files; an auto-fix changed behaviour
+- Date / phase: 2026-12-10 / 2026-12-11
+- What happened: `ruff --fix` rewrote a loop into `for d, lbl ...` while the body still used `i`; later a full-repo run found 7 findings outside the folders that had been linted.
+- Root cause: lint ran on a hand-picked folder list; auto-fixes were applied without reading them.
+- Fix: loop restored; ruff runs on `.`; unsafe fixes are never applied automatically.
+- Guardrail: `test_L4_ruff_clean_over_the_whole_repo`.
+- Advantage gained: one lint scope for the whole repo, enforced by the test suite.
+- Applies elsewhere?: `ruff.toml` excludes only archive/notebook folders.
+
+### L-5: Slim Docker image lacked OpenMP
+- Date / phase: 2026-12-10, Python 3.12 slim image
+- What happened: the container failed to import LightGBM (`libgomp.so.1` not found).
+- Root cause: `python:3.12-slim` drops system libraries that the full image has; LightGBM/XGBoost link OpenMP.
+- Fix: `apt-get install libgomp1`. Image 809 → 468 MB, predictions identical on 7 base models × 1,000 rows.
+- Guardrail: `test_L5_slim_image_installs_openmp`.
+- Advantage gained: smaller image, faster build and pull.
+- Applies elsewhere?: CatBoost bundles its own runtime; no other native deps.
+
+### L-6: Stale numbers in plans and docs
+- Date / phase: 2026-12-11, Phase 0
+- What happened: the upgrade brief assumed Riyadh v11 (140 features, 15.56%) and a dead LightGBM learner (weight 0.002). Deployed: Riyadh v14, 149 features, holdout 15.45%, Ridge weights XGB 0.31 / LGB 0.25 / CatBoost 0.45.
+- Root cause: numbers copied between reports instead of read from the served model.
+- Fix: Phase 0 metrics are read from `/metrics` and the model files.
+- Guardrail: `test_L6_served_metrics_match_the_loaded_models`.
+- Advantage gained: one source of truth for every reported metric.
+- Applies elsewhere?: `docs/PROJECT_STATUS.md` and older reports may still quote old numbers (not edited: report work is out of scope).
+
+### L-7: Faster SHAP path stalled every other request
+- Date / phase: 2026-12-11, Phase 1
+- What happened: NYC CatBoost explanations moved to shap's C++ TreeSHAP on the exported trees (145 → 57 ms, max abs diff 6e-10). Right after, NYC price-only p50 went 4 → 63 ms.
+- Root cause: shap's C++ holds the GIL for the whole call; CatBoost's own ShapValues releases it. Each price-only request starts a background explanation, which now blocked the next request's Python code. A first gate (one fast call at a time) still gave 4-concurrent-caller p95 325 ms vs 265 ms, because one GIL-holding call stalls all the others.
+- Fix: background prefetches keep CatBoost's GIL-free path (they finish inside the ~500 ms network round trip anyway); the fast path runs only when it is the sole explanation in flight. Results: single direct explanation 177 → 84 ms; price-only 3.6 ms; UI flow unchanged; 4 concurrent explanation callers p95 286 vs 265 ms.
+- Guardrail: `test_L7_fast_catboost_shap_equals_catboost_and_skips_background` (values equal CatBoost's for both cities incl. NaN rows; background path stays native).
+- Advantage gained: the API's explanation call is 2.1x faster, and the export is cached by model content (test suite 56 → 30 s, as every app start reused it).
+- Applies elsewhere?: XGBoost and LightGBM SHAP release the GIL (unchanged). Riyadh CatBoost 6 → 1.8 ms.
+
+### L-8: Baked hub files could go stale
+- Date / phase: 2026-12-11, Phase 1
+- What happened: baking the 26 hub files (300 MB) into the image cuts container start → first prediction from 29.4 s to 6.4 s (local Docker), but a later hub upload would no longer reach the Space on restart, and Docker would reuse its cached download layer.
+- Root cause: build-time downloads are cached by the Dockerfile line, not by hub content.
+- Fix: `download_models.HUB_REVISION` pins the hub commit; the download layer is rebuilt whenever that file changes; both refresh checklists now say to move the pin after a hub upload.
+- Guardrail: `test_L8_baked_hub_revision_is_current` (pin equals hub head, every file exists at the pin; skipped offline).
+- Advantage gained: reproducible builds (the image names the exact model revision) and a 4.6x faster cold start.
+- Applies elsewhere?: requirements are already pinned by the uv lock (test_dockerfile).
+
+### L-9: The district layer bypassed the compactor
+- Date / phase: 2026-12-11, Phase 1
+- What happened: after moving the L-2 fix into a shared `_compact_geojson`, `/layers/district` was byte-identical (290 KB).
+- Root cause: `_build_district_geojson` returns the polygon file's text unchanged when the file exists; only its fallback path was compacted.
+- Fix: parse and compact the file too: 77 → 38 KB gzipped. Listings: 97 → 78 KB (Arabic as UTF-8 instead of \u escapes). Same features and fields; coordinates within 5e-6°.
+- Guardrail: `test_L2_L9_map_layers_are_compact` runs on every layer.
+- Advantage gained: map layers total 259 → 201 KB gzipped.
+- Applies elsewhere?: heatmap layers are small JSON (4 and 8 KB) and already use UTF-8.
+
+### L-10: Riyadh price-first would have been slower
+- Date / phase: 2026-12-11, Phase 1 (a Phase 0 proposal, rejected by measurement)
+- What happened: Phase 0 proposed making Riyadh honour `explain=false`. After L-7 Riyadh's whole response including its explanation takes 4.5 ms; deferring it would make the UI wait for a second ~500 ms round trip.
+- Root cause: the proposal looked at server time only, not at the user's path.
+- Fix: not changed; Riyadh explains inline.
+- Guardrail: `test_L10_riyadh_explains_inline_even_when_price_first`.
+- Advantage gained: one request per Riyadh estimate.
+- Applies elsewhere?: NYC keeps price-first: its explanation (84–145 ms) is worth hiding.
+
+### L-11: Riyadh training was not reproducible
+- Date / phase: 2026-12-11, Phase 2
+- What happened: retraining the v14 recipe on identical data gave holdout MedAPE 16.65, 15.83, 16.17% (v14 itself: 15.45%).
+- Root cause: (1) rows arrive in polars group_by order, which is arbitrary, so GroupKFold folds and training order changed every run; (2) appended Suhail and gap-fill rows copy static district features from a "latest row per district" picked by an unstable sort on quarter_id alone, so with several types in the last quarter the copied `district_type_encoded` changed run to run (the same code existed twice).
+- Fix: one `_district_template` with a fully keyed stable sort (both call sites); the table is sorted on fixed keys before the split; `SEED` env. Two runs now give byte-identical features and predictions.
+- Guardrail: `test_L11_riyadh_training_is_order_deterministic`.
+- Advantage gained: experiments are comparable; v14's 15.45% is now known to be a favourable draw (honest baseline 16.14% ± 0.07 over 3 seeds).
+- Applies elsewhere?: NYC trainer is frozen (no retrain); its CSV input is read in file order.
+
+### L-12: Holdout leaked into a fill value
+- Date / phase: 2026-12-11, Phase 2
+- What happened: missing district × type lags were filled with the median SAR/m² of all rows, holdout quarters included.
+- Root cause: a global statistic computed before the time split.
+- Fix: `EXP=leakfix` computes it on training quarters only (neutral: 16.14 → 16.09%); part of the accepted recipe for the next retrain.
+- Guardrail: `test_L12_fill_median_has_no_holdout_leak_flag`.
+- Advantage gained: leak-free recipe; together with `typedfill` (same-type city lag instead of the district's all-type median) the holdout improves 16.14 → 15.42% over 3 seeds.
+- Applies elsewhere?: the trainer's other fills (district std median) also use all rows; to fix in the same recipe change.
+
+### L-13: PRD target is not reachable by recalibration
+- Date / phase: 2026-12-11, Phase 2
+- What happened: out of time, PRD is 1.12 (NYC) and 1.13 (Riyadh) vs the 0.98–1.03 target. A fitted de-regression (log y on log p) made MedAPE and PRD worse in both cities.
+- Root cause: the fitted slope is below 1 (0.91 / 0.93); median ratio by predicted-price quartile is flat (0.95–1.02), by sale-price quartile it is 1.18 → 0.87. PRD measured on noisy sale prices is regressive even for an unbiased model.
+- Fix: none to the model; the scoreboard reports both views.
+- Guardrail: `test_L13_scoreboard_iaao_formulas`; rejected rows in docs/EXPERIMENTS.csv.
+- Advantage gained: an evidence-backed answer for "why PRD > 1.03" instead of a change that would cost accuracy.
+- Applies elsewhere?: yes, both cities (same pattern).
+
+### L-14: The worst NYC misses are non-market sales
+- Date / phase: 2026-12-11, Phase 2
+- What happened: all 200 worst NYC building misses (Jul–Oct 2026) are over-predictions: median sale $238k vs prediction $1.02M. Sales under $300k are 2.2% of sales and MedAPE 220–1,060%; above $300k MedAPE is 15.3%.
+- Root cause: family transfers, distressed and partial-interest deeds recorded as sales; NYC data has no arm's-length flag.
+- Fix: none to the model; MedAPE (robust) stays the headline; the scoreboard and monitor do not use means.
+- Guardrail: covered by `test_L13_scoreboard_iaao_formulas` (median-based metrics).
+- Advantage gained: no effort wasted on "fixing" Manhattan/low tiers against non-market labels.
+- Applies elsewhere?: Riyadh deals already use the IAAO 1.5×IQR trim; an NYC trim would make the two cities' numbers comparable (candidate for the scoreboard).

@@ -157,6 +157,7 @@ def main():
     print("""
 deploy checklist (not done by this script):
   hub (HfApi.create_commit to Turki-Almurahhem/thaman-models): data/raw/sales_geocoded.csv
+  then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)
   git: data/processed/{nyc_unit_comps.json, nyc_market_calibration.json, conformal_nyc.json,
        nyc_oot_2026_preds.csv, nyc_oot_2026_preds_raw.csv, monitor_benchmark.json}
   re-pin tests/test_regression.py only if a pin moved for a reason you can state

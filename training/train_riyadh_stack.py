@@ -33,7 +33,13 @@ import shutil
 # v14 CANDIDATE (= v13 recipe, VARIANT=A, trained through 2025, holdout = all of 2026).
 # Never touches the live model; scores live v13 on the identical 2026 rows (comparison.json).
 VARIANT = os.environ.get("VARIANT", "A").upper()
-MDIR  = BASE / "models" / "candidates" / "riyadh_v14"
+# Phase 2 experiments: CAND_DIR picks the output folder, EXP is a comma list of single changes
+# (docs/EXPERIMENTS.csv). Default = the v14 recipe exactly.
+MDIR  = BASE / "models" / "candidates" / os.environ.get("CAND_DIR", "riyadh_v14")
+EXP   = {e for e in os.environ.get("EXP", "").split(",") if e}
+_CUT  = int(os.environ.get("CUTOFF", "20261"))
+EB_K  = float(os.environ.get("EB_K", "3"))
+SEED  = int(os.environ.get("SEED", "42"))
 MDIR.mkdir(parents=True, exist_ok=True)
 if not (MDIR / "riyadh_meta.json").exists():          # start from live meta (inference lookups)
     shutil.copy(BASE / "models" / "riyadh_meta.json", MDIR / "riyadh_meta.json")
@@ -162,18 +168,18 @@ XGB_PARAMS = dict(
     n_estimators=1500, learning_rate=0.03, max_depth=5,
     min_child_weight=5, subsample=0.7, colsample_bytree=0.7,
     gamma=0.2, reg_alpha=0.5, reg_lambda=2.0,
-    tree_method="hist", random_state=42,
+    tree_method="hist", random_state=SEED,
 )
 LGB_PARAMS = dict(
     n_estimators=1500, learning_rate=0.03, max_depth=5,
     min_child_samples=10, subsample=0.7, colsample_bytree=0.7,
     min_split_gain=0.2, reg_alpha=0.5, reg_lambda=2.0,
-    random_state=42, verbose=-1,
+    random_state=SEED, verbose=-1,
 )
 CAT_PARAMS = dict(
     iterations=1500, learning_rate=0.03, depth=5,
     l2_leaf_reg=2.0, random_strength=0.2, bagging_temperature=0.5,
-    random_seed=42, verbose=0,
+    random_seed=SEED, verbose=0,
 )
 
 
@@ -183,6 +189,28 @@ def medape(y_true, y_pred):
 
 def mae_sar(y_true, y_pred):
     return float(np.mean(np.abs(np.expm1(y_pred) - np.expm1(y_true))))
+
+
+_TYPE_KEYS = ["quarter_id", "district_ar", "is_apartment", "is_villa", "is_residential_plot", "is_building"]
+_AR2T = {"شقة": "apt", "فيلا": "villa", "قطعة أرض-سكنى": "plot", "عمارة": "bldg"}
+
+
+def _district_template(frame):
+    """Latest row per district, for copying static district features onto appended rows. Fully
+    keyed stable sort: on quarter_id alone, ties (several types in the last quarter) made the pick
+    arbitrary and training non-reproducible (ledger L-11)."""
+    return frame.sort_values(_TYPE_KEYS, kind="mergesort").groupby("district_ar", as_index=False).last()
+
+
+def _typed_encoding(frame, ext):
+    """typedtmpl: district_type_encoded is per district × type, but the template copied one type's
+    value onto every type. Use each type's latest value (keep the template's if the type is unseen)."""
+    t = np.select([frame.is_apartment == 1, frame.is_villa == 1, frame.is_residential_plot == 1,
+                   frame.is_building == 1], ["apt", "villa", "plot", "bldg"], "other")
+    dte = (frame.assign(_t=t).sort_values(["quarter_id", "district_ar", "_t"], kind="mergesort")
+                .groupby(["district_ar", "_t"])["district_type_encoded"].last())
+    et = ext["typecategoryar"].map(_AR2T).fillna("other")
+    return [dte.get((d, k), v) for d, k, v in zip(ext["district_ar"], et, ext["district_type_encoded"])]
 
 
 # ── Load data ─────────────────────────────────────────────────────────────────
@@ -243,11 +271,7 @@ if _suhail_path.exists():
 
     if len(_agg) > 0:
         # Spatial template: most recent row per district (forward-fill spatial features)
-        _df_tmpl = (
-            df.sort_values("quarter_id")
-              .groupby("district_ar", as_index=False)
-              .last()
-        )
+        _df_tmpl = _district_template(df)
         # Columns to take from template (all spatial/static; override temporal below)
         _temporal_cols = [
             TARGET, "sale_year", "sale_quarter", "quarter", "year", "quarter_id",
@@ -261,6 +285,8 @@ if _suhail_path.exists():
         ]
         _spatial_cols = [c for c in _df_tmpl.columns if c not in _temporal_cols]
         _ext = _agg.merge(_df_tmpl[_spatial_cols], on="district_ar", how="inner")
+        if "typedtmpl" in EXP:
+            _ext["district_type_encoded"] = _typed_encoding(df, _ext)
 
         # Compute temporal features
         _q_arr = _ext["quarter"].values.astype(int)
@@ -294,7 +320,7 @@ _typed["quarter_id"] = _typed.year * 10 + _typed.quarter
 _have = set(df["quarter_id"].dropna().astype(int))
 _gap = _typed[~_typed.quarter_id.isin(_have) & _typed.avg_psqm.between(500, 50_000) & (_typed.deed_counts >= 3)]
 if len(_gap):
-    _tmpl = df.sort_values("quarter_id").groupby("district_ar", as_index=False).last()
+    _tmpl = _district_template(df)
     _g = _gap.rename(columns={"type_ar": "typecategoryar", "avg_psqm": TARGET})[
         ["district_ar", "year", "quarter", "quarter_id", "typecategoryar", TARGET, "deed_counts"]]
     _keep = [c for c in _tmpl.columns if c not in _g.columns and c not in (
@@ -303,6 +329,8 @@ if len(_gap):
         "district_lag2q_median_psqm", "district_lag_momentum", "district_type_lag1q_psqm",
         "district_type_lag2q_psqm", "district_lag1q_std_psqm", "log_suhail_n_trans", "_ptype")]
     _g = _g.merge(_tmpl[["district_ar"] + _keep], on="district_ar", how="inner")
+    if "typedtmpl" in EXP:
+        _g["district_type_encoded"] = _typed_encoding(df, _g)
     _q = _g["quarter"].astype(int).values
     _g["sale_year"], _g["sale_quarter"] = _g["year"].astype(int), _q
     _g["sale_quarter_sin"], _g["sale_quarter_cos"] = np.sin(2 * np.pi * _q / 4), np.cos(2 * np.pi * _q / 4)
@@ -566,7 +594,8 @@ _dtq_dict   = {(r["district_ar"], r["_ptype"], r["quarter_id"]): r["_dtq_med"]
                for _, r in _dtq_agg.iterrows()}
 _dtq_std_dict = {(r["district_ar"], r["_ptype"], r["quarter_id"]): r["_dtq_std"]
                  for _, r in _dtq_agg.iterrows()}
-_city_med_v11 = float(df[TARGET].median())
+# leakfix: the fill median must come from training quarters only (it used all rows, holdout too)
+_city_med_v11 = float(df.loc[df["quarter_id"] < _CUT, TARGET].median()) if "leakfix" in EXP else float(df[TARGET].median())
 
 # lag-1 type-stratified median
 def _dtq_lag1(row):
@@ -588,6 +617,61 @@ def _dq_lag1_std(row):
 df["district_type_lag1q_psqm"] = df.apply(_dtq_lag1, axis=1)
 df["district_type_lag2q_psqm"] = df.apply(_dtq_lag2, axis=1)
 df["district_lag1q_std_psqm"]  = df.apply(_dq_lag1_std, axis=1)
+
+# city × type × quarter median and deed count per district × type × quarter (for typedfill / ebshrink)
+_ctq = df.groupby(["_ptype", "quarter_id"])[TARGET].median().to_dict()
+_dtq_n = df.groupby(["district_ar", "_ptype", "quarter_id"])["deed_counts"].sum().to_dict() if "deed_counts" in df else {}
+
+def _ct_lag(row, k):
+    q = row["quarter_id"]
+    for _ in range(k):
+        q = _qprev.get(q)
+        if q is None:
+            return np.nan
+    return _ctq.get((row["_ptype"], q), np.nan)
+
+if "ebshrink" in EXP:
+    # empirical Bayes: n deeds of evidence for the district × type lag, K pseudo-deeds of the
+    # city × type lag of the same quarter: (n·m_dt + K·m_ct) / (n + K)
+    for col, k in (("district_type_lag1q_psqm", 1), ("district_type_lag2q_psqm", 2)):
+        def _shr(row, col=col, k=k):
+            q = row["quarter_id"]
+            for _ in range(k):
+                q = _qprev.get(q)
+                if q is None:
+                    return row[col]
+            m_ct = _ctq.get((row["_ptype"], q), np.nan)
+            n = float(_dtq_n.get((row["district_ar"], row["_ptype"], q), 0) or 0)
+            if pd.isna(row[col]) or pd.isna(m_ct):
+                return row[col]
+            return (n * row[col] + EB_K * m_ct) / (n + EB_K)
+        df[col] = df.apply(_shr, axis=1)
+
+if "typedfill" in EXP:
+    # a missing district × type lag falls back to the same type's city lag, not to the
+    # district's all-type median (plots and apartments differ several-fold in SAR/m²)
+    df["district_type_lag1q_psqm"] = df["district_type_lag1q_psqm"].fillna(df.apply(_ct_lag, axis=1, k=1))
+    df["district_type_lag2q_psqm"] = df["district_type_lag2q_psqm"].fillna(df.apply(_ct_lag, axis=1, k=2))
+
+if "nbrlag" in EXP:
+    # Spatial lag: median previous-quarter SAR/m² of the same type in the 5 nearest OTHER districts
+    # that traded it (≤ 10 nearest searched). Uses only the previous quarter: no target leakage.
+    from scipy.spatial import cKDTree
+    _cent = df.groupby("district_ar")[["district_lat", "district_lon"]].median().dropna()
+    _names = _cent.index.to_numpy()
+    _xy = np.c_[_cent.district_lat.to_numpy(), _cent.district_lon.to_numpy() * np.cos(np.radians(24.7))]
+    _, _nn = cKDTree(_xy).query(_xy, k=min(11, len(_xy)))
+    _nbrs = {_names[i]: [_names[j] for j in row if j != i] for i, row in enumerate(_nn)}
+
+    def _nbr_lag(row):
+        pq = _qprev.get(row["quarter_id"])
+        if pq is None:
+            return np.nan
+        vals = [_dtq_dict.get((n, row["_ptype"], pq)) for n in _nbrs.get(row["district_ar"], [])]
+        vals = [v for v in vals if v is not None and not pd.isna(v)][:5]
+        return float(np.median(vals)) if vals else np.nan
+    df["nbr_type_lag1q_psqm"] = df.apply(_nbr_lag, axis=1)
+    FEATURES.append("nbr_type_lag1q_psqm")
 
 # Fill NaN with district-level lag or city median
 df["district_type_lag1q_psqm"].fillna(df["district_lag1q_median_psqm"].fillna(_city_med_v11), inplace=True)
@@ -651,9 +735,17 @@ df["log_price"] = np.log1p(df[TARGET])
 
 all_qids = sorted(df["quarter_id"].unique())
 # v14: trains on 2018-2025, holds out 2026 Q1-Q4 (v13 used 20251).
-cutoff_qid = int(os.environ.get("CUTOFF", "20261"))
+cutoff_qid = _CUT
+
+# Deterministic row order: the polars group_by above returns groups in arbitrary order, which
+# reshuffled the GroupKFold folds and the training order on every run (MedAPE 15.8–16.7% on
+# identical rows and settings; ledger L-11).
+df = df.sort_values(["quarter_id", "district_ar", "is_apartment", "is_villa", "is_residential_plot",
+                     "is_building"], kind="mergesort").reset_index(drop=True)
 
 work_mask = df["quarter_id"] < cutoff_qid
+if os.environ.get("DUMP_DF"):
+    df.to_pickle(MDIR / "df.pkl")
 work = df[work_mask].copy()
 hold = df[~work_mask].copy()
 print(f"  Work set: {len(work)} rows (quarter_id < {cutoff_qid})")
