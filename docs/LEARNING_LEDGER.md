@@ -197,3 +197,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix`.
 - Advantage gained: 0 alerts now in both cities; the report's exit code means "act".
 - Applies elsewhere?: any new monitor: compare like with like before alarming.
+
+### L-21: A NYC click showed nothing for half a second
+- Date / phase: 2026-12-11, Phase 5 (found while measuring the final contract)
+- What happened: live, click → first visible feedback was 493 ms median, 2.5 s max for NYC (Riyadh 8 ms); the contract says ≤ 100 ms.
+- Root cause: `setLocation` awaited `covers()` (city outline + NTA polygons, ~145 KB) before drawing anything; on a fresh live load those downloads were still in flight. Locally they are instant, so Phase 3 never saw it: we had measured clicks only on localhost.
+- Fix: the pin is placed (and the example click shows the loading card) before the coverage check; an out-of-coverage tap still shows the warning, removes the pin and calls no API (checked).
+- Guardrail: `test_L21_click_shows_feedback_before_the_coverage_check`.
+- Advantage gained: click → feedback 1–2 ms in both cities (and on a throttled 400 ms network).
+- Applies elsewhere?: measure user timings on the live site, not only localhost.
