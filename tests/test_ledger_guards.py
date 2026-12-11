@@ -272,7 +272,7 @@ def test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots():
     d = pd.DataFrame({"date": pd.to_datetime(["2025-12-26"] * 5 + ["2025-12-27"]), "district_ar": ["a"] * 6,
                       "ptype": ["residential_plot"] * 6, "psqm": [1000.0] * 5 + [1100.0], "pred_psqm": [1000.0] * 6})
     assert len(market_deals(d)) == 2
-    assert ALPHA_BY_TYPE == {"residential_plot": 0.15}
+    assert ALPHA_BY_TYPE == {"residential_plot": 0.15, "apartment": 0.25}   # L-24: apartments at 75% nominal
     doc = json.loads((ROOT / "data/processed/conformal_riyadh.json").read_text(encoding="utf-8"))
     assert doc["alpha_by_type"] == ALPHA_BY_TYPE
     for f in ("scoreboard.py", "backtest.py"):
