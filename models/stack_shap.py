@@ -38,6 +38,9 @@ import numpy as np
 
 _POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="stack-shap")
 _BG = ThreadPoolExecutor(max_workers=2, thread_name_prefix="stack-shap-prefetch")   # never waits on itself
+# Background explanations run their per-model jobs on their own pool: on the shared one a burst of
+# prefetches queued ahead of a user's explanation (ledger L-22).
+_BG_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="stack-shap-bg")
 
 
 def tree_contributions(model, X: np.ndarray, fast: bool = True) -> np.ndarray:
@@ -70,7 +73,7 @@ def tree_contributions(model, X: np.ndarray, fast: bool = True) -> np.ndarray:
 
 
 _CB_FAST: dict[tuple, object] = {}
-_ACTIVE = [0]                      # explanations in flight (all explainers)
+_ACTIVE = [0]                      # foreground explanations in flight (all explainers)
 _ACTIVE_LOCK = threading.Lock()
 _CB_LOCK = threading.Lock()
 
@@ -200,17 +203,23 @@ class StackExplainer:
 
     def _compute_uncached(self, key: bytes, x: np.ndarray, fast: bool = True) -> tuple[np.ndarray, float]:
         # The fast CatBoost path holds the GIL for ~57 ms, stalling every other request; it is used
-        # only when this is the sole explanation in flight (4 concurrent callers: CatBoost's own
-        # GIL-free path gives p95 265 ms, the fast one 317+ ms).
-        with _ACTIVE_LOCK:
-            _ACTIVE[0] += 1
-            fast = fast and _ACTIVE[0] == 1
+        # only when this is the sole FOREGROUND explanation in flight (4 concurrent callers: CatBoost's
+        # own GIL-free path gives p95 265 ms, the fast one 317+ ms). Background prefetches (fast=False)
+        # are GIL-free and nobody waits on them, so they neither count nor share the pool (ledger L-22:
+        # counting them sent user explanations to the 183 ms path after a burst of price-only requests).
+        background = not fast
+        if not background:
+            with _ACTIVE_LOCK:
+                _ACTIVE[0] += 1
+                fast = _ACTIVE[0] == 1
         try:
-            futures = [_POOL.submit(tree_contributions, m, x, fast) for m in self.models]
+            pool = _BG_POOL if background else _POOL
+            futures = [pool.submit(tree_contributions, m, x, fast) for m in self.models]
             C = np.vstack([f.result()[0] for f in futures]).astype(np.float64)   # (M, p + 1)
         finally:
-            with _ACTIVE_LOCK:
-                _ACTIVE[0] -= 1
+            if not background:
+                with _ACTIVE_LOCK:
+                    _ACTIVE[0] -= 1
         combined = self.weights @ C                                          # (p + 1,)
         out = (combined[:-1], self.intercept + float(combined[-1]))
         with self._lock:
