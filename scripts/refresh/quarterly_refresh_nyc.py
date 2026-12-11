@@ -148,6 +148,9 @@ def main():
     run(PY, "scripts/serving_fits/fit_conformal_nyc.py", "--since", since, "--raw")           # calibration off -> raw scores
     run(PY, "scripts/serving_fits/fit_nyc_market_calibration.py", "--split", split)
     run(PY, "scripts/serving_fits/fit_conformal_nyc.py", "--since", since)                   # ranges with the new calibration
+    print(run(PY, "scripts/monitoring/backtest.py"))                                          # walk-forward, refit policies
+    r = subprocess.run([PY, "scripts/monitoring/drift_report.py"], cwd=ROOT, capture_output=True, text=True)
+    print(r.stdout, "\n!! drift alert: read the report before deploying" if r.returncode else "")
 
     if not a.no_tests:
         run(PY, "-m", "pytest", "tests", "-q")

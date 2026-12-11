@@ -8,9 +8,9 @@ on/after it, so no number below has seen its own test sales:
   NYC buildings  raw v22 serving scores (nyc_oot_2026_preds_raw.csv) -> borough×class calibration
                  (fit_nyc_market_calibration.offsets) and Mondrian ranges (borough × price tier,
                  recency-weighted, as served) fitted on the early months.
-  Riyadh deals   individual Suhail deals scored by the serving pipeline (riyadh_deals_serving_preds.csv,
-                 includes the size adjustment), IAAO 1.5×IQR non-market trim as fit_conformal_riyadh,
-                 ranges per type × SAR/m² tier fitted on the early months.
+  Riyadh deals   individual Suhail deals, POINT-IN-TIME v14 scores (riyadh_deals_pit_preds_raw.csv: lag map
+                 from earlier quarters only, ledger L-19) -> size adjustment and ranges per type × SAR/m²
+                 tier fitted on the early months; IAAO 1.5×IQR non-market trim as fit_conformal_riyadh.
 Reports MedAPE, R² (log), IAAO median ratio / COD / PRD, and 80% range coverage, overall and per
 segment. IAAO targets: median ratio 0.90–1.10, PRD 0.98–1.03; coverage target 78–82%.
 """
@@ -89,16 +89,14 @@ def nyc(split):
 
 
 def riyadh(split):
-    p = pd.read_csv(ROOT / "data/processed/riyadh_deals_serving_preds.csv", parse_dates=["date"])
-    half = p.date.dt.year * 2 + (p.date.dt.month > 6)
-    cell = p.groupby([p.district_ar, p.ptype, half]).psqm
-    rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
-    q1, q3 = rel[big].quantile([0.25, 0.75])
-    p = p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))].copy()
+    import fit_riyadh_size_adjustment as A
+    sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
+    from backtest import riyadh_data
+    p = riyadh_data()                                         # point-in-time scores, non-market trim
+    p["pred_psqm"] = A.apply(p, A.fit(p[p.date < split]))     # size adjustment fitted before the split
     p["score"] = np.abs(np.log(p.psqm / p.pred_psqm))
     p["tier"] = pd.cut(p.pred_psqm, [0, 3000, 6000, np.inf], labels=["lt3k", "3k-6k", "gt6k"], right=False).astype(str)
     p["group"] = p.ptype + "|" + p.tier
-    p["age"] = p.date.dt.year * 12 + p.date.dt.month
     cal, test = p[p.date < split].copy(), p[p.date >= split].copy()
     test["inside"] = ranges(cal, test, "group", lambda g: g.split("|")[0])
     return {"fit": f"{len(cal)} deals < {split}", "test": f"{len(test)} deals >= {split}",

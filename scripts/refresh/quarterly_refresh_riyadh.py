@@ -119,6 +119,9 @@ def main():
     run("scripts/data_riyadh/aggregate_suhail_quarterly.py", env={"SUHAIL_TX": str(CANON)})
     split = (pd.Timestamp(today) - pd.DateOffset(months=6)).date().isoformat()
     run("scripts/serving_fits/fit_conformal_riyadh.py", "--split", split)
+    run("scripts/serving_fits/score_riyadh_deals_pit.py")                  # honest scores for the learning reports
+    run("scripts/monitoring/backtest.py")
+    subprocess.run([sys.executable, "scripts/monitoring/drift_report.py"], cwd=ROOT)   # exit 1 = drift alert: read it
     if not a.no_tests:
         subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=ROOT, check=True)
     after, _ = monitor_now()
@@ -135,7 +138,8 @@ Refresh done: Riyadh lags now {y} Q{q}. Deploy checklist (not done automatically
              CommitOperationAdd("models/riyadh_meta.json", "models/riyadh_meta.json")], ...)
      then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)
   2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/conformal_riyadh.json \\
-             data/processed/riyadh_deals_serving_preds.csv data/processed/riyadh_market.json \\
+             data/processed/riyadh_deals_serving_preds.csv data/processed/riyadh_deals_pit_preds_raw.csv \\
+             data/processed/riyadh_market.json \\
              data/raw/suhail_riyadh_quarterly.csv data/processed/monitor_benchmark.json && git commit
   3. push HF + origin; check /health data_freshness.riyadh_district_type_lags shows {y} Q{q}""")
 

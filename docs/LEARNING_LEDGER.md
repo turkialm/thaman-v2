@@ -11,6 +11,7 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Measure the user's path, not the function: a server step hidden behind a network round trip gains nothing (L-10).
 - Prove training is reproducible before comparing experiments: seed-to-seed and run-to-run noise (±0.4 pp) was as large as most "gains" (L-11). Every experiment now runs 3 seeds.
 - Some targets are properties of the data, not the model: PRD > 1.03 comes from sorting on noisy sale prices; predictions are unbiased given the estimate (L-13). The worst NYC misses are non-market sales (L-14).
+- Phase 4: the serving fits are the part that learns, and quarterly is the right cadence: walk-forward, a monthly refit beats quarterly by 0.1 pp (NYC) and 0.4 pp (Riyadh, mostly one early month). Any score made "today" for a past sale can see the future through lookup tables, not only through the model (L-19). Alarm on error, explain with inputs (L-20).
 - Phase 3: measure before simplifying. Defaulting NYC age/floors/units looked risky but cost 0.19 pp; the CSS bundle looked like a win but changed nothing, while the layout-shift fix (found by recording shifts, not by guessing) did.
 - Phase 2 feature families on Riyadh's district aggregates: fixing how missing lags are filled helps (−0.7 pp); shrinking or spatially smoothing lags hurts — the district × type lag is already the strongest signal.
 
@@ -177,3 +178,22 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L17_L18_no_load_shift_and_touch_pills_grow`.
 - Advantage gained: 56 of 58 controls ≥ 44 px on phones (the 2 left are Leaflet's inline attribution links, exempt); mouse layouts unchanged.
 - Applies elsewhere?: any future fixed-height container of touch controls.
+
+### L-19: Riyadh "out of time" deal scores looked ahead
+- Date / phase: 2026-12-11, Phase 4
+- What happened: every Riyadh deal-level number (scoreboard, size adjustment check, range fits) used deals scored by today's API. Its district×type lag map (the #1 feature, last quarter's district median) is as of 2026 Q4, so a 2026 Q2 deal was priced with medians from 2026 Q2–Q4 that include the deal itself.
+- Root cause: the model was out of time, but a serving lookup table was not. Nobody checked the as-of date of the lookups against the deal date.
+- Fix: `scripts/serving_fits/score_riyadh_deals_pit.py` re-scores each quarter's deals with the lag map rebuilt from earlier quarters only (`build(asof=previous quarter)`, asserted); backtest, scoreboard and drift report read it. Scoreboard Riyadh also refits the size adjustment before its split (was fitted on all months).
+- Numbers (same 1,777 H2-2026 deals): Riyadh MedAPE 19.1 → 20.2% honest; plots 15.8 → 16.5%, plot range coverage 72 → 74.5%. Raw model per quarter was 1–4 pp optimistic. Served ranges still cover 81.7% on honest scores. Refitting the served size adjustment on honest scores: less bias (1.05 → 0.98) but worse MedAPE on 3 of 3 splits (+0.5 to +1.3 pp) → rejected, served fit kept.
+- Guardrail: `test_L19_riyadh_learning_reports_use_point_in_time_scores`.
+- Advantage gained: Riyadh numbers are honest; the refresh now writes the point-in-time file every quarter.
+- Applies elsewhere?: the weekly monitor's Riyadh benchmark also uses today's lags on past sales: read it as a break detector, not an accuracy figure. NYC scores use NTA lags from training data (pre-2026), no look-ahead.
+
+### L-20: The first drift report alarmed on everything
+- Date / phase: 2026-12-11, Phase 4
+- What happened: first run raised 41 alerts: NYC building-class PSI 0.7 every month, Riyadh district PSI > 1 every month.
+- Root cause: (1) NYC reference = all 2025 building sales, while the scored 2026 sales pass the serving selection (served types, $100k–30M, floors) → a selection difference, not drift. (2) Alerting on input PSI: Riyadh's deal mix moves every quarter (new east-side projects) while the served bias stays within ±3%.
+- Fix: reference passes the same selection (NYC PSI now ≤ 0.09); alerts only on the served pipeline's walk-forward bias (> 10% in the last 3 months) or trend (> 1.5 pp/month); PSI shown to explain an alert. Also the backtest's leak assert fired on empty history (Feb–Apr have no earlier data): months start at the first quarterly refit.
+- Guardrail: `test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix`.
+- Advantage gained: 0 alerts now in both cities; the report's exit code means "act".
+- Applies elsewhere?: any new monitor: compare like with like before alarming.
