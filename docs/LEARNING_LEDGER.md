@@ -206,3 +206,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L21_click_shows_feedback_before_the_coverage_check`.
 - Advantage gained: click → feedback 1–2 ms in both cities (and on a throttled 400 ms network).
 - Applies elsewhere?: measure user timings on the live site, not only localhost.
+
+### L-22: Background explanations slowed the user's explanation
+- Date / phase: 2026-12-11, after Phase 5 (contract miss: NYC explanation p95 212 ms > 120)
+- What happened: explanation requests alone ran p95 66 ms; after a burst of price-only requests p95 was 212 ms.
+- Root cause (per-model timing): every price-only request starts a background prefetch (CatBoost's own GIL-free path, ~190 ms). Those prefetches counted as "explanations in flight", so a user's explanation saw two in flight and also took the 183 ms path; they also filled the shared 4-worker per-model pool ahead of it.
+- Fix: background prefetches have their own pool and are not counted; the fast path is chosen on foreground explanations only (the GIL rule from Phase 1 still protects concurrent users).
+- Guardrail: `test_L22_background_explanations_never_slow_a_user_explanation`.
+- Advantage gained: NYC explanation p95 212 → 83 ms (p50 66 → 77 ms) on the Phase 5 benchmark; contract target ≤ 120 ms met.
+- Applies elsewhere?: any priority split: background work must not share the queue or the admission counter of foreground work.

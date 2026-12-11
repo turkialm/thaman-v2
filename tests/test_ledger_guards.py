@@ -250,3 +250,12 @@ def test_L21_click_shows_feedback_before_the_coverage_check():
     assert body.index("M.placeMarker(m, lat, lon, onDrag") < body.index("await M.covers(")
     intro = main[main.index("function renderIntro"):]
     assert intro.index('showLoading($("#results"))') < intro.index("await setLocation(")
+
+
+def test_L22_background_explanations_never_slow_a_user_explanation():
+    """L-22: prefetches counted as 'in flight' and shared the per-model pool, so after a burst of
+    price-only requests a user's explanation took CatBoost's 183 ms path (p95 66 -> 212 ms)."""
+    import models.stack_shap as SS
+    src = (ROOT / "models/stack_shap.py").read_text(encoding="utf-8")
+    assert SS._BG_POOL is not SS._POOL and "pool = _BG_POOL if background else _POOL" in src
+    assert "if not background:\n            with _ACTIVE_LOCK:\n                _ACTIVE[0] += 1" in src

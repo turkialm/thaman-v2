@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 200 tests
+python -m pytest tests/ -v               # run all 201 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               200 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               201 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -73,7 +73,7 @@ tests/               200 tests across 19 files — api, scorer, parity, SHAP, re
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
 | `models/scorer.py` | ThamanScorer.predict(), explain(), adaptive_confidence() |
 | `api/spatial.py` | SpatialLookup — all geospatial feature enrichment (NYC) |
-| `models/stack_shap.py` | Exact stack SHAP: φ(f)=Σ w_m φ(g_m), per-model TreeSHAP on predict()'s tree range, threaded + LRU cache; CatBoost trees exported to shap's C++ TreeSHAP (57 vs 145 ms NYC, equal to 1e-9) only when it is the sole explanation in flight (holds the GIL) |
+| `models/stack_shap.py` | Exact stack SHAP: φ(f)=Σ w_m φ(g_m), per-model TreeSHAP on predict()'s tree range, threaded + LRU cache; CatBoost trees exported to shap's C++ TreeSHAP (57 vs 145 ms NYC, equal to 1e-9) only when it is the sole foreground explanation in flight (holds the GIL); background prefetches use their own pool (L-22) |
 | `models/conformal.py` | Mondrian split-conformal ranges (80%), tables `data/processed/conformal_{nyc,riyadh}.json` ← `scripts/serving_fits/fit_conformal_{nyc,riyadh}.py` (refit after any model change) |
 
 ## Adding New Model Versions
@@ -87,7 +87,7 @@ tests/               200 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 200/200. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 201/201. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -145,7 +145,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  3 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser
-tests/test_ledger_guards.py     20 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_ledger_guards.py     21 — one guard per docs/LEARNING_LEDGER.md entry
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
