@@ -14,7 +14,6 @@ Usage:
     )
 """
 
-import warnings
 import json, os
 import joblib
 import numpy as np
@@ -28,10 +27,11 @@ _DIR = os.path.dirname(os.path.abspath(__file__))
 def _lgb_predict(model, X):
     """LGBMRegressor.predict on a bare array. The models were fitted on named
     DataFrames, so sklearn warns 'X does not have valid feature names' on every
-    call; column order is guaranteed by feature_names, so the warning is noise."""
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message="X does not have valid feature names")
-        return model.predict(X)
+    call; column order is guaranteed by feature_names, so the warning is noise.
+    Booster.predict skips that check (and the sklearn input validation) and uses
+    the same best iteration; warnings.catch_warnings is not thread-safe, so it
+    must not be used on the request path (ledger L-1)."""
+    return model.booster_.predict(X)
 
 class ThamanScorer:
     # ── Borough / tier constants for adaptive confidence ────────────

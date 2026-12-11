@@ -1,0 +1,24 @@
+date,city,config,seed,hold_medape,hold_r2,hold_mae,oof_medape,median_ratio,cod,prd,apt_medape,plot_medape,bldg_medape,n_hold,status,note
+2026-12-11,riyadh,base,42,16.1114,0.7353,1148.2915,8.5496,0.9605,25.1006,1.068,14.364,16.8467,15.852,479.0,baseline,"v14 recipe, deterministic (L-11)"
+2026-12-11,riyadh,base,7,16.2224,0.7386,1152.9833,8.6605,0.9546,25.1949,1.0708,14.0926,17.0032,16.0529,479.0,baseline,"v14 recipe, deterministic (L-11)"
+2026-12-11,riyadh,base,2026,16.0977,0.7413,1148.3371,8.5535,0.9527,25.2773,1.0712,14.6747,18.1656,15.7417,479.0,baseline,"v14 recipe, deterministic (L-11)"
+2026-12-11,riyadh,leakfix,42,15.8465,0.7363,1147.2075,8.5701,0.9572,25.2128,1.0699,14.3427,17.3643,15.1551,479.0,accepted,correctness: fill median from training quarters only; neutral
+2026-12-11,riyadh,leakfix,7,16.2459,0.7434,1140.797,8.5876,0.9623,24.8776,1.0697,14.3679,17.2768,15.8673,479.0,accepted,correctness: fill median from training quarters only; neutral
+2026-12-11,riyadh,leakfix,2026,16.1835,0.7399,1155.6456,8.5387,0.9497,25.2501,1.0707,14.5802,17.7868,15.6022,479.0,accepted,correctness: fill median from training quarters only; neutral
+2026-12-11,riyadh,typedtmpl,42,16.8363,0.7383,1160.5391,8.442,0.9518,24.6103,1.0627,14.0423,21.7548,16.3699,479.0,rejected,per-type encoding on appended rows: plots 17.3 -> 21.1%
+2026-12-11,riyadh,typedtmpl,7,16.9128,0.7441,1166.9228,8.5609,0.9588,24.5054,1.0629,12.7416,20.741,16.0412,479.0,rejected,per-type encoding on appended rows: plots 17.3 -> 21.1%
+2026-12-11,riyadh,typedtmpl,2026,16.7679,0.7419,1165.4601,8.5271,0.961,24.6634,1.0606,13.2592,20.7808,16.6381,479.0,rejected,per-type encoding on appended rows: plots 17.3 -> 21.1%
+2026-12-11,riyadh,typedfill,42,15.7747,0.7458,1132.991,8.7046,0.9649,24.9118,1.0865,13.5714,17.9477,14.552,479.0,superseded,"best single change on holdout but OOF +0.11 > seed noise; see leakfix,typedfill"
+2026-12-11,riyadh,typedfill,7,15.5942,0.7477,1134.3838,8.7261,0.9649,24.6588,1.085,12.8122,17.3631,15.1488,479.0,superseded,"best single change on holdout but OOF +0.11 > seed noise; see leakfix,typedfill"
+2026-12-11,riyadh,typedfill,2026,15.279,0.7452,1139.7123,8.6827,0.9653,24.8847,1.0858,13.5091,17.5156,14.4795,479.0,superseded,"best single change on holdout but OOF +0.11 > seed noise; see leakfix,typedfill"
+2026-12-11,riyadh,ebshrink,42,16.2946,0.744,1137.7273,8.7986,0.9534,25.1456,1.0779,14.3665,17.5793,16.009,479.0,rejected,K=3 shrink to city×type lag: worse holdout and OOF
+2026-12-11,riyadh,ebshrink,7,16.4118,0.7433,1158.2142,8.8917,0.9513,25.4269,1.0752,14.6627,17.8081,16.0592,479.0,rejected,K=3 shrink to city×type lag: worse holdout and OOF
+2026-12-11,riyadh,ebshrink,2026,16.7405,0.7434,1150.7819,8.8651,0.952,25.3488,1.0747,13.264,18.0579,16.6057,479.0,rejected,K=3 shrink to city×type lag: worse holdout and OOF
+2026-12-11,riyadh,nbrlag,42,16.3185,0.7467,1117.7266,8.674,0.9953,24.7115,1.0688,14.1097,19.1939,14.832,479.0,rejected,5-nearest-district lag: worse holdout and OOF
+2026-12-11,riyadh,nbrlag,7,16.8748,0.7446,1124.6898,8.7866,0.99,24.8277,1.0676,16.0461,19.1054,15.1008,479.0,rejected,5-nearest-district lag: worse holdout and OOF
+2026-12-11,riyadh,nbrlag,2026,16.2403,0.7503,1109.112,8.8292,0.9979,24.5248,1.0704,15.302,18.2004,15.1068,479.0,rejected,5-nearest-district lag: worse holdout and OOF
+2026-12-11,riyadh,"leakfix,typedfill",42,15.4695,0.7481,1134.5803,8.6632,0.965,24.9998,1.0861,13.7995,17.5967,14.1593,479.0,accepted,"holdout 16.14 -> 15.42 (> seed spread), OOF within noise; ≈ live v14 15.45 (lucky draw) -> recipe for the next retrain"
+2026-12-11,riyadh,"leakfix,typedfill",7,15.0793,0.7512,1114.6475,8.6077,0.9781,24.2189,1.0876,13.2133,16.9659,13.5238,479.0,accepted,"holdout 16.14 -> 15.42 (> seed spread), OOF within noise; ≈ live v14 15.45 (lucky draw) -> recipe for the next retrain"
+2026-12-11,riyadh,"leakfix,typedfill",2026,15.7242,0.7456,1137.5516,8.5877,0.9696,24.9483,1.0852,13.3317,17.6904,14.4916,479.0,accepted,"holdout 16.14 -> 15.42 (> seed spread), OOF within noise; ≈ live v14 15.45 (lucky draw) -> recipe for the next retrain"
+2026-12-11,nyc,serving:dereg,,15.97,,,,,,,,,,,rejected,"log y ~ log p on Feb–Jun, Jul–Oct test: MedAPE 15.64 -> 15.97, PRD 1.121 -> 1.152 (beta 0.91 < 1)"
+2026-12-11,riyadh,serving:dereg,,21.11,,,,,,,,,,,rejected,"same on deals (untrimmed): MedAPE 21.20 -> 21.11, PRD 1.249 -> 1.270, median ratio 1.00 -> 0.96"

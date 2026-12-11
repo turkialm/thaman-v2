@@ -12,6 +12,10 @@ WORKDIR /app
 # uv installs it several times faster than pip.
 COPY requirements.txt .
 RUN pip install --no-cache-dir uv==0.12.* && uv pip install --system --no-cache -r requirements.txt
+# Hub files (~300 MB) baked at build time: a restart starts without downloading them.
+# The layer is rebuilt when download_models.py (its pinned HUB_REVISION) changes.
+COPY download_models.py download_models.py
+RUN python download_models.py && rm -rf .cache
 
 # Copy application code and runtime data
 COPY api/             api/
@@ -19,7 +23,6 @@ COPY models/scorer.py models/scorer.py
 COPY models/stack_shap.py models/stack_shap.py
 COPY models/conformal.py models/conformal.py
 COPY frontend/        frontend/
-COPY download_models.py download_models.py
 COPY app.py           app.py
 
 # Static data files (small — not on HF Hub)

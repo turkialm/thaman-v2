@@ -1,11 +1,17 @@
 """
-Download large model/data files from HuggingFace Hub at startup.
-Run automatically by app.py before uvicorn starts.
+Download large model/data files from the HuggingFace Hub.
+The Dockerfile runs this at image build time (files baked into the image, so a restart does not
+re-download ~300 MB); app.py runs it again at startup, which only fetches files that are missing.
+
+HUB_REVISION pins the hub commit: after uploading to the hub, set it to the new commit sha
+(HfApi().model_info(REPO_ID).sha) — it also invalidates Docker's cached download layer.
+tests/test_ledger_guards.py fails while the pin is behind the hub.
 """
 import os
 from pathlib import Path
 
 REPO_ID = "Turki-Almurahhem/thaman-models"
+HUB_REVISION = "f18c76ff0fb91a25509f5d01bd21b1aaec11841c"
 
 FILES = [
     "models/thaman_stack.pkl",
@@ -50,6 +56,7 @@ def download_if_missing():
             repo_id=REPO_ID,
             filename=path,
             repo_type="model",
+            revision=HUB_REVISION,
             local_dir=".",
         )
         print(f"  [hub] ready: {path}")

@@ -133,6 +133,7 @@ def main():
 Refresh done: Riyadh lags now {y} Q{q}. Deploy checklist (not done automatically):
   1. hub:  HfApi().create_commit(repo_id="Turki-Almurahhem/thaman-models", operations=[
              CommitOperationAdd("models/riyadh_meta.json", "models/riyadh_meta.json")], ...)
+     then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)
   2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/conformal_riyadh.json \\
              data/processed/riyadh_deals_serving_preds.csv data/processed/riyadh_market.json \\
              data/raw/suhail_riyadh_quarterly.csv data/processed/monitor_benchmark.json && git commit
