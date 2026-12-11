@@ -114,3 +114,4 @@
 }
 .th-skel-field { block-size: 44px; }
 .th-skel-cta { block-size: 48px; }
+.th-skel-chip { inline-size: 180px; border-color: transparent; }

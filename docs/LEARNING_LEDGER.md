@@ -11,6 +11,7 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Measure the user's path, not the function: a server step hidden behind a network round trip gains nothing (L-10).
 - Prove training is reproducible before comparing experiments: seed-to-seed and run-to-run noise (±0.4 pp) was as large as most "gains" (L-11). Every experiment now runs 3 seeds.
 - Some targets are properties of the data, not the model: PRD > 1.03 comes from sorting on noisy sale prices; predictions are unbiased given the estimate (L-13). The worst NYC misses are non-market sales (L-14).
+- Phase 3: measure before simplifying. Defaulting NYC age/floors/units looked risky but cost 0.19 pp; the CSS bundle looked like a win but changed nothing, while the layout-shift fix (found by recording shifts, not by guessing) did.
 - Phase 2 feature families on Riyadh's district aggregates: fixing how missing lags are filled helps (−0.7 pp); shrinking or spatially smoothing lags hurts — the district × type lag is already the strongest signal.
 
 ---
@@ -140,3 +141,39 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: covered by `test_L13_scoreboard_iaao_formulas` (median-based metrics).
 - Advantage gained: no effort wasted on "fixing" Manhattan/low tiers against non-market labels.
 - Applies elsewhere?: Riyadh deals already use the IAAO 1.5×IQR trim; an NYC trim would make the two cities' numbers comparable (candidate for the scoreboard).
+
+### L-15: NYC asked for inputs it barely needs
+- Date / phase: 2026-12-11, Phase 3
+- What happened: a NYC estimate required 6 inputs (location, type, area, age, floors, units); Riyadh needed 3.
+- Root cause: the form mirrored the model's inputs, not their value. Tested on 1,499 unseen Jul–Oct 2026 building sales: real values 16.58% MedAPE; floors+units from type defaults 16.51%; age = borough median (pre-2026 sales) 16.91%; all three defaulted 16.77%.
+- Fix: area is the only required field; age/floors/units moved under "More details"; the unified endpoint fills the validated defaults (legacy `/predict` unchanged). The Nearby card shows 3 rows, the other 16 behind "Show all".
+- Guardrail: `test_L15_nyc_estimate_needs_only_location_type_area`.
+- Advantage gained: both cities: map tap + area + Estimate (or 1 click on an example) → price.
+- Applies elsewhere?: Riyadh already had 3 inputs.
+
+### L-16: The last render-blocking request was a CDN stylesheet
+- Date / phase: 2026-12-11, Phase 3
+- What happened: Lighthouse mobile 74/79, LCP 4.9/4.0 s; Leaflet's JS and CSS came from unpkg (render-blocking, own DNS + TLS).
+- Root cause: third-party assets on the critical path.
+- Fix: Leaflet JS deferred and self-hosted (byte-identical to the published SRI hash), its CSS folded into one `/ui/app.bundle.css` with the 11 local sheets and the font faces (rebuilt from sources on change), tile preconnect. Finished pages are pixel-identical (4 mobile + 4 desktop views).
+- Guardrail: `test_L16_main_page_has_one_blocking_stylesheet_and_no_cdn` (single sheet, every source in the bundle, absolute font urls, Leaflet hash).
+- Advantage gained: FCP 2.6 → 1.4–1.9 s; no CDN dependency for the app shell. Honest note: the bundle alone moved the score by nothing measurable; deferring Leaflet did.
+- Applies elsewhere?: other pages (charts, batch) do not use Leaflet.
+
+### L-17: Every load shifted the page
+- Date / phase: 2026-12-11, Phase 3
+- What happened: CLS 0.117 (Lighthouse), above the 0.1 "good" limit.
+- Root cause (recorded with a layout-shift observer, per viewport): on phones the two-row top bar is rendered by JS, so the map area dropped 114 px; on desktop the empty form card painted first and the intro card then pushed it down 373 px.
+- Fix: `main` pinned to grid row 2 and row 1 reserved at the bar's measured height (114 px touch / 100 px mouse); `#form:empty` hidden; a same-height intro placeholder while the city loads.
+- Guardrail: `test_L17_L18_no_load_shift_and_touch_pills_grow`.
+- Advantage gained: CLS 0.117 → 0–0.006 in all 12 views (3 viewports × 2 cities × 2 languages); finished pages unchanged.
+- Applies elsewhere?: city switch reuses the same placeholders.
+
+### L-18: Bigger touch targets broke the pills
+- Date / phase: 2026-12-11, Phase 3
+- What happened: after forcing 44 px buttons on touch screens, the active language button overflowed its pill and the city switch text sat low.
+- Root cause: the pills had fixed heights (32/36 px), and the layout sheet loaded after the controls sheet overrode the language buttons (equal specificity).
+- Fix: touch rules prefixed with `html` (specificity), pills `block-size: auto` on touch; checked on screenshots.
+- Guardrail: `test_L17_L18_no_load_shift_and_touch_pills_grow`.
+- Advantage gained: 56 of 58 controls ≥ 44 px on phones (the 2 left are Leaflet's inline attribution links, exempt); mouse layouts unchanged.
+- Applies elsewhere?: any future fixed-height container of touch controls.

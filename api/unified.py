@@ -23,7 +23,14 @@ def _num(values: dict, key: str, cast=float):
 
 
 def _nyc_request(req: UnifiedRequest) -> PredictRequest:
-    v = req.values
+    v = dict(req.values)
+    meta = CITY_META["nyc"]
+    if _num(v, "age", int) is None:            # optional fields (Phase 3): validated defaults
+        v["age"] = meta["age_default_by_region"].get(str(req.region or ""), 75)
+    typ = next((p for p in meta["property_types"] if p["id"] == (req.property_type or "").upper()), None)
+    for k in ("floors", "units"):
+        if _num(v, k) is None:
+            v[k] = (typ or {}).get("defaults", {}).get(k, 2 if k == "floors" else 1)
     body = {
         "latitude": req.latitude, "longitude": req.longitude,
         "gross_square_feet": _num(v, "area"), "building_age": _num(v, "age", int),
