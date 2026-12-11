@@ -13,8 +13,17 @@ export function skeleton(kind = "result") {
   return h("section", { class: "th-card th-stack", "aria-busy": "true", "aria-label": t("loading") }, body);
 }
 
-/** examples: [{ label, onClick }] */
+/** examples: [{ label, onClick }]; a number = that many placeholder chips while the city loads
+ * (keeps the card's height so the form below does not jump; ledger L-17). */
 export function emptyState(examples = []) {
+  if (typeof examples === "number") {
+    return h("section", { class: "th-card th-empty", "aria-busy": "true" },
+      h("span", { class: "th-empty__icon" }, icon("map-pin", { size: 24 })),
+      h("h2", { class: "th-empty__title" }, t("empty.title")),
+      h("p", { class: "th-empty__hint" }, t("empty.hint")),
+      h("div", { class: "th-chips", "data-variable": "" },
+        Array.from({ length: examples }, () => h("span", { class: "th-chip th-chip--outline th-skeleton th-skel-chip" }))));
+  }
   return h("section", { class: "th-card th-empty" },
     h("span", { class: "th-empty__icon" }, icon("map-pin", { size: 24 })),
     h("h2", { class: "th-empty__title" }, t("empty.title")),

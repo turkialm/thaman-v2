@@ -39,11 +39,15 @@ CITY_META = {
         ],
         "fields": [
             {"id": "area", "kind": "number", "unit": "area", "min": 100, "max": 500000, "required": True, "placeholder": 1800},
-            {"id": "age", "kind": "number", "unit": "years", "min": 0, "max": 200, "required": True, "placeholder": 55, "int": True},
-            {"id": "floors", "kind": "stepper", "min": 1, "max": 120, "required": True, "value": 2},
-            {"id": "units", "kind": "stepper", "min": 0, "max": 2000, "required": True, "value": 1},
         ],
+        # Optional since Phase 3 (2026-12-11): left blank, age = the borough's median building age
+        # (sales before 2026) and floors/units = the type's defaults. 1,499 unseen Jul–Oct 2026
+        # building sales: MedAPE 16.58% with the real values, 16.77% with all three defaulted.
+        "age_default_by_region": {"1": 72, "2": 81, "3": 93, "4": 75, "5": 50},
         "more_fields": [
+            {"id": "age", "kind": "number", "unit": "years", "min": 0, "max": 200, "placeholder": 55, "int": True},
+            {"id": "floors", "kind": "number", "min": 1, "max": 120, "int": True},
+            {"id": "units", "kind": "number", "min": 0, "max": 2000, "int": True},
             {"id": "bldgclass", "kind": "bldgclass"},
             {"id": "land", "kind": "number", "unit": "area", "min": 0, "max": 2000000},
             {"id": "renovated", "kind": "select", "options": ["", "1", "0"]},

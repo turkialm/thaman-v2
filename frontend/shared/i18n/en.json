@@ -108,7 +108,8 @@
       "safety": "Safety & demographics",
       "projects": "Major projects",
       "market": "Market"
-    }
+    },
+    "showAll": "Show all {n} location factors"
   },
   "empty": {
     "title": "Pick a location to start",

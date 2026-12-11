@@ -764,6 +764,39 @@ async def not_found_handler(request: Request, exc):
 
 # Serve the frontend at /ui  (index.html auto-served)
 _FRONTEND_DIR = os.path.join(BASE, "frontend")
+# One stylesheet for the main page (Phase 3): Leaflet's CDN sheet + 11 local sheets + the @import-ed
+# font faces were 13 render-blocking round trips on mobile. Concatenated in index.html's order, font urls made absolute,
+# rebuilt whenever a source file changes (no build step, cannot go stale).
+_CSS_BUNDLE = ["vendor/leaflet/leaflet-1.9.4.css", "shared/fonts/fonts.css", "shared/tokens.css", "shared/base.css", "shared/components/logo.css",
+               "shared/components/controls.css", "shared/components/layout.css", "shared/components/results.css",
+               "shared/components/shap.css", "shared/components/feedback.css", "shared/components/search.css",
+               "shared/components/map.css", "app/app.css"]
+_css_cache: dict = {}
+
+
+@app.get("/ui/app.bundle.css", include_in_schema=False)
+def css_bundle(request: Request):
+    import hashlib
+    import re as _re
+    paths = [os.path.join(_FRONTEND_DIR, f) for f in _CSS_BUNDLE]
+    key = tuple(os.path.getmtime(p) for p in paths)
+    if _css_cache.get("key") != key:
+        parts = []
+        for rel, p in zip(_CSS_BUNDLE, paths):
+            with open(p, encoding="utf-8") as f:
+                css = f.read()
+            if rel.endswith("fonts.css"):
+                css = _re.sub(r"url\(([\w.-]+\.woff2)\)", r"url(/ui/shared/fonts/\1)", css)
+            css = _re.sub(r'@import url\("fonts/fonts\.css"\);[^\n]*\n', "", css)   # inlined above
+            parts.append(f"/* {rel} */\n{css}")
+        body = "\n".join(parts)
+        _css_cache.update(key=key, body=body, etag=f'"{hashlib.sha1(body.encode()).hexdigest()[:16]}"')
+    if request.headers.get("If-None-Match") == _css_cache["etag"]:
+        return Response(status_code=304)
+    return Response(_css_cache["body"], media_type="text/css",
+                    headers={"ETag": _css_cache["etag"], "Cache-Control": "no-cache"})
+
+
 if os.path.isdir(_FRONTEND_DIR):
     app.mount("/ui", StaticFiles(directory=_FRONTEND_DIR, html=True), name="frontend")
 

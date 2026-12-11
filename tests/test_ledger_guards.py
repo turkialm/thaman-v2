@@ -153,3 +153,47 @@ def test_L13_scoreboard_iaao_formulas():
     assert m["cod"] == round(100 * np.mean([0.2, 0.0, 0.2]), 1)
     assert m["prd"] == round(1.0 / ((120 + 200 + 320) / 700), 3)     # mean ratio / weighted mean ratio
     assert m["medape"] == 20.0
+
+
+def test_L15_nyc_estimate_needs_only_location_type_area(client):
+    """Phase 3: age, floors and units are optional (defaults validated out of time: 16.58% -> 16.77% MedAPE).
+    The minimal request must work and equal an explicit request with the same defaults."""
+    base = {"latitude": 40.6892, "longitude": -73.9442, "property_type": "A1", "region": "3"}
+    r = client.post("/api/nyc/predict", json={**base, "values": {"area": 1800}})
+    assert r.status_code == 200, r.text[:300]
+    full = client.post("/api/nyc/predict", json={**base, "values": {"area": 1800, "age": 93, "floors": 2, "units": 1}})
+    assert r.json()["prediction"] == full.json()["prediction"]
+    meta = client.get("/api/nyc/meta").json()
+    assert [f["id"] for f in meta["fields"] if f.get("required")] == ["area"]
+
+
+def test_L16_main_page_has_one_blocking_stylesheet_and_no_cdn(client):
+    """Phase 3: 13 render-blocking stylesheets (one on a CDN) became one bundle; Leaflet is self-hosted.
+    The bundle must keep every sheet, absolute font urls, and Leaflet must stay the published file."""
+    import base64
+    import hashlib
+
+    html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    assert re.findall(r'<link rel="stylesheet" href="([^"]+)"', html) == ["/ui/app.bundle.css"]
+    assert "unpkg.com" not in html
+    css = client.get("/ui/app.bundle.css").text
+    from api.main import _CSS_BUNDLE
+    for rel in _CSS_BUNDLE:
+        assert (ROOT / "frontend" / rel).exists() and f"/* {rel} */" in css
+    assert "@import" not in css and "url(plex-" not in css and "url(/ui/shared/fonts/plex-sans-latin-400.woff2)" in css
+    js = (ROOT / "frontend/vendor/leaflet/leaflet-1.9.4.js").read_bytes()
+    assert base64.b64encode(hashlib.sha256(js).digest()).decode() == "20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+
+
+def test_L17_L18_no_load_shift_and_touch_pills_grow():
+    """L-17: the empty form card and the late two-row mobile top bar shifted the page on every load
+    (CLS 0.117). L-18: forcing 44 px buttons inside fixed-height pills made them overflow."""
+    app = (ROOT / "frontend/app/app.css").read_text(encoding="utf-8")
+    layout = (ROOT / "frontend/shared/components/layout.css").read_text(encoding="utf-8")
+    controls = (ROOT / "frontend/shared/components/controls.css").read_text(encoding="utf-8")
+    assert "#form:empty { display: none; }" in app
+    assert ".th-main { grid-row: 2; }" in layout and "minmax(100px, auto) 1fr" in layout
+    assert "minmax(114px, auto) 1fr" in controls
+    assert "html :is(.th-lang, .th-segmented) { block-size: auto; }" in controls
+    main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
+    assert 'replace($("#intro"), emptyState(3))' in main

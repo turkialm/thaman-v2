@@ -12,18 +12,9 @@
   <link rel="icon" href="/ui/shared/brand/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/ui/shared/brand/app-icon-180.png" />
   <link rel="manifest" href="/ui/manifest.json" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/ui/shared/tokens.css" />
-  <link rel="stylesheet" href="/ui/shared/base.css" />
-  <link rel="stylesheet" href="/ui/shared/components/logo.css" />
-  <link rel="stylesheet" href="/ui/shared/components/controls.css" />
-  <link rel="stylesheet" href="/ui/shared/components/layout.css" />
-  <link rel="stylesheet" href="/ui/shared/components/results.css" />
-  <link rel="stylesheet" href="/ui/shared/components/shap.css" />
-  <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
-  <link rel="stylesheet" href="/ui/shared/components/search.css" />
-  <link rel="stylesheet" href="/ui/shared/components/map.css" />
-  <link rel="stylesheet" href="/ui/app/app.css" />
+  <!-- Phase 3: open the tile connection early (map tiles = the page's largest paint) -->
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="stylesheet" href="/ui/app.bundle.css" />  <!-- = the 11 sheets + fonts, see api/main.py _CSS_BUNDLE -->
   <script>/* theme + direction before first paint (no flash) */
     (function () { var q = new URLSearchParams(location.search), t = q.get("theme"), l = q.get("lang");
       try { t = t || localStorage.getItem("th-theme"); l = l || localStorage.getItem("th-lang"); } catch (e) {}
@@ -64,7 +55,7 @@
     </main>
   </div>
   <section class="th-report" id="report" aria-hidden="true"></section>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="/ui/vendor/leaflet/leaflet-1.9.4.js"></script>  <!-- defer: runs before the module below -->
   <script type="module" src="/ui/app/main.js"></script>
 </body>
 </html>

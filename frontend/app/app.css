@@ -121,3 +121,7 @@
   .th-report__foot { margin-block-start: 8mm; font-size: 10px; color: var(--th-text-muted); }
   .th-report .th-shap__fill { transition: none !important; }
 }
+
+/* Before main.js renders, the empty form card painted at the top of the panel and was then pushed down
+   by the intro card: a layout shift on every load (ledger L-17). Content appearing is not a shift. */
+#form:empty { display: none; }
