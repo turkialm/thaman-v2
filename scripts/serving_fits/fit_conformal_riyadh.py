@@ -65,8 +65,10 @@ def tier(psqm):
 BULK_KEY = ["date", "district_ar", "ptype", "psqm"]
 # Plots are calibrated at a higher nominal level: their errors keep widening (2025 Q4 -> 2026 Q4), so an
 # 80% table built on the past covered ~75% of later plot deals; 85% nominal covers 83% (3 splits,
-# ledger L-23). Other types stay at --alpha.
-ALPHA_BY_TYPE = {"residential_plot": 0.15}
+# ledger L-23). Apartments the other way: their errors keep shrinking, so an 80% table covered ~89% of
+# later apartment deals; 75% nominal covers 83% (81.9 / 85.1 / 81.2, 69-238 test deals per split;
+# stronger recency did not help: 86-88%; ledger L-24). Buildings stay at --alpha.
+ALPHA_BY_TYPE = {"residential_plot": 0.15, "apartment": 0.25}
 
 
 def fit_ranges(score, group, age, alpha=0.2, rho=0.85):
