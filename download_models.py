@@ -46,7 +46,7 @@ def download_if_missing():
             continue
         print(f"  [hub] downloading: {path} ...", flush=True)
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        local = hf_hub_download(
+        hf_hub_download(
             repo_id=REPO_ID,
             filename=path,
             repo_type="model",

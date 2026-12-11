@@ -16,12 +16,8 @@ Output:
 
 from pathlib import Path
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor, Cm
+from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.style import WD_STYLE_TYPE
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
-import re
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
