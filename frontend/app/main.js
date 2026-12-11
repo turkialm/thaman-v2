@@ -135,7 +135,7 @@ async function setCity(id, { initial = false } = {}) {
   predictCh.abort();   // trap 6
   S.city = getCity(id);
   Object.assign(S, { loc: null, type: null, values: {}, last: null, input: null });
-  replace($("#form"), ...skeleton("form").childNodes); replace($("#results")); replace($("#intro"));
+  replace($("#form"), ...skeleton("form").childNodes); replace($("#results")); replace($("#intro"), emptyState(3));
   M.removeMarker(m); LY.clearLayers(ly);
   M.showCity(m, S.city, { initial });
   S.meta = await getMeta(S.city);

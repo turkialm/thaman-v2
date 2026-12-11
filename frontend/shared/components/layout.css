@@ -47,6 +47,7 @@
 .th-topbar__nav { display: flex; gap: var(--th-s1); }
 
 /* ── App layout ──────────────────────────────────────────────────────── */
+.th-main { grid-row: 2; }   /* stays below the top bar even before the bar is rendered */
 .th-app {
   display: grid;
   grid-template-rows: var(--th-topbar-h) 1fr;
@@ -109,7 +110,9 @@
 
 /* ── Mobile: map full screen, panel = bottom sheet ───────────────────── */
 @media (max-width: 639px) {
-  .th-app { grid-template-rows: auto 1fr; }
+  /* Row 1 reserves the two-row top bar's final height before main.js renders it (it was a 114 px
+     layout shift of the whole map, CLS 0.12; ledger L-17): 56 + city switch + padding. */
+  .th-app { grid-template-rows: minmax(100px, auto) 1fr; }
   .th-topbar {
     grid-template-columns: 1fr auto;
     grid-template-rows: var(--th-topbar-h) auto;

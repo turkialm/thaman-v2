@@ -210,3 +210,14 @@
    relationship as light mode. */
 [data-theme="dark"] .th-segmented:not(.th-segmented--on-light) .th-segmented__indicator { background: var(--th-text); }
 [data-theme="dark"] .th-segmented:not(.th-segmented--on-light) button[aria-checked="true"] { color: var(--th-bg); }
+
+/* Touch targets (Phase 3, WCAG 2.5.5): at least 44 px on touch screens; mouse layouts keep their density.
+   "html" prefix: wins over component sheets loaded later (layout.css sizes .th-lang at 36 px). */
+@media (pointer: coarse) {
+  html :is(.th-btn, .th-chip, .th-segmented button, .th-topbar__brand, .th-sheet-handle, .th-skip-link,
+           .th-layer-opt, .th-disclosure > summary, .th-nearby__row, .th-lang button) { min-block-size: 44px; }
+  html :is(.th-btn--icon, .th-segmented button, .th-lang button) { min-inline-size: 44px; }
+  html .th-topbar__brand { align-items: center; }
+  html :is(.th-lang, .th-segmented) { block-size: auto; }      /* pills grow with their 44 px buttons */
+}
+@media (pointer: coarse) and (max-width: 639px) { html .th-app { grid-template-rows: minmax(114px, auto) 1fr; } }

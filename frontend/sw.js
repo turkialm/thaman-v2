@@ -1,8 +1,8 @@
 // THAMAN service worker — installability + offline fallback only.
 // Network-first for everything: a deploy must reach returning visitors on their
 // next load (the previous cache-first worker kept serving the old page).
-const CACHE = 'thaman-v4';
-const SHELL = ['/ui', '/ui/shared/tokens.css', '/ui/shared/base.css', '/ui/shared/brand/favicon.svg'];
+const CACHE = 'thaman-v5';
+const SHELL = ['/ui', '/ui/app.bundle.css', '/ui/vendor/leaflet/leaflet-1.9.4.js', '/ui/shared/brand/favicon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})));
