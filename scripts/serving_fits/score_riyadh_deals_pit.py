@@ -9,8 +9,8 @@ with medians of 2026 Q2-Q4, which include the deal itself. Here every deal is re
 rebuilt from quarters strictly before its own (refresh_riyadh_serving_lags.build(asof=previous quarter)),
 v12-era cells (no quarter) kept, size adjustment off (raw model). Deals = the current sample in
 riyadh_deals_serving_preds.csv (redrawn by fit_conformal_riyadh.py at every refresh); pred_psqm =
-point-in-time raw score. Used by scripts/monitoring/{backtest,scoreboard,drift_report}.py; run by
-quarterly_refresh_riyadh.py after the ranges step. ~2 min.
+point-in-time raw score. Used by fit_conformal_riyadh.py (which runs it) and
+scripts/monitoring/{backtest,scoreboard,drift_report}.py. ~2 min.
 
 Output: data/processed/riyadh_deals_pit_preds_raw.csv
 """

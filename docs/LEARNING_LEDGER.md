@@ -215,3 +215,13 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L22_background_explanations_never_slow_a_user_explanation`.
 - Advantage gained: NYC explanation p95 212 → 83 ms (p50 66 → 77 ms) on the Phase 5 benchmark; contract target ≤ 120 ms met.
 - Applies elsewhere?: any priority split: background work must not share the queue or the admission counter of foreground work.
+
+### L-23: Bulk sales made Riyadh plot ranges too narrow
+- Date / phase: 2026-12-11, after Phase 5 (contract miss: plot range coverage)
+- What happened: on later plot deals the 80% range covered 67% (cheap tier 60%).
+- Root cause: (1) ranges were calibrated on look-ahead scores (rule 1, L-19); (2) 77% of 2025 Q4 plot deals were bulk subdivision batches (e.g. 127 identical deeds in Al-Farouq on one day), each counted as a separate sale with the same small error, so plots looked predictable; (3) plot errors keep widening (80th pct |log err| 0.29 in 2025 Q4 → 0.4–0.6 in 2026).
+- Fix (each step measured on the same later distinct deals, 3 splits): point-in-time calibration (66 → 72%), bulk batches counted once (`market_deals`, shared by ranges, backtest, scoreboard; → 75%), plots calibrated at 85% nominal (`ALPHA_BY_TYPE`, → 83%: 80.5 / 85.7 / 82.9). Served size adjustment unchanged (fitting it without bulk deals was worse: plot MedAPE 21.2 → 24.2%).
+- Cost, said plainly: plot ranges are wider (cheap plots ±66% → ±123%); the old width was flattered by the bulk deals. Reported Riyadh MedAPE rises (scoreboard 20.2 → 21.9%, plots 16.5 → 22.0%) because the easy bulk deeds no longer count many times: evaluation set changed, model unchanged.
+- Guardrail: `test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots`.
+- Advantage gained: plot ranges now hold about what they promise; the cheap tier went 60 → 78%.
+- Applies elsewhere?: NYC already drops bulk deeds (≥ 3 units on one price). Any new deal source: collapse batches before calibrating or scoring.

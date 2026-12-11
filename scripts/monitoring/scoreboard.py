@@ -10,7 +10,7 @@ on/after it, so no number below has seen its own test sales:
                  recency-weighted, as served) fitted on the early months.
   Riyadh deals   individual Suhail deals, POINT-IN-TIME v14 scores (riyadh_deals_pit_preds_raw.csv: lag map
                  from earlier quarters only, ledger L-19) -> size adjustment and ranges per type × SAR/m²
-                 tier fitted on the early months; IAAO 1.5×IQR non-market trim as fit_conformal_riyadh.
+                 tier fitted on the early months; bulk batches once + IAAO trim (fit_conformal_riyadh.market_deals).
 Reports MedAPE, R² (log), IAAO median ratio / COD / PRD, and 80% range coverage, overall and per
 segment. IAAO targets: median ratio 0.90–1.10, PRD 0.98–1.03; coverage target 78–82%.
 """
@@ -92,13 +92,17 @@ def riyadh(split):
     import fit_riyadh_size_adjustment as A
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
     from backtest import riyadh_data
-    p = riyadh_data()                                         # point-in-time scores, non-market trim
-    p["pred_psqm"] = A.apply(p, A.fit(p[p.date < split]))     # size adjustment fitted before the split
+    from fit_conformal_riyadh import fit_ranges
+    raw = pd.read_csv(ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv", parse_dates=["date"])
+    p = riyadh_data()                                         # point-in-time scores, bulk once, non-market trim
+    p["pred_psqm"] = A.apply(p, A.fit(raw[raw.date < split]))  # size adjustment as served (all deals), before the split
     p["score"] = np.abs(np.log(p.psqm / p.pred_psqm))
     p["tier"] = pd.cut(p.pred_psqm, [0, 3000, 6000, np.inf], labels=["lt3k", "3k-6k", "gt6k"], right=False).astype(str)
     p["group"] = p.ptype + "|" + p.tier
     cal, test = p[p.date < split].copy(), p[p.date >= split].copy()
-    test["inside"] = ranges(cal, test, "group", lambda g: g.split("|")[0])
+    t = fit_ranges(cal.score, cal.group, cal.age, ALPHA, RHO)
+    test["inside"] = test.score <= test.group.map(
+        lambda g: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k])))
     return {"fit": f"{len(cal)} deals < {split}", "test": f"{len(test)} deals >= {split}",
             "by_type": table(test, "ptype", "psqm", "pred_psqm", "inside"),
             "by_tier": table(test, "tier", "psqm", "pred_psqm", "inside")}
