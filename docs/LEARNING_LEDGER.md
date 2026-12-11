@@ -225,3 +225,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots`.
 - Advantage gained: plot ranges now hold about what they promise; the cheap tier went 60 → 78%.
 - Applies elsewhere?: NYC already drops bulk deeds (≥ 3 units on one price). Any new deal source: collapse batches before calibrating or scoring.
+
+### L-24: Riyadh apartment ranges were too wide
+- Date / phase: 2026-12-12 (contract: coverage 78–82% per type)
+- What happened: the 80% apartment range covered ~89% of later apartment deals (91.6 / 88.1 / 87.0 on 3 splits): ranges wider than needed.
+- Root cause: the mirror of L-23: apartment errors keep shrinking (80th pct |log err| 0.46 in 2025 Q3 → 0.30 in 2026 Q3–Q4), so a table built on the past is too cautious. Faster forgetting (rho 0.65 / 0.45) did not fix it (86–88%).
+- Fix: apartments calibrated at 75% nominal (`ALPHA_BY_TYPE`) → 82.7% on later deals (81.9 / 85.1 / 81.2); served apartment ranges ±38–51% → ±33–45%.
+- Guardrail: extended `test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots` (`ALPHA_BY_TYPE` pinned).
+- Advantage gained: narrower, still honest apartment ranges. Caveat: 69–238 apartment test deals per split (±3–5 pp noise); recheck after the Feb 2027 refresh.
+- Applies elsewhere?: per-type levels are a drift patch; when the quarterly drift report shows a type's error trend reversing, revisit `ALPHA_BY_TYPE`.
