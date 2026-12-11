@@ -197,3 +197,47 @@ def test_L17_L18_no_load_shift_and_touch_pills_grow():
     assert "html :is(.th-lang, .th-segmented) { block-size: auto; }" in controls
     main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
     assert 'replace($("#intro"), emptyState(3))' in main
+
+
+def test_L19_riyadh_learning_reports_use_point_in_time_scores():
+    """L-19: deal scores from today's API used lag maps newer than the deals (look-ahead). Reports read
+    the point-in-time file, whose lag map for each quarter ends before it."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    import refresh_riyadh_serving_lags as L
+    from score_riyadh_deals_pit import prev_quarter
+    assert [prev_quarter(q) for q in (20261, 20262, 20264)] == [20254, 20261, 20263]
+    lm, _, last = L.build(asof=20262)
+    assert last <= 20262 and all(v["quarter"] <= 20262 for v in lm.values())
+    for f in ("backtest.py", "scoreboard.py", "drift_report.py"):
+        src = (ROOT / "scripts/monitoring" / f).read_text(encoding="utf-8")
+        assert "riyadh_deals_serving_preds" not in src, f
+    import pandas as pd
+    pit = pd.read_csv(ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv")
+    assert len(pit) == len(pd.read_csv(ROOT / "data/processed/riyadh_deals_serving_preds.csv"))
+
+
+def test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix():
+    """L-20: the backtest must never fit on its test month; input-mix shifts alone never alert."""
+    import sys
+
+    import numpy as np
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
+    import backtest as B
+    import drift_report as D
+    df = pd.DataFrame({"d": pd.date_range("2026-01-01", "2026-09-30", freq="D")})
+    seen = []
+    B.walk_forward(df, "d", list(pd.period_range("2026-03", "2026-09", freq="M")), "quarterly",
+                   lambda h: seen.append(h.d.max()) or None, lambda t, _: t)
+    B.walk_forward(df, "d", list(pd.period_range("2026-03", "2026-09", freq="M")), "monthly",
+                   lambda h: seen.append(h.d.max()) or None, lambda t, _: t)
+    assert seen and all(s.day == pd.Timestamp(s).days_in_month for s in seen)   # history ends on a month end
+    rng = np.random.default_rng(0)
+    ref = pd.DataFrame({"x": rng.normal(0, 1, 2000), "c_cat": ["a"] * 2000})
+    cur = pd.DataFrame({"x": rng.normal(3, 1, 600), "c_cat": ["b"] * 600, "m": ["2026-07", "2026-08", "2026-09"] * 200})
+    served = {m: {"n": 200, "median_ratio": 1.0, "medape": 15.0} for m in ("2026-07", "2026-08", "2026-09")}
+    r = D.drift(ref, cur, "m", {"x": "x", "c": "c_cat"}, served)
+    assert r["alerts"] == [] and all(v["psi"]["x"] > 1 for v in r["months"].values())
+    served["2026-09"]["median_ratio"] = 1.2
+    assert any("2026-09 bias" in a for a in D.drift(ref, cur, "m", {"x": "x"}, served)["alerts"])
