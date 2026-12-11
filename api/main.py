@@ -132,8 +132,13 @@ def _build_nta_geojson() -> str:
         if code in stats:
             props.update(stats[code])
 
-    # Payload: coordinates at 5 decimals (~1 m; the source has 15) and compact JSON halve the layer's
-    # transfer size; property values keep 4 decimals (display formats round further).
+    return _compact_geojson(geojson)
+
+
+def _compact_geojson(geojson: dict) -> str:
+    """Map-layer payload: coordinates at 5 decimals (~1 m; sources carry up to 15), property floats at
+    4 (display formats round further), compact separators, UTF-8 Arabic instead of \\u escapes.
+    Same features and fields (ledger L-2)."""
     def _rnd(o, nd):
         if isinstance(o, float):
             return round(o, nd)
@@ -145,7 +150,7 @@ def _build_nta_geojson() -> str:
         if "coordinates" in g:
             g["coordinates"] = _rnd(g["coordinates"], 5)
         feat["properties"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in (feat.get("properties") or {}).items()}
-    return json.dumps(geojson, separators=(",", ":"))
+    return json.dumps(geojson, separators=(",", ":"), ensure_ascii=False)
 
 
 def _compute_nta_stats() -> dict[str, dict]:
@@ -367,7 +372,7 @@ def _startup_listings_geojson():
                     })
                 except (ValueError, KeyError):
                     continue
-        _listings_geojson_cache = json.dumps({"type": "FeatureCollection", "features": features})
+        _listings_geojson_cache = _compact_geojson({"type": "FeatureCollection", "features": features})
         print(f"  Listings GeoJSON: {len(features)} features cached")
     except Exception as e:
         print(f"  Listings GeoJSON: build failed — {e}")
@@ -2799,7 +2804,7 @@ def _build_district_geojson(riyadh_spatial) -> str:
     )
     if os.path.exists(poly_path):
         with open(poly_path, encoding="utf-8") as f:
-            return f.read()
+            return _compact_geojson(_json.load(f))
 
     # ── Fallback: centroid points from spatial lookup ─────────────────
     district_stats = riyadh_spatial.get_district_stats() if riyadh_spatial else {}
@@ -2832,7 +2837,7 @@ def _build_district_geojson(riyadh_spatial) -> str:
             "properties": props,
         })
 
-    return _json.dumps({"type": "FeatureCollection", "features": features})
+    return _compact_geojson({"type": "FeatureCollection", "features": features})
 
 
 @app.get("/layers/district", tags=["Reference"])
