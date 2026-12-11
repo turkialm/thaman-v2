@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 201 tests
+python -m pytest tests/ -v               # run all 202 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               201 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               202 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -50,7 +50,8 @@ tests/               201 tests across 19 files — api, scorer, parity, SHAP, re
 - v13 recipe trained through 2025 (7,294 rows); holdout = all of 2026 (479 rows): R² 0.7462, MedAPE 15.45% (apt 13.78 / plot 18.02 / bldg 14.91; no 2026 villa deals). OOF R² 0.9243, MedAPE 8.63%.
 - Live v13 on the identical 2026 rows: R² 0.6942, MedAPE 18.09% → v14 adopted. Trainer: `training/train_riyadh_stack.py` (CUTOFF env, default 20261).
 - Experiments (Phase 2, 2026-12-11): `python scripts/experiments/riyadh_experiments.py <cfg> ...` trains each config on 3 seeds (EXP flags in the trainer, output `models/candidates/exp_*`) and appends to `docs/EXPERIMENTS.csv`; `--report` summarises. Training is deterministic now (ledger L-11); honest v14-recipe baseline 16.14% ± 0.07 (v14's 15.45% was a favourable draw). Accepted for the next retrain: `EXP=leakfix,typedfill` (15.42%); rejected: ebshrink, typedtmpl, nbrlag.
-- Out-of-time scoreboard (both cities, fit before 2026-07-01, test after; MedAPE, IAAO ratio/COD/PRD, range coverage per segment): `python scripts/monitoring/scoreboard.py`. Riyadh honest 20.2% (ledger L-19).
+- Out-of-time scoreboard (both cities, fit before 2026-07-01, test after; MedAPE, IAAO ratio/COD/PRD, range coverage per segment): `python scripts/monitoring/scoreboard.py`. Riyadh honest 21.9% on distinct deals (bulk batches once; ledger L-19, L-23).
+- Riyadh ranges (`fit_conformal_riyadh.py`): point-in-time scores × served size adjustment, bulk batches counted once (`market_deals`), plots at 85% nominal (`ALPHA_BY_TYPE`; ~83% on later plot deals). Plot ranges are wide (cheap plots ±123%) by design: that is their real error.
 - Learning engine (Phase 4): `python scripts/monitoring/backtest.py` replays the serving fits walk-forward per month (raw / quarterly / monthly refit; quarterly is enough); `python scripts/monitoring/drift_report.py` = served bias per month + input PSI (diagnostic), exit 1 on bias > 10% in the last 3 months or trend > 1.5 pp/month. Riyadh deal reports need point-in-time scores: `python scripts/serving_fits/score_riyadh_deals_pit.py` (lag map before each deal's quarter; today's API looks ahead). All three run inside both quarterly refresh scripts.
 - After any retrain: `python scripts/serving_fits/refresh_riyadh_serving_lags.py`, `python scripts/serving_fits/fit_conformal_riyadh.py`, `python scripts/figures/scatter_riyadh_from_holdout.py`.
 - Size adjustment (serving, model unchanged): psqm × exp(b·clip(log(area/a0)) + c) per type, `data/processed/riyadh_size_adjustment.json` ← `python scripts/serving_fits/fit_riyadh_size_adjustment.py` (fits on `riyadh_deals_serving_preds_raw.csv` = pre-adjustment scores; never on the adjusted file). Individual deals out of time 25.3 → 20.4%; apartments 21 → 14%. Shown as a `size_adjustment` driver. Villas unadjusted (no deals).
@@ -87,7 +88,7 @@ tests/               201 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 201/201. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 202/202. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -145,7 +146,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  3 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser
-tests/test_ledger_guards.py     21 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_ledger_guards.py     22 — one guard per docs/LEARNING_LEDGER.md entry
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
