@@ -132,7 +132,20 @@ def _build_nta_geojson() -> str:
         if code in stats:
             props.update(stats[code])
 
-    return json.dumps(geojson)
+    # Payload: coordinates at 5 decimals (~1 m; the source has 15) and compact JSON halve the layer's
+    # transfer size; property values keep 4 decimals (display formats round further).
+    def _rnd(o, nd):
+        if isinstance(o, float):
+            return round(o, nd)
+        if isinstance(o, list):
+            return [_rnd(x, nd) for x in o]
+        return o
+    for feat in geojson.get("features", []):
+        g = feat.get("geometry") or {}
+        if "coordinates" in g:
+            g["coordinates"] = _rnd(g["coordinates"], 5)
+        feat["properties"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in (feat.get("properties") or {}).items()}
+    return json.dumps(geojson, separators=(",", ":"))
 
 
 def _compute_nta_stats() -> dict[str, dict]:

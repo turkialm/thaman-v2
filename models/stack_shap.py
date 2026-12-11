@@ -25,7 +25,6 @@ of the attribution mass, which also inflated the reconstructed base value.
 from __future__ import annotations
 
 import threading
-import warnings
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 
@@ -51,9 +50,9 @@ def tree_contributions(model, X: np.ndarray) -> np.ndarray:
             rng = (0, 0)                         # all trees
         return model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True, iteration_range=rng)
     if isinstance(model, lgb.LGBMModel):
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", message="X does not have valid feature names")
-            return np.asarray(model.predict(X, pred_contrib=True))
+        # Booster.predict skips sklearn's feature-name check (catch_warnings is not thread-safe, so the
+        # warning leaked under concurrent requests); it uses the same best iteration as LGBMModel.predict.
+        return np.asarray(model.booster_.predict(X, pred_contrib=True))
     if isinstance(model, cb.CatBoost):
         return np.asarray(model.get_feature_importance(cb.Pool(X), type="ShapValues"))
     raise TypeError(f"unsupported base model {type(model).__name__}")
