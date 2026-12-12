@@ -229,4 +229,6 @@ python -m pytest tests/ -v   # 109 tests
 
 ## Author
 
-**Turki Almurahhem** — BSc graduation project, Umm Al-Qura University, 2026
+Created by **Turki Almurahhem** · [turkialmurahhem@gmail.com](mailto:turkialmurahhem@gmail.com) · [LinkedIn](https://www.linkedin.com/in/turki-almurahhem)
+
+Originally a BSc graduation project (Umm Al-Qura University, 2026).

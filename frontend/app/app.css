@@ -100,28 +100,6 @@
   background: var(--th-primary); border: 2px solid var(--th-marker-outline); box-shadow: 0 0 0 1px var(--th-primary);
 }
 
-/* ── Report (print only, §4.11) ─────────────────────────────────────────── */
-.th-report { display: none; }
-@media print {
-  @page { size: A4; margin: 20mm; }
-  html, body { background: var(--th-surface) !important; }
-  .th-app, .th-toasts, .th-skip-link { display: none !important; }
-  .th-report { display: block; color: var(--th-text); font-family: var(--th-font); }
-  .th-report * { box-shadow: none !important; }
-  .th-report__head { display: flex; justify-content: space-between; align-items: center; padding-block-end: 6mm; margin-block-end: 6mm; border-block-end: 1px solid var(--th-border); }
-  .th-report__meta { text-align: end; font-size: 11px; color: var(--th-text-muted); }
-  .th-report__title { font-size: 20px; font-weight: 700; margin-block-end: 4mm; }
-  .th-report .th-card { break-inside: avoid; margin-block-end: 6mm; border-color: var(--th-border); }
-  .th-report .th-result__actions { display: none; }
-  .th-report__map { block-size: 70mm; border: 1px solid var(--th-border); border-radius: 8px; overflow: hidden; margin-block-end: 6mm; break-inside: avoid; }
-  .th-report__map .leaflet-control-container { display: none; }
-  .th-report table.th-report__table { inline-size: 100%; border-collapse: collapse; font-size: 11px; }
-  .th-report__table td { padding: 2mm 0; border-block-end: 1px solid var(--th-border); }
-  .th-report__table td:last-child { text-align: end; font-variant-numeric: tabular-nums; }
-  .th-report__foot { margin-block-start: 8mm; font-size: 10px; color: var(--th-text-muted); }
-  .th-report .th-shap__fill { transition: none !important; }
-}
-
 /* Before main.js renders, the empty form card painted at the top of the panel and was then pushed down
    by the intro card: a layout shift on every load (ledger L-17). Content appearing is not a shift. */
 #form:empty { display: none; }

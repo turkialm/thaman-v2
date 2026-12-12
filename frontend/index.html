@@ -34,7 +34,10 @@
         <div id="intro"></div>
         <form class="th-card th-stack" id="form" novalidate></form>
         <div id="results" class="th-stack"></div>
-        <p class="th-panel-foot th-xs th-muted" data-i18n="footer.disclaimer"></p>
+        <p class="th-panel-foot th-xs th-muted"><span data-i18n="footer.disclaimer"></span><br>
+          <span data-i18n="footer.created_by"></span> <span dir="ltr">Turki Almurahhem</span> ·
+          <a href="mailto:turkialmurahhem@gmail.com" dir="ltr">turkialmurahhem@gmail.com</a> ·
+          <a href="https://www.linkedin.com/in/turki-almurahhem" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
       </aside>
       <section class="th-map-area" data-i18n-attr="aria-label:map.layers">
         <div id="map" class="th-map" data-variable></div>
@@ -54,7 +57,6 @@
       </section>
     </main>
   </div>
-  <section class="th-report" id="report" aria-hidden="true"></section>
   <script defer src="/ui/vendor/leaflet/leaflet-1.9.4.js"></script>  <!-- defer: runs before the module below -->
   <script type="module" src="/ui/app/main.js"></script>
 </body>

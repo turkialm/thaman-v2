@@ -309,3 +309,19 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L32_missing_plot_price_comes_from_district_type_ratios`.
 - Advantage gained: plot estimates in districts without plot evidence move toward the district's level. Today's map has only 1 such district (most filled since), so it mainly protects future maps and new districts.
 - Applies elsewhere?: revisit apartments (neighbour fill) once more than ~50 no-cell apartment deals exist.
+
+### L-34: Riyal sign drawn upside down
+- Date / phase: 2026-12-13, reported by the user on the live UI
+- What happened: every Riyadh price showed the Saudi riyal sign upside down.
+- Root cause: the SVG outline (from the OFL "Saudi Riyal Font") was already converted to SVG y-down coordinates, but `riyalIcon` still applied the font-style flip `matrix(1 0 0 -1 0 1268)`. Never rendered and compared with the official sign.
+- Fix: flip removed (`frontend/shared/ui/format.js`); both versions rendered side by side and checked against the official sign.
+- Guardrail: `test_L34_riyal_sign_is_not_flipped`.
+- Advantage gained: the currency sign is correct in every result card.
+- Applies elsewhere?: any glyph or icon imported from font outlines: render it once and look at it before shipping.
+
+### L-35: A new warning broke the UI identity proof
+- Date / phase: 2026-12-13, UI changes (report removal, credits)
+- What happened: `identity_proof.py` reported 8 differing components. Its Riyadh fixture (Al-Wurud apartment) gained L-30's stale-district warning, so the Riyadh result card was 204 px taller than NYC's. L-30 and L-31 changed the result card and were deployed without running the UI checks from step 10 of CLAUDE.md.
+- Fix: fixture moved to an Al-Sahafa apartment (current district data, no warning); 0 differing. The proof compares structure, so fixtures must carry no data-dependent paragraphs.
+- Guardrail: `test_L35_identity_proof_fixtures_carry_no_warnings`.
+- Applies elsewhere?: any API change that adds text to the result card: run `identity_proof.py` and `check_contrast.py` before deploy, not only pytest.
