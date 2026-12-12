@@ -2,7 +2,7 @@
 fetch_suhail_transactions.py
 ============================
 Fetches individual MOJ deed-transfer transactions from Suhail.ai API
-for all Riyadh-region neighbourhoods (IDs 1003000–1004999).
+for all Riyadh-region neighbourhoods (IDs 1000000–1011999).
 
 Covers the last ~12 months the API serves. Busy districts span many pages.
 
@@ -29,7 +29,9 @@ OUT_MAP = OUT_DIR / "suhail_nh_id_map.csv"
 API_BASE = "https://api2.suhail.ai/transactions/neighbourhood"
 REGION_ID = 10
 PAGE_SIZE = 500
-ID_RANGE  = range(1003000, 1005000)   # 2 000 IDs to scan
+# Riyadh city IDs span 1000115-1005440 (probe 2026-12-13; none below 1000000 or 1012000-1030000).
+# The old 1003000-1004999 range missed 87 of 163 training districts (Al-Olaya, Al-Wurud, Al-Nakhil, ...): L-33.
+ID_RANGE  = range(1000000, 1012000)  # 12 000 IDs to scan
 MAX_WORKERS = 8      # polite: ~2k IDs, several pages for busy districts
 MAX_PAGES = 60       # safety stop (30k rows per district)
 HEADERS = {
