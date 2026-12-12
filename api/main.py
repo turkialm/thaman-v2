@@ -2384,6 +2384,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         _lag_stale = _riyadh_lag_staleness(_dt_entry, _dtlag_map)
         # L-31: no cell at all -> city-wide type price; point-in-time buildings 32.9 vs 25.5% MedAPE, coverage 69%
         _lag_missing = bool(_district_ar) and bool(_dtlag_map) and not _dt_entry
+        if _lag_missing and _pt_short in _RIYADH_RATIO_FILL_TYPES:      # L-32: still warned, still wide
+            _dt_entry = _riyadh_type_ratio_fill(_district_ar, _pt_short, _dtlag_map) or {}
         _fb_city  = _city_dt_fb.get(_pt_short, {"lag1": float(_city_lg1), "std1": _global_std})
         feat_dict["district_type_lag1q_psqm"] = float(_dt_entry.get("lag1", _fb_city["lag1"]))
         feat_dict["district_type_lag2q_psqm"] = float(_dt_entry.get("lag2", _fb_city["lag1"]))
@@ -2572,6 +2574,42 @@ _RIYADH_LABEL_BY_TIER = {"residential_plot"}
 # fix the level (rejected), so stale cells get a wider range and a warning instead.
 _RIYADH_STALE_RANGE_FACTOR = {"apartment": 1.15, "building": 1.25, "residential_plot": 1.05, "villa": 1.25}
 _RIYADH_STALE_AFTER_Q = 2          # a cell is stale when its last quarter is > 2 quarters before the map's latest
+
+
+# L-32: a plot with no district plot price used the city-wide plot price (sold 87% above it, point in time).
+# The district's other-type lags x the city median plot/other ratio: 86.6 -> 60.0% MedAPE on the same 60
+# deals, 11 of 15 districts better, every quarter. Apartments got worse (45.8 -> 70.6%, n=13) and buildings
+# barely moved (33.1 -> 32.4%, 6% of deals changed), so only plots use it.
+_RIYADH_RATIO_FILL_TYPES = {"plot"}
+_RIYADH_LAG_TYPES = ("apt", "villa", "plot", "bldg")
+_ratio_cache: dict = {}
+
+
+def _riyadh_type_ratios(lag_map: dict) -> dict:
+    key = (id(lag_map), len(lag_map))
+    if key not in _ratio_cache:
+        ds = {k.rsplit("|", 1)[0] for k in lag_map}
+        out = {}
+        for t in _RIYADH_LAG_TYPES:
+            for o in _RIYADH_LAG_TYPES:
+                r = [lag_map[f"{d}|{t}"]["lag1"] / lag_map[f"{d}|{o}"]["lag1"] for d in ds
+                     if o != t and f"{d}|{t}" in lag_map and lag_map.get(f"{d}|{o}", {}).get("lag1")]
+                if len(r) >= 10:
+                    out[(t, o)] = float(np.median(r))
+        _ratio_cache.clear()
+        _ratio_cache[key] = out
+    return _ratio_cache[key]
+
+
+def _riyadh_type_ratio_fill(district: str, t: str, lag_map: dict) -> dict | None:
+    """District x type lag built from the district's other types x the city median type ratio (L-32)."""
+    ratios = _riyadh_type_ratios(lag_map)
+    src = [(lag_map[f"{district}|{o}"], ratios[(t, o)]) for o in _RIYADH_LAG_TYPES
+           if (t, o) in ratios and f"{district}|{o}" in lag_map]
+    if not src:
+        return None
+    g = lambda k: round(float(np.exp(np.mean([np.log(e.get(k, e["lag1"]) * r) for e, r in src]))), 1)
+    return {"lag1": g("lag1"), "lag2": g("lag2"), "std1": src[0][0]["std1"]}
 
 
 def _riyadh_lag_staleness(entry: dict, lag_map: dict) -> str | None:

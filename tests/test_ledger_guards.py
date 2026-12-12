@@ -412,3 +412,15 @@ def test_L31_missing_district_type_price_warns_and_widens(client):
     assert r["valuation_warnings"] == ["RIYADH_NO_DISTRICT_TYPE"] and r["district_data_quarter"] is None
     width = r["confidence_high_sqm"] / r["confidence_low_sqm"]
     assert width > M._riyadh_interval(r["predicted_price_sqm"], "building")[1] / M._riyadh_interval(r["predicted_price_sqm"], "building")[0]
+
+
+def test_L32_missing_plot_price_comes_from_district_type_ratios():
+    """L-32: a district without a plot lag used the city-wide plot price (deals sold 87% above it); plots now
+    use the district's other-type lags x the city median ratio. Apartments and buildings keep the city price."""
+    import api.main as M
+    assert M._RIYADH_RATIO_FILL_TYPES == {"plot"}
+    lm = {f"d{i}|{t}": {"lag1": v, "std1": 100.0} for i in range(12) for t, v in (("plot", 4000.0), ("bldg", 5000.0))}
+    lm["x|bldg"] = {"lag1": 10000.0, "lag2": 9000.0, "std1": 200.0}
+    f = M._riyadh_type_ratio_fill("x", "plot", lm)
+    assert f["lag1"] == 8000.0 and f["lag2"] == 7200.0          # 10,000 x 0.8 city plot/building ratio
+    assert M._riyadh_type_ratio_fill("nowhere", "plot", lm) is None
