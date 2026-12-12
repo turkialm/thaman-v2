@@ -325,3 +325,11 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Fix: fixture moved to an Al-Sahafa apartment (current district data, no warning); 0 differing. The proof compares structure, so fixtures must carry no data-dependent paragraphs.
 - Guardrail: `test_L35_identity_proof_fixtures_carry_no_warnings`.
 - Applies elsewhere?: any API change that adds text to the result card: run `identity_proof.py` and `check_contrast.py` before deploy, not only pytest.
+
+### L-36: Batch page scrolled sideways on phones
+- Date / phase: 2026-12-13, full UI sweep (pages × en/ar × light/dark × 390/1440 px)
+- What happened: at 390 px the batch page was 754 px wider than the screen (392 px at 768 px), in both languages. Every other page fit.
+- Root cause: the required/optional column names were adjacent `<code>` chips with no whitespace, so the line had no break point; the page grid's `auto` column then grew to the widest line.
+- Fix: a space between chips (`codes()` in `batch.js`) and `grid-template-columns: minmax(0, 1fr)` on `.bt-grid`; 0 px overflow at 390/768/1440, en and ar.
+- Guardrail: `test_L36_batch_page_fits_a_phone`.
+- Applies elsewhere?: the sweep (`scratchpad sweep.py`: console errors, failed requests, raw i18n keys, overflow, internal links) found nothing else. The internal styleguide page overflows 14 px at 390 px; it is not linked from the site.
