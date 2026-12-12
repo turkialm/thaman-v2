@@ -277,3 +277,25 @@ def test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots():
     assert doc["alpha_by_type"] == ALPHA_BY_TYPE
     for f in ("scoreboard.py", "backtest.py"):
         assert "fit_ranges(" in (ROOT / "scripts/monitoring" / f).read_text(encoding="utf-8"), f
+
+
+def test_L25_riyadh_deal_sample_does_not_depend_on_row_order():
+    """L-25: the refresh re-sorted the deal history with an unstable sort; tied dates changed order and the
+    same seed drew other deals, so every refresh moved the ranges a little for no reason."""
+    import sys
+
+    import numpy as np
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    from fit_conformal_riyadh import SAMPLE_KEY, draw_sample
+    rng = np.random.default_rng(0)
+    n = 400
+    s = pd.DataFrame({"date": rng.choice(["2026-01-01", "2026-01-02"], n), "tx_number": rng.integers(0, 10**6, n).astype(str),
+                      "parcel_no": rng.integers(0, 999, n).astype(str), "district_ar": rng.choice(["a", "b"], n),
+                      "property_type": "x", "price_sar": rng.integers(1, 10**6, n), "psqm": rng.integers(500, 9000, n),
+                      "ptype": rng.choice(["apartment", "residential_plot"], n)})
+    a = draw_sample(s, 50).sort_values(SAMPLE_KEY).reset_index(drop=True)
+    b = draw_sample(s.sample(frac=1, random_state=7), 50).sort_values(SAMPLE_KEY).reset_index(drop=True)
+    assert a.equals(b)
+    for f in ("scripts/refresh/quarterly_refresh_riyadh.py", "scripts/data_riyadh/build_riyadh_deals.py"):
+        assert 'sort_values("date", kind="stable")' in (ROOT / f).read_text(encoding="utf-8"), f

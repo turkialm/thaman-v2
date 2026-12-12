@@ -55,7 +55,7 @@ def step_fetch(skip):
         new = pd.read_csv(out / "suhail_riyadh_tx_raw.csv", dtype=str)
         hist = pd.concat([hist, new[hist.columns.intersection(new.columns)]], ignore_index=True)
         hist = hist.drop_duplicates(subset=KEY, keep="last")
-    hist = hist.sort_values("date")
+    hist = hist.sort_values("date", kind="stable")
     hist.to_csv(CANON, index=False, encoding="utf-8-sig")
     print(f"[fetch] history {n0:,} -> {len(hist):,} deals, {hist.date.min()} .. {hist.date.max()} -> {CANON.relative_to(ROOT)}")
     return hist
