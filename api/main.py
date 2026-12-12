@@ -1248,6 +1248,21 @@ def _unit_comps():
     return _UNIT_COMPS["doc"]
 
 
+def _nearest_k_stable(tree, q, k: int):
+    """k nearest points with a platform-independent tie-break (L-26): every point at the k-th distance is
+    fetched, then ordered by (distance rounded to ~1 mm, row index). cKDTree.query alone breaks ties
+    differently on arm64 and x86, which moved a co-op price 8.8% between localhost and the Space."""
+    dd, _ = tree.query(q, k=k)
+    dd = np.atleast_1d(dd)
+    dd = dd[np.isfinite(dd)]
+    if not len(dd):
+        return np.array([]), np.array([], dtype=int)
+    ii = np.asarray(tree.query_ball_point(q, float(dd.max()) * (1 + 1e-9) + 1e-12), dtype=int)
+    d = np.sqrt(((tree.data[ii] - np.asarray(q)) ** 2).sum(axis=1))
+    order = np.lexsort((ii, np.round(d, 8)))[:k]
+    return d[order], ii[order]
+
+
 def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta: str | None, max_m: float = 35.0,
                        area_sqft: float | None = None):
     """Co-op/condo apartment price from the same building's recent unit sales (index-adjusted), shrunk
@@ -1270,8 +1285,8 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
     nt = _UNIT_COMPS.get(f"near_{fam}")
     if nt is not None:
         kk, mm = doc["near"]["k"], doc["near"]["max_m"]
-        dd, ii = nt[0].query([lat, lon * 0.76], k=kk)
-        vals = nt[1][np.asarray(ii)[np.asarray(dd) * 111_000 < mm]]
+        dd, ii = _nearest_k_stable(nt[0], [lat, lon * 0.76], kk)
+        vals = nt[1][ii[dd * 111_000 < mm]]
         if len(vals):
             near = float(np.median(vals))
     area = near

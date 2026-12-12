@@ -243,3 +243,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L25_riyadh_deal_sample_does_not_depend_on_row_order`.
 - Advantage gained: a refresh now changes ranges only when the data changes. Also shows the small-tier quantiles (plot >6k, building >6k) carry ±5–15 pt sampling noise: don't read changes there below that.
 - Applies elsewhere?: `fit_conformal_nyc.py` also samples by position, but the NYC refresh only appends to `sales_geocoded.csv` (no re-sort), so old rows keep their order (12-10 dry run: NYC ranges ±0.001). `build_monitor_benchmark.py --rebaseline` keeps the pinned cases, so no redraw there.
+
+### L-26: Same request, different co-op price on localhost and the Space
+- Date / phase: 2026-12-12, post-deploy pin sweep (first time all six regression pins were checked live, not only NYC A1)
+- What happened: the Manhattan D4 pin priced 367,141 locally and 399,313 live (+8.8%) from the same `nyc_unit_comps.json`. The other five pins matched.
+- Root cause: `m_near` is the median of the 10 nearest unit sales. Here the 10th and 11th sales sit at the same distance (390.88 m) with log prices 12.61 vs 12.87; `cKDTree.query` breaks such ties differently on arm64 (Mac) and x86 (Space). Unit sales share building coordinates, so ties are common.
+- Fix: `_nearest_k_stable()` fetches every point at the k-th distance and orders by (distance, row index). Local D4 stays 367,141 (pin unchanged); unit benchmark 15.40 → 14.86% MedAPE locally (tie cases now resolved by one rule), coverage unchanged 86.7%; baseline re-scored.
+- Guardrail: `test_L26_nearest_comparables_break_ties_by_row_not_platform`; deploy checks now sweep all regression pins live.
+- Advantage gained: localhost results now predict the Space for apartments; the live monitor and local tests measure the same thing.
+- Applies elsewhere?: `build_nyc_unit_comps.py` `near_median` uses the same query offline (one machine, so self-consistent; ranges are statistical, tie choice immaterial). Other KD-tree uses in serving: `spatial.py` uses distances only (tie-proof); `api/main.py` k=1 lookups tie only between sales at the same coordinates (same lot, same NTA); `/nearby` (k comps) may list tied comps in a different order: display only, not fixed.
