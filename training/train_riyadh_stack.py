@@ -653,6 +653,22 @@ if "typedfill" in EXP:
     df["district_type_lag1q_psqm"] = df["district_type_lag1q_psqm"].fillna(df.apply(_ct_lag, axis=1, k=1))
     df["district_type_lag2q_psqm"] = df["district_type_lag2q_psqm"].fillna(df.apply(_ct_lag, axis=1, k=2))
 
+# 2025 policy shocks (dates from reports/Riyadh property data sources.md). Each flag is 0 before the
+# event's quarter, so a row only sees events announced by its own quarter (point in time).
+if "metroopen" in EXP:
+    # Riyadh Metro lines opened 1 Dec 2024 - 5 Jan 2025: near-station premium only once trains run
+    df["metro_open_1km"] = ((df["dist_metro_m"] < 1000) & (df["quarter_id"] >= 20251)).astype(int)
+    FEATURES.append("metro_open_1km")
+if "landpolicy" in EXP:
+    # north land release (29-31 Mar 2025 decisions), white-land-tax zones (27 Aug 2025),
+    # Tawazoun state plots (Sep-Dec 2025 lotteries)
+    _WLT = {"الملقا", "حطين", "النخيل", "الياسمين", "الصحافة", "السليمانية"}
+    _TAW = {"القيروان", "الملقا", "النخيل", "النرجس", "نمار", "ضاحية نمار", "الرمال", "الجنادرية"}
+    df["north_post_release"] = ((df["district_lat"] > 24.78) & (df["quarter_id"] >= 20252)).astype(int)
+    df["wlt_zone_post"] = (df["district_ar"].isin(_WLT) & (df["quarter_id"] >= 20253)).astype(int)
+    df["tawazoun_post"] = (df["district_ar"].isin(_TAW) & (df["quarter_id"] >= 20254)).astype(int)
+    FEATURES += ["north_post_release", "wlt_zone_post", "tawazoun_post"]
+
 if "nbrlag" in EXP:
     # Spatial lag: median previous-quarter SAR/m² of the same type in the 5 nearest OTHER districts
     # that traded it (≤ 10 nearest searched). Uses only the previous quarter: no target leakage.

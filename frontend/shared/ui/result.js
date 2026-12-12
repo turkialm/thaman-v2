@@ -56,7 +56,7 @@ function metric(label, value) {
     h("span", { class: "th-metric__value", "data-variable": "" }, value));
 }
 
-/** r = normalized prediction (see shared/api.js). actions = { onReport, onCompare, onShare } */
+/** r = normalized prediction (see shared/api.js). actions = { onCompare, onShare } */
 export function resultCard(r, actions = {}) {
   const L = lang(), conf = confidence(r), price = priceBlock(r);
   const card = h("section", { class: "th-card th-result", "aria-labelledby": "th-result-ov" },
@@ -71,7 +71,6 @@ export function resultCard(r, actions = {}) {
         metric(t("result.area"), h("bdi", {}, num(r.area, L), " ", h("span", { class: "th-metric__unit" }, unitLabel(r.area_unit, L))))]),
       metric(t("result.medape"), r.medape == null ? t("result.medapeNone") : h("bdi", {}, `±${num(r.medape, L, 2)}%`))),
     h("div", { class: "th-result__actions" },
-      button(t("result.download"), { variant: "secondary", icon: "download", onclick: actions.onReport, attrs: { dataset: { action: "report" } } }),
       button(t("result.compare"), { variant: "ghost", icon: "git-compare-arrows", onclick: actions.onCompare }),
       h("button", { type: "button", class: "th-btn th-btn--ghost th-btn--icon", "aria-label": t("result.share"), title: t("result.share"), onclick: actions.onShare }, icon("share-2"))),
     h("p", { class: "th-result__note" }, t("result.medapeNote")));
