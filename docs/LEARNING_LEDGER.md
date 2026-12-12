@@ -291,3 +291,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L30_stale_district_lags_warn_and_widen`.
 - Advantage gained: users in the 87 districts see that the estimate uses old prices and get an honest range.
 - Applies elsewhere?: the real fix is typed recent data for these districts (REGA district × type indicators behind Nafath, or registry rollout; the quarterly refresh picks them up automatically). A missing cell (no district data for the type) falls back to the city level and is not flagged. NYC: per-NTA lags could go stale the same way; check before trusting `data_freshness`.
+
+### L-31: No district price for the type, no warning
+- Date / phase: 2026-12-12, follow-up to L-30
+- What happened: when a district has no lag for the requested type (e.g. Al-Olaya buildings), the model gets the Riyadh-wide type price and the response looked as confident as any other. L-30 explicitly left this case unflagged.
+- Measured (point-in-time deals, bulk once, served size adjustment): buildings without a cell 492 deals, MedAPE 32.9 vs 25.5% with a cell, range coverage 68.7 vs 81.3%; apartments (13) and plots (64) without a cell sell 46% and 76% above the prediction (city price too low for those districts), coverage 8 / 55%.
+- Fix: warning `RIYADH_NO_DISTRICT_TYPE` (en/ar) and the L-30 range factor. Building factor checked over time: fitted 1.30 on deals before 2026-04, 1.25 gives 83.3% on later deals (n = 30; most missing building cells have filled since). Prices unchanged.
+- Guardrail: `test_L31_missing_district_type_price_warns_and_widens`.
+- Advantage gained: every Riyadh estimate without current district × type evidence now says so.
+- Applies elsewhere?: apartment and plot fallbacks are biased low, which no range factor fixes: next experiment is a better fallback (the district's other-type lag × the city type ratio), point-in-time A/B on the same deals.

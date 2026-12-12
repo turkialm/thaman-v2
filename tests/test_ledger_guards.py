@@ -353,7 +353,12 @@ def test_L28_riyadh_label_ignores_price_tier_except_for_plots(client):
                               ("p_hi", 24.81, 46.64, "residential_plot"), ("p_lo", 24.55, 46.85, "residential_plot")]:
         r = client.post("/predict/riyadh", json={"latitude": lat, "longitude": lon, "area_sqm": 600, "property_type": t}).json()
         w[name] = r["confidence_width"]
-    assert w["b_mid"] == w["b_hi"]                       # one label width per building, whatever the tier
+    import api.main as M
+    assert M._riyadh_interval(2000, "building")[4] == M._riyadh_interval(9000, "building")[4]  # one width per type, any tier
+    for name in ("b_mid", "b_hi"):                      # served width = type width (x L-30/31 factor when warned)
+        r = client.post("/predict/riyadh", json={"latitude": {"b_mid": 24.70, "b_hi": 24.83}[name],
+                        "longitude": {"b_mid": 46.70, "b_hi": 46.66}[name], "area_sqm": 600, "property_type": "building"}).json()
+        assert w[name] == round(M._riyadh_interval(r["predicted_price_sqm"], "building", stale=bool(r["valuation_warnings"]))[4], 4)
     assert w["p_lo"] > 1.05 > w["p_hi"]                  # cheap plots stay "low", dearer plots "medium"
     js = (ROOT / "frontend/shared/ui/result.js").read_text(encoding="utf-8")
     assert "r.label_width ??" in js
@@ -393,3 +398,17 @@ def test_L30_stale_district_lags_warn_and_widen(client):
     if M._riyadh_lag_staleness(lag_map.get("الورود|villa", {}), lag_map):
         r = client.post("/api/riyadh/predict", json=body).json()
         assert "RIYADH_STALE_DISTRICT" in r["warnings"] and r["warning_vars"].get("q")
+
+
+def test_L31_missing_district_type_price_warns_and_widens(client):
+    """L-31: with no district x type lag the model gets the city-wide type price (point-in-time buildings
+    32.9 vs 25.5% MedAPE, range coverage 69%); the response must say so and carry the wider range."""
+    import api.main as M
+    lag_map = M._scorer._riyadh_meta["district_type_lag_map"]
+    body = {"latitude": 24.69, "longitude": 46.685, "property_type": "building", "area_sqm": 500}
+    r = client.post("/predict/riyadh", json=body).json()
+    if f"{r['district_ar']}|bldg" in lag_map:
+        pytest.skip("this district now has a building price; pick another fixture")
+    assert r["valuation_warnings"] == ["RIYADH_NO_DISTRICT_TYPE"] and r["district_data_quarter"] is None
+    width = r["confidence_high_sqm"] / r["confidence_low_sqm"]
+    assert width > M._riyadh_interval(r["predicted_price_sqm"], "building")[1] / M._riyadh_interval(r["predicted_price_sqm"], "building")[0]

@@ -266,7 +266,7 @@ class RiyadhPredictResponse(BaseModel):
     interval_level:       Optional[float] = Field(None, description="Target coverage of the confidence range (e.g. 0.8 = 80% of outcomes fall inside), from conformal calibration")
     confidence_width:     Optional[float] = Field(None, description="Relative range width the confidence label is read from (Riyadh: type-level, tier-level for plots; ledger L-28)")
     interval_method:      Optional[str] = None
-    valuation_warnings:   List[str] = Field(default_factory=list, description="RIYADH_STALE_DISTRICT: no registry deals for this district x type since district_data_quarter (L-30)")
+    valuation_warnings:   List[str] = Field(default_factory=list, description="RIYADH_STALE_DISTRICT: no registry deals for this district x type since district_data_quarter (L-30); RIYADH_NO_DISTRICT_TYPE: no district x type price, city-wide type price used (L-31)")
     district_data_quarter: Optional[str] = Field(None, description="Last quarter of district x type price data, set only when stale")
     area_sqm:             float
     property_type:        str

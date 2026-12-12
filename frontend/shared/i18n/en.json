@@ -86,7 +86,8 @@
       "UNIT_COMPS_BUILDING_SIZED": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market and to your unit's floor area against the building's typical unit. Floor and view aren't known, so higher or better units sell above this.",
       "UNIT_COMPS_BUILDING": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market. Unit sizes aren't recorded in NYC sales, so the floor area you entered isn't used — larger or higher-floor units sell above this.",
       "UNIT_COMPS_AREA": "No recent sales in this building: estimate is the typical co-op/condo apartment price in this neighbourhood. The floor area you entered isn't used, so treat this as a rough guide.",
-      "RIYADH_STALE_DISTRICT": "Recent sales for this property type in this district aren't in the open registry data yet (latest: {q}), so this estimate uses older prices and the range is wider. Check with a local broker."
+      "RIYADH_STALE_DISTRICT": "Recent sales for this property type in this district aren't in the open registry data yet (latest: {q}), so this estimate uses older prices and the range is wider. Check with a local broker.",
+      "RIYADH_NO_DISTRICT_TYPE": "No sales of this property type are recorded in this district, so the estimate uses the Riyadh-wide price for the type and the range is wider. Prices here can differ a lot from the city average: check with a local broker."
     }
   },
   "shap": {
