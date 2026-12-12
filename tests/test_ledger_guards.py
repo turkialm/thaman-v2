@@ -315,3 +315,31 @@ def test_L26_nearest_comparables_break_ties_by_row_not_platform():
     assert list(i) == [5, 6, 7, 8, 1, 2]          # reversed rows: same rule, same answer on any CPU
     src = (ROOT / "api/main.py").read_text(encoding="utf-8")
     assert "_nearest_k_stable(nt[0]" in src
+
+
+def test_L27_local_files_match_the_hub_and_building_ties_prefer_evidence():
+    """L-27: localhost served an older-or-newer luxury model than the Space (hub copy differed), and a building
+    filed under two address spellings was picked by cKDTree tie order: 101 of 300 NYC benchmark cases differed."""
+    import hashlib
+
+    import download_models as D
+    man = json.loads((ROOT / "models/hub_manifest.json").read_text(encoding="utf-8"))
+    assert man["hub_revision"] == D.HUB_REVISION, "run scripts/deploy/hub_manifest.py after a hub upload"
+    assert set(man["files"]) == set(D.FILES)
+    bad = []
+    for p, want in man["files"].items():
+        f = ROOT / p
+        if not f.exists():
+            continue
+        if "sha256" in want:
+            h = hashlib.sha256()
+            with open(f, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            if h.hexdigest() != want["sha256"]:
+                bad.append(p)
+        elif f.stat().st_size != want["size"]:
+            bad.append(p)
+    assert not bad, f"local differs from the hub at HUB_REVISION (localhost != Space): {bad}"
+    src = (ROOT / "api/main.py").read_text(encoding="utf-8")
+    assert "(d[j], -b[cand[j]][6], cand[j])" in src      # nearest building, then most sales, then lowest row
