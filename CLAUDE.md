@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 206 tests
+python -m pytest tests/ -v               # run all 207 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               206 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               207 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -88,7 +88,7 @@ tests/               206 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 206/206. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 207/207. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -109,7 +109,7 @@ silently degrades. Map-layer stats are precomputed:
 - **Quarterly NYC refresh (no retrain): `python scripts/refresh/quarterly_refresh_nyc.py`** — Socrata rolling sales after the last sale → PLUTO 26v3 location + NTA → append to `data/raw/sales_geocoded.csv` (hub) → condo fix → apartment comparables → raw scores of the last 12 months (never before 2026-02-01, v22's train end) → calibration refit → NYC ranges → tests → monitor before/after + re-baseline → deploy checklist. No-op without new sales. `--skip-fetch` refits on the current file. `/health` `data_freshness.nyc_sales` = latest sale the calibration was fitted on (alerts > 2 quarters); the quarterly cloud reminder (Feb/May/Aug/Nov 15) covers both cities.
 - Refresh dry run 2026-12-10 (`--skip-fetch`, both cities, outputs snapshotted and restored): 178/178 tests each, monitor unchanged, calibration ±0.0001, NYC ranges ±0.0013, Riyadh ranges within 5 pts (re-scored deals); Socrata (sales to 2026-10-31; `ease_ment` no longer returned, harmless) and Suhail APIs answer in the expected shape.
 - **Quarterly Riyadh refresh (no retrain): `python scripts/refresh/quarterly_refresh_riyadh.py`** — scrape Suhail → merge into `data/raw/suhail_riyadh_tx_combined.csv` (gitignored history; the API serves only ~12 months) → district×type×quarter medians with the trainer's exact rule → serving lags → deals/market JSON/map layer → ranges → tests → monitor before/after + re-baseline → prints the deploy checklist (hub `riyadh_meta.json` + git files). No-op on unchanged data. Cloud reminder routine fires Feb/May/Aug/Nov 15 when lags are ≥ 1 quarter behind.
-- Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/serving_fits/refresh_riyadh_serving_lags.py` after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub; has the Bayut features).
+- Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/serving_fits/refresh_riyadh_serving_lags.py` (reads `riyadh_district_type_quarter_medians_serving.csv` when present: trainer medians + Suhail relabels, "شقة سكني" → apartment, residential buildings ≥ 10 deeds → villa cells; L-29. The trainer table is never changed by serving fixes) after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub; has the Bayut features).
 - Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/ui_checks/capture_deck_screens.py` (then `python ../reports/build_pptx_v7.py`)
 
 ## Inference Pipeline (NYC)
@@ -147,7 +147,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  3 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser
-tests/test_ledger_guards.py     26 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_ledger_guards.py     27 — one guard per docs/LEARNING_LEDGER.md entry
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
