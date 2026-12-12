@@ -35,7 +35,15 @@ sys.path.insert(0, str(ROOT))
 CANON = ROOT / "data/raw/suhail_riyadh_tx_combined.csv"
 SEED = ROOT / "data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv"
 MEDIANS = ROOT / "data/processed/riyadh_district_type_quarter_medians.csv"
+SERVING_MEDIANS = ROOT / "data/processed/riyadh_district_type_quarter_medians_serving.csv"   # serving lags only (L-29)
 TYPE_MAP = {"شقة": "شقة", "فيلا": "فيلا", "مبنى سكني": "عمارة", "قطعة أرض": "قطعة أرض-سكنى", "أرض فضاء": "قطعة أرض-سكنى"}
+# Serving-only additions (L-29); the trainer rule above stays as is so the trainer table and its 2026 holdout
+# don't move. Suhail relabelled apartments ("شقة سكني" until 2026 Q2 = 46% of Q2 apartments) and almost never
+# labels villas: its residential buildings ("مبنى سكني", median 250 m2, ~0.9M SAR) carry the villa price level
+# (MOJ villas 2025: 4,100-4,500 SAR/m2), so they also feed the villa cells, which otherwise froze at 2025 Q3.
+SERVING_EXTRA = {"شقة سكني": "شقة"}
+SERVING_ALSO = {"مبنى سكني": "فيلا"}
+SERVING_ALSO_MIN_DEEDS = 10     # thin cells (3-9 deeds) gave villa lags below the plot price (e.g. 1,040 vs 7,219)
 FLAGS = {"شقة": "is_apartment", "فيلا": "is_villa", "قطعة أرض-سكنى": "is_residential_plot", "عمارة": "is_building"}
 FIRST_SUHAIL_Q = 20254          # earlier quarters come from the trainer's base table (MOJ), kept as is
 KEY = ["tx_number", "parcel_no", "date"]
@@ -66,30 +74,38 @@ def quarter_ok(qid, today):
     return today >= dt.date(y, 3 * (q - 1) + 1, 1) + dt.timedelta(days=45)
 
 
-def step_medians(hist, today):
+def step_medians(hist, today, out_path=None, extra=None, also=None):
+    """Trainer rule by default (writes MEDIANS); with extra/also it writes the serving table instead."""
+    out_path = out_path or MEDIANS
     s = hist[hist.province_name == "الرياض"].copy()
+    for src, dst in (also or {}).items():           # count these deals a second time under another type
+        s = pd.concat([s, s[s.property_type == src].assign(property_type=dst)], ignore_index=True)
     s["psqm"] = pd.to_numeric(s.psqm, errors="coerce")
     s["qid"] = s.date.str[:4].astype(int) * 10 + (s.date.str[5:7].astype(int) - 1) // 3 + 1
-    s["t"] = s.property_type.map(TYPE_MAP)
+    s["t"] = s.property_type.map({**TYPE_MAP, **(extra or {}), **{v: v for v in (also or {}).values()}})
     s = s[s.t.notna() & s.psqm.between(500, 50_000) & (s.qid >= FIRST_SUHAIL_Q)]
     s = s[s.qid.map(lambda q: quarter_ok(q, today))]
     g = s.groupby(["district_ar", "qid", "t"]).psqm.agg(["median", "size"]).reset_index()
     g = g[g["size"] >= 3]
+    if also:                                        # borrowed villa cells need more evidence (L-29)
+        g = g[~g.t.isin(set(also.values())) | (g["size"] >= SERVING_ALSO_MIN_DEEDS)]
     train_d = set(pd.read_csv(ROOT / "data/processed/features_riyadh_v2.csv", encoding="utf-8-sig", usecols=["district_ar"]).district_ar)
     g = g[g.district_ar.isin(train_d)]
     new = pd.DataFrame({"district_ar": g.district_ar, "quarter_id": g.qid,
                         **{f: (g.t == t).astype(int) for t, f in FLAGS.items()},
                         "deed_counts": g["size"], "y_true_psqm": g["median"]})
-    old = pd.read_csv(MEDIANS, encoding="utf-8-sig")
+    old = pd.read_csv(MEDIANS, encoding="utf-8-sig")              # pre-Suhail rows always come from the trainer table
     keep = old[old.quarter_id < FIRST_SUHAIL_Q]
+    if out_path != MEDIANS:
+        old = pd.read_csv(out_path, encoding="utf-8-sig") if out_path.exists() else old.iloc[:0]
     out = pd.concat([keep, new[old.columns]], ignore_index=True)
     cols = ["district_ar", "quarter_id"] + list(FLAGS.values())
     same = (len(out) == len(old) and old.sort_values(cols).reset_index(drop=True).round(6)
             .equals(out.sort_values(cols).reset_index(drop=True).round(6)))
     if not same:
-        out.to_csv(MEDIANS, index=False, encoding="utf-8-sig")
+        out.to_csv(out_path, index=False, encoding="utf-8-sig")
     per_q = out.groupby("quarter_id").size().to_dict()
-    print(f"[medians] {len(old)} -> {len(out)} rows{' (unchanged, file left as is)' if same else ''}; "
+    print(f"[medians{'' if out_path == MEDIANS else ' serving'}] {len(old)} -> {len(out)} rows{' (unchanged, file left as is)' if same else ''}; "
           f"rows per quarter {per_q}; latest {out.quarter_id.max()}")
     return int(out.quarter_id.max())
 
@@ -113,6 +129,7 @@ def main():
     before, base = monitor_now()
     hist = step_fetch(a.skip_fetch)
     latest = step_medians(hist, today)
+    step_medians(hist, today, SERVING_MEDIANS, SERVING_EXTRA, SERVING_ALSO)
     run("scripts/serving_fits/refresh_riyadh_serving_lags.py")
     run("scripts/data_riyadh/build_riyadh_deals.py")
     run("scripts/data_riyadh/build_riyadh_market_json.py")
@@ -123,7 +140,9 @@ def main():
     run("scripts/monitoring/backtest.py")
     subprocess.run([sys.executable, "scripts/monitoring/drift_report.py"], cwd=ROOT)   # exit 1 = drift alert: read it
     if not a.no_tests:
-        subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "-m", "pytest", "tests", "-q",    # L27 (local == hub) holds only after the hub upload
+                        "--deselect", "tests/test_ledger_guards.py::test_L27_local_files_match_the_hub_and_building_ties_prefer_evidence"],
+                       cwd=ROOT, check=True)
     after, _ = monitor_now()
     print("\n[monitor] Riyadh  baseline {b}  before {x}  after {y}".format(
         b=base["riyadh"], x=before["riyadh"], y=after["riyadh"]))
@@ -136,8 +155,9 @@ def main():
 Refresh done: Riyadh lags now {y} Q{q}. Deploy checklist (not done automatically):
   1. hub:  HfApi().create_commit(repo_id="Turki-Almurahhem/thaman-models", operations=[
              CommitOperationAdd("models/riyadh_meta.json", "models/riyadh_meta.json")], ...)
-     then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)
-  2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/conformal_riyadh.json \\
+     then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)\n     and run scripts/deploy/hub_manifest.py (test L27: local files == hub)
+  2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/riyadh_district_type_quarter_medians_serving.csv \\
+             data/processed/conformal_riyadh.json \\
              data/processed/riyadh_deals_serving_preds.csv data/processed/riyadh_deals_pit_preds_raw.csv \\
              data/processed/riyadh_market.json \\
              data/raw/suhail_riyadh_quarterly.csv data/processed/monitor_benchmark.json && git commit

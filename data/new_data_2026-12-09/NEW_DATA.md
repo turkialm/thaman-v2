@@ -47,3 +47,36 @@ retrain. Status: ✅ collected · 🚩 FLAGGED (needs manual download) · ⏳ in
 - Riyadh listings layer: `data/raw/saudi_listings_haraj_20261209.csv` (Dockerfile COPY switched; May file kept locally for training).
 - NYC sales heatmap: `data/raw/sales_geocoded.csv` 229,599 → 291,439 rows (+61,840 sales Feb→Oct 2026, located via PLUTO 26v3; 16,896 condo units at block centre). Hub upload needed for the live Space.
 - 117 tests pass → model inputs/predictions unchanged.
+
+## Saudi data review — 2026-12-12 (Riyadh focus)
+
+### Found in our own data (fix before adding anything new)
+| Finding | Evidence | Effect | Next step |
+|---|---|---|---|
+| Suhail renamed categories mid-2026: "شقة سكني" (525 deals 2025 Q3–2026 Q2) is not in `TYPE_MAP` | 346 of Q2 2026 apartments dropped (46%) | thinner apartment lags/medians for those quarters | add to TYPE_MAP, measure medians + PIT error before/after |
+| "دور" (floor/duplex, 1,221 deals, growing: 549 in 2026 Q3) unmapped | median 160 m², 4,997 SAR/m² | unused evidence | test as apartment or villa proxy |
+| Villa rows stop at 2025 Q3 (MOJ era, 140–220/quarter); Suhail labels only 3 villas ever | medians table | **served villa lags frozen at 2025 Q3** (5 quarters stale) | feed villa lags from Suhail "مبنى سكني" and measure |
+| Suhail "مبنى سكني" (residential building, median 250 m², ~0.9M SAR, ~4,100–4,700 SAR/m²) behaves like MOJ villas; model saw only ~13 "building" training rows vs ~2,000 villa | PIT A/B on 2,219 building deals: scored as building 29.6%, as villa 29.5% overall; villa wins 2025 Q3 (32.7 vs 41.9%) when building lags didn't exist yet | label matters less than lag freshness | Feb 2027 retrain: consider training Suhail "مبنى سكني" as villa (candidate harness, 3 seeds) |
+
+### External sources (ranked by expected value for Riyadh error)
+| # | Source | What it adds | Access | Value |
+|---|---|---|---|---|
+| A1 | REGA sales indicators, Riyadh **by district** × quarter (avg SAR/m², area, contract count) — rega.gov.sa/en/open-data, rei.rega.gov.sa | official district price levels after MOJ stopped covering Riyadh city; cross-check Suhail; villa vs apartment split | open data (CSV per quarter); we hold 2024 Q1→2026 Q1 regional only | high |
+| A2 | Ejar rents per district, last 12 months (rei.rega.gov.sa rental market) | rent level, price-to-rent per district; rent freeze since 2025-09-25 | portal (manual/browser) | high |
+| A3 | civillizard/Saudi-Real-Estate-Data (GitHub, MIT code, MOJ terms on data) | MOJ district price indices 2018–2021, monthly aggregates, REGA regional sets, SAMA | git clone --depth 1 (~910 MB) | medium-high |
+| A4 | Aqar.fm / Bayut / Wasalt listings with attributes (rooms, age, street width, facade, text) | structural features our deeds lack; IJACSA 2026 paper: location + Arabic keyword features on 19,971 Aqar listings | scrape (Apify actors exist) — asking prices, ToS check | medium-high |
+| B1 | Policy events: White Land tax 10% (Apr 2025), north Riyadh 81.5 km² release (Apr 2025), rent freeze (2025-09-25), Tawazoun plots up to 84% below market | regime flags; may explain cheap-plot errors (41–49%) | news/official dates | medium |
+| B2 | Riyadh Metro: full network open Jan 2025; Knight Frank: villas near stations +78% (Al Yarmuk) vs +22%; apartments +SAR 96/m² per 500 m closer | time-varying metro feature (we have static distances) | dates public; KF white paper | medium |
+| B3 | SAMA monthly mortgages (contracts, avg loan; H1 2026 −21% contracts) | demand/credit macro per month | SAMA monthly bulletin PDFs | medium (city-wide only) |
+| B4 | GASTAT REPI Q3 2026 (have), JLL/Knight Frank/CBRE quarterly (Riyadh apartments ~6.4k SAR/m² Q3 2026, −8.6% y/y) | external sanity benchmarks for monitoring | reports | low-medium |
+| C1 | Census 2022 small-area population (GASTAT portal) | density per district | portal, unverified district level | low-medium |
+| C2 | Microsoft building footprints (590k Saudi), Overture places Riyadh (source.coop) | built density, amenity richness | open | low-medium |
+| C3 | MODIS/Landsat LST, air-quality stations (aqicn, NCEC), Riyadh Municipality open data, Balady permits (request), RER registration phases, Wafi off-plan | environment, supply pipeline | mixed / request | low |
+| — | MOJ 2026 quarterly sets (e.g. HF HTouqan 2026 Q2) | **no Riyadh city after 2025 Q1** (moved to Real Estate Registry) | — | none for Riyadh |
+
+### Research papers seen
+- Predicting Housing Prices in Riyadh: ML vs hedonic, 2,997 units, 5 districts, Q3 2024 (Innovation in Statistics and Probability; RF R² 0.91).
+- Predicting Apartment Prices from Arabic Online Listings in Saudi Arabia (IJACSA 17(10), 2026; 19,971 Aqar listings, keyword features, grouped CV).
+- Application of AI for Predicting Real Estate Prices: Saudi Arabia (MDPI Electronics 2022; Aqar, 4 cities).
+- Graph Neural Network models for real estate valuation in Saudi Arabia (KFUPM eprints).
+- Knight Frank (2025) The value of access: Riyadh Metro and real estate.

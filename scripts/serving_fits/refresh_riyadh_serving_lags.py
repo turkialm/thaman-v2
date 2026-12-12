@@ -28,7 +28,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "data/processed/riyadh_district_type_quarter_medians.csv"   # trainer rows 2025 Q1+, split from the v13 holdout dump
+_TRAIN_SRC = ROOT / "data/processed/riyadh_district_type_quarter_medians.csv"
+_SERVE_SRC = ROOT / "data/processed/riyadh_district_type_quarter_medians_serving.csv"   # + Suhail relabels (L-29)
+SRC = _SERVE_SRC if _SERVE_SRC.exists() else _TRAIN_SRC   # trainer rows 2025 Q1+, split from the v13 holdout dump
 META = ROOT / "models/riyadh_meta.json"
 TYPES = [("is_apartment", "apt"), ("is_villa", "villa"), ("is_residential_plot", "plot"), ("is_building", "bldg")]
 

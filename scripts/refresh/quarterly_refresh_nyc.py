@@ -153,14 +153,15 @@ def main():
     print(r.stdout, "\n!! drift alert: read the report before deploying" if r.returncode else "")
 
     if not a.no_tests:
-        run(PY, "-m", "pytest", "tests", "-q")
+        run(PY, "-m", "pytest", "tests", "-q",   # L27 (local == hub) holds only after the hub upload
+            "--deselect", "tests/test_ledger_guards.py::test_L27_local_files_match_the_hub_and_building_ties_prefer_evidence")
         after = monitor()
         run(PY, "scripts/monitoring/build_monitor_benchmark.py", "--rebaseline")
         print(f"\nmonitor MedAPE before {before} -> after {after}")
     print("""
 deploy checklist (not done by this script):
   hub (HfApi.create_commit to Turki-Almurahhem/thaman-models): data/raw/sales_geocoded.csv
-  then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)
+  then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)\n     and run scripts/deploy/hub_manifest.py (test L27: local files == hub)
   git: data/processed/{nyc_unit_comps.json, nyc_market_calibration.json, conformal_nyc.json,
        nyc_oot_2026_preds.csv, nyc_oot_2026_preds_raw.csv, monitor_benchmark.json}
   re-pin tests/test_regression.py only if a pin moved for a reason you can state

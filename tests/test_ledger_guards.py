@@ -357,3 +357,21 @@ def test_L28_riyadh_label_ignores_price_tier_except_for_plots(client):
     assert w["p_lo"] > 1.05 > w["p_hi"]                  # cheap plots stay "low", dearer plots "medium"
     js = (ROOT / "frontend/shared/ui/result.js").read_text(encoding="utf-8")
     assert "r.label_width ??" in js
+
+
+def test_L29_suhail_relabels_reach_serving_lags_not_the_trainer_table():
+    """L-29: Suhail's "شقة سكني" apartments were dropped and villa cells froze at 2025 Q3 (Suhail files villas as
+    residential buildings). The fix lives in a serving-only medians table; the trainer table must not move."""
+    import sys
+
+    import pandas as pd
+    sys.path[:0] = [str(ROOT / "scripts" / "refresh"), str(ROOT / "scripts" / "serving_fits")]
+    import quarterly_refresh_riyadh as Q
+    import refresh_riyadh_serving_lags as L
+    assert "شقة سكني" not in Q.TYPE_MAP                       # trainer rule unchanged (holdout stays identical)
+    assert Q.SERVING_EXTRA.get("شقة سكني") == "شقة" and Q.SERVING_ALSO.get("مبنى سكني") == "فيلا"
+    assert Q.SERVING_ALSO_MIN_DEEDS >= 10
+    assert L.SRC == Q.SERVING_MEDIANS
+    s = pd.read_csv(Q.SERVING_MEDIANS, encoding="utf-8-sig")
+    v = s[(s.is_villa == 1) & (s.quarter_id >= Q.FIRST_SUHAIL_Q)]
+    assert len(v) and v.deed_counts.min() >= Q.SERVING_ALSO_MIN_DEEDS   # villa cells refreshed, thin ones kept out
