@@ -1,0 +1,83 @@
+{
+ "hub_revision": "a8e06ee9c3d11ea054a072aec015109735a98973",
+ "files": {
+  "models/thaman_stack.pkl": {
+   "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
+  },
+  "models/riyadh_stack.pkl": {
+   "sha256": "a94727df38175c63ddeb0e226ba84225b9be0d5a45e7d5d5b1cfb4d1610a1327"
+  },
+  "models/xgboost_model.json": {
+   "sha256": "ab5f9f598d063381a658b4d9e41eb5aa174d1779c08b21f35e656f347bad71b5"
+  },
+  "models/luxury_model.json": {
+   "size": 6365109
+  },
+  "models/meta.json": {
+   "size": 3389294
+  },
+  "models/riyadh_meta.json": {
+   "size": 138017
+  },
+  "data/raw/nyc_coastline_pts.npy": {
+   "sha256": "8ab40e322a19460f29caf7eaa977c235529b142ae012cee62ec36dac9ac93b2c"
+  },
+  "data/raw/nyc_bike_lanes.geojson": {
+   "sha256": "278146feb15343c76494dd723babdb8b9ac40b7bee842ebf0d2e491948759d1c"
+  },
+  "data/processed/features.csv": {
+   "sha256": "4a4b704ffd85018c30063c9607cfaead33dce2068d726fcd760d3f97761d2f6a"
+  },
+  "data/processed/features_riyadh.csv": {
+   "sha256": "7a277bae513c9b3e255224cd53b1371d647792b0d76e8828d7300e056de0eba0"
+  },
+  "data/processed/features_riyadh_v2.csv": {
+   "sha256": "0d5416d15c8ac1e4cea82060b254d638ab5b42baa0a4488c5aaf7ee264ea4951"
+  },
+  "data/raw/overture_poi_buckets.npz": {
+   "sha256": "5c40eb75f76d29101992a60fd1f3428745d2b29049d963bcc281ca9bb82b9f21"
+  },
+  "data/raw/nyc_citibike_stations.csv": {
+   "size": 118231
+  },
+  "data/raw/nyc_commuter_rail_stations.csv": {
+   "size": 1634
+  },
+  "data/raw/sales_geocoded.csv": {
+   "sha256": "0731707337397a31be752c6cf393d2a39933830dcf21d1799d2f044d9c61027e"
+  },
+  "frontend/shared/brand/favicon-32.png": {
+   "size": 834
+  },
+  "frontend/shared/brand/app-icon-180.png": {
+   "size": 3684
+  },
+  "frontend/shared/brand/app-icon-512.png": {
+   "size": 13130
+  },
+  "frontend/shared/brand/og-image.png": {
+   "size": 25912
+  },
+  "frontend/shared/fonts/plex-arabic-arabic-400.woff2": {
+   "size": 30808
+  },
+  "frontend/shared/fonts/plex-arabic-arabic-600.woff2": {
+   "size": 32908
+  },
+  "frontend/shared/fonts/plex-arabic-arabic-700.woff2": {
+   "size": 31864
+  },
+  "frontend/shared/fonts/plex-sans-latin-400.woff2": {
+   "size": 10060
+  },
+  "frontend/shared/fonts/plex-sans-latin-500.woff2": {
+   "size": 10264
+  },
+  "frontend/shared/fonts/plex-sans-latin-600.woff2": {
+   "size": 10420
+  },
+  "frontend/shared/fonts/plex-sans-latin-700.woff2": {
+   "size": 10108
+  }
+ }
+}
