@@ -98,8 +98,10 @@ function clearAll() { headers = []; rows = []; results = []; $("#btPreview").hid
 
 function renderStatic() {
   const b = meta.batch, code = (x) => h("code", {}, x);
-  replace($("#btCols"), `${t("batch.required")}: `, b.required.map(code), h("br"), `${t("batch.optional")}: `, b.optional.map(code),
-    b.type_values && [h("br"), `${t("batch.typeValues", { column: b.required.find((c) => b.text.includes(c)) })}: `, b.type_values.map(code), " ", t("batch.englishOk")]);
+  // a space between chips gives the line break points (adjacent inline chips overflowed 390 px screens by 754 px)
+  const codes = (xs) => xs.flatMap((x, i) => (i ? [" ", code(x)] : [code(x)]));
+  replace($("#btCols"), `${t("batch.required")}: `, codes(b.required), h("br"), `${t("batch.optional")}: `, codes(b.optional),
+    b.type_values && [h("br"), `${t("batch.typeValues", { column: b.required.find((c) => b.text.includes(c)) })}: `, codes(b.type_values), " ", t("batch.englishOk")]);
   replace($("#btDropIcon"), icon("download", { size: 24 }));
   replace($("#btTemplate"), icon("file-text", { size: 16 }), h("span", {}, t("batch.template")));
   replace($("#btExample"), icon("sparkles", { size: 16 }), h("span", {}, t("batch.example")));
