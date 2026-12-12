@@ -44,6 +44,24 @@ MDIR.mkdir(parents=True, exist_ok=True)
 if not (MDIR / "riyadh_meta.json").exists():          # start from live meta (inference lookups)
     shutil.copy(BASE / "models" / "riyadh_meta.json", MDIR / "riyadh_meta.json")
 NEWD = BASE / "data" / "new_data_2026-12-09" / "riyadh"
+# Suhail deals. The v13/v14 snapshot was scraped with the old neighbourhood-ID range and misses half of
+# Riyadh (L-33). EXP=fullholdout: 2026 rows (the holdout) from the full scrape, training rows from the
+# snapshot (baseline on the new holdout). EXP=fullscrape: both from the full scrape. Same holdout rows.
+_SUHAIL_SNAP = NEWD / "suhail_riyadh_tx_combined_2025-06_2026-12.csv"
+_SUHAIL_FULL = BASE / "data" / "raw" / "suhail_riyadh_tx_combined.csv"
+
+
+def _suhail_polars():
+    import polars as _plx
+    snap = _plx.read_csv(_SUHAIL_SNAP, ignore_errors=True, infer_schema_length=0)
+    if not ({"fullholdout", "fullscrape"} & EXP):
+        return snap
+    full = _plx.read_csv(_SUHAIL_FULL, ignore_errors=True, infer_schema_length=0)
+    full = full.rename({c: c.lstrip("\ufeff") for c in full.columns})
+    is26 = lambda f: f.with_columns(_plx.col("date").str.slice(0, 4).alias("_y")).filter(_plx.col("_y") == "2026").drop("_y")
+    pre26 = lambda f: f.with_columns(_plx.col("date").str.slice(0, 4).alias("_y")).filter(_plx.col("_y") != "2026").drop("_y")
+    train = pre26(full if "fullscrape" in EXP else snap)
+    return _plx.concat([train.select(snap.columns), is26(full).select(snap.columns)])
 
 # ── Feature list ─────────────────────────────────────────────────────────────
 
@@ -233,7 +251,7 @@ if bug_mask.sum() > 0:
 # ── Extend with Suhail 2025Q4/2026Q1/Q2 ─────────────────────────────────────
 # Individual Suhail transactions cover 2025Q2–2026Q2 but only 2025Q4+ are new.
 # Aggregate by district×quarter×type → append as new training rows.
-_suhail_path = NEWD / "suhail_riyadh_tx_combined_2025-06_2026-12.csv"   # v13: fixed paging, to Dec 2026
+_suhail_path = _SUHAIL_SNAP   # v13: fixed paging, to Dec 2026 (see _suhail_polars for EXP=fullholdout/fullscrape)
 if _suhail_path.exists():
     import polars as _pl
     _type_map = {
@@ -244,7 +262,8 @@ if _suhail_path.exists():
         "أرض فضاء":   "قطعة أرض-سكنى",
     }
     _tx = (
-        _pl.read_csv(_suhail_path, ignore_errors=True)
+        _suhail_polars()
+        .with_columns([_pl.col("psqm").cast(_pl.Float64, strict=False)])
         .filter(_pl.col("province_name") == "الرياض")
         .with_columns([
             _pl.col("date").str.slice(0, 4).cast(_pl.Int64).alias("year"),
@@ -698,11 +717,12 @@ v11_fill = df["district_type_lag1q_psqm"].notna().mean() * 100
 print(f"  district_type_lag1q fill rate: {v11_fill:.1f}%")
 
 # log_suhail_n_trans — individual suhail transaction count per district-quarter
-_suhail_all_path = NEWD / "suhail_riyadh_tx_combined_2025-06_2026-12.csv"   # v13
+_suhail_all_path = _SUHAIL_SNAP   # v13
 if _suhail_all_path.exists():
     import polars as _pl2
     _stx = (
-        _pl2.read_csv(_suhail_all_path, ignore_errors=True)
+        _suhail_polars()
+        .with_columns([_pl2.col("psqm").cast(_pl2.Float64, strict=False)])
         .filter(_pl2.col("province_name") == "الرياض")
         .with_columns([
             _pl2.col("date").str.slice(0, 4).cast(_pl2.Int64).alias("_sy"),
