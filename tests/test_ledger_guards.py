@@ -405,7 +405,8 @@ def test_L31_missing_district_type_price_warns_and_widens(client):
     32.9 vs 25.5% MedAPE, range coverage 69%); the response must say so and carry the wider range."""
     import api.main as M
     lag_map = M._scorer._riyadh_meta["district_type_lag_map"]
-    body = {"latitude": 24.69, "longitude": 46.685, "property_type": "building", "area_sqm": 500}
+    body = {"latitude": 24.61, "longitude": 46.70, "property_type": "building", "area_sqm": 500}   # Al-Jaradiyah
+    # (Al-Olaya buildings got a cell once the scraper reached all districts, L-33)
     r = client.post("/predict/riyadh", json=body).json()
     if f"{r['district_ar']}|bldg" in lag_map:
         pytest.skip("this district now has a building price; pick another fixture")
@@ -456,3 +457,12 @@ def test_L36_batch_page_fits_a_phone():
     js = (ROOT / "frontend/app/batch.js").read_text(encoding="utf-8")
     assert "grid-template-columns: minmax(0, 1fr)" in html
     assert 'b.required.map(code)' not in js and "codes(b.required)" in js
+
+
+def test_L33_suhail_scraper_covers_every_riyadh_neighbourhood_id():
+    """L-33: the scraper scanned neighbourhood IDs 1003000-1004999 only; Riyadh city IDs run 1000115-1005440,
+    so 87 of 163 training districts (Al-Olaya, Al-Wurud, Al-Nakhil, ...) never arrived and their lags froze."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts" / "data_riyadh"))
+    import fetch_suhail_transactions as F
+    assert F.ID_RANGE.start <= 1000000 and F.ID_RANGE.stop >= 1012000

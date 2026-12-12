@@ -1,5 +1,5 @@
 {
- "hub_revision": "e9d05ca947494551aaf1dca55f2b4df09bf45022",
+ "hub_revision": "368064fd20f3de63aeba23434c7d9496000dc048",
  "files": {
   "models/thaman_stack.pkl": {
    "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
@@ -17,7 +17,7 @@
    "size": 3389294
   },
   "models/riyadh_meta.json": {
-   "size": 139591
+   "size": 148774
   },
   "data/raw/nyc_coastline_pts.npy": {
    "sha256": "8ab40e322a19460f29caf7eaa977c235529b142ae012cee62ec36dac9ac93b2c"

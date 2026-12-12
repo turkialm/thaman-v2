@@ -57,8 +57,8 @@ _RYD_PINS = [
     {
         "desc": "Al-Wurud villa 300m²",
         "req":  {"latitude": 24.7136, "longitude": 46.6753, "property_type": "villa",     "area_sqm": 300},
-        "expected_psqm":  6842,          # re-pinned 2026-12-09: Riyadh v13 (was 5467 on v12)
-        "expected_total": 2_052_600,
+        "expected_psqm":  7680,          # re-pinned 2026-12-13 (approved): scraper reached all districts (L-33), Al-Wurud villa lag 2025 Q2 6,941 -> 2026 Q1 10,033. Was 6842 (v13)
+        "expected_total": 2_304_000,
         "tolerance_pct":  5.0,
     },
     {
@@ -71,8 +71,8 @@ _RYD_PINS = [
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  3913,          # 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
-        "expected_total": 2_347_800,
+        "expected_psqm":  4914,          # re-pinned 2026-12-13 (approved): L-33, Al-Hamra plot lag pre-2025 5,168 -> 2026 Q4 8,000 (4 deeds). Was 3913. 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
+        "expected_total": 2_948_400,
         "tolerance_pct":  5.0,
     },
 ]
