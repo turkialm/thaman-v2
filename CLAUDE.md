@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 205 tests
+python -m pytest tests/ -v               # run all 206 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               205 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               206 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -40,7 +40,7 @@ tests/               205 tests across 19 files — api, scorer, parity, SHAP, re
 - Live accuracy on 7,999 unseen Feb–Oct 2026 sales through the real API (2026-12-09): MedAPE 16.37% after the serving-skew fixes (was 20.87%; NTA lookup had always failed), then market calibration (borough × class offsets; Manhattan 38.8 → 24.9% out of time). Manhattan remains the weakest borough.
 - Co-op/condo apartments (co-op D0 D4 C6 C8; residential condo R0–R4 R6 R9 RD RM RR): the model learned them against whole-building area/units, so they are priced from **same-building comparables** instead (`valuation_method: building_comparables`): log p = (n_b·m_b + 0.5·m_near)/(n_b + 0.5), m_near = 10 nearest same-family unit sales ≤ 1 km (ties broken by row, not by scipy: L-26). Condos also use the entered floor area vs the building's median unit (DOF assessment roll `data/raw/dof_condo_units/dof_condo_units_2026.csv`, NYC Open Data 8y4t-faws, condo unit lots, no owner field; elasticity 0.84 fitted out of time on 2025). Bulk deeds (one total price on ≥ 3 units) are dropped. 2026 out of time (21,082 unit sales): MedAPE 21.3% (condo 18.3, co-op 25.0), bias −1%; ranges from rolling 2026 residuals per evidence × borough × family, 80.9% on H2 (median ±62%). Table `data/processed/nyc_unit_comps.json` ← `python scripts/serving_fits/build_nyc_unit_comps.py` (needs the roll; refresh it yearly). Co-ops stay size-blind (no unit data).
 - 2025–26 condo sales: condo unit lots (1001+) aren't in PLUTO, so the Feb 2025+ append left 40,749 of them unlocated/unclassed → `python scripts/data_nyc/fix_nyc_condo_sales.py` (location from the building's earlier rows or the block's billing lot 7501+; also back-fills NTA for any located row). Rerun after appending sales.
-- Confidence label (UI `confidence()`: range width < 0.61 high, < 1.05 medium; real warnings → low) checked 2026-12-09 on unseen sales: NYC buildings MedAPE high 12.9 / medium 16.2 / low 37.9%; Riyadh deals medium 19.1 / low 31.3% (no high: ranges too wide); NYC apartments H2 2026 out of time medium 18.0 / low 23.0%. Ordered everywhere → cut-offs kept.
+- Confidence label (UI `confidence()`: range width < 0.61 high, < 1.05 medium; real warnings → low) checked 2026-12-09 on unseen sales: NYC buildings MedAPE high 12.9 / medium 16.2 / low 37.9%; Riyadh deals medium 19.1 / low 31.3% (no high: ranges too wide); NYC apartments H2 2026 out of time medium 18.0 / low 23.0%. Ordered everywhere → cut-offs kept. Riyadh re-checked 2026-12-12 (L-28): the label reads the server's `label_width` (type-level width; plots by price tier) → medium < low on 3 out-of-time splits, within every type; buildings read low, apartments medium, no high.
 - Calibration has a separate borough|MF group for 7+ unit rentals in BX/BK/QN (2026 rent-stabilised distress; multifamily 69% → 45% MedAPE out of time).
 - Stack: XGB-A + XGB-B + LGB + CatBoost + Ridge meta
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
@@ -88,7 +88,7 @@ tests/               205 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 205/205. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 206/206. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -147,7 +147,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  3 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser
-tests/test_ledger_guards.py     25 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_ledger_guards.py     26 — one guard per docs/LEARNING_LEDGER.md entry
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
