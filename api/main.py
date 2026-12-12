@@ -2291,6 +2291,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
             and _riyadh_spatial._district_names):
         district_ar = _riyadh_spatial._district_names[_riyadh_spatial.district_index(req.latitude, req.longitude)]
 
+    _lag_stale = None                                  # L-30: last quarter label when the district x type lag is stale
+    _lag_missing = False                               # L-31: no district x type lag (city fallback)
     # ── Inject v2 features (look-back + OOF encodings + Bayut signal) ────────
     # Maps are stored in riyadh_stack.pkl at training time.
     if _scorer and _scorer._riyadh_stack:
@@ -2380,13 +2382,14 @@ def predict_riyadh(req: RiyadhPredictRequest):
         _dt_key   = f"{_district_ar}|{_pt_short}"
         _dt_entry = _dtlag_map.get(_dt_key, {})
         _lag_stale = _riyadh_lag_staleness(_dt_entry, _dtlag_map)
+        # L-31: no cell at all -> city-wide type price; point-in-time buildings 32.9 vs 25.5% MedAPE, coverage 69%
+        _lag_missing = bool(_district_ar) and bool(_dtlag_map) and not _dt_entry
         _fb_city  = _city_dt_fb.get(_pt_short, {"lag1": float(_city_lg1), "std1": _global_std})
         feat_dict["district_type_lag1q_psqm"] = float(_dt_entry.get("lag1", _fb_city["lag1"]))
         feat_dict["district_type_lag2q_psqm"] = float(_dt_entry.get("lag2", _fb_city["lag1"]))
         feat_dict["district_lag1q_std_psqm"]  = float(_dt_entry.get("std1", _fb_city.get("std1", _global_std)))
         feat_dict["log_suhail_n_trans"]       = 0.0  # most recent inference → no lag count available
 
-    _lag_stale = locals().get("_lag_stale")
     # Predict (SAR/sqm, log-space)
     try:
         result = _scorer.predict_riyadh(**feat_dict)
@@ -2438,7 +2441,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
     # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
     _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
-    _ci = _riyadh_interval(psqm, _ptype_ci, stale=bool(_lag_stale))
+    _ci = _riyadh_interval(psqm, _ptype_ci, stale=bool(_lag_stale) or _lag_missing)
     lo_sqm, hi_sqm = (_ci[0], _ci[1]) if _ci else (psqm * (1 - medape_frac), psqm * (1 + medape_frac))
 
     return RiyadhPredictResponse(
@@ -2451,7 +2454,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         interval_level       = _ci[2] if _ci else None,
         interval_method      = _ci[3] if _ci else "±district MedAPE (uncalibrated)",
         confidence_width     = round(_ci[4], 4) if _ci else None,
-        valuation_warnings   = ["RIYADH_STALE_DISTRICT"] if _lag_stale else [],
+        valuation_warnings   = (["RIYADH_STALE_DISTRICT"] if _lag_stale else
+                                ["RIYADH_NO_DISTRICT_TYPE"] if _lag_missing else []),
         district_data_quarter = _lag_stale,
         area_sqm             = req.area_sqm,
         property_type        = req.property_type,
