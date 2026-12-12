@@ -300,3 +300,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L31_missing_district_type_price_warns_and_widens`.
 - Advantage gained: every Riyadh estimate without current district × type evidence now says so.
 - Applies elsewhere?: apartment and plot fallbacks are biased low, which no range factor fixes: next experiment is a better fallback (the district's other-type lag × the city type ratio), point-in-time A/B on the same deals.
+
+### L-32: Missing plot prices fell back to the city level
+- Date / phase: 2026-12-12, follow-up to L-31
+- What happened: with no district plot lag the model got the Riyadh-wide plot price; those deals sold 87% above the prediction (point in time, 60 deals, 15 districts).
+- Experiment (point-in-time, same 570 no-cell deals, maps as of the quarter before each deal): (A) district's other-type lags × city median type ratio, (B) median of the 3 nearest districts with the type. MedAPE city / A / B: plots 86.6 / **60.0** / 67.5; buildings 33.1 / 32.4 / 35.3 (A changes 6% of deals, 7 districts better, 9 worse); apartments 45.8 / 70.6 / 19.5 (n = 13, 5 districts: too few to adopt B).
+- Fix: plots only use A (`_riyadh_type_ratio_fill`, computed in the API from the served lag map; no hub change). Plot gain holds in every quarter (2025 Q3 93 → 57%, Q4 89 → 51%, 2026 Q1 49 → 35%, Q3 95 → 88%), 11 of 15 districts better, P90 230 → 142%. Served path reproduces the experiment on 60 of 60 deals. Warning and wide range (L-31) stay: error is still ~60%.
+- Guardrail: `test_L32_missing_plot_price_comes_from_district_type_ratios`.
+- Advantage gained: plot estimates in districts without plot evidence move toward the district's level. Today's map has only 1 such district (most filled since), so it mainly protects future maps and new districts.
+- Applies elsewhere?: revisit apartments (neighbour fill) once more than ~50 no-cell apartment deals exist.
