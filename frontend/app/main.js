@@ -10,9 +10,9 @@ import { CITIES, DEFAULT_CITY, cityIds, getCity } from "../shared/cities.js";
 import { getMeta, predict, geocode, latest } from "./api.js";
 import * as M from "./map.js";
 import * as LY from "./layers.js";
-import { renderForm, renderLocation, enteredRows } from "./form.js";
+import { renderForm, renderLocation } from "./form.js";
 import { renderResults, showLoading, showError, scrollToResult, fillExplanation } from "./results.js";
-import { share, addToCompare, printReport } from "./report.js";
+import { share, addToCompare } from "./report.js";
 
 const S = { city: null, meta: null, loc: null, type: null, values: {}, last: null, input: null, form: null };
 const predictCh = latest();
@@ -117,9 +117,6 @@ function showResults() {
     onShare: () => share(url(true)),
     onCompare: () => addToCompare({ place: S.loc.label, type: S.type, area: S.last.area, unit: S.meta.area_unit,
       ppu: S.last.price_per_unit, prediction: S.last.prediction, currency: S.last.currency }),
-    onReport: () => printReport({ reportEl: $("#report"), mapEl: $("#map"), map: m.map, r: S.last, meta: S.meta, city: S.city, loc: S.loc,
-      rows: [[t("form.location"), `${S.loc.label} · ${S.loc.sub}`], [t("form.type"), t(`types.${S.type}`)],
-        ...enteredRows(S.meta, S.values, lang())] }),
     onNearby: (row, r) => ringNearby(row, r),
   });
 }

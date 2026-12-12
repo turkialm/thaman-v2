@@ -424,3 +424,26 @@ def test_L32_missing_plot_price_comes_from_district_type_ratios():
     f = M._riyadh_type_ratio_fill("x", "plot", lm)
     assert f["lag1"] == 8000.0 and f["lag2"] == 7200.0          # 10,000 x 0.8 city plot/building ratio
     assert M._riyadh_type_ratio_fill("nowhere", "plot", lm) is None
+
+
+def test_L34_riyal_sign_is_not_flipped():
+    """L-34: the riyal outline is already in SVG (y-down) coordinates; a font-style y-flip drew it upside down.
+    Right way up: the vertical strokes' slanted cuts are at the top (small y), the hook at the bottom."""
+    import re
+    js = (ROOT / "frontend/shared/ui/format.js").read_text(encoding="utf-8")
+    assert "matrix(1 0 0 -1" not in js and "scale(1,-1)" not in js.replace(" ", "")
+    d = re.search(r'const RIYAL_D = "([^"]+)"', js).group(1)
+    ys = [float(y) for y in re.findall(r",(-?\d+(?:\.\d+)?)", d)]
+    assert min(ys) < 100 and "C50,1167,425,1088" in d      # stroke tops near y=0, hook curve at the bottom
+
+
+def test_L35_identity_proof_fixtures_carry_no_warnings(client):
+    """L-35: L-30's stale warning made the Riyadh identity fixture's result card taller than NYC's, so the
+    identity proof failed for 8 combinations; it was not run before deploy. Fixtures must stay unwarned."""
+    import ast
+    src = (ROOT / "scripts/ui_checks/identity_proof.py").read_text(encoding="utf-8")
+    state = ast.literal_eval(src.split("STATE = ", 1)[1].split("}", 1)[0] + "}")
+    q = dict(kv.split("=") for kv in state["riyadh"].split("&"))
+    r = client.post("/predict/riyadh", json={"latitude": float(q["lat"]), "longitude": float(q["lon"]),
+                                             "property_type": q["type"], "area_sqm": float(q["area"])}).json()
+    assert r["valuation_warnings"] == []

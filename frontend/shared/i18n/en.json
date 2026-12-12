@@ -74,7 +74,6 @@
     "area": "Area",
     "medape": "Typical model error",
     "medapeNone": "Not measured",
-    "download": "Download report (PDF)",
     "compare": "Compare",
     "share": "Share",
     "copied": "Link copied",
@@ -144,15 +143,9 @@
     "add": "Added to comparison",
     "clear": "Clear"
   },
-  "report": {
-    "title": "Valuation report",
-    "generated": "Generated",
-    "disclaimer": "This is an automated estimate for research and educational use (BSc graduation project, Umm Al-Qura University). It is not a formal appraisal.",
-    "features": "Property and location details",
-    "map": "Location"
-  },
   "footer": {
-    "disclaimer": "Automated estimate — not a formal appraisal."
+    "disclaimer": "Automated estimate — not a formal appraisal.",
+    "created_by": "Created by"
   },
   "city": {
     "switcher": "City"
@@ -212,8 +205,7 @@
     "get3": "Neighbourhood layers",
     "get3Text": "Prices, transport, air quality, amenities and market activity drawn on the map.",
     "get4": "Batch and API",
-    "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code.",
-    "credit": "BSc graduation project · Umm Al-Qura University · 2026"
+    "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code."
   },
   "sg": {
     "logo": "Logo",
