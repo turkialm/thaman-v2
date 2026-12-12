@@ -447,3 +447,12 @@ def test_L35_identity_proof_fixtures_carry_no_warnings(client):
     r = client.post("/predict/riyadh", json={"latitude": float(q["lat"]), "longitude": float(q["lon"]),
                                              "property_type": q["type"], "area_sqm": float(q["area"])}).json()
     assert r["valuation_warnings"] == []
+
+
+def test_L36_batch_page_fits_a_phone():
+    """L-36: on a 390 px screen the batch page scrolled sideways by 754 px: the column chips were adjacent
+    inline elements with no break point, and the auto grid column grew to fit them."""
+    html = (ROOT / "frontend/batch.html").read_text(encoding="utf-8")
+    js = (ROOT / "frontend/app/batch.js").read_text(encoding="utf-8")
+    assert "grid-template-columns: minmax(0, 1fr)" in html
+    assert 'b.required.map(code)' not in js and "codes(b.required)" in js

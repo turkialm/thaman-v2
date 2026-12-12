@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/ui/shared/components/results.css" />
   <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
   <style>
-    .bt-grid { display: grid; gap: var(--th-gap); }
+    .bt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--th-gap); }   /* min 0: a wide table scrolls in its wrap instead of widening the page (390 px overflowed 771 px) */
     .bt-drop {
       display: grid; place-items: center; gap: var(--th-s2);
       padding: var(--th-s8) var(--th-s4);
