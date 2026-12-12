@@ -299,3 +299,19 @@ def test_L25_riyadh_deal_sample_does_not_depend_on_row_order():
     assert a.equals(b)
     for f in ("scripts/refresh/quarterly_refresh_riyadh.py", "scripts/data_riyadh/build_riyadh_deals.py"):
         assert 'sort_values("date", kind="stable")' in (ROOT / f).read_text(encoding="utf-8"), f
+
+
+def test_L26_nearest_comparables_break_ties_by_row_not_platform():
+    """L-26: cKDTree.query breaks distance ties differently on arm64 (localhost) and x86 (the Space): the
+    Manhattan D4 pin priced 367,141 locally and 399,313 live from the same table."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    from api.main import _nearest_k_stable
+    pts = np.array([[0.0, 0.0]] * 4 + [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0], [3.0, 3.0]])
+    d, i = _nearest_k_stable(cKDTree(pts), [0.0, 0.0], 6)
+    assert list(i) == [0, 1, 2, 3, 4, 5]          # all four ties at 1.0 exist; the lowest rows win
+    d, i = _nearest_k_stable(cKDTree(pts[::-1].copy()), [0.0, 0.0], 6)
+    assert list(i) == [5, 6, 7, 8, 1, 2]          # reversed rows: same rule, same answer on any CPU
+    src = (ROOT / "api/main.py").read_text(encoding="utf-8")
+    assert "_nearest_k_stable(nt[0]" in src
