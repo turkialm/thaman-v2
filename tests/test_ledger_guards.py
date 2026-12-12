@@ -466,3 +466,17 @@ def test_L33_suhail_scraper_covers_every_riyadh_neighbourhood_id():
     sys.path.insert(0, str(ROOT / "scripts" / "data_riyadh"))
     import fetch_suhail_transactions as F
     assert F.ID_RANGE.start <= 1000000 and F.ID_RANGE.stop >= 1012000
+
+
+def test_L37_unit_comps_merge_address_spellings():
+    """L-37: buildings without a BIN were keyed by their raw address, so '100 WEST 57TH STREET' and '100 W 57 ST'
+    were two buildings (1,674 split, 10,915 sales) and each held half the same-building evidence."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    import build_nyc_unit_comps as B
+    same = ["100 WEST 57TH STREET, 4B", "100 W 57 ST", "100 W. 57th Street Apt 12C", "100 WEST 57 STREET #5"]
+    assert len({B.norm_address(a) for a in same}) == 1
+    assert B.norm_address("230 CENTRAL PARK SOUTH") == "230 CENTRAL PARK S"
+    assert B.norm_address("12 ST MARKS PLACE") == "12 ST MARKS PL"          # 'ST' as Saint is kept
+    assert B.norm_address("100 W 57 ST") != B.norm_address("101 W 57 ST")
+    assert "norm_address" in (ROOT / "scripts/serving_fits/build_nyc_unit_comps.py").read_text().split("def load():", 1)[1]

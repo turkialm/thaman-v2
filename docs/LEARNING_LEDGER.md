@@ -342,3 +342,11 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: `test_L33_suhail_scraper_covers_every_riyadh_neighbourhood_id`.
 - Advantage gained: most of the city is priced from current deals again; L-30/L-31 warnings now fire far less.
 - Applies elsewhere?: **the trainer is still blind to these districts**: it reads `features_riyadh_v2.csv` and a frozen Suhail snapshot (`data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv`, taken with the old ID range), neither touched by the refresh. Harness rerun 2026-12-13 reproduced every config to the decimal (leakfix,typedfill 15.42%). Done 2026-12-13 as trainer flags `fullholdout`/`fullscrape`: holdout 479 → 978 rows; retraining on the full scrape ties live v14 (14.73% both), so v14 stays; next baseline = `leakfix,typedfill,fullscrape`. Any coverage claim ("source X lacks Y") needs a second source before it is written down.
+
+### L-37: NYC buildings split across address spellings
+- Date / phase: 2026-12-13, NYC follow-up from L-27
+- What happened: unit sales without a building ID (24% of 120,809) were grouped by borough, block and the raw street address, so "100 W 57TH STREET", "100 WEST 57TH STREET" and "100 WEST 57 STREET" were three buildings. 1,674 buildings were split this way (10,915 sales); each piece held part of the same-building evidence, and L-27 had to break ties between duplicate records at the same coordinates.
+- Fix: `norm_address` in `build_nyc_unit_comps.py` (upper case; drop unit, punctuation and ordinals; short street words), used for the no-BIN key; 11,649 → 9,634 keys. The displayed address is unchanged.
+- Out of time: all 2026 unit sales (history < 2026) MedAPE 21.25 → 21.13%; H2 2026 21.65 → 21.51%; sales without a BIN 24.34 → 24.24% / 23.81 → 23.29%; co-ops 25.0 → 24.9% / 24.2 → 23.6%; sales priced from ≥ 3 same-building sales 50.5 → 55.4% / 59.2 → 65.1%. Condos unchanged (most have a BIN). Ranges unchanged (H2 coverage 80.8%, ±62%). Monitor nyc_units 15.99 → 15.95%, rebaselined. Pins unchanged.
+- Guardrail: `test_L37_unit_comps_merge_address_spellings`.
+- Applies elsewhere?: any join on free-text addresses (Riyadh has none; NYC sales ↔ PLUTO use BBL).

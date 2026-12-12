@@ -22,6 +22,7 @@ Writes data/processed/nyc_unit_comps.json (served by api/main.py for unit classe
   python scripts/serving_fits/build_nyc_unit_comps.py
 """
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -43,6 +44,22 @@ COOP = {"D0", "D4", "C6", "C8"}
 CONDO = {"R0", "R1", "R2", "R3", "R4", "R6", "R9", "RD", "RM", "RR"}
 
 
+_ADDR_TOK = {"STREET": "ST", "AVENUE": "AVE", "AV": "AVE", "PLACE": "PL", "ROAD": "RD", "BOULEVARD": "BLVD",
+             "DRIVE": "DR", "LANE": "LN", "PARKWAY": "PKWY", "TERRACE": "TER", "EAST": "E", "WEST": "W", "NORTH": "N",
+             "SOUTH": "S", "COURT": "CT", "SQUARE": "SQ", "HIGHWAY": "HWY", "EXPRESSWAY": "EXPY"}
+
+
+def norm_address(a) -> str:
+    """Street address without unit, punctuation, ordinals or long-form words: '100 WEST 57TH STREET, 4B' and
+    '100 W 57 ST' are one building (1,674 buildings were split across spellings; L-37)."""
+    a = re.sub(r"\s+", " ", str(a).upper().split(",")[0]).strip()
+    a = re.sub(r"\s+(APT|APARTMENT|UNIT|PH|STE|SUITE|FL|FLOOR)\.?\s*\S*.*$", "", a)
+    a = re.sub(r"\s*#\s*\S+.*$", "", a)
+    a = re.sub(r"\b(\d+)(ST|ND|RD|TH)\b", r"\1", a)
+    a = a.replace(".", "")
+    return " ".join(_ADDR_TOK.get(w, w) for w in a.split())
+
+
 def load():
     d = pd.read_csv(ROOT / "data/raw/sales_geocoded.csv", low_memory=False, parse_dates=["sale_date"])
     c = d.bldgclass.fillna("").str.upper().str[:2]
@@ -54,7 +71,7 @@ def load():
     d = d[n_same < 3].copy()
     ok = d.bin.notna() & (d.bin % 1_000_000 != 0)
     d["bkey"] = np.where(ok, d.bin.fillna(0).astype("int64").astype(str),
-                         d.borough.astype(str) + "|" + d.block.astype(str) + "|" + d.address.str.split(",").str[0].str.strip())
+                         d.borough.astype(str) + "|" + d.block.astype(str) + "|" + d.address.map(norm_address))
     d["q"] = d.sale_date.dt.year * 4 + (d.sale_date.dt.month - 1) // 3
     d["lp"] = np.log(d.sale_price)
     # condo unit floor area (sales records have none): DOF roll by borough/block/lot; usq = log unit sq ft,
