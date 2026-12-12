@@ -375,3 +375,21 @@ def test_L29_suhail_relabels_reach_serving_lags_not_the_trainer_table():
     s = pd.read_csv(Q.SERVING_MEDIANS, encoding="utf-8-sig")
     v = s[(s.is_villa == 1) & (s.quarter_id >= Q.FIRST_SUHAIL_Q)]
     assert len(v) and v.deed_counts.min() >= Q.SERVING_ALSO_MIN_DEEDS   # villa cells refreshed, thin ones kept out
+
+
+def test_L30_stale_district_lags_warn_and_widen(client):
+    """L-30: districts outside the Real Estate Registry keep district x type lags from <= 2025 Q3; those
+    predictions must say so and carry the wider range fitted for frozen lags (prices unchanged)."""
+    import api.main as M
+    lag_map = M._scorer._riyadh_meta["district_type_lag_map"]
+    latest = max(v.get("quarter") or 0 for v in lag_map.values())
+    assert M._riyadh_lag_staleness({"quarter": latest}, lag_map) is None
+    assert M._riyadh_lag_staleness({}, lag_map) is None                       # city fallback is current
+    assert M._riyadh_lag_staleness({"lag1": 1.0}, lag_map) == "before 2025"   # v12-era cell
+    assert M._riyadh_lag_staleness({"quarter": 20253}, lag_map) == "2025 Q3"
+    fresh, stale = M._riyadh_interval(5000, "building"), M._riyadh_interval(5000, "building", stale=True)
+    assert stale[1] / stale[0] > fresh[1] / fresh[0] and stale[4] > fresh[4]
+    body = {"latitude": 24.7136, "longitude": 46.6753, "property_type": "villa", "values": {"area": 300}}
+    if M._riyadh_lag_staleness(lag_map.get("الورود|villa", {}), lag_map):
+        r = client.post("/api/riyadh/predict", json=body).json()
+        assert "RIYADH_STALE_DISTRICT" in r["warnings"] and r["warning_vars"].get("q")
