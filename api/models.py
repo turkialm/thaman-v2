@@ -264,6 +264,7 @@ class RiyadhPredictResponse(BaseModel):
     confidence_low_sar:   int
     confidence_high_sar:  int
     interval_level:       Optional[float] = Field(None, description="Target coverage of the confidence range (e.g. 0.8 = 80% of outcomes fall inside), from conformal calibration")
+    confidence_width:     Optional[float] = Field(None, description="Relative range width the confidence label is read from (Riyadh: type-level, tier-level for plots; ledger L-28)")
     interval_method:      Optional[str] = None
     area_sqm:             float
     property_type:        str

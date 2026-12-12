@@ -343,3 +343,17 @@ def test_L27_local_files_match_the_hub_and_building_ties_prefer_evidence():
     assert not bad, f"local differs from the hub at HUB_REVISION (localhost != Space): {bad}"
     src = (ROOT / "api/main.py").read_text(encoding="utf-8")
     assert "(d[j], -b[cand[j]][6], cand[j])" in src      # nearest building, then most sales, then lowest row
+
+
+def test_L28_riyadh_label_ignores_price_tier_except_for_plots(client):
+    """L-28: building price tiers straddled the label cut-off (±64% vs ±66%) with no error difference, so
+    "medium" buildings had more error than "low" ones out of time. Only plots keep tier-level labels."""
+    w = {}
+    for name, lat, lon, t in [("b_mid", 24.70, 46.70, "building"), ("b_hi", 24.83, 46.66, "building"),
+                              ("p_hi", 24.81, 46.64, "residential_plot"), ("p_lo", 24.55, 46.85, "residential_plot")]:
+        r = client.post("/predict/riyadh", json={"latitude": lat, "longitude": lon, "area_sqm": 600, "property_type": t}).json()
+        w[name] = r["confidence_width"]
+    assert w["b_mid"] == w["b_hi"]                       # one label width per building, whatever the tier
+    assert w["p_lo"] > 1.05 > w["p_hi"]                  # cheap plots stay "low", dearer plots "medium"
+    js = (ROOT / "frontend/shared/ui/result.js").read_text(encoding="utf-8")
+    assert "r.label_width ??" in js
