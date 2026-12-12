@@ -2379,12 +2379,14 @@ def predict_riyadh(req: RiyadhPredictRequest):
         )
         _dt_key   = f"{_district_ar}|{_pt_short}"
         _dt_entry = _dtlag_map.get(_dt_key, {})
+        _lag_stale = _riyadh_lag_staleness(_dt_entry, _dtlag_map)
         _fb_city  = _city_dt_fb.get(_pt_short, {"lag1": float(_city_lg1), "std1": _global_std})
         feat_dict["district_type_lag1q_psqm"] = float(_dt_entry.get("lag1", _fb_city["lag1"]))
         feat_dict["district_type_lag2q_psqm"] = float(_dt_entry.get("lag2", _fb_city["lag1"]))
         feat_dict["district_lag1q_std_psqm"]  = float(_dt_entry.get("std1", _fb_city.get("std1", _global_std)))
         feat_dict["log_suhail_n_trans"]       = 0.0  # most recent inference → no lag count available
 
+    _lag_stale = locals().get("_lag_stale")
     # Predict (SAR/sqm, log-space)
     try:
         result = _scorer.predict_riyadh(**feat_dict)
@@ -2436,7 +2438,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
     # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
     _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
-    _ci = _riyadh_interval(psqm, _ptype_ci)
+    _ci = _riyadh_interval(psqm, _ptype_ci, stale=bool(_lag_stale))
     lo_sqm, hi_sqm = (_ci[0], _ci[1]) if _ci else (psqm * (1 - medape_frac), psqm * (1 + medape_frac))
 
     return RiyadhPredictResponse(
@@ -2449,6 +2451,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         interval_level       = _ci[2] if _ci else None,
         interval_method      = _ci[3] if _ci else "±district MedAPE (uncalibrated)",
         confidence_width     = round(_ci[4], 4) if _ci else None,
+        valuation_warnings   = ["RIYADH_STALE_DISTRICT"] if _lag_stale else [],
+        district_data_quarter = _lag_stale,
         area_sqm             = req.area_sqm,
         property_type        = req.property_type,
         district_ar          = district_ar,
@@ -2557,18 +2561,42 @@ def _riyadh_size_log(ptype: str, area: float) -> float:
 
 _RIYADH_LABEL_BY_TIER = {"residential_plot"}
 
+# L-30: 87 of 163 districts have no Suhail (Real Estate Registry) deals yet, so their district x type lag
+# is frozen at <= 2025 Q3. Validated on Suhail districts with lags frozen at 2025 Q3 vs fresh (same 3,887
+# point-in-time deals): MedAPE 32.9 vs 28.6%, building range coverage 72 vs 81%. Factors fitted on
+# 2026 Q1-Q2 restore fresh coverage on 2026 Q3-Q4 (building 71.8 -> 80.2%). Pooled untyped trends do not
+# fix the level (rejected), so stale cells get a wider range and a warning instead.
+_RIYADH_STALE_RANGE_FACTOR = {"apartment": 1.15, "building": 1.25, "residential_plot": 1.05, "villa": 1.25}
+_RIYADH_STALE_AFTER_Q = 2          # a cell is stale when its last quarter is > 2 quarters before the map's latest
 
-def _riyadh_interval(psqm: float, ptype: str):
+
+def _riyadh_lag_staleness(entry: dict, lag_map: dict) -> str | None:
+    """Quarter label ("2025 Q3", "before 2025") when this district x type lag is stale, else None."""
+    if not entry:
+        return None                                     # city fallback = latest quarter, not stale
+    latest = max((v.get("quarter") or 0 for v in lag_map.values()), default=0)
+    q = entry.get("quarter")
+    if latest == 0:
+        return None
+    to_i = lambda x: (x // 10) * 4 + (x % 10)
+    if q is not None and to_i(latest) - to_i(int(q)) <= _RIYADH_STALE_AFTER_Q:
+        return None
+    return f"{q // 10} Q{q % 10}" if q else "before 2025"
+
+
+def _riyadh_interval(psqm: float, ptype: str, stale: bool = False):
     """Conformal range for one Riyadh prediction (calibrated on individual deals); None if no table."""
     ci = _conformal("riyadh")
     if ci is None:
         return None
     group = f"{ptype}|{_tier(psqm, ci.meta['tiers'])}"
-    lo, hi = ci.interval(psqm, group)
+    f = _RIYADH_STALE_RANGE_FACTOR.get(ptype, 1.25) if stale else 1.0
+    q_range = ci.q(group) * f
+    lo, hi = psqm * float(np.exp(-q_range)), psqm * float(np.exp(q_range))
     # Width the confidence label reads (L-28): price tiers only split real error for plots (cheap plots
     # 41-49% vs 17-18% out of time); for the other types the tiers straddled the label cut-off with no
     # error difference, so their label uses the type-level width. The displayed range is unchanged.
-    q = ci.q(group if ptype in _RIYADH_LABEL_BY_TIER else ptype)
+    q = ci.q(group if ptype in _RIYADH_LABEL_BY_TIER else ptype) * f
     return lo, hi, ci.meta["level"], ci.meta["method"], float(2 * np.sinh(q))
 
 

@@ -85,7 +85,8 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
         "notes": list(raw.get("valuation_notes") or []),
         "warning_vars": ({"n": (raw.get("unit_comparables") or {}).get("building_sales"),
                           "addr": (raw.get("unit_comparables") or {}).get("building_address")}
-                         if raw.get("unit_comparables") else {}),
+                         if raw.get("unit_comparables") else
+                         {"q": raw["district_data_quarter"]} if raw.get("district_data_quarter") else {}),
         "shap": _explanation(raw, nyc),
         "explained": bool(raw.get("explained", True)),
         "nearby": [{"feature": k, "value": v} for k, v in (raw.get("spatial_features") or {}).items()],
