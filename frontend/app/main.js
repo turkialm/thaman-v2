@@ -1,5 +1,5 @@
 // Valuation page entry (spec v2 Phase 5). One implementation for every city.
-import { h, replace, $ } from "../shared/ui/dom.js";
+import { replace, $ } from "../shared/ui/dom.js";
 import { icon } from "../shared/ui/icons.js";
 import { load, t, apply, current as lang } from "../shared/ui/i18n.js";
 import { useSvgSign } from "../shared/ui/format.js";
