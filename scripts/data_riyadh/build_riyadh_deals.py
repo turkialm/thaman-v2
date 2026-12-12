@@ -139,7 +139,7 @@ def main():
     d["clean"] = (d.n_props.fillna(1) == 1) & d.psqm.between(500, 50_000)
     cols = ["source", "deal_id", "date", "year", "quarter", "district_raw", "district_key", "district_ar",
             "in_polygons", "known_district", "district_lat", "district_lon", "class", "property_type", "n_props", "price_sar", "area_sqm", "psqm", "clean"]
-    d = d.sort_values("date")[cols]
+    d = d.sort_values("date", kind="stable")[cols]
     d["date"] = d.date.dt.strftime("%Y-%m-%d")
     d.to_csv(OUT, index=False, encoding="utf-8-sig")
 

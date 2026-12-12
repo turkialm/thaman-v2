@@ -92,6 +92,16 @@ def market_deals(p: pd.DataFrame) -> pd.DataFrame:
     return p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))].copy()
 
 
+SAMPLE_KEY = ["date", "tx_number", "parcel_no", "district_ar", "property_type", "price_sar", "psqm"]
+
+
+def draw_sample(s, n_per_type):
+    """Seeded per-type deal sample that does not depend on the file's row order (L-25: the refresh
+    re-sorts the history, and tied dates came back in a different order, so the same seed drew other deals)."""
+    s = s.sort_values(SAMPLE_KEY, kind="stable").reset_index(drop=True)
+    return pd.concat([g.sample(min(len(g), n_per_type), random_state=42) for _, g in s.groupby("ptype")])
+
+
 def run_predictions(n_per_type):
     from fastapi.testclient import TestClient
     from shapely.geometry import shape
@@ -106,7 +116,7 @@ def run_predictions(n_per_type):
     s["dk"] = s.district_ar.map(norm_district)
     s = s[(s.province_name == "الرياض") & (s.land_use == "سكني") & (s.date >= "2025-07-01") & s.ptype.notna()
           & s.dk.isin(cent) & s.psqm.between(300, 60_000) & (s.area > 50)]
-    s = pd.concat([g.sample(min(len(g), n_per_type), random_state=42) for _, g in s.groupby("ptype")])
+    s = draw_sample(s, n_per_type)
     with TestClient(M.app) as c:
         class _NoShap:
             def explain_row(self, x):

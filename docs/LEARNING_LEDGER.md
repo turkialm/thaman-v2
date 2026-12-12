@@ -234,3 +234,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Guardrail: extended `test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots` (`ALPHA_BY_TYPE` pinned).
 - Advantage gained: narrower, still honest apartment ranges. Caveat: 69–238 apartment test deals per split (±3–5 pp noise); recheck after the Feb 2027 refresh.
 - Applies elsewhere?: per-type levels are a drift patch; when the quarterly drift report shows a type's error trend reversing, revisit `ALPHA_BY_TYPE`.
+
+### L-25: Riyadh deal sample changed on every refresh
+- Date / phase: 2026-12-12, refresh trial run (`quarterly_refresh_riyadh.py --skip-fetch`, outputs snapshotted and restored)
+- What happened: with no new data, the refresh still rewrote `conformal_riyadh.json`; small tiers moved up to 10 pts (plot >6k ±61 → ±47%, building >6k ±77 → ±83%).
+- Root cause: step 1 re-sorts the deal history with pandas' default (unstable) sort. Deals on the same date came back in a different order (7% of rows), and `sample(random_state=42)` picks rows by position, so the same seed drew other deals. `build_riyadh_deals.py` had the same sort.
+- Fix: `draw_sample()` sorts on a content key before sampling; both date sorts are `kind="stable"`. Proven: two fits, the second on a shuffled history, give byte-identical ranges and scores. Overall coverage on later deals unchanged (83.4% → 83.4%); deployed ranges kept, the Feb 2027 refresh refits them.
+- Guardrail: `test_L25_riyadh_deal_sample_does_not_depend_on_row_order`.
+- Advantage gained: a refresh now changes ranges only when the data changes. Also shows the small-tier quantiles (plot >6k, building >6k) carry ±5–15 pt sampling noise: don't read changes there below that.
+- Applies elsewhere?: `fit_conformal_nyc.py` also samples by position, but the NYC refresh only appends to `sales_geocoded.csv` (no re-sort), so old rows keep their order (12-10 dry run: NYC ranges ±0.001). `build_monitor_benchmark.py --rebaseline` keeps the pinned cases, so no redraw there.
