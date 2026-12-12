@@ -3617,7 +3617,7 @@
    "failed": 0,
    "medape_pct": 17.42,
    "bias_pct": 1.1,
-   "coverage_pct": 80.7
+   "coverage_pct": 78.7
   },
   "nyc_units": {
    "n": 150,
@@ -3866,9 +3866,35 @@
      "coverage_pct": 87.3
     }
    }
+  },
+  {
+   "until": "2026-12-13",
+   "baseline": {
+    "nyc": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 18.64,
+     "bias_pct": 0.6,
+     "coverage_pct": 76.7
+    },
+    "riyadh": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 17.42,
+     "bias_pct": 1.1,
+     "coverage_pct": 80.7
+    },
+    "nyc_units": {
+     "n": 150,
+     "failed": 0,
+     "medape_pct": 15.99,
+     "bias_pct": 4.0,
+     "coverage_pct": 87.3
+    }
+   }
   }
  ],
- "rebaselined": "2026-12-12",
+ "rebaselined": "2026-12-13",
  "nyc_units": [
   {
    "body": {
