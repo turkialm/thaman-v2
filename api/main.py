@@ -2448,6 +2448,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
         confidence_high_sar  = int(hi_sqm * req.area_sqm),
         interval_level       = _ci[2] if _ci else None,
         interval_method      = _ci[3] if _ci else "±district MedAPE (uncalibrated)",
+        confidence_width     = round(_ci[4], 4) if _ci else None,
         area_sqm             = req.area_sqm,
         property_type        = req.property_type,
         district_ar          = district_ar,
@@ -2554,13 +2555,21 @@ def _riyadh_size_log(ptype: str, area: float) -> float:
     return p["slope"] * x + p["intercept"]
 
 
+_RIYADH_LABEL_BY_TIER = {"residential_plot"}
+
+
 def _riyadh_interval(psqm: float, ptype: str):
     """Conformal range for one Riyadh prediction (calibrated on individual deals); None if no table."""
     ci = _conformal("riyadh")
     if ci is None:
         return None
-    lo, hi = ci.interval(psqm, f"{ptype}|{_tier(psqm, ci.meta['tiers'])}")
-    return lo, hi, ci.meta["level"], ci.meta["method"]
+    group = f"{ptype}|{_tier(psqm, ci.meta['tiers'])}"
+    lo, hi = ci.interval(psqm, group)
+    # Width the confidence label reads (L-28): price tiers only split real error for plots (cheap plots
+    # 41-49% vs 17-18% out of time); for the other types the tiers straddled the label cut-off with no
+    # error difference, so their label uses the type-level width. The displayed range is unchanged.
+    q = ci.q(group if ptype in _RIYADH_LABEL_BY_TIER else ptype)
+    return lo, hi, ci.meta["level"], ci.meta["method"], float(2 * np.sinh(q))
 
 
 @app.get("/nearby", tags=["Reference"])

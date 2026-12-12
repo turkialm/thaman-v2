@@ -7,7 +7,8 @@ import { button } from "./controls.js";
 
 /** Trap 3: confidence from relative interval width w = (high − low) / prediction. */
 export function confidence(r) {
-  const w = (r.high - r.low) / Math.max(r.prediction, 1);
+  // label_width: server-chosen width for the label (Riyadh: type-level, plots by tier; L-28), else the range's own
+  const w = r.label_width ?? (r.high - r.low) / Math.max(r.prediction, 1);
   // Calibrated 80% range [ŷe^-q, ŷe^q] has relative width 2·sinh(q): q < 0.3 (±35%) high, q < 0.5 medium.
   if ((r.warnings || []).length) return "low";   // real limits only; notes (how it was priced) don't count
   if (r.interval_level) return w < 0.61 ? "high" : w < 1.05 ? "medium" : "low";
