@@ -1273,14 +1273,17 @@ def _nyc_unit_estimate(lat: float, lon: float, bldgclass: str, borough: int, nta
         return None
     fam = "condo" if (bldgclass or " ")[0].upper() == "R" else "coop"
     b = doc["buildings"]
-    dist, idx = _UNIT_COMPS["tree"].query([lat, lon * 0.76], k=8)
+    # nearest same-family building within max_m; ties (one building filed under two address spellings,
+    # e.g. "54 STREET" / "54TH STREET") go to the record with most sales, then the lowest row (L-27):
+    # cKDTree alone broke them differently on arm64 and x86
+    tree = _UNIT_COMPS["tree"]
+    q = np.array([lat, lon * 0.76])
+    cand = [i for i in tree.query_ball_point(q, max_m / 111_000) if b[i][3] == fam]
     bld = None
-    for d_, i in zip(np.atleast_1d(dist), np.atleast_1d(idx)):
-        if d_ * 111_000 > max_m:
-            break
-        if b[i][3] == fam:
-            bld = b[i]
-            break
+    if cand:
+        d = np.round(np.sqrt(((tree.data[cand] - q) ** 2).sum(axis=1)) * 111_000, 3)
+        best = min(range(len(cand)), key=lambda j: (d[j], -b[cand[j]][6], cand[j]))
+        bld = b[cand[best]]
     near = None
     nt = _UNIT_COMPS.get(f"near_{fam}")
     if nt is not None:

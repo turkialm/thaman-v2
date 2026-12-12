@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 204 tests
+python -m pytest tests/ -v               # run all 205 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               204 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               205 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -88,13 +88,14 @@ tests/               204 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values.
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 204/204. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 205/205. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
 `download_models.py` `FILES` pulls from the `Turki-Almurahhem/thaman-models` hub repo — at image
 build time, at the pinned `HUB_REVISION`. **After any hub upload, set `HUB_REVISION` to the new hub
 commit sha** (test_ledger_guards L8 fails until you do), or the live Space keeps the old files.
+Then run `python scripts/deploy/hub_manifest.py` (test L27 hashes every local hub file against it: local must equal the Space, L-27).
 A new data file the API reads must go in one of those two places, or the live Space
 silently degrades. Map-layer stats are precomputed:
 - `data/processed/nta_layer_stats.json` ← `python scripts/data_nyc/build_nta_layer_stats.py`
@@ -146,7 +147,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  3 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser
-tests/test_ledger_guards.py     24 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_ledger_guards.py     25 — one guard per docs/LEARNING_LEDGER.md entry
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
