@@ -350,3 +350,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Out of time: all 2026 unit sales (history < 2026) MedAPE 21.25 → 21.13%; H2 2026 21.65 → 21.51%; sales without a BIN 24.34 → 24.24% / 23.81 → 23.29%; co-ops 25.0 → 24.9% / 24.2 → 23.6%; sales priced from ≥ 3 same-building sales 50.5 → 55.4% / 59.2 → 65.1%. Condos unchanged (most have a BIN). Ranges unchanged (H2 coverage 80.8%, ±62%). Monitor nyc_units 15.99 → 15.95%, rebaselined. Pins unchanged.
 - Guardrail: `test_L37_unit_comps_merge_address_spellings`.
 - Applies elsewhere?: any join on free-text addresses (Riyadh has none; NYC sales ↔ PLUTO use BBL).
+
+### L-38: NYC co-op buildings split by year (no BIN after 2024)
+- Date / phase: 2026-12-13, NYC co-op error diagnosis
+- What happened: sales from 2025 on carry no building ID (BIN) — co-ops 0.1% vs 99.9% in 2022–24, condos ~68% vs ~99%. The unit-comps key is the BIN when present, else block + address, so every co-op building was two buildings: one with its 2022–24 sales, one with its 2025+ sales. On 2025 co-op sales (history < 2025) 0 of 11,016 found their own building; all were priced from neighbours. L-27's tie rule then picked one half at serving.
+- Fix: `fill_bin` in `build_nyc_unit_comps.py` gives a no-BIN sale the BIN of earlier sales with the same block + normalised address, else the same lot (a co-op unit sale is on the building's lot). Building identity only, no prices: no look-ahead. 19,891 → 14,281 buildings.
+- Measured: developed on 2025 (history < 2025): co-ops 25.09 → 22.49%, same-building evidence 0 → 82%. Confirmed once on 2026: all unit sales 21.13 → 20.30%, co-ops 24.93 → 23.15%, condos 18.26 → 18.12%; H2 2026 20.8% (co-ops 23.6 → 22.55). Ranges: H2 coverage 80.7%, median ±61.1% (was ±62.0). Monitor nyc_units 15.95 → 14.98%, coverage 85.3%, rebaselined. Pins unchanged.
+- Lesson: when a source drops an ID column partway through, every key built on it silently splits by date. Check key coverage per year, not overall.
+- Guardrail: `test_L38_unit_sales_without_bin_borrow_the_building_bin`.
+- Applies elsewhere?: NYC building sales use BBL (present every year); Riyadh keys by district name (checked: 163/163 match).

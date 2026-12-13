@@ -60,6 +60,27 @@ def norm_address(a) -> str:
     return " ".join(_ADDR_TOK.get(w, w) for w in a.split())
 
 
+def fill_bin(d: pd.DataFrame) -> pd.DataFrame:
+    """Sales from 2025 on carry no BIN (co-ops 0.1% vs 99.9% before), so one building was keyed by BIN for
+    2022-24 and by address after: split in two, and 2025+ sales never saw the earlier history (L-38).
+    Borrow the BIN of earlier sales of the same block + normalised address, else of the same lot (a co-op
+    unit sale is on the building's lot). Building identity only, no prices: no look-ahead."""
+    ok = d.bin.notna() & (d.bin % 1_000_000 != 0)
+    if ok.all():
+        return d
+    na = d.address.map(norm_address)
+    k = d[ok].assign(na=na[ok])
+    mode = lambda s: s.mode().iloc[0]
+    adr = k.groupby(["borough", "block", "na"]).bin.agg(mode)
+    lot = k.groupby(["borough", "block", "lot"]).bin.agg(mode)
+    m = d[~ok]
+    fill = pd.Series([adr.get(x) for x in zip(m.borough, m.block, na[~ok])], index=m.index, dtype="float64")
+    fill = fill.fillna(pd.Series([lot.get(x) for x in zip(m.borough, m.block, m.lot)], index=m.index, dtype="float64"))
+    d = d.copy()
+    d.loc[fill.dropna().index, "bin"] = fill.dropna()
+    return d
+
+
 def load():
     d = pd.read_csv(ROOT / "data/raw/sales_geocoded.csv", low_memory=False, parse_dates=["sale_date"])
     c = d.bldgclass.fillna("").str.upper().str[:2]
@@ -69,6 +90,7 @@ def load():
     # each "sold" for the $3.8M total on 2026-07-31) -> not a unit price; drop when >= 3 units share it
     n_same = d.groupby(["borough", "block", "sale_date", "sale_price"]).sale_price.transform("size")
     d = d[n_same < 3].copy()
+    d = fill_bin(d)
     ok = d.bin.notna() & (d.bin % 1_000_000 != 0)
     d["bkey"] = np.where(ok, d.bin.fillna(0).astype("int64").astype(str),
                          d.borough.astype(str) + "|" + d.block.astype(str) + "|" + d.address.map(norm_address))
