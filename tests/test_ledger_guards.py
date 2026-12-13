@@ -480,3 +480,21 @@ def test_L37_unit_comps_merge_address_spellings():
     assert B.norm_address("12 ST MARKS PLACE") == "12 ST MARKS PL"          # 'ST' as Saint is kept
     assert B.norm_address("100 W 57 ST") != B.norm_address("101 W 57 ST")
     assert "norm_address" in (ROOT / "scripts/serving_fits/build_nyc_unit_comps.py").read_text().split("def load():", 1)[1]
+
+
+def test_L38_unit_sales_without_bin_borrow_the_building_bin():
+    """L-38: 2025+ sales carry no BIN (co-ops 0.1%), so each building was keyed by BIN before 2025 and by
+    address after; 2025+ co-op sales never matched their own building's history (2025: 0% same-building)."""
+    import sys
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    import build_nyc_unit_comps as B
+    d = pd.DataFrame({"borough": [1, 1, 1, 1, 1], "block": [10, 10, 10, 10, 20], "lot": [5, 5, 7, 7, 1],
+                      "address": ["1 W 1ST STREET, 2A", "1 WEST 1 ST", "9 E 2ND ST", "5 OTHER RD", "3 X ST"],
+                      "bin": [1001234.0, None, 1005555.0, None, None]})
+    out = B.fill_bin(d)
+    assert out.bin.iloc[1] == 1001234.0          # same block + normalised address
+    assert out.bin.iloc[3] == 1005555.0          # same lot (co-op unit sale on the building's lot)
+    assert pd.isna(out.bin.iloc[4])              # nothing known -> stays address-keyed
+    s = (ROOT / "scripts/serving_fits/build_nyc_unit_comps.py").read_text().split("def load():", 1)[1]
+    assert s.index("fill_bin(d)") < s.index('d["bkey"]')
