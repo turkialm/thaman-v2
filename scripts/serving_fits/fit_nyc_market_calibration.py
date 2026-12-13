@@ -38,6 +38,11 @@ MF_BOROUGHS = [2, 3, 4]
 # Manhattan tried 2026-12-09 (C1 walk-ups +25% over after calibration): MN MedAPE 29.9 -> 31.3 (Jun split),
 # 24.9 -> 29.4 (Jul), 22.5 -> 19.5 (Aug) on 28-56 MN test sales -> rejected (worse on 2 of 3). Manhattan's
 # whole-building sample (93 sales) is too small for finer groups; recheck after a quarterly refresh.
+# PLUTO lot fill tried 2026-12-13: 2025-26 rows of the API's nearby table (features.csv) have no assessed
+# value / FAR (the 2025 append skipped those PLUTO fields), so _nyc_lot_attributes finds blanks; filled from
+# PLUTO 25v4 by BBL (2025+ rows only; 1,375 of 7,999 2026 sales change). After calibration, overall MedAPE
+# 15.88 -> 15.73 (Jun split), 15.64 -> 15.63 (Jul), 15.17 -> 15.04 (Aug), but Manhattan 29.9 -> 35.1, 24.9 -> 28.3,
+# 22.5 -> 29.8 (42 test sales, worse on 3 of 3) -> rejected. Recheck when Manhattan has more whole-building sales.
 
 
 def group(borough, bldgclass):
