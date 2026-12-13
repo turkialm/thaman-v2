@@ -51,3 +51,13 @@ def test_nyc_refresh_clean_parses_rolling_sales():
     assert d.building_class_at_time_of_sale.iloc[0] == "R4" and "easement" in d
     assert str(d.sale_date.iloc[0].date()) == "2026-11-03"
     assert set(Q.KEY) <= set(d.columns)
+
+
+def test_refresh_reports_missing_cell_apartment_count():
+    """The apartment nearest-district decision waits on >= 50 no-cell deals: the refresh must report the count,
+    from a repo script (the A/B lived only in a scratch folder before 2026-12-13)."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    s = (root / "scripts/experiments/riyadh_missing_cell_fallbacks.py").read_text()
+    assert "def count_missing" in s and "APT_BAR = 50" in s
+    assert '"scripts/experiments/riyadh_missing_cell_fallbacks.py", "--count"' in (root / "scripts/refresh/quarterly_refresh_riyadh.py").read_text()
