@@ -87,7 +87,7 @@ tests/               218 tests across 19 files — api, scorer, parity, SHAP, re
 5. Model name/metrics reach the UI via the API response (`model`, `medape`) — no frontend edit. New model features need a label entry in `frontend/shared/features.js` (contract test enforces it).
 6. (removed — `app.js` deleted in v2 UI)
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
-8. Update `tests/test_regression.py` — re-pin expected_price values.
+8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
 10. Run `pytest tests/ -v` — confirm 218/218. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 

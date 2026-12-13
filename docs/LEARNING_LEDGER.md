@@ -368,3 +368,10 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Monitor caveat: the 150-case apartment benchmark went 14.98 → 15.75% (60 cases changed: 27 better, 33 worse). Those cases are Jul 2026+ sales, and the production table is built from all history, so each case's own sale is inside its building's median: the benchmark is a drift alarm, not a fair test of a comps-table change. The out-of-time H2 test covers the same period properly. Rebaselined.
 - Guardrail: `test_L39_condo_units_keyed_by_condominium_number`.
 - Applies elsewhere?: judge comps-table changes only on point-in-time splits (rule 1), never on the monitor benchmark.
+
+### L-40: re-pin missed the cloud health routine
+- Date / phase: 2026-12-13
+- What happened: the Al-Wurud villa pin was re-pinned 6,842 → 7,680 in `tests/test_regression.py` (approved, after the L-33 scrape), but the daily cloud routine "THAMAN Space health check" (trig_01BWeVY2zBduBHj6WgxFQQS3) still required 6,073–7,423 (around 6,748). Its next run would have raised a false "THAMAN SPACE FAILURE". Caught 3 h before the run by listing the routine.
+- Fix: routine check 2 now expects 7,680 ± 10% (6,912–8,448).
+- Guardrail: the routine lives outside the repo, so no test can read it. Rule added to CLAUDE.md "Adding New Model Versions" step 8: any re-pin of the Al-Wurud villa or the Bed-Stuy A1 house must also update the routine (RemoteTrigger update), and the deploy check confirms both bands.
+- Applies elsewhere?: any value copied outside the repo (routine prompts, README examples).
