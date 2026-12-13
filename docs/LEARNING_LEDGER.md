@@ -359,3 +359,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Lesson: when a source drops an ID column partway through, every key built on it silently splits by date. Check key coverage per year, not overall.
 - Guardrail: `test_L38_unit_sales_without_bin_borrow_the_building_bin`.
 - Applies elsewhere?: NYC building sales use BBL (present every year); Riyadh keys by district name (checked: 163/163 match).
+
+### L-39: NYC condo buildings split by year (condo units have no BIN after 2024)
+- Date / phase: 2026-12-13, follow-up of L-38
+- What happened: after L-38, 27% of 2025+ condo sales still had no BIN (vs ≤ 1% in 2022–23). `fill_bin` recovers only 14% of them, because each condo unit is its own lot. So condo buildings stayed split between BIN-keyed (older) and address-keyed (newer) sales.
+- Fix: condos with a DOF-roll `condo_number` are keyed by borough + condominium number (`C1|1234`) in every year; others keep BIN / address. 14,281 → 12,202 buildings.
+- Measured: developed on 2025 (history < 2025): condos 19.21 → 18.70%, same-building evidence 62 → 69%. Confirmed once on 2026: all unit sales 20.30 → 20.04% (builder check 20.06, size slope refit 0.839 → 0.830), condos 18.14 → 17.74%; H2 2026 condos 19.34 → 18.52%. Co-ops unchanged. Ranges: H2 coverage 80.7%.
+- Monitor caveat: the 150-case apartment benchmark went 14.98 → 15.75% (60 cases changed: 27 better, 33 worse). Those cases are Jul 2026+ sales, and the production table is built from all history, so each case's own sale is inside its building's median: the benchmark is a drift alarm, not a fair test of a comps-table change. The out-of-time H2 test covers the same period properly. Rebaselined.
+- Guardrail: `test_L39_condo_units_keyed_by_condominium_number`.
+- Applies elsewhere?: judge comps-table changes only on point-in-time splits (rule 1), never on the monitor benchmark.

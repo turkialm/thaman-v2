@@ -498,3 +498,15 @@ def test_L38_unit_sales_without_bin_borrow_the_building_bin():
     assert pd.isna(out.bin.iloc[4])              # nothing known -> stays address-keyed
     s = (ROOT / "scripts/serving_fits/build_nyc_unit_comps.py").read_text().split("def load():", 1)[1]
     assert s.index("fill_bin(d)") < s.index('d["bkey"]')
+
+
+def test_L39_condo_units_keyed_by_condominium_number():
+    """L-39: condo unit lots have no BIN from 2025 on (27% of 2025+ condo sales), and fill_bin cannot borrow one
+    (each unit is its own lot), so they were address-keyed apart from their building. The DOF roll's
+    condo_number is the building key for condos."""
+    src = (ROOT / "scripts/serving_fits/build_nyc_unit_comps.py").read_text()
+    body = src.split("def load():", 1)[1]
+    assert 'd.loc[m, "bkey"] = ("C"' in body and "condo_number" in body
+    import json
+    doc = json.loads((ROOT / "data/processed/nyc_unit_comps.json").read_text(encoding="utf-8"))
+    assert sum(1 for b in doc["buildings"] if str(b[0]).startswith("C")) > 1000

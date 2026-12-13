@@ -101,6 +101,13 @@ def load():
     d["usq"], d["bmed"] = np.nan, np.nan
     if ROLL.exists():
         r = pd.read_csv(ROLL).sort_values("period").drop_duplicates(["boro", "block", "lot"], keep="last")
+        # condo building = its condominium number (L-39): unit lots have no BIN from 2025 on, so 27% of 2025+
+        # condo sales were address-keyed apart from their building's earlier BIN-keyed sales
+        cn = r.rename(columns={"boro": "borough"})[["borough", "block", "lot", "condo_number"]].dropna()
+        k = d[["borough", "block", "lot"]].merge(cn, on=["borough", "block", "lot"], how="left").condo_number.values
+        m = (d.fam == "condo").values & pd.notna(k)
+        d.loc[m, "bkey"] = ("C" + d.loc[m, "borough"].astype(str) + "|"
+                            + pd.Series(k[m], index=d.index[m]).astype("int64").astype(str))
         r = r[(r.gross_sqft > 150) & (r.gross_sqft < 20000)]
         r["usq"] = np.log(r.gross_sqft)
         r["bmed"] = r.groupby("condo_number").usq.transform("median")
