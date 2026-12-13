@@ -138,6 +138,7 @@ def main():
     run("scripts/serving_fits/fit_conformal_riyadh.py", "--split", split)
     # (fit_conformal_riyadh.py also writes the point-in-time scores the learning reports read)
     run("scripts/monitoring/backtest.py")
+    run("scripts/experiments/riyadh_missing_cell_fallbacks.py", "--count")   # apartment nearest-district fill: rerun its A/B at >= 50
     subprocess.run([sys.executable, "scripts/monitoring/drift_report.py"], cwd=ROOT)   # exit 1 = drift alert: read it
     if not a.no_tests:
         subprocess.run([sys.executable, "-m", "pytest", "tests", "-q",    # L27 (local == hub) holds only after the hub upload
