@@ -612,7 +612,7 @@
     <!-- Full-width: Predicted vs Actual scatter (Riyadh) -->
     <div class="chart-card" style="padding:16px;margin-bottom:20px" id="riyadhScatterCard">
       <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Predicted vs Actual — Riyadh Holdout (v14, 2026)</h2>
-      <div class="chart-sub">800 randomly sampled holdout transactions · coloured by property type · diagonal = perfect prediction · full-stack R²=0.8142 · MedAPE=14.01%</div>
+      <div class="chart-sub">All 479 holdout records (2026) · coloured by property type · diagonal = perfect prediction · full-stack R²=0.7462 · MedAPE=15.45%</div>
       <div id="riyadhScatterLoading" style="text-align:center;padding:40px;color:var(--th-text-muted);font-size:.85rem">Loading scatter data…</div>
       <div id="riyadhScatterWrap" style="display:none">
         <div class="chart-wrap" style="height:380px"><canvas id="riyadhScatterChart"></canvas></div>
@@ -1649,7 +1649,7 @@ function showCity(city) {
   // Swap header badges
   const rm = window._riyadhMetrics;
   document.getElementById('hdrStack').textContent            = isRiyadh ? (rm ? rm.version : 'riyadh_v14') : 'Stack v22';
-  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.8142') : 'R² = 0.6495';
+  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.7462') : 'R² = 0.6495';
   document.getElementById('chartsFeaturesBadge').textContent = isRiyadh ? (rm ? `${rm.n_features} Features` : '149 Features') : '134 Features';
   if (isRiyadh) loadRiyadhCharts();
 }
