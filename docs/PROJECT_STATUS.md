@@ -40,21 +40,21 @@ repo** — otherwise the live Space silently degrades. A startup integrity check
 | CV | 10-fold Spatial GroupKFold (by NTA) |
 | Stack | XGB-A + XGB-B + LightGBM + CatBoost + Ridge meta |
 
-### Riyadh — Stack v13 (live 2026-12-09)
+### Riyadh — Stack v14 (live 2026-12-09)
 
 | Metric | Value |
 |---|---|
-| R² (holdout 2025 Q1–2026 Q4) | 0.8142 |
-| MedAPE (holdout) | 14.01% |
-| MAE (holdout) | 960 SAR/m² |
-| OOF R² / MedAPE | 0.9328 / 8.40% |
-| Train / holdout rows | 5,793 / 1,980 |
+| R² (holdout: all of 2026) | 0.7462 |
+| MedAPE (holdout) | 15.45% |
+| MAE (holdout) | 1,152 SAR/m² |
+| OOF R² / MedAPE | 0.9243 / 8.63% |
+| Train / holdout rows | 7,294 / 479 |
 | Features | 149 |
 | CV | 5-fold Spatial GroupKFold (by district_ar) |
 | Stack | XGB-A + XGB-B + LightGBM + CatBoost + Ridge meta |
 
-Per-type holdout MedAPE: apartment 10.78%, villa 11.61%, plot 17.54%, building 19.72%.
-v12 (previous) on the same holdout rows: R² 0.7875, MedAPE 15.90% → v13 adopted. v12 on its own holdout (2025 Q1–2026 Q2, 1,730 rows): 0.8014 / 15.59%.
+Per-type holdout MedAPE: apartment 13.78%, plot 18.02%, building 14.91% (no 2026 villa deals).
+v13 (previous) on the same 2026 rows: R² 0.6942, MedAPE 18.09% → v14 adopted. v13's own figures (0.8142 / 14.01%) were on an easier 2025–26 holdout of 1,980 rows and are not comparable.
 
 ---
 
