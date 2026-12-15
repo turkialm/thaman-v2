@@ -5,6 +5,7 @@ colorFrom: blue
 colorTo: indigo
 sdk: docker
 pinned: false
+license: mit
 ---
 
 # 🏙️🕌 THAMAN — Dual-City AI Property Valuation
@@ -21,9 +22,11 @@ pinned: false
 | City | Flow |
 |---|---|
 | 🗽 **NYC** | Click map → fill building details → USD estimate + confidence interval + SHAP drivers + 19-factor spatial grid |
-| 🕌 **Riyadh** | Click map → select property type + area → SAR/m² estimate + AVM grade + Bayut asking overlay + weerate benchmarks |
+| 🕌 **Riyadh** | Click map → select property type + area → SAR/m² estimate + calibrated price range + SHAP drivers + asking-price check + district trend |
 
 - Toggle cities with the NYC / Riyadh button
+- Co-op/condo apartments (NYC) priced from same-building comparable sales
+- Warnings when a district has no recent sales of the chosen type (wider range)
 - Full bilingual EN/AR with RTL support
 - Share any estimate via URL — restores form + auto-runs on open
 - Install as PWA on mobile (iOS + Android)
@@ -56,7 +59,9 @@ pinned: false
 | CV | 10-fold Spatial GroupKFold by NTA |
 | Stack | XGB-A + XGB-B + LightGBM + CatBoost + Ridge meta |
 
-Borough MedAPE: Manhattan 35.2% · Bronx 21.1% · Brooklyn 20.6% · Queens 17.4% · Staten Island 14.4%
+Borough MedAPE (training holdout): Manhattan 35.2% · Bronx 21.1% · Brooklyn 20.6% · Queens 17.4% · Staten Island 14.4%
+
+Live, out of time (sales the model never saw, through the real API, after market calibration): **15.6% MedAPE** on 3,631 whole-building sales from H2 2026. Co-op/condo apartments are priced from same-building comparables: **20.1% MedAPE** on 21,082 apartment sales from 2026.
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
@@ -72,6 +77,8 @@ Key features: NTA × building-type temporal lag (2 lags + momentum), BBL buildin
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
 Holdout MedAPE by type: Apartment 13.8% · Residential Plot 18.0% · Building 14.9% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
+
+Live v14 on a larger 2026 test set (978 records from the full Suhail scrape): R² 0.77, MedAPE 14.7%. Individual deals, out of time: 20.4% MedAPE on 1,964 deals with 85.5% range coverage.
 
 Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), Haraj asking prices, REI indices, Bayut villa medians, Haraj structural (type-stratified area + age).
 
@@ -103,6 +110,10 @@ Key features: type-stratified district lag prices, Suhail transaction density, R
 | `GET` | `/riyadh/stats` | Riyadh analytics + weerate Jun 2026 benchmarks |
 | `GET` | `/metrics` | Live model metrics |
 | `GET` | `/scatter?city=nyc\|riyadh` | Predicted-vs-actual scatter data |
+| `GET` | `/api/{city}/meta` | City config for the UI (types, fields, overlays) |
+| `POST` | `/api/{city}/predict` | Unified estimate used by the UI (`nyc` or `riyadh`) |
+| `GET` | `/riyadh/district-trend` | District price trend (SAR/m² by quarter) |
+| `GET` | `/riyadh/market-index` | Riyadh market index (GASTAT REPI) |
 | `GET` | `/layers/nta` | NYC NTA choropleth GeoJSON |
 | `GET` | `/layers/nyc-heatmap` | NTA-level sales heatmap |
 | `GET` | `/robots.txt` | SEO |
@@ -149,39 +160,43 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 
 ```
 ├── api/
-│   ├── main.py           # All FastAPI endpoints
+│   ├── main.py           # FastAPI endpoints + feature engineering at inference
+│   ├── unified.py        # /api/{city}/meta, /outline, /predict (UI v2)
+│   ├── city_meta.py      # Per-city UI config
 │   ├── models.py         # Pydantic schemas
-│   └── schemas.py
+│   ├── riyadh_market.py  # Riyadh district trends + market index
+│   └── spatial.py        # NYC spatial lookups (NTA, transit, parks, income ...)
 ├── models/
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
-│   ├── thaman_stack.pkl  # NYC Stack v22 (134 features, ~50 MB)
-│   ├── riyadh_stack.pkl  # Riyadh Stack v13 (149 features)
-│   ├── meta.json         # NYC lookups (NTA, BBL, income)
-│   └── riyadh_meta.json  # Riyadh lookups (district lags, metro, Haraj)
+│   ├── stack_shap.py     # Exact stack SHAP
+│   ├── conformal.py      # Calibrated price ranges
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v14 stacks, pulled from the HF model repo at build
 ├── frontend/
-│   ├── landing.html      # Marketing landing page
-│   ├── index.html        # Dual-city map UI (bilingual EN/AR)
-│   ├── app.js            # Leaflet + city toggle + predict + share + i18n
-│   ├── style.css         # Responsive CSS (mobile drawer, RTL)
+│   ├── landing.html      # Landing page
+│   ├── index.html        # Dual-city map app → app/main.js (ES modules)
+│   ├── app/              # App modules (form, results, map, layers, batch, report)
+│   ├── shared/           # UI components, tokens.css, i18n/{en,ar}.json
 │   ├── charts.html       # Analytics dashboard
 │   ├── batch.html        # Batch CSV valuation
 │   ├── embed.html        # Embeddable iframe widget
 │   ├── manifest.json     # PWA manifest
-│   └── sw.js             # Service worker (cache-first static)
+│   └── sw.js             # Service worker
 ├── training/
-│   ├── train_nyc_stack.py        # NYC v22+ training pipeline
-│   ├── train_stack_riyadh_v2.py  # Riyadh v12 recipe (archived model)
-│   └── train_stack_riyadh_v13.py # Riyadh v13 — candidate run, compared with live model on same holdout
+│   ├── train_nyc_stack.py        # NYC stack
+│   ├── train_riyadh_stack.py     # Riyadh stack (v14 recipe; EXP flags for experiments)
+│   └── archive/                  # Earlier Riyadh recipes (v12, v13)
 ├── scripts/
-│   ├── fetch_suhail_transactions.py   # Pull fresh Suhail MOJ data
-│   ├── aggregate_suhail_quarterly.py  # District-quarter aggregation
-│   ├── riyadh_structural_features.py  # Aqar/Bayut/Haraj enrichment
-│   └── generate_scatter.py            # Holdout scatter data
+│   ├── data_nyc/ data_riyadh/    # Fetch + build data (Suhail scraper, PLUTO, condo fix ...)
+│   ├── serving_fits/             # Calibration, ranges, apartment comparables, Riyadh lags
+│   ├── refresh/                  # Quarterly refresh (both cities, no retrain)
+│   ├── monitoring/               # Weekly accuracy monitor, scoreboard, backtest, drift
+│   ├── experiments/              # 3-seed experiment harness
+│   └── ui_checks/                # Identity proof + contrast checks
 ├── data/
-│   ├── processed/        # Feature matrices (git-ignored, large)
-│   └── raw/
-│       └── weerate_riyadh_jun2026.json  # Market benchmarks (Bayut/KF/Maxwell/GASTAT)
-├── tests/                # 109 tests across 8 files
+│   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
+│   └── raw/              # Source data (large files live in the HF model repo)
+├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
+├── tests/                # 218 tests across 19 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -192,38 +207,35 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 
 ### NYC
 - **Property Sales** (157K) — NYC Open Data Rolling Calendar 2022–2026
-- **Building Data** — NYC DCP PLUTO 2025
+- **Building Data** — NYC DCP PLUTO 25v4 / 26v3; DOF condo unit roll (unit floor areas)
 - **Transit** — MTA subway, bus stops, LIRR/Metro-North
 - **POIs** — Overture Maps (57K POIs, 12 categories)
 - **Census** — ACS 5-Year income (2,327 tracts)
 - **Other** — NYPD crime, HPD violations, DOB permits, flood zones, historic districts
 
 ### Riyadh
-- **Transactions** (33K) — Suhail / MOJ deed transfers 2018–2026
-- **Asking Prices** — Haraj listings (May 2026, 1,824 listings)
-- **Metro** — REGA (94 stations, 6 lines)
+- **Transactions** — MOJ deed transfers 2018–2025 (training) + Suhail / Real Estate Registry, 118,154 transactions Jun 2025–Dec 2026 (serving prices)
+- **Asking Prices** — Haraj and Bayut listings (2026)
+- **Metro** — Riyadh Metro (94 stations, 6 lines)
 - **Market Benchmarks** — weerate Jun 2026 (Bayut · Knight Frank · Cavendish Maxwell · GASTAT · JLL)
 - **POIs** — OSM (mosques, malls, schools, hospitals, parks)
-- **Price Index** — Saudi Open Data REI (19 quarters, by type)
+- **Price Index** — REGA REI (by type) and GASTAT Real Estate Price Index
 
 ---
 
 ## Tests
 
 ```bash
-python -m pytest tests/ -v   # 109 tests
+python -m pytest tests/ -q   # 218 tests across 19 files
 ```
 
-| File | Tests | Coverage |
-|---|---|---|
-| `test_api.py` | 31 | Endpoints, validation, Riyadh batch, robots, sitemap, 404 |
-| `test_scorer.py` | 17 | Features, predict, SHAP, confidence |
-| `test_feature_parity.py` | 15 | Feature counts, NTA lookup |
-| `test_shap.py` | 14 | SHAP structure, sensitivity |
-| `test_distribution.py` | 12 | Grid median, borough ordering |
-| `test_golden.py` | 9 | Known price ranges |
-| `test_regression.py` | 6 | Pinned output regression (±5%) |
-| `test_load.py` | 5 | Concurrent load (10 threads) |
+Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.
+
+---
+
+## License
+
+Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, Kaggle/Aqar, OpenStreetMap, Overture Maps); the MIT license does not cover them.
 
 ---
 
