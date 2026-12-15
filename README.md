@@ -60,18 +60,18 @@ Borough MedAPE: Manhattan 35.2% · Bronx 21.1% · Brooklyn 20.6% · Queens 17.4%
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v13 (149 features · 7,773 district-quarter records · 2018–2026)
+### Riyadh — Stack v14 (149 features · 7,773 district-quarter records · 2018–2026)
 
 | Metric | Value |
 |---|---|
-| OOF R² | 0.9328 |
-| OOF MedAPE | 8.40% |
-| Holdout R² (2025 Q1–2026 Q4) | 0.8142 |
-| Holdout MedAPE | 14.01% |
+| OOF R² (5-fold CV) | 0.92 |
+| OOF MedAPE | 8.6% |
+| Holdout R² (all of 2026, unseen) | 0.75 |
+| Holdout MedAPE | 15.5% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Type MedAPE: Apartment 12.8% · Villa 12.4% · Residential Plot 20.8% · Building 18.6%
+Holdout MedAPE by type: Apartment 13.8% · Residential Plot 18.0% · Building 14.9% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
 
 Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), Haraj asking prices, REI indices, Bayut villa medians, Haraj structural (type-stratified area + age).
 
