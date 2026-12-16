@@ -1555,13 +1555,14 @@ def _data_freshness() -> dict:
             y, qq = int(rq) // 10, int(rq) % 10
             out["riyadh_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
                                                 "alert_if_stale": True}
-    # NYC market layer (apartment comparables, calibration): latest sale it was fitted on
-    # (scripts/refresh/quarterly_refresh_nyc.py moves it forward)
+    # NYC market layer (apartment comparables, calibration): latest sale it was fitted on.
+    # NYC is fully frozen since 2026-12-16 (project focus is Saudi cities; NYC training data archived
+    # to the private backup), so this is informational only and never alerts.
     try:
         cal = json.load(open(os.path.join(BASE, "data", "processed", "nyc_market_calibration.json"), encoding="utf-8"))
         d = datetime.date.fromisoformat(cal["period"][1])
         out["nyc_sales"] = {"latest": f"{d.year} Q{(d.month - 1) // 3 + 1}", "latest_sale": d.isoformat(),
-                            "quarters_stale": cur - (d.year * 4 + (d.month - 1) // 3), "alert_if_stale": True}
+                            "quarters_stale": cur - (d.year * 4 + (d.month - 1) // 3), "alert_if_stale": False}
     except Exception:
         pass
     return out

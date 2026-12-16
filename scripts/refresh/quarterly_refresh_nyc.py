@@ -1,6 +1,11 @@
 """
 quarterly_refresh_nyc.py
 ========================
+FROZEN 2026-12-16: NYC is no longer refreshed (project focus is Saudi cities). Its training and
+refresh inputs (PLUTO, Overture, feature builds, new rolling sales) were archived to the private HF
+dataset Turki-Almurahhem/thaman-data-backup and deleted locally. The script refuses to run unless
+--unfreeze is passed, after restoring those files.
+
 One-command quarterly data refresh for NYC serving. The v22 model is frozen (no retrain); what goes
 stale is the market layer around it: the apartment comparables, the market calibration, the ranges
 and the sales heatmap.
@@ -117,7 +122,11 @@ def main():
     ap.add_argument("--skip-fetch", action="store_true", help="skip steps 1-3 (re-fit on the current file)")
     ap.add_argument("--input", help="a downloaded rolling-sales CSV instead of the Socrata API")
     ap.add_argument("--no-tests", action="store_true")
+    ap.add_argument("--unfreeze", action="store_true", help="run despite the 2026-12-16 NYC freeze")
     a = ap.parse_args()
+    if not a.unfreeze:
+        sys.exit("NYC is frozen since 2026-12-16 (Saudi focus). Restore the NYC files from "
+                 "Turki-Almurahhem/thaman-data-backup and pass --unfreeze to refresh anyway.")
     today = pd.Timestamp(dt.date.today())
 
     before = monitor() if not a.no_tests else {}
