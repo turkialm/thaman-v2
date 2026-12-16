@@ -30,6 +30,8 @@ repo** — otherwise the live Space silently degrades. A startup integrity check
 
 ### NYC — Stack v22
 
+**Frozen 2026-12-16** (Saudi focus): served as is, no retrain or refresh; training data archived to the private backup dataset.
+
 | Metric | Value |
 |---|---|
 | R² (holdout) | 0.6495 |
