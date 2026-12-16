@@ -74,6 +74,7 @@
     "area": "Area",
     "medape": "Typical model error",
     "medapeNone": "Not measured",
+    "medapeNoneWhy": "Not measured for villas: the 2026 test sales had no villa deals, so there is no villa error figure yet.",
     "compare": "Compare",
     "share": "Share",
     "copied": "Link copied",
