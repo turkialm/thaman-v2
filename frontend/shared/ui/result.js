@@ -29,7 +29,8 @@ function priceBlock(r) {
     if (reduced()) return done();
     const t0 = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / 600), e = 1 - (1 - p) ** 3;
+      // clamp at 0: the first frame's timestamp can be earlier than t0, which made e negative (seen live: −9,604,785 flashed before 2,304,000)
+      const p = Math.max(0, Math.min(1, (now - t0) / 600)), e = 1 - (1 - p) ** 3;
       visual.replaceChildren(moneyNode(r.prediction * e, r.currency, lang()));
       p < 1 ? requestAnimationFrame(step) : done();
     };
