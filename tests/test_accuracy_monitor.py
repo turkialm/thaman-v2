@@ -43,4 +43,5 @@ def test_benchmark_matches_local_api(client):
 def test_health_reports_freshness(client):
     f = client.get("/health").json()["data_freshness"]
     assert f["riyadh_district_type_lags"]["quarters_stale"] <= 2
-    assert f["nyc_sales"]["quarters_stale"] <= 2 and f["nyc_sales"]["alert_if_stale"] is True
+    # NYC frozen 2026-12-16: its sales layer is reported but must never raise a staleness alert
+    assert f["nyc_sales"]["alert_if_stale"] is False

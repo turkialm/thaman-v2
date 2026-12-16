@@ -4,7 +4,7 @@ Run every script from the repository root (`python scripts/<folder>/<name>.py`);
 
 | Folder | What lives there |
 |---|---|
-| `refresh/` | Quarterly no-retrain refreshes: `quarterly_refresh_nyc.py`, `quarterly_refresh_riyadh.py` (they call the scripts below in order) |
+| `refresh/` | Quarterly no-retrain refreshes: `quarterly_refresh_riyadh.py`; `quarterly_refresh_nyc.py` is frozen since 2026-12-16 (exits unless `--unfreeze`) (they call the scripts below in order) |
 | `serving_fits/` | Tables the live API reads, fitted after a model or data change: ranges (`fit_conformal_*`), NYC market calibration, NYC apartment comparables, Riyadh size adjustment, Riyadh serving lags |
 | `monitoring/` | Weekly accuracy monitor and its benchmark, sanity sweep, prediction validation |
 | `data_nyc/` | NYC data preparation: condo-sale repair, NTA layer/feature stats, historic feature builds (v7/v11/v12) |

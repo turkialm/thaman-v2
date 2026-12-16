@@ -52,6 +52,8 @@ license: mit
 
 ### NYC — Stack v22 (134 features · 157K sales · 2022–2026)
 
+> **Frozen since 2026-12-16.** NYC stays live as served (model, apartment comparables, calibration fitted on sales to 2026-10-31) but is no longer retrained or refreshed; development focuses on Saudi cities.
+
 | Metric | Value |
 |---|---|
 | R² holdout | 0.6495 |
@@ -188,7 +190,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ├── scripts/
 │   ├── data_nyc/ data_riyadh/    # Fetch + build data (Suhail scraper, PLUTO, condo fix ...)
 │   ├── serving_fits/             # Calibration, ranges, apartment comparables, Riyadh lags
-│   ├── refresh/                  # Quarterly refresh (both cities, no retrain)
+│   ├── refresh/                  # Quarterly refresh, no retrain (Riyadh; NYC frozen)
 │   ├── monitoring/               # Weekly accuracy monitor, scoreboard, backtest, drift
 │   ├── experiments/              # 3-seed experiment harness
 │   └── ui_checks/                # Identity proof + contrast checks
@@ -196,7 +198,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 218 tests across 19 files
+├── tests/                # 219 tests across 19 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -226,7 +228,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 218 tests across 19 files
+python -m pytest tests/ -q   # 219 tests across 19 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.

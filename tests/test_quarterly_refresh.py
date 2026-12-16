@@ -61,3 +61,16 @@ def test_refresh_reports_missing_cell_apartment_count():
     s = (root / "scripts/experiments/riyadh_missing_cell_fallbacks.py").read_text()
     assert "def count_missing" in s and "APT_BAR = 50" in s
     assert '"scripts/experiments/riyadh_missing_cell_fallbacks.py", "--count"' in (root / "scripts/refresh/quarterly_refresh_riyadh.py").read_text()
+
+
+def test_nyc_refresh_refuses_while_frozen(monkeypatch):
+    """NYC frozen 2026-12-16: the refresh must exit before touching data unless --unfreeze."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "refresh"))
+    import quarterly_refresh_nyc as Q
+    monkeypatch.setattr(sys, "argv", ["quarterly_refresh_nyc.py", "--no-tests"])
+    called = []
+    monkeypatch.setattr(Q, "monitor", lambda: called.append(1) or {})
+    with pytest.raises(SystemExit) as e:
+        Q.main()
+    assert "frozen" in str(e.value) and not called
