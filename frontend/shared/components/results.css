@@ -156,3 +156,21 @@
 
 /* The currency mark (riyal sign or code) never stretches the line it sits in */
 .th-money__cur { line-height: 0; }
+
+/* A word in a value tile ("Not measured" / "غير مقيس" for villas): wraps onto two lines instead of
+   being cut ("Not measure"). Plex SemiBold 14px: "Not measured" 92 px, "measured" 65 px; tiles give
+   ~70-90 px of text in the panel. Kept after the size rules above so it wins at every width. */
+.th-metric__value--text {
+  font-size: var(--th-fs-sm);
+  line-height: var(--th-lh-tight);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;   /* last resort: never hide letters */
+}
+/* Phones about 320 px wide leave ~55 px per tile: step the word down to the label size and give
+   that one tile 16 px more room ("measured" at 12 px is 56 px) */
+@container (max-width: 300px) {
+  .th-metric__value--text { font-size: var(--th-fs-xs); }
+  .th-metric:has(> .th-metric__value--text) { padding-inline: var(--th-s1); }
+}
