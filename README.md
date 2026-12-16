@@ -35,6 +35,14 @@ license: mit
 
 ---
 
+## Screenshots
+
+| NYC — map and property form | Riyadh — estimate with calibrated range and drivers |
+|---|---|
+| ![NYC map](docs/screenshots/nyc_map.png) | ![Riyadh estimate](docs/screenshots/riyadh_estimate.png) |
+
+Captured from the live Space on 2026-12-16 (Riyadh: Al-Wurud villa example, Stack v14).
+
 ## Pages
 
 | URL | Description |
