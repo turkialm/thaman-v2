@@ -52,9 +52,9 @@ function rangeBar(r) {
   return h("div", {}, bar, h("p", { class: "th-range__caption" }, t("result.rangeLevel", { pct: Math.round(r.interval_level * 100) })));
 }
 
-function metric(label, value) {
+function metric(label, value, mod = "") {   // mod "text": a word, not a number; it wraps instead of being cut
   return h("div", { class: "th-metric" }, h("span", { class: "th-metric__label", "data-variable": "" }, label),
-    h("span", { class: "th-metric__value", "data-variable": "" }, value));
+    h("span", { class: `th-metric__value${mod ? ` th-metric__value--${mod}` : ""}`, "data-variable": "" }, value));
 }
 
 /** r = normalized prediction (see shared/api.js). actions = { onCompare, onShare } */
@@ -72,7 +72,7 @@ export function resultCard(r, actions = {}) {
         metric(t("result.area"), h("bdi", {}, num(r.area, L), " ", h("span", { class: "th-metric__unit" }, unitLabel(r.area_unit, L))))]),
       metric(t("result.medape"), r.medape == null
         ? h("span", { title: t("result.medapeNoneWhy") }, t("result.medapeNone"))   // villas: no 2026 holdout deals
-        : h("bdi", {}, `±${num(r.medape, L, 2)}%`))),
+        : h("bdi", {}, `±${num(r.medape, L, 2)}%`), r.medape == null ? "text" : "")),
     h("div", { class: "th-result__actions" },
       button(t("result.compare"), { variant: "ghost", icon: "git-compare-arrows", onclick: actions.onCompare }),
       h("button", { type: "button", class: "th-btn th-btn--ghost th-btn--icon", "aria-label": t("result.share"), title: t("result.share"), onclick: actions.onShare }, icon("share-2"))),
