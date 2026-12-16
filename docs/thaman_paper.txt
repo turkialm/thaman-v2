@@ -1,3 +1,25 @@
+[LIVE UPDATE, 16 Dec 2026] Results on data the models never saw (project README, 16 Dec 2026):
+- Riyadh Stack v14 on a larger 2026 test set (978 records from the full Suhail scrape):
+  R² 0.77, MedAPE 14.7%. Individual deals, out of time: MedAPE 20.4% on 1,964 deals, and
+  85.5% of real prices fell inside the calibrated price range. District x property-type
+  price lookups are current to 2026 Q4.
+- NYC Stack v22 is frozen since 16 Dec 2026: it stays live as served (calibration fitted on
+  sales to 31 Oct 2026) but is no longer retrained or refreshed; work now focuses on Saudi
+  cities. Live, out of time, through the real API: MedAPE 15.6% on 3,631 whole-building
+  sales from H2 2026; co-op/condo apartments priced from same-building comparables:
+  MedAPE 20.1% on 21,082 apartment sales from 2026.
+- Test suite: 219 tests, all passing. Weekly accuracy-monitor baselines: NYC 18.64%,
+  Riyadh 17.42%, NYC apartments 15.75%.
+The formal v14 holdout figures in this document (R² 0.7462 / MedAPE 15.45% on 479 rows)
+are unchanged and still correct.
+
+[v14 UPDATE, 15 Dec 2026] Riyadh figures in the key results below are updated to the live
+Stack v14 (docs/PROJECT_STATUS.md): trained on 7,294 district-quarter rows through 2025,
+holdout = all of 2026 (479 rows). Holdout R² 0.7462, MedAPE 15.45%, MAE 1,152 SAR/m²;
+OOF R² 0.9243, MedAPE 8.63%; 149 features. v13 on the same 2026 rows: R² 0.6942, MedAPE 18.09%.
+v13's own 0.8142 / 14.01% was on an easier 2025-26 holdout (1,980 rows) and is not comparable.
+Detailed v13-era sections (row counts by year, meta coefficients, bug history) are left as they were.
+
 ================================================================================
 THAMAN: A DUAL-CITY AUTOMATED VALUATION MODEL FOR NEW YORK CITY AND RIYADH
 USING ENSEMBLE MACHINE LEARNING AND QUALITY-OF-LIFE SPATIAL INDICATORS
@@ -45,9 +67,9 @@ Open Data Portal. Across 149 features covering metro and bus transit, commercial
 density, air quality (NO₂, SO₂, PM₁₀, O₃), QoL proximity to mosques, malls,
 schools, hospitals, parks and entertainment venues, macroeconomic indices
 (REI quarterly index, Saudi average salary), district price aggregates, and
-rental market signals (SA_Aqar), the Riyadh stack achieves OOF R² = 0.9328 /
-MedAPE = 8.40% and holdout R² = 0.8142 / MedAPE = 14.01% on a 2025 Q1–2026 Q4
-out-of-sample test set of 1,980 district-quarter observations.
+rental market signals (SA_Aqar), the Riyadh stack (v14) achieves OOF R² = 0.9243 /
+MedAPE = 8.63% and holdout R² = 0.7462 / MedAPE = 15.45% on a fully
+out-of-time test set of all 2026 transactions (479 district-quarter observations).
 
 Keywords: automated valuation model, ensemble learning, XGBoost, LightGBM,
 CatBoost, stacking, target encoding, spatial features, SHAP, New York City,
@@ -126,10 +148,10 @@ This project addresses four gaps:
   - A formal AVM QC block with four risk flags.
   - A bilingual (English/Arabic) interactive valuation interface with SHAP
     waterfall plots, natural-language explanations, and 11-layer NTA choropleth.
-  - Riyadh Stack v13: a dual-city extension to Saudi Arabia using 7,773 district-
+  - Riyadh Stack v14: a dual-city extension to Saudi Arabia using 7,773 district-
     quarter observations, 149 features (transit, QoL POIs, air quality, macro,
-    rental), and the identical stacking architecture. Achieves holdout R² = 0.8142
-    / MedAPE = 14.01% on a fully out-of-sample 2025 Q1–2026 Q4 test set (1,980 rows).
+    rental), and the identical stacking architecture. Achieves holdout R² = 0.7462
+    / MedAPE = 15.45% on a fully out-of-time test set of all of 2026 (479 rows).
     Includes 133 Riyadh district polygons from OSM and a 12-layer choropleth.
 
 ================================================================================
@@ -978,6 +1000,8 @@ retrain.sh logic:
   tests/test_scorer.py (15 tests): scorer loading, feature count, confidence
   tests/test_api.py    (22 tests): endpoints, AVM QC block, comparable counts
 
+  (Update, 16 Dec 2026: the suite has since grown to 219 tests, all passing.)
+
 ================================================================================
 10. RIYADH EXTENSION
 ================================================================================
@@ -1001,7 +1025,7 @@ Riyadh districts across Q1 2018–Q3 2025, sourced from two channels:
 Price range: 222–12,565 SAR/sqm; median 3,303 SAR/sqm. Property type
 distribution: residential plots (44%), villas (31%), apartments (24%),
 buildings (<1%). The train/holdout split is strictly temporal: training on
-Q1 2018–Q4 2024 (5,793 rows), holdout on Q1 2025–Q4 2026 (1,980 rows) — an entirely
+Q1 2018–Q4 2025 (7,294 rows), holdout on Q1–Q4 2026 (479 rows) — an entirely
 unseen calendar horizon that stress-tests temporal generalisation.
 
 10.2 Feature Engineering
@@ -1062,19 +1086,22 @@ Target: log1p(sale_price_sar_sqm).
 
 10.4 Results
 -------------
-  OOF  (5-fold spatial GroupKFold):  R² = 0.9328 | MedAPE =  8.40%
-  Holdout (Q1 2025–Q4 2026, n=1,980):     R² = 0.8142 | MedAPE = 14.01%
-                                      MAE = 960 SAR/sqm
+  OOF  (5-fold spatial GroupKFold):  R² = 0.9243 | MedAPE =  8.63%
+  Holdout (all of 2026, n=479):       R² = 0.7462 | MedAPE = 15.45%
+                                      MAE = 1,152 SAR/sqm
+  Holdout MedAPE by type: apartment 13.78%, residential plot 18.02%,
+  building 14.91% (no 2026 villa deals). The previous v13 model scores
+  R² = 0.6942 / MedAPE = 18.09% on the same 2026 rows, so v14 was adopted.
 
-The OOF-to-holdout gap (R² 0.93 → 0.81, MedAPE 9% → 18%) is attributable
+The OOF-to-holdout gap (R² 0.92 → 0.75, MedAPE 8.6% → 15.5%) is attributable
 to three factors:
-  (a) Temporal distribution shift: the holdout is entirely Q1 2025–Q4 2026, a period
+  (a) Temporal distribution shift: the holdout is entirely 2026, a period
       of Riyadh market acceleration post-Metro opening that is not represented
       in training.
   (b) District-level granularity: each row represents a district × quarter
       aggregate, not an individual sale. OOF folds share temporal overlap
       (same quarters appear across folds), inflating OOF performance.
-  (c) Data volume: 5,793 training rows across 163 districts yield sparse per-
+  (c) Data volume: 7,294 training rows across 163 districts yield sparse per-
       district coverage, limiting neighbourhood-specific learning.
 
 The meta-learner coefficients (XGB: 0.198, LGB: −0.147, CAT: 0.954) reveal
@@ -1288,8 +1315,8 @@ The key technical contributions are:
 A parallel Riyadh extension demonstrates cross-market generalisability of the
 stacking architecture. Trained on 7,773 Saudi Open Data district-quarter
 observations (2018–2025) across 149 features, the Riyadh stack achieves OOF
-R² = 0.9328 / MedAPE = 8.40% and holdout R² = 0.8142 / MedAPE = 14.01%
-(SAR/sqm) on a fully out-of-sample 2025 Q1–2026 Q4 horizon. The identical pipeline
+R² = 0.9243 / MedAPE = 8.63% and holdout R² = 0.7462 / MedAPE = 15.45%
+(SAR/sqm) on a fully out-of-time 2026 horizon. The identical pipeline
 — GroupKFold CV, Ridge meta-learner, KD-tree spatial lookups, FastAPI inference
 endpoint — required no architectural changes to operate on a data-scarce
 emerging market with district-aggregate rather than individual-transaction data.

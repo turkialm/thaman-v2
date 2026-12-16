@@ -1,3 +1,10 @@
+> [v14 UPDATE, 15 Dec 2026] Riyadh figures in the key results below are updated to the live
+> Stack v14 (docs/PROJECT_STATUS.md): trained on 7,294 district-quarter rows through 2025,
+> holdout = all of 2026 (479 rows). Holdout R² 0.7462, MedAPE 15.45%, MAE 1,152 SAR/m²;
+> OOF R² 0.9243, MedAPE 8.63%; 149 features. v13 on the same 2026 rows: R² 0.6942, MedAPE 18.09%.
+> v13's own 0.8142 / 14.01% was on an easier 2025-26 holdout (1,980 rows) and is not comparable.
+> Detailed v13-era sections (row counts by year, meta coefficients, bug history) are left as they were.
+
 # THAMAN — Graduation Defense Demo Script
 ## BSc Computer Science | Umm Al-Qura University | 2026
 
@@ -96,9 +103,11 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 > "مترو الرياض افتُتح عام 2024 وهو إشارة بنية تحتية جديدة يلتقطها النموذج — ما كان موجوداً في النماذج السابقة."
 
 **Metrics to highlight here:**
-> "On the training folds — out-of-fold cross-validation — the Riyadh model achieves R² = 0.9328 and MedAPE = 8.40%. That's the figure that tells you the model has genuinely learned the Saudi market structure."
+> "On the training folds — out-of-fold cross-validation — the Riyadh model achieves R² = 0.92 and MedAPE = 8.6%. That's the figure that tells you the model has genuinely learned the Saudi market structure."
 
-> "On the holdout — all of 2025 and 2026, eight entirely unseen calendar quarters — R² = 0.8142 and MedAPE = 14.01%. I'll explain that gap in a moment, but the short answer is: the holdout is a new-quarter stress test, not a random sample."
+> "On the holdout — all of 2026, four entirely unseen calendar quarters — R² = 0.75 and MedAPE = 15.5%. I'll explain that gap in a moment, but the short answer is: the holdout is a new-quarter stress test, not a random sample."
+
+> "And it holds up live: on a larger set of 978 unseen 2026 records the same model scores R² = 0.77 and MedAPE = 14.7%, and 85.5% of real deal prices fall inside its price range."
 
 ---
 
@@ -181,10 +190,10 @@ Print this section and keep it in your pocket.
 | Riyadh total rows | 6,910 | District-quarter obs., 2018–2025 |
 | Riyadh training rows | 5,793 | Trained on 2018–2024 (including Metro-era) |
 | Riyadh features | 149 | Transit, QoL, macro, rental |
-| Riyadh OOF R² | **0.9328** | 5-fold spatial GroupKFold |
+| Riyadh OOF R² | **0.9243** | 5-fold spatial GroupKFold |
 | Riyadh OOF MedAPE | **8.40%** | In-sample cross-validation |
-| Riyadh holdout R² | 0.8142 | holdout covers 2025 Q1–2026 Q4, n=1,980 |
-| Riyadh holdout MedAPE | 14.01% | Out-of-sample stress test |
+| Riyadh holdout R² | 0.7462 | holdout covers all of 2026, n=479 |
+| Riyadh holdout MedAPE | 15.45% | Out-of-sample stress test |
 | Riyadh holdout MAE | 960 SAR/sqm | Out-of-sample stress test |
 | Haraj validation MedAPE | 54.33% | Asking vs. transaction — expected gap |
 | Haraj listings scraped | 1,615 | 444 apts, 630 villas, 526 plots, 15 buildings |
@@ -203,11 +212,11 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q1: "Why is the Riyadh OOF score higher than the holdout — 0.93 vs 0.81? Isn't that overfitting?"**
+**Q1: "Why is the Riyadh OOF score higher than the holdout — 0.92 vs 0.75? Isn't that overfitting?"**
 
 > **Short answer:** It's not classical overfitting — it's temporal distribution shift plus a known limitation of district-level aggregates in GroupKFold.
 
-> **Long answer:** Three factors explain the gap. First, the holdout covers 2025 Q1–2026 Q4 — an entirely unseen two-year horizon, not a random sample from the same time period. Even though 2024 Metro-era data (867 rows) is now correctly included in training, the 2025–2026 quarters represent a further market evolution the model has not seen. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 5,793 training rows across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout. The OOF MedAPE of 8.40% vs holdout MedAPE of 14.01% shows the gap has narrowed significantly compared to the previous version (8.28% vs 23.45%), confirming that adding the 2024 Metro-era data to training was the right call. The holdout R² of 0.8142 is the honest number — and it's competitive for a two-year out-of-time stress test on a 7,773-row dataset.
+> **Long answer:** Three factors explain the gap. First, the holdout covers all of 2026 — an entirely unseen year, not a random sample from the same time period. Training runs through 2025, and 2026 represents a further market evolution the model has not seen. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 7,294 training rows across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout. The OOF MedAPE is 8.6% vs a holdout MedAPE of 15.5%. On the same 2026 rows the previous v13 model scored R² 0.69 and 18.1%, so v14 is a clear improvement. The holdout R² of 0.75 is the honest number — and it's competitive for a one-year out-of-time stress test on a 7,773-row dataset.
 
 ---
 
