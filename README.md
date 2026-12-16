@@ -37,9 +37,11 @@ license: mit
 
 ## Screenshots
 
+<!-- Absolute GitHub LFS links: the Hugging Face Space does not store these PNGs, so relative paths show broken there. -->
+
 | NYC — map and property form | Riyadh — estimate with calibrated range and drivers |
 |---|---|
-| ![NYC map](docs/screenshots/nyc_map.png) | ![Riyadh estimate](docs/screenshots/riyadh_estimate.png) |
+| ![NYC map](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/nyc_map.png) | ![Riyadh estimate](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/riyadh_estimate.png) |
 
 Captured from the live Space on 2026-12-16 (Riyadh: Al-Wurud villa example, Stack v14).
 
