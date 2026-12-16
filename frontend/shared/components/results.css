@@ -174,3 +174,13 @@
   .th-metric__value--text { font-size: var(--th-fs-xs); }
   .th-metric:has(> .th-metric__value--text) { padding-inline: var(--th-s1); }
 }
+
+/* Number tiles on ~320 px phones: 12 px side padding left 55 px, so "7,680" with the riyal sign
+   (60 px), "±20.32%" (68), "977 US$" (63) and "1,800 sq ft" (71) were cut at 16 px. Here every tile
+   gets 4 px side padding (71 px of text) and 14 px numbers (those become 53-62 px); a unit
+   ("sq ft", "m²") may drop under its number as a last resort, a number itself never breaks. */
+@container (max-width: 300px) {
+  .th-metric { padding-inline: var(--th-s1); }
+  .th-metric__value:not(.th-metric__value--text) { font-size: var(--th-fs-sm); white-space: normal; text-overflow: clip; }
+  .th-metric__value .th-money, .th-metric__unit { white-space: nowrap; }
+}
