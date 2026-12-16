@@ -1,3 +1,25 @@
+[LIVE UPDATE, 16 Dec 2026] Results on data the models never saw (project README, 16 Dec 2026):
+- Riyadh Stack v14 on a larger 2026 test set (978 records from the full Suhail scrape):
+  R² 0.77, MedAPE 14.7%. Individual deals, out of time: MedAPE 20.4% on 1,964 deals, and
+  85.5% of real prices fell inside the calibrated price range. District x property-type
+  price lookups are current to 2026 Q4.
+- NYC Stack v22 is frozen since 16 Dec 2026: it stays live as served (calibration fitted on
+  sales to 31 Oct 2026) but is no longer retrained or refreshed; work now focuses on Saudi
+  cities. Live, out of time, through the real API: MedAPE 15.6% on 3,631 whole-building
+  sales from H2 2026; co-op/condo apartments priced from same-building comparables:
+  MedAPE 20.1% on 21,082 apartment sales from 2026.
+- Test suite: 219 tests, all passing. Weekly accuracy-monitor baselines: NYC 18.64%,
+  Riyadh 17.42%, NYC apartments 15.75%.
+The formal v14 holdout figures in this document (R² 0.7462 / MedAPE 15.45% on 479 rows)
+are unchanged and still correct.
+
+[v14 UPDATE, 15 Dec 2026] Riyadh figures in the key results below are updated to the live
+Stack v14 (docs/PROJECT_STATUS.md): trained on 7,294 district-quarter rows through 2025,
+holdout = all of 2026 (479 rows). Holdout R² 0.7462, MedAPE 15.45%, MAE 1,152 SAR/m²;
+OOF R² 0.9243, MedAPE 8.63%; 149 features. v13 on the same 2026 rows: R² 0.6942, MedAPE 18.09%.
+v13's own 0.8142 / 14.01% was on an easier 2025-26 holdout (1,980 rows) and is not comparable.
+Detailed v13-era sections (row counts by year, meta coefficients, bug history) are left as they were.
+
 ================================================================================
 THAMAN — COMPLETE TECHNICAL REFERENCE
 Dual-City Automated Valuation Model: New York City & Riyadh
@@ -1024,22 +1046,25 @@ of the target is performed.
 10.1 OOF Cross-Validation (5-fold, training set only)
 ───────────────────────────────────────────────────────
 
-OOF ensemble mean:  R²=0.9328   MedAPE=8.40%
-OOF Ridge meta:     R²=0.9328   MedAPE=8.40%
+OOF Ridge meta (v14):  R²=0.9243   MedAPE=8.63%
+(v13 for reference:    R²=0.9328   MedAPE=8.40%)
 
 Individual base learner OOF (approximate, from training script output):
   XGBoost:   R²~0.88  MedAPE~12%
   LightGBM:  R²~0.87  MedAPE~13%
   CatBoost:  R²~0.90  MedAPE~10%
 
-10.2 Holdout Performance (2025 Q1–2026 Q4, 1,980 district-quarters)
+10.2 Holdout Performance (v14: all of 2026, 479 district-quarters)
 ────────────────────────────────────────────────────────────────
 
 Metric         Value
 ──────────────────────────
-R²             0.8142
-MedAPE         14.01%
-MAE            960 SAR/sqm
+R²             0.7462
+MedAPE         15.45%
+MAE            1,152 SAR/sqm
+(v13 on the same 2026 rows: R² 0.6942, MedAPE 18.09%)
+Per-type MedAPE (v14): apartment 13.78%, residential plot 18.02%,
+building 14.91%, no 2026 villa deals. The type table below is v13.
 
 10.3 Performance by Property Type (Holdout)
 ─────────────────────────────────────────────
@@ -1055,7 +1080,7 @@ Building (عمارة)        N/A        Too few holdout samples for reliable est
 10.4 The OOF-to-Holdout Gap Explained
 ───────────────────────────────────────
 
-OOF MedAPE: 8.40%  vs.  Holdout MedAPE: 14.01%  (gap = 5.6pp)
+OOF MedAPE: 8.63%  vs.  Holdout MedAPE: 15.45%  (gap = 6.8pp, v14)
 
 Three factors drive this gap:
 
@@ -1208,17 +1233,17 @@ Dimension           NYC                          Riyadh
 ──────────────────  ───────────────────────────  ───────────────────────────────
 Data granularity    Individual transactions       District-quarter aggregates
                     (one row = one property sale) (one row = one district × quarter)
-Dataset size        185,092 training rows         5,793 training rows
-Holdout size        27,763 rows                   1,980 rows
+Dataset size        185,092 training rows         7,294 training rows
+Holdout size        27,763 rows                   479 rows
 Target unit         USD total price               SAR per square metre
 Target range        $50K – $100M                  222 – 12,565 SAR/sqm
-Years covered       2022 – 2026                   2018 – 2024 (train), 2025 Q1-2026 Q4 (hold)
-Holdout strategy    15% by time (newest)          Fixed quarterly cutoff (2025+)
-Base learners       4 (XGB-A, XGB-B, LGB, CAT)   3 (XGB, LGB, CAT)
+Years covered       2022 – 2026                   2018 – 2025 (train), 2026 (hold)
+Holdout strategy    15% by time (newest)          Fixed quarterly cutoff (2026+)
+Base learners       4 (XGB-A, XGB-B, LGB, CAT)   4 (XGB-A, XGB-B, LGB, CAT)
 CV folds            10-fold GroupKFold            5-fold GroupKFold
 CV grouping         NTA code                      district_ar
 Meta-learner        Ridge (positive=True)         Ridge (positive=False)
-Features            104                           76
+Features            104                           149
 Target encoding     4 types (bldg, borough×bldg, 2 types (district, district×type)
                     NTA, NTA×bldg)
 Prior sale signal   Yes (99% coverage via         No (district-level aggregates
@@ -1234,10 +1259,10 @@ Macro signals       Mortgage rates                 REI index, salary data, deed 
 Spatial resolution  Individual coordinates         District centroid proxy
                     (exact GPS from deed record)   (all properties in district share
                                                    the same centroid-based features)
-OOF MedAPE          Not separately reported        8.40%
-Holdout MedAPE      20.32%                        14.01%
-Holdout R²          0.6495                        0.8142
-Holdout MAE         $1,047,004 USD                960 SAR/sqm
+OOF MedAPE          Not separately reported        8.63%
+Holdout MedAPE      20.32%                        15.45%
+Holdout R²          0.6495                        0.7462
+Holdout MAE         $1,047,004 USD                1,152 SAR/sqm
 
 12.1 Why Riyadh OOF R² (0.93) Is So Much Higher Than NYC (0.64)
 ─────────────────────────────────────────────────────────────────
@@ -1519,7 +1544,10 @@ Riyadh Model Versions:
                  data in holdout. OOF MedAPE=8.38%, Holdout MedAPE=23.43%.
   v2 (May 2026)  Fixed 2024 encoding bug + REI corruption. Retrained with
                  5,793 training rows (was 4,664). OOF R²=0.9328, MedAPE=8.40%.
-                 Holdout R²=0.8142, MedAPE=14.01%. Current production model.
+                 Holdout R²=0.8142, MedAPE=14.01%.
+  v14 (Dec 2026) Current production model, live 2026-12-09. Trained through 2025
+                 (7,294 rows), holdout all of 2026 (479 rows), 149 features.
+                 OOF R²=0.9243, MedAPE=8.63%. Holdout R²=0.7462, MedAPE=15.45%.
 
 
 ────────────────────────────────────────────────────────────────────────────────
