@@ -1025,74 +1025,6 @@ Several significant regulatory and macroeconomic shifts occurred in
         any retraining on 2026 data will capture these structural shifts.
 \end{description}
 
-These developments contextualise the gap between THAMAN's
-transaction-price predictions and Haraj asking prices. Premium districts
-(Al Nakheel, Al Hada) command listing prices of 16,000--26,000
-SAR/m$^2$ --- reflecting both the structurally expected asking-price
-premium and genuine appreciation driven by the above policy tailwinds.
-
-\subsection{Market Validation Against Active Listings}
-THAMAN predictions were compared against 1,824 active property listings
-scraped from Haraj.com.sa on 18 May 2026.
-
-\begin{table}[H]
-  \centering
-  \caption{Haraj.com.sa validation results (n=1,615 predictions)}
-  \label{tab:haraj_validation}
-  \begin{tabular}{lr}
-    \toprule
-    Metric & Value \\
-    \midrule
-    Overall MedAPE (asking vs.\ THAMAN) & 54.33\% \\
-    Mean APE & 71.08\% \\
-    Predictions within 20\% of asking & 186 / 1,615 (11.5\%) \\
-    API error rate & 0 / 1,615 (0.0\%) \\
-    \midrule
-    Building (n=15)   & 47.06\% \\
-    Apartment (n=444) & 51.78\% \\
-    Villa (n=630)     & 53.65\% \\
-    Plot (n=526)      & 59.81\% \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-A critical distinction: THAMAN was trained on deed-recorded \emph{transaction}
-prices. Haraj listings represent seller \emph{asking} prices, which
-systematically exceed final transaction prices due to negotiation margins.
-The asking-price median of 5,232 SAR/m$^2$ exceeds the training median of
-2,903 SAR/m$^2$, confirming an $\approx 80\%$ listing premium over transaction
-prices---consistent with documented Saudi residential market friction
-\cite{alotaibi2021,cbre2024}.
-
-\begin{table}[H]
-  \centering
-  \caption{Top-10 premium districts by Haraj asking price (May 2026)}
-  \label{tab:haraj_premium}
-  \begin{tabular}{llrrr}
-    \toprule
-    District & Type & $n$ & Asking (SAR/m$^2$) & THAMAN (SAR/m$^2$) \\
-    \midrule
-    النخيل (Al Nakheel)       & Plot      & 3  & 26,000 & 2,801 \\
-    الهدا (Al Hada)           & Plot      & 1  & 20,000 & 3,052 \\
-    ام الحمام الغربي          & Mixed     & 2  & 18,668 & 2,634 \\
-    الفلاح (Al Falah)         & Mixed     & 3  & 16,387 & 2,826 \\
-    الخزامى (Al Khuzama)      & Villa     & 5  & 16,298 & 2,664 \\
-    الرحمانية (Al Rahmaniyah) & Villa     & 1  & 16,000 & 2,813 \\
-    العقيق (Al Aqiq)          & Mixed     & 10 & 14,961 & 3,042 \\
-    الصحافة (Al Sahafah)      & Apartment & 2  & 14,595 & 2,938 \\
-    العليا (Al Olaya)         & Mixed     & 12 & 12,359 & 2,676 \\
-    حطين (Hittin)             & Mixed     & 4  & 12,107 & 2,996 \\
-    \midrule
-    \textit{All districts --- median} & & 1,615 & 5,232 & 2,903 \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\small Premium districts exhibit a 4.6$\times$ asking-to-prediction
-  ratio, reflecting both the negotiation-culture premium and genuine
-  appreciation in inner-ring, supply-constrained neighbourhoods.
-  THAMAN predictions at district centroid. Data: Haraj.com.sa (18 May 2026),
-  district\_price\_summary.csv.
-\end{table}
-
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Discussion}
 \label{sec:discussion}
@@ -1168,31 +1100,13 @@ current industry best practices.
 \subsection{Practical Implications}
 \label{sec:implications}
 THAMAN's use of deed-recorded transaction prices provides a reliable pricing
-anchor for the Riyadh market, where digital listing platforms carry a documented
-$\approx$80\% asking-price premium over final transacted values
-\cite{alotaibi2021,cbre2024}. As average days-on-market in Riyadh lengthened
+anchor for the Riyadh market, where asking prices on listing platforms are
+documented to exceed final transacted values \cite{alotaibi2021,cbre2024}. As average days-on-market in Riyadh lengthened
 to approximately 45--60 days in early 2026 due to higher financing costs and
 shifting buyer selectivity, sellers and developers who anchor to
 listing-platform prices risk overpricing relative to market-clearing values.
 Transaction-price AVMs such as THAMAN provide a corrective benchmark that
 reflects genuine market equilibrium rather than aspirational initial asks.
-
-Two live validation exercises empirically demonstrate this divergence.
-First, the Haraj validation in \S\ref{sec:riyadh}: across 1,615 active
-listings, the asking-price median of 5,232 SAR/m$^2$ exceeds THAMAN's
-transaction-price prediction by $\approx$80\%.
-Second, a cross-platform check against Bayut.sa (May 2026) using 14 live
-Riyadh apartment listings confirms the pattern at a wider scale: the median
-Bayut asking premium over THAMAN is $+162\%$ (range: $+42\%$ to $+278\%$
-for standard residential districts; luxury high-rise listings in Al Olaya
-reach $+278\%$). Districts with deep training coverage
-(Al Nuzhah: $+42\%$; Al Nafal: $+51\%$; Al Wadi: $+86\%$) show premiums
-consistent with documented Riyadh negotiation discounts of 20--40\%
-\cite{alotaibi2021}, while thinly traded districts exhibit larger
-apparent gaps attributable to small sample size.
-This systematic bias suggests that relying on listing-platform data for
-portfolio valuation or mortgage underwriting would materially overstate
-collateral values.
 
 \subsection{Limitations}
 \begin{enumerate}

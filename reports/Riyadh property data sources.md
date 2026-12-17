@@ -54,7 +54,7 @@ Open listing dumps are small, mostly 2021–2023, and badly duplicated. One Kagg
 
 For a district × type median model, listings help most as aggregates: mean street width, share of north-facing units, median building age and active supply by district. Joining listings to individual deeds is not realistic. REGA publishes only national ad-licence totals (112,728 in Q1 2026, second-hand), so supply by district has to be built from deduplicated listings ([REGA](https://rega.gov.sa/)).
 
-The asking-to-sale gap has no rigorous measure. Blog estimates of 6–10% citywide, wider for villas, are unsourced ([sandsofwealth](https://sandsofwealth.com/blogs/news/riyadh-housing-prices)). THAMAN's Haraj listings plus its own deed medians could produce the first defensible ratio.
+The asking-to-sale gap has no rigorous measure. Blog estimates of 6–10% citywide, wider for villas, are unsourced ([sandsofwealth](https://sandsofwealth.com/blogs/news/riyadh-housing-prices)).
 
 ## Dated policy shocks outrank static district layers as drivers
 

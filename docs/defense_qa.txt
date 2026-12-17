@@ -131,32 +131,30 @@ DETAIL:
 
 Q: How do you validate your Riyadh predictions against real prices?
 
-SHORT: We compared model output to 1,615 active Haraj listings.
-Model median was 54% below asking price — consistent with asking vs.
-transacted price gap in Saudi market.
+SHORT: Against recorded sale prices the model never saw: all of 2026 is
+held out (479 district-quarter records, MedAPE 15.3%), and the price ranges
+are checked on later individual deals (84.5% fall inside).
 
 DETAIL:
-- Scraped 1,615 Haraj.com listings (444 apartments, 630 villas, 526
-  residential plots, 15 buildings) with asking price and location.
-- THAMAN predicts TRANSACTED price (from MoJ quarterly data).
-  Haraj shows ASKING price. In Saudi real estate, asking price is typically
-  30–70% above transacted price (negotiation culture, inflated initial ask).
-- MedAPE of 54% between THAMAN output and Haraj asking price is expected.
-  It is NOT a model error — it is the asking-vs-transacted gap.
-- This distinction is important: the model is validated against the same
-  data distribution it was trained on (MoJ quarterly medians), not inflated
-  asking prices.
+- Training stops at the end of 2025; every 2026 record is a holdout the model
+  never saw, so the test is out of time, as in real use.
+- Individual Suhail / Real Estate Registry deals after the calibration date
+  check the price ranges: 84.5% of real prices fall inside.
+- Villas have no 2026 deals, so they are checked against REGA's published
+  district villa prices.
+- The model uses recorded deal prices only; for-sale listing prices are not
+  used for training or validation.
 
 ─────────────────────────────────────────────────────────────────────
 
 Q: Why didn't you scrape more real-time data for Riyadh features?
 
-SHORT: Saudi platforms (Aqar, Haraj) block automated scraping. We used
+SHORT: Saudi listing platforms block automated scraping. We used
 Saudi Open Data APIs which are official and stable.
 
 DETAIL:
 - SA_Aqar rental listings were used for structural medians (bedroom count,
-  property age, size) at district level — 1,615 listings, manually curated.
+  property age, size) at district level.
 - Open Data APIs used: metro stations, bus stops, commercial services,
   traffic intersections, air quality (NO2, SO2, PM10, O3), all from
   data.gov.sa/smart.gov.sa.

@@ -171,7 +171,6 @@ on Hugging Face Spaces with a Leaflet.js web interface.
   \item[\texttt{POST /predict}]         NYC property valuation
   \item[\texttt{POST /predict/riyadh}]  Riyadh property valuation
   \item[\texttt{GET /layers/district}]  Riyadh district choropleth GeoJSON
-  \item[\texttt{GET /layers/listings}]  Haraj.com.sa active listings GeoJSON
   \item[\texttt{GET /nearby}]           Nearest comparable NYC sales
   \item[\texttt{GET /health}]           Liveness check
   \item[\texttt{GET /ui}]               Frontend HTML
@@ -888,39 +887,6 @@ with $\alpha = 1.0$. For NYC: \texttt{positive=True} (blending, not arbitrage).
   Holdout $R^2$     & 0.6495                  & 0.8142 \\
   Holdout MAE       & \$1,047,004 USD         & 960 SAR/m$^2$ \\
 \end{longtable}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\chapter{Haraj Listings Layer --- External Validation}
-\label{ch:haraj}
-
-\begin{description}
-  \item[Source]    Haraj.com.sa (Saudi Arabia's largest classifieds marketplace)
-  \item[Script]    \texttt{scripts/scrape\_saudi\_listings.py}
-  \item[CSV]       \texttt{data/raw/saudi\_listings\_haraj\_20260518.csv}
-  \item[Listings]  1,615 active listings: 444 apartments, 630 villas, 526 plots, 15 buildings
-\end{description}
-
-\begin{table}[H]
-  \centering
-  \caption{Haraj validation results}
-  \begin{tabular}{lr}
-    \toprule
-    Metric & Value \\
-    \midrule
-    Overall MedAPE       & 54.33\% \\
-    Mean APE             & 71.08\% \\
-    Within 20\% of asking& 186 / 1,615 (11.5\%) \\
-    Median asking price  & 5,232 SAR/m$^2$ \\
-    Training median      & 2,902 SAR/m$^2$ \\
-    Implied asking markup& $\approx 80\%$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-THAMAN was trained on deed-recorded transaction prices. Haraj shows
-pre-negotiation asking prices. The 80\% overall asking premium is consistent
-with documented Saudi residential market negotiation margins of 20--50\%
-(Al-Otaibi \& Al-Subaihi, 2021).
 
 % ─────────────────────────────────────────────────────────────────────────────
 \chapter{API Implementation Details}

@@ -125,7 +125,7 @@
     \vspace{1.5cm}
     \begin{tcolorbox}[colback=yellow!10,colframe=orange!60]
         \centering\large
-        Total time: \textbf{5 minutes} \quad|\quad Steps: \textbf{6}\\
+        Total time: \textbf{4.5 minutes} \quad|\quad Steps: \textbf{5}\\
         \small This script is for the presenter only --- not on the projector.
     \end{tcolorbox}
 
@@ -261,8 +261,8 @@ Let's select Villa, 400 square metres.''
 \textit{[Submit prediction --- wait for result]}
 
 ``The model returns a prediction in SAR per square metre. You can see the SHAP
-breakdown: district price history, the district-type encoding, and the Bayut
-asking-price signal are the top drivers here --- and the spatial grid shows this
+breakdown: district price history and the district-type encoding are the top
+drivers here --- and the spatial grid shows this
 location sits about 575 metres from a metro station.''
 
 ``The Riyadh Metro opened in 2024 and is a novel infrastructure signal --- the
@@ -296,37 +296,7 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
 \end{tcolorbox}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Step 4 --- Listings Layer (30 seconds)}
-\label{sec:listings}
-
-\noindent\textit{Toggle on the Haraj active listings layer.}
-
-\begin{narration}{English}
-``This layer shows 1,615 active property listings scraped from Haraj.com.sa ---
-Saudi Arabia's largest classifieds marketplace. Each point is colour-coded by
-type: blue for apartments, green for villas, amber for plots.''
-
-``Click any bubble and you'll see the asking price versus our model's estimate,
-plus a direct link to the actual listing.''
-
-``The model systematically predicts lower than asking prices --- and that's
-expected. THAMAN was trained on deed-recorded transaction prices from the
-Ministry of Justice. Haraj shows what sellers are asking for, before
-negotiation. The overall gap is 54\% MedAPE against asking prices, which is
-consistent with documented Saudi negotiation margins of 20 to 50 percent.''
-\end{narration}
-
-\begin{arabic}{Listings layer}
-``هذه الطبقة تُظهر 1615 عرضاً نشطاً من موقع حراج.كوم --- أكبر سوق للعقارات في
-السعودية. كل نقطة مُلوَّنة حسب نوع العقار.''
-
-``النموذج يتنبأ بأسعار أقل من أسعار العرض بشكل منتظم --- وهذا متوقع. ثمان
-تدرّب على أسعار العقود المسجّلة، بينما حراج يعرض أسعار البائعين قبل
-التفاوض.''
-\end{arabic}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\section{Step 5 --- Analytics Dashboard (30 seconds)}
+\section{Step 4 --- Analytics Dashboard (30 seconds)}
 \label{sec:analytics}
 
 \noindent\textit{Switch to second browser tab --- charts.html.}
@@ -353,7 +323,7 @@ tabular dataset can capture.''
 \end{arabic}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Step 6 --- Q\&A Talking Points / Closing (1 minute)}
+\section{Step 5 --- Q\&A Talking Points / Closing (1 minute)}
 \label{sec:closing}
 
 \noindent Use this minute as a buffer. If the committee has not started asking
@@ -433,8 +403,6 @@ uvicorn api.main:app --port 8000
     Riyadh holdout MedAPE   & 14.01\%    & Out-of-sample stress test \\
     Riyadh holdout MAE      & 960 SAR/m$^2$ & Out-of-sample \\
     \midrule
-    Haraj validation MedAPE & 54.33\%    & Asking vs.\ transaction (expected) \\
-    Haraj listings scraped  & 1,615      & 444 apts, 630 villas, 526 plots \\
     NYC NTA groups          & 212        & Neighbourhood spatial units \\
     Riyadh district polygons& 133        & From OSM admin\_level=10 \\
     Base learners           & 4 (NYC), 3 (Riyadh) & Stacking ensemble \\

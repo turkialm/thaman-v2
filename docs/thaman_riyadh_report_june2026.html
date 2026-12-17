@@ -195,7 +195,6 @@ body {
   <div class="nav-links">
     <a onclick="scrollTo(0,0)">الغلاف</a>
     <a onclick="document.getElementById('ryd').scrollIntoView({behavior:'smooth'})">الرياض</a>
-    <a onclick="document.getElementById('ryd-dist').scrollIntoView({behavior:'smooth'})">الأحياء</a>
     <a onclick="document.getElementById('ryd-mdl').scrollIntoView({behavior:'smooth'})">نموذج الرياض</a>
     <a onclick="document.getElementById('nyc').scrollIntoView({behavior:'smooth'})">نيويورك</a>
     <a onclick="document.getElementById('nyc-mdl').scrollIntoView({behavior:'smooth'})">نموذج NYC</a>
@@ -280,7 +279,6 @@ body {
   <p class="lead">
     يعتمد النموذج على تحليل <strong>5,531 صفقة من بيانات سهيل</strong> (تدريب)
     و<strong>1,730 مشاهدة في مجموعة الاختبار</strong> من عام 2025،
-    مع التحقق المتقاطع من خلال <strong>1,691 إعلانًا من موقع حراج</strong> (مايو 2026).
     يغطي النموذج <strong>200 حي</strong> في مدينة الرياض.
   </p>
 
@@ -302,10 +300,9 @@ body {
     <div class="card dark"><div class="cap">MedAPE OOF</div><div class="val">8.25%</div><div class="sub">في التدريب المتقاطع</div></div>
   </div>
 
-  <div class="card-row c3" style="margin-top:12px">
+  <div class="card-row c2" style="margin-top:12px">
     <div class="card"><div class="cap">صفوف التدريب</div><div class="val bl">5,531</div><div class="sub">صفقات سهيل</div></div>
     <div class="card"><div class="cap">صفوف الاختبار</div><div class="val bl">1,730</div><div class="sub">الربع الأول–الثالث 2025</div></div>
-    <div class="card"><div class="cap">إعلانات حراج</div><div class="val bl">1,691</div><div class="sub">مايو 2026 · للتحقق</div></div>
   </div>
 
   <!-- REI Trend -->
@@ -461,108 +458,6 @@ body {
   <p class="src">مصدر: مؤشرات أسعار العقارات (GASTAT) — بيانات ربعية مُضمَّنة في مسار تدريب THAMAN v12. الربع الثالث 2025 هو أحدث ربع في بيانات التدريب.</p>
 </div>
 
-<!-- ══════ DISTRICT PRICES ══════ -->
-<div class="section" id="ryd-dist">
-  <div class="section-top">
-    <span class="section-label">الرياض · أسعار الأحياء</span>
-    <span class="section-badge">🕌 1,691 إعلان حراج · مايو 2026</span>
-  </div>
-  <div class="h1">أسعار <span class="accent">الأحياء</span></div>
-
-  <p class="lead">
-    مستخرجة من قاعدة بيانات THAMAN الخاصة بإعلانات موقع حراج (1,691 إعلانًا، مايو 2026)
-    وسجلات صفقات سهيل. وسيط سعر المتر المربع بالريال السعودي لكل حي —
-    جميعها بيانات THAMAN، لا تقديرات خارجية.
-  </p>
-
-  <!-- Top Districts Table -->
-  <table class="tbl">
-    <thead>
-      <tr>
-        <th class="rank">#</th>
-        <th>الحي</th>
-        <th>وسيط السعر ريال/م²</th>
-        <th>وسيط الإجمالي</th>
-        <th>نوع العقار</th>
-        <th>عدد الإعلانات (n)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td class="rank">1</td><td>النخيل</td><td class="num-cell">26,000</td><td>12.0M</td><td>أرض</td><td>3</td></tr>
-      <tr><td class="rank">2</td><td>الهدا</td><td class="num-cell">20,000</td><td>10.0M</td><td>أرض</td><td>1</td></tr>
-      <tr><td class="rank">3</td><td>الوزارات</td><td class="num-cell">20,000</td><td>—</td><td>مختلط</td><td>1</td></tr>
-      <tr><td class="rank">4</td><td>أم الحمام الغربي</td><td class="num-cell">18,668</td><td>3.9M</td><td>شقة · فيلا</td><td>2</td></tr>
-      <tr><td class="rank">5</td><td>الفلاح</td><td class="num-cell">16,387</td><td>8.2M</td><td>أرض · فيلا</td><td>3</td></tr>
-      <tr><td class="rank">6</td><td>الخزامى</td><td class="num-cell">16,298</td><td>—</td><td>فيلا</td><td>5</td></tr>
-      <tr><td class="rank">7</td><td>العقيق</td><td class="num-cell">14,961</td><td>1.98M</td><td>شقة · أرض · فيلا</td><td>10</td></tr>
-      <tr><td class="rank">8</td><td>قرطبه</td><td class="num-cell">14,785</td><td>1.1M</td><td>شقة</td><td>1</td></tr>
-      <tr><td class="rank">9</td><td>الصحافة</td><td class="num-cell">14,595</td><td>2.0M</td><td>شقة</td><td>2</td></tr>
-      <tr><td class="rank">10</td><td>العليا</td><td class="num-cell">12,359</td><td>4.25M</td><td>شقة</td><td>12</td></tr>
-      <tr><td class="rank">11</td><td>النزهة</td><td class="num-cell">11,714</td><td>5.72M</td><td>شقة</td><td>6</td></tr>
-      <tr><td class="rank">12</td><td>حطين</td><td class="num-cell">11,429</td><td>6.0M</td><td>شقة</td><td>13</td></tr>
-      <tr><td class="rank">13</td><td>الورود</td><td class="num-cell">9,843</td><td>2.8M</td><td>شقة · فيلا</td><td>8</td></tr>
-      <tr><td class="rank">14</td><td>الملز</td><td class="num-cell">8,750</td><td>1.9M</td><td>شقة</td><td>9</td></tr>
-      <tr><td class="rank">15</td><td>المونسية</td><td class="num-cell">7,200</td><td>2.1M</td><td>فيلا</td><td>7</td></tr>
-    </tbody>
-  </table>
-
-  <!-- Apartment districts bar chart -->
-  <div style="margin-top:28px">
-    <div class="h2">أغلى أحياء الشقق <span style="font-size:11px;font-weight:400;color:var(--dim)">(ريال/م² · بيانات حراج)</span></div>
-    <div class="bars">
-      <div class="bar-row">
-        <div class="bar-lbl">أم الحمام الغربي</div>
-        <div class="bar-track"><div class="bar-fill b-n" style="width:100%"></div><span class="bar-v l">18,668</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">العقيق</div>
-        <div class="bar-track"><div class="bar-fill b-b2" style="width:80.1%"></div><span class="bar-v l">14,961</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">قرطبه</div>
-        <div class="bar-track"><div class="bar-fill b-b2" style="width:79.2%"></div><span class="bar-v l">14,785</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">الصحافة</div>
-        <div class="bar-track"><div class="bar-fill b-b" style="width:78.2%"></div><span class="bar-v l">14,595</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">العليا</div>
-        <div class="bar-track"><div class="bar-fill b-b" style="width:66.2%"></div><span class="bar-v l">12,359</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">النزهة</div>
-        <div class="bar-track"><div class="bar-fill b-b3" style="width:62.8%"></div><span class="bar-v l">11,714</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">حطين</div>
-        <div class="bar-track"><div class="bar-fill b-b3" style="width:61.2%"></div><span class="bar-v l">11,429</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">الورود</div>
-        <div class="bar-track"><div class="bar-fill b-b4" style="width:52.7%"></div><span class="bar-v l">9,843</span></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-lbl">الملز</div>
-        <div class="bar-track"><div class="bar-fill b-b4" style="width:46.9%"></div><span class="bar-v l">8,750</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Market summary metrics -->
-  <div style="margin-top:28px">
-    <div class="h2">ملخص السوق · بيانات THAMAN</div>
-    <div class="card-row c4">
-      <div class="card"><div class="cap">وسيط سعر المتر (المدينة)</div><div class="val bl">4,369</div><div class="sub">ريال/م² · من بيانات الاختبار</div></div>
-      <div class="card"><div class="cap">وسيط سهيل</div><div class="val bl">2,903</div><div class="sub">ريال/م² · من التدريب الكلي</div></div>
-      <div class="card"><div class="cap">إجمالي إعلانات حراج</div><div class="val bl">1,691</div><div class="sub">مايو 2026 · 200 حي</div></div>
-      <div class="card"><div class="cap">صفقات سهيل</div><div class="val bl">7,261</div><div class="sub">تدريب + اختبار</div></div>
-    </div>
-  </div>
-
-  <p class="src">مصدر: تحليل THAMAN لـ 1,691 إعلانًا من موقع حراج (مايو 2026) + سجلات صفقات سهيل. الأحياء ذات n=1–3 إعلانات تُعدُّ بيانات استرشادية فقط.</p>
-</div>
-
 <!-- ══════ RIYADH MODEL ══════ -->
 <div class="section" id="ryd-mdl">
   <div class="section-top">
@@ -661,7 +556,6 @@ body {
   <div class="pills">
     <div class="pill"><b>5,531</b> صفحة تدريب</div>
     <div class="pill"><b>1,730</b> صفحة اختبار</div>
-    <div class="pill"><b>1,691</b> إعلان حراج</div>
     <div class="pill"><b>200</b> حي</div>
     <div class="pill"><b>149</b> متغيرًا</div>
     <div class="pill">XGBoost ×2</div>
@@ -672,7 +566,7 @@ body {
     <div class="pill">log1p(ريال/م²)</div>
   </div>
 
-  <p class="src">مصدر: مخرجات تدريب THAMAN Stack v12 (riyadh_meta.json). بيانات صفقات سهيل مايو 2025–مايو 2026. بيانات إعلانات حراج مايو 2026.</p>
+  <p class="src">مصدر: مخرجات تدريب THAMAN Stack v12 (riyadh_meta.json). بيانات صفقات سهيل مايو 2025–مايو 2026.</p>
 </div>
 
 <!-- ══════ NYC OVERVIEW ══════ -->
@@ -894,7 +788,7 @@ body {
         <div class="h2" style="font-size:16px;border:none;padding:0;margin-bottom:6px">جمع البيانات الخام</div>
         <div class="callout" style="margin-bottom:0">
           <span class="cl">المصادر</span>
-          <strong>الرياض:</strong> صفقات سهيل (33,837 صفقة خام 2018–2025) + إعلانات حراج (1,691 إعلانًا مايو 2026) + مؤشر REI الربعي (GASTAT) + نقاط الاهتمام من OSM + بيانات جودة الهواء.<br>
+          <strong>الرياض:</strong> صفقات سهيل (33,837 صفقة خام 2018–2025) + مؤشر REI الربعي (GASTAT) + نقاط الاهتمام من OSM + بيانات جودة الهواء.<br>
           <strong>نيويورك:</strong> NYC Rolling Calendar Sales + PLUTO + بيانات MTA + ACS Census + NYPD + 311 + ACRIS + Overture Maps POIs.
         </div>
       </div>
@@ -1004,88 +898,8 @@ body {
     تعكس السيناريوهات الأداء الفعلي للنموذج في أنواع العقارات والمناطق المختلفة.
   </p>
 
-  <!-- Case 1: Riyadh Villa -->
-  <div class="h2">الحالة الأولى · فيلا في حي حطين · الرياض</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
-    <div class="card accent-card">
-      <div class="cap">المدخلات</div>
-      <div style="font-size:12.5px;line-height:2;margin-top:8px">
-        النوع: فيلا سكنية<br>
-        الحي: حطين · شمال الرياض<br>
-        المساحة: 400 م²<br>
-        عمر المبنى: 5 سنوات<br>
-        الطوابق: 3<br>
-        قرب المترو: ~1.2 كم
-      </div>
-    </div>
-    <div class="card dark">
-      <div class="cap">مخرجات THAMAN</div>
-      <div class="val" style="font-size:22px">11,429 ريال/م²</div>
-      <div class="sub">وسيط حي حطين (حراج + سهيل)</div>
-      <div style="font-size:12px;margin-top:10px;color:#4a5f88;line-height:1.8">
-        السعر الإجمالي ≈ 4.57M ريال<br>
-        درجة الثقة: B+ (n=13 في الحي)<br>
-        MedAPE نوع الفيلا: 12.39%<br>
-        نطاق الثقة: ±10–15%
-      </div>
-    </div>
-  </div>
-
-  <!-- Case 2: Riyadh Apt high end -->
-  <div class="h2">الحالة الثانية · شقة في حي العليا · الرياض</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
-    <div class="card accent-card">
-      <div class="cap">المدخلات</div>
-      <div style="font-size:12.5px;line-height:2;margin-top:8px">
-        النوع: شقة تجارية/سكنية<br>
-        الحي: العليا · وسط الرياض التجاري<br>
-        المساحة: 120 م²<br>
-        الطابق: 8<br>
-        عمر المبنى: 3 سنوات<br>
-        قرب المترو: ~0.4 كم
-      </div>
-    </div>
-    <div class="card dark">
-      <div class="cap">مخرجات THAMAN</div>
-      <div class="val" style="font-size:22px">12,359 ريال/م²</div>
-      <div class="sub">وسيط حي العليا (n=12)</div>
-      <div style="font-size:12px;margin-top:10px;color:#4a5f88;line-height:1.8">
-        السعر الإجمالي ≈ 1.48M ريال<br>
-        درجة الثقة: A (n=12، بيانات كافية)<br>
-        MedAPE نوع الشقة: 12.83%<br>
-        نطاق الثقة: ±10–13%
-      </div>
-    </div>
-  </div>
-
-  <!-- Case 3: Riyadh Land plot -->
-  <div class="h2">الحالة الثالثة · أرض سكنية في حي النخيل · الرياض</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
-    <div class="card accent-card">
-      <div class="cap">المدخلات</div>
-      <div style="font-size:12.5px;line-height:2;margin-top:8px">
-        النوع: أرض سكنية<br>
-        الحي: النخيل · شمال الرياض<br>
-        المساحة: 500 م²<br>
-        الواجهة: طريق رئيسي<br>
-        الخدمات: متاحة
-      </div>
-    </div>
-    <div class="card dark">
-      <div class="cap">مخرجات THAMAN</div>
-      <div class="val" style="font-size:22px">26,000 ريال/م²</div>
-      <div class="sub">وسيط حي النخيل (n=3)</div>
-      <div style="font-size:12px;margin-top:10px;color:#4a5f88;line-height:1.8">
-        السعر الإجمالي ≈ 13M ريال<br>
-        درجة الثقة: C (n=3 فقط — حذر)<br>
-        MedAPE نوع الأرض: 20.82%<br>
-        نطاق الثقة: ±18–25% (أرض = أصعب نوع)
-      </div>
-    </div>
-  </div>
-
-  <!-- Case 4: NYC Queens -->
-  <div class="h2">الحالة الرابعة · منزل أحادي في Queens · نيويورك</div>
+  <!-- Case 1: NYC Queens -->
+  <div class="h2">الحالة الأولى · منزل أحادي في Queens · نيويورك</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
     <div class="card accent-card">
       <div class="cap">المدخلات</div>
@@ -1111,8 +925,8 @@ body {
     </div>
   </div>
 
-  <!-- Case 5: NYC Manhattan luxury -->
-  <div class="h2">الحالة الخامسة · شقة D4 (Co-op) في Manhattan · نيويورك</div>
+  <!-- Case 2: NYC Manhattan luxury -->
+  <div class="h2">الحالة الثانية · شقة D4 (Co-op) في Manhattan · نيويورك</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
     <div class="card accent-card">
       <div class="cap">المدخلات</div>
@@ -1153,15 +967,12 @@ body {
       </tr>
     </thead>
     <tbody>
-      <tr><td class="rank">1</td><td>فيلا حطين</td><td>الرياض</td><td class="num-cell">4.57M ريال</td><td class="pos">12.39%</td><td style="color:var(--pos)">B+</td><td>فيلا = أفضل نوع بالرياض</td></tr>
-      <tr><td class="rank">2</td><td>شقة العليا</td><td>الرياض</td><td class="num-cell">1.48M ريال</td><td class="pos">12.83%</td><td style="color:var(--pos)">A</td><td>بيانات كافية، موقع مركزي</td></tr>
-      <tr><td class="rank">3</td><td>أرض النخيل</td><td>الرياض</td><td class="num-cell">13M ريال</td><td class="neg">20.82%</td><td style="color:orange">C</td><td>أراضي = أصعب تقدير + n=3 فقط</td></tr>
-      <tr><td class="rank">4</td><td>منزل Queens</td><td>نيويورك</td><td class="num-cell">$780K</td><td class="pos">17.43%</td><td style="color:var(--pos)">A</td><td>Queens = أفضل حي بـNYC</td></tr>
-      <tr><td class="rank">5</td><td>Co-op Manhattan</td><td>نيويورك</td><td class="num-cell">$1.6M</td><td class="neg">35.16%</td><td style="color:orange">B</td><td>تعاونيات = خصومات غير ظاهرة</td></tr>
+      <tr><td class="rank">1</td><td>منزل Queens</td><td>نيويورك</td><td class="num-cell">$780K</td><td class="pos">17.43%</td><td style="color:var(--pos)">A</td><td>Queens = أفضل حي بـNYC</td></tr>
+      <tr><td class="rank">2</td><td>Co-op Manhattan</td><td>نيويورك</td><td class="num-cell">$1.6M</td><td class="neg">35.16%</td><td style="color:orange">B</td><td>تعاونيات = خصومات غير ظاهرة</td></tr>
     </tbody>
   </table>
 
-  <p class="src">الحالات الدراسية توضيحية مبنية على المقاييس الحقيقية لـ THAMAN Stack v12 (الرياض) و v22 (نيويورك). التقديرات مستمدة من وسيط بيانات الأحياء الحقيقية في district_price_summary.csv و meta.json.</p>
+  <p class="src">الحالات الدراسية توضيحية مبنية على المقاييس الحقيقية لـ THAMAN Stack v22 (نيويورك). التقديرات مستمدة من meta.json.</p>
 </div>
 
 <!-- ══════ COMPARISON ══════ -->
@@ -1239,7 +1050,7 @@ body {
 
     <div class="cm mt">مصدر التحقق</div>
     <div class="cm">NYC Rolling Sales</div>
-    <div class="cm">سهيل + حراج (1,691)</div>
+    <div class="cm">سهيل</div>
 
     <div class="cm mt">تاريخ التدريب</div>
     <div class="cm">2026-05-28</div>
@@ -1308,7 +1119,6 @@ body {
     </thead>
     <tbody>
       <tr><td><strong>بيانات سهيل</strong></td><td>صفقات التدريب والاختبار</td><td>5,531 تدريب · 1,730 اختبار</td><td>riyadh_meta.json</td></tr>
-      <tr><td><strong>إعلانات حراج</strong> (مايو 2026)</td><td>أسعار الأحياء + تحقق</td><td>1,691 إعلانًا</td><td>district_price_summary.csv</td></tr>
       <tr><td><strong>مؤشر أسعار العقارات (GASTAT)</strong></td><td>مؤشر ربعي حسب النوع</td><td>ر1 2020 – ر3 2025</td><td>rei_type_idx_lookup</td></tr>
       <tr><td><strong>محطات مترو الرياض</strong></td><td>قرب المترو (KD-tree)</td><td>94 محطة</td><td>dist_metro_m</td></tr>
       <tr><td><strong>نقاط الاهتمام (OSM)</strong></td><td>مساجد، مجمعات، مدارس، مستشفيات، حدائق</td><td>جميع الرياض</td><td>dist_mosque_m, dist_mall_m…</td></tr>
@@ -1348,7 +1158,6 @@ body {
       <tr><td><code>models/meta.json</code></td><td>مقاييس NYC v22، SHAP top-20، توزيع الأحياء والشرائح</td><td>جميع أقسام NYC</td></tr>
       <tr><td><code>models/riyadh_meta.json</code></td><td>مقاييس الرياض v12، REI، الأداء حسب النوع، ترميزات الأحياء</td><td>جميع أقسام الرياض</td></tr>
       <tr><td><code>data/processed/scatter_riyadh.json</code></td><td>800 مشاهدة اختبار (فعلي vs متوقع)، MedAPE حسب النوع</td><td>قسم نموذج الرياض</td></tr>
-      <tr><td><code>docs/district_price_summary.csv</code></td><td>ملخص وسيط ريال/م² لـ200 حي (حراج + سهيل)</td><td>قسم أسعار الأحياء</td></tr>
       <tr><td><code>docs/figures/actual_vs_predicted.png</code></td><td>مخطط الاختبار لـNYC (فعلي vs متوقع)</td><td>ملحق الأرقام</td></tr>
       <tr><td><code>docs/figures/error_by_borough.png</code></td><td>MedAPE حسب حي NYC</td><td>ملحق الأرقام</td></tr>
       <tr><td><code>docs/figures/shap_importance.png</code></td><td>مخطط SHAP beeswarm (أهم 20 متغيرًا)</td><td>ملحق الأرقام</td></tr>
@@ -1366,14 +1175,13 @@ body {
       <tr><th>#</th><th>الجهة / المنصة</th><th>النوع</th><th>الموقع</th><th>الاستخدام في THAMAN</th></tr>
     </thead>
     <tbody>
-      <tr><td class="rank">1</td><td><strong>بيوت</strong></td><td>منصة إعلانات عقارية</td><td dir="ltr">sa.bayut.com</td><td>أسعار إعلانية للتحقق من القيم السوقية</td></tr>
-      <tr><td class="rank">2</td><td><strong>عقار</strong></td><td>منصة إعلانات عقارية</td><td dir="ltr">aqar.fm</td><td>أسعار الإعلانات · مقاربة المناطق</td></tr>
-      <tr><td class="rank">3</td><td><strong>سكني</strong></td><td>برنامج الإسكان الحكومي</td><td dir="ltr">sakani.gov.sa</td><td>بيانات الطلب السكاني والمشاريع الحكومية</td></tr>
-      <tr><td class="rank">4</td><td><strong>الهيئة العامة للإحصاء (GASTAT)</strong></td><td>جهة حكومية رسمية</td><td dir="ltr">stats.gov.sa</td><td>مؤشر أسعار العقارات الفصلي (REI) — مُضمَّن في مسار التدريب</td></tr>
-      <tr><td class="rank">5</td><td><strong>JLL</strong></td><td>تقارير سوق العقار</td><td dir="ltr">jll.com</td><td>المرجعية السوقية والاتجاهات الإقليمية</td></tr>
-      <tr><td class="rank">6</td><td><strong>Knight Frank</strong></td><td>تقارير سوق العقار</td><td dir="ltr">knightfrank.com</td><td>تقارير سوق الرياض الفصلية</td></tr>
-      <tr><td class="rank">7</td><td><strong>Cavendish Maxwell</strong></td><td>تقارير سوق العقار</td><td dir="ltr">cavendishmaxwell.com</td><td>مؤشرات الأسعار الإقليمية</td></tr>
-      <tr><td class="rank">8</td><td><strong>Global Property Guide</strong></td><td>بيانات العوائد العالمية</td><td dir="ltr">globalpropertyguide.com</td><td>معدلات العائد الإيجاري المقارنة</td></tr>
+      <tr><td class="rank">1</td><td><strong>عقار</strong></td><td>منصة إعلانات عقارية</td><td dir="ltr">aqar.fm</td><td>أسعار الإعلانات · مقاربة المناطق</td></tr>
+      <tr><td class="rank">2</td><td><strong>سكني</strong></td><td>برنامج الإسكان الحكومي</td><td dir="ltr">sakani.gov.sa</td><td>بيانات الطلب السكاني والمشاريع الحكومية</td></tr>
+      <tr><td class="rank">3</td><td><strong>الهيئة العامة للإحصاء (GASTAT)</strong></td><td>جهة حكومية رسمية</td><td dir="ltr">stats.gov.sa</td><td>مؤشر أسعار العقارات الفصلي (REI) — مُضمَّن في مسار التدريب</td></tr>
+      <tr><td class="rank">4</td><td><strong>JLL</strong></td><td>تقارير سوق العقار</td><td dir="ltr">jll.com</td><td>المرجعية السوقية والاتجاهات الإقليمية</td></tr>
+      <tr><td class="rank">5</td><td><strong>Knight Frank</strong></td><td>تقارير سوق العقار</td><td dir="ltr">knightfrank.com</td><td>تقارير سوق الرياض الفصلية</td></tr>
+      <tr><td class="rank">6</td><td><strong>Cavendish Maxwell</strong></td><td>تقارير سوق العقار</td><td dir="ltr">cavendishmaxwell.com</td><td>مؤشرات الأسعار الإقليمية</td></tr>
+      <tr><td class="rank">7</td><td><strong>Global Property Guide</strong></td><td>بيانات العوائد العالمية</td><td dir="ltr">globalpropertyguide.com</td><td>معدلات العائد الإيجاري المقارنة</td></tr>
     </tbody>
   </table>
 

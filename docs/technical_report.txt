@@ -71,7 +71,6 @@ The API exposes:
   POST /predict           — NYC property valuation
   POST /predict/riyadh    — Riyadh property valuation
   GET  /layers/district   — Riyadh district choropleth GeoJSON
-  GET  /layers/listings   — Haraj.com.sa active listings GeoJSON (1,615 points)
   GET  /nearby            — Nearest comparable NYC sales
   GET  /health            — Liveness check
   GET  /ui                — Frontend HTML
@@ -1325,54 +1324,10 @@ to 2025 market conditions with limited training depth.
 
 
 ────────────────────────────────────────────────────────────────────────────────
-13. HARAJ LISTINGS LAYER — EXTERNAL VALIDATION
+13. API IMPLEMENTATION DETAILS
 ────────────────────────────────────────────────────────────────────────────────
 
-Source:    Haraj.com.sa (Saudi Arabia's largest classifieds marketplace)
-Script:    scripts/data_riyadh/scrape_saudi_listings.py
-CSV:       data/raw/saudi_listings_haraj_20260518.csv
-
-Listings:  1,615 active listings at time of scrape
-  Type breakdown:
-    Apartment:         444  (27.5%)
-    Villa:             630  (39.0%)
-    Residential Plot:  526  (32.6%)
-    Building:           15  ( 0.9%)
-
-API endpoint: GET /layers/listings — returns GeoJSON FeatureCollection
-
-Properties per feature:
-  listing_id, district, type_en, type_ar, price_sar, area_sqm,
-  price_per_sqm, bedrooms, url
-
-Usage in the UI: markers shown on map, coloured by type; click popup shows
-  asking price vs THAMAN estimate side by side.
-
-Validation result:
-  MedAPE(asking vs THAMAN estimate): 54.33%
-  Median asking price:  5,232 SAR/sqm
-  Training median:      2,902 SAR/sqm
-  Implied markup:       ~80% asking premium over transaction prices
-
-Interpretation: THAMAN was trained on Ministry of Justice deed-recorded transaction
-prices (what buyers actually paid after negotiation). Haraj shows pre-negotiation
-asking prices. The Saudi residential market is documented to have negotiation
-margins of 20–50% (Al-Otaibi & Al-Subaihi, 2021; CBRE 2024). The 80% overall
-asking premium is consistent with this, inflated by speculative listings in
-data-sparse districts (some ask up to 450% above transaction-based estimates).
-
-Districts with smallest asking-vs-transaction gap (most transparent):
-  النسيم الغربي: ~17%,  شبرا: ~21%
-
-Districts with largest gap (speculative):
-  الفرسان: ~450%,  الشعلة: ~443%
-
-
-────────────────────────────────────────────────────────────────────────────────
-14. API IMPLEMENTATION DETAILS
-────────────────────────────────────────────────────────────────────────────────
-
-14.1 NYC Prediction Endpoint
+13.1 NYC Prediction Endpoint
 ──────────────────────────────
 
 POST /predict
@@ -1397,7 +1352,7 @@ Processing:
 Grade tiers: A+ (<10% error on training), A (<15%), B (<25%), C (<40%), D+ (>40%)
 Confidence band: ±segment_medape_pct (borough-level MedAPE from meta.json)
 
-14.2 Riyadh Prediction Endpoint
+13.2 Riyadh Prediction Endpoint
 ──────────────────────────────────
 
 POST /predict/riyadh
@@ -1423,7 +1378,7 @@ Response:
   confidence_low/high (sqm and total), district_ar, model version,
   r2_test, medape_pct, spatial_features dict, top_drivers list
 
-14.3 District Choropleth Endpoint
+13.3 District Choropleth Endpoint
 ───────────────────────────────────
 
 GET /layers/district
@@ -1438,7 +1393,7 @@ Frontend uses these properties to colour polygons by selected layer.
 
 
 ────────────────────────────────────────────────────────────────────────────────
-15. KNOWN LIMITATIONS AND BUGS FIXED
+14. KNOWN LIMITATIONS AND BUGS FIXED
 ────────────────────────────────────────────────────────────────────────────────
 
 Bug 1 — Riyadh 2024 Quarter ID Encoding (FIXED)
@@ -1486,19 +1441,14 @@ Known Limitation 3 — Mosques Not Always in OSD API
   Some smaller mosques are missing from the Saudi Open Data GeoJSON; dist_mosque_m
   may undercount mosque density in some districts.
 
-Known Limitation 4 — Haraj Listings Not Used in Training
-  The 1,615 Haraj listing prices represent asking prices and cannot be mixed
-  with transaction prices for training. They serve only as an external validation
-  layer and UI overlay.
-
-Known Limitation 5 — NYC Luxury Cap Sensitivity
+Known Limitation 4 — NYC Luxury Cap Sensitivity
   Properties above $10M (excluded from NYC training as outliers) are handled
   by the luxury sub-model. Below this cap, the model extrapolates poorly for
   truly exceptional sales (art-market-adjacent ultra-luxury).
 
 
 ────────────────────────────────────────────────────────────────────────────────
-16. EVALUATION METRICS — DEFINITIONS
+15. EVALUATION METRICS — DEFINITIONS
 ────────────────────────────────────────────────────────────────────────────────
 
 R² (Coefficient of Determination):
@@ -1526,7 +1476,7 @@ Why MedAPE is preferred:
 
 
 ────────────────────────────────────────────────────────────────────────────────
-17. MODEL VERSIONS HISTORY
+16. MODEL VERSIONS HISTORY
 ────────────────────────────────────────────────────────────────────────────────
 
 NYC Model Versions:
@@ -1551,7 +1501,7 @@ Riyadh Model Versions:
 
 
 ────────────────────────────────────────────────────────────────────────────────
-18. DEPLOYMENT AND REPRODUCIBILITY
+17. DEPLOYMENT AND REPRODUCIBILITY
 ────────────────────────────────────────────────────────────────────────────────
 
 Hugging Face Space: https://huggingface.co/spaces/Turki-Almurahhem/thaman

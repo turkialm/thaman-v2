@@ -31,7 +31,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 ---
 
-## Narration (5 minutes)
+## Narration (4.5 minutes)
 
 ---
 
@@ -89,7 +89,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 > [Submit prediction — wait for result]
 
-> "The model returns a prediction in SAR per square metre. You can see the SHAP breakdown: district price history, the district-type encoding, and the Bayut asking-price signal are the top drivers here — and the spatial grid shows this location sits about 575 metres from a metro station."
+> "The model returns a prediction in SAR per square metre. You can see the SHAP breakdown: district price history and the district-type encoding are the top drivers here — and the spatial grid shows this location sits about 575 metres from a metro station."
 
 > "The Riyadh Metro opened in 2024 and is a novel infrastructure signal — the model captures the premium for proximity to metro stations, which is entirely absent from pre-2024 models."
 
@@ -98,7 +98,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 **Arabic:**
 > "أضغط على منطقة طريق الملك فهد — إحدى أهم مناطق الرياض. سأختار فيلا، 400 متر مربع."
 
-> "النموذج يُعطينا التقدير بالريال السعودي لكل متر مربع. في تحليل SHAP: التاريخ السعري للحي، ترميز نوع العقار بالحي، وإشارة أسعار العرض من بيوت هي أبرز العوامل — والموقع يبعد نحو 575 متراً عن محطة مترو."
+> "النموذج يُعطينا التقدير بالريال السعودي لكل متر مربع. في تحليل SHAP: التاريخ السعري للحي وترميز نوع العقار بالحي هما أبرز العوامل — والموقع يبعد نحو 575 متراً عن محطة مترو."
 
 > "مترو الرياض افتُتح عام 2024 وهو إشارة بنية تحتية جديدة يلتقطها النموذج — ما كان موجوداً في النماذج السابقة."
 
@@ -111,25 +111,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 ---
 
-### Step 4: Listings Layer (30 seconds)
-
-**[Toggle on the Haraj active listings layer]**
-
-**English:**
-> "This layer shows 1,615 active property listings scraped from Haraj.com.sa — Saudi Arabia's largest classifieds marketplace. Each point is colour-coded by type: blue for apartments, green for villas, amber for plots."
-
-> "Click any bubble and you'll see the asking price versus our model's estimate, plus a direct link to the actual listing."
-
-> "The model systematically predicts lower than asking prices — and that's expected. THAMAN was trained on deed-recorded transaction prices from the Ministry of Justice. Haraj shows what sellers are asking for, before negotiation. The overall gap is 54% MedAPE against asking prices, which is consistent with documented Saudi negotiation margins of 20 to 50 percent."
-
-**Arabic:**
-> "هذه الطبقة تُظهر 1615 عرضاً نشطاً من موقع حراج.كوم — أكبر سوق للعقارات في السعودية. كل نقطة مُلوَّنة حسب نوع العقار."
-
-> "النموذج يتنبأ بأسعار أقل من أسعار العرض بشكل منتظم — وهذا متوقع. ثمان تدرّب على أسعار العقود المسجّلة، بينما حراج يعرض أسعار البائعين قبل التفاوض."
-
----
-
-### Step 5: Analytics Dashboard (30 seconds)
+### Step 4: Analytics Dashboard (30 seconds)
 
 **[Switch to second browser tab — charts.html]**
 
@@ -147,7 +129,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 ---
 
-### Step 6: Q&A Talking Points (1 minute)
+### Step 5: Q&A Talking Points (1 minute)
 
 Use this minute as a buffer. If the committee has not started asking questions, summarise:
 
@@ -195,8 +177,6 @@ Print this section and keep it in your pocket.
 | Riyadh holdout R² | 0.7462 | holdout covers all of 2026, n=479 |
 | Riyadh holdout MedAPE | 15.45% | Out-of-sample stress test |
 | Riyadh holdout MAE | 960 SAR/sqm | Out-of-sample stress test |
-| Haraj validation MedAPE | 54.33% | Asking vs. transaction — expected gap |
-| Haraj listings scraped | 1,615 | 444 apts, 630 villas, 526 plots, 15 buildings |
 | NYC NTA groups | 212 | Neighbourhood spatial units |
 | Riyadh district polygons | 133 | From OSM admin_level=10 |
 | Base learners | 4 | XGB-A, XGB-B, LGB, CatBoost |
@@ -220,15 +200,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q2: "Why does THAMAN predict 54% below Haraj asking prices? Is the model wrong?"**
-
-> **Short answer:** No — THAMAN was trained on deed-recorded transaction prices. Haraj shows asking prices before negotiation. The gap is structurally expected.
-
-> **Long answer:** THAMAN was trained exclusively on Ministry of Justice deed records — what buyers actually paid after negotiation. Haraj.com.sa is a classifieds marketplace where sellers post aspirational asking prices. The Saudi residential real estate market is documented to have negotiation margins of 20–50% (Al-Otaibi & Al-Subaihi, 2021). An 80% listing premium over transaction prices — which the data confirms (median asking 5,232 SAR/sqm vs. training median 2,903 SAR/sqm) — is consistent with prior research (CBRE, 2024). Districts where the gap is smallest — النسيم الغربي at 17%, شبرا at 21% — are more transparent, liquid markets. Districts with the largest gaps — الفرسان at 450%, الشعلة at 443% — are speculative listing outliers in data-sparse areas.
-
----
-
-**Q3: "Why use Ridge as the meta-learner instead of another gradient boosted model?"**
+**Q2: "Why use Ridge as the meta-learner instead of another gradient boosted model?"**
 
 > **Short answer:** LightGBM at the meta level overfits to OOF noise. Ridge prevents this and gives better holdout performance despite a lower OOF score.
 
@@ -236,7 +208,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q4: "How does THAMAN handle neighbourhoods it has never seen before?"**
+**Q3: "How does THAMAN handle neighbourhoods it has never seen before?"**
 
 > **Short answer:** Fallback encodings — unknown NTAs receive the global median; unknown building classes get the borough mean. The SPARSE_MARKET flag fires if fewer than 5 comparables exist within 800m.
 
@@ -244,7 +216,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q5: "What would it take to improve the Riyadh model accuracy?"**
+**Q4: "What would it take to improve the Riyadh model accuracy?"**
 
 > **Short answer:** More granular individual-transaction data, more quarters in the holdout training set, and interior property features from platforms like SA_Aqar.
 
@@ -254,7 +226,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q6: "Why did you use a time-based split instead of random split for evaluation?"**
+**Q5: "Why did you use a time-based split instead of random split for evaluation?"**
 
 > **Short answer:** Random splitting causes temporal leakage — the model would learn from 2025 sales while predicting 2024 sales, giving a falsely optimistic score.
 
@@ -262,7 +234,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q7: "What is the difference between MedAPE and MAPE, and why do you prefer MedAPE?"**
+**Q6: "What is the difference between MedAPE and MAPE, and why do you prefer MedAPE?"**
 
 > **Short answer:** MAPE averages percentage errors; MedAPE takes the median. One Manhattan $10M misvaluation can swing MAPE by several percentage points while barely moving MedAPE.
 
@@ -270,7 +242,7 @@ Print this section and keep it in your pocket.
 
 ---
 
-**Q8: "Is your model fair? Does it discriminate by neighbourhood demographics?"**
+**Q7: "Is your model fair? Does it discriminate by neighbourhood demographics?"**
 
 > **Short answer:** Fairness is a known concern for AVMs. We include median income and crime rate as features — these reflect market reality but can encode historical inequity.
 

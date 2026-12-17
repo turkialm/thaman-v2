@@ -77,22 +77,22 @@ Live, out of time (sales the model never saw, through the real API, after market
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v14 (149 features · 7,773 district-quarter records · 2018–2026)
+### Riyadh — Stack v15 (122 features · 7,773 district-quarter records · 2018–2026)
 
 | Metric | Value |
 |---|---|
 | OOF R² (5-fold CV) | 0.92 |
-| OOF MedAPE | 8.6% |
+| OOF MedAPE | 8.7% |
 | Holdout R² (all of 2026, unseen) | 0.75 |
-| Holdout MedAPE | 15.5% |
+| Holdout MedAPE | 15.3% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Holdout MedAPE by type: Apartment 13.8% · Residential Plot 18.0% · Building 14.9% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
+Holdout MedAPE by type: Apartment 13.7% · Residential Plot 17.1% · Building 13.5% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
 
-Live v14 on a larger 2026 test set (978 records from the full Suhail scrape): R² 0.77, MedAPE 14.7%. Individual deals, out of time: 20.4% MedAPE on 1,964 deals with 85.5% range coverage.
+No for-sale listing data: prices learned from recorded deals; rents come from a public rental dataset. The previous model, v14, scored R² 0.77, MedAPE 14.7% on a larger 2026 test set (978 records from the full Suhail scrape); v15 matches it on the same 479 rows (15.34% vs 15.32%). Price ranges cover 84.5% of later individual deals.
 
-Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), Haraj asking prices, REI indices, Bayut villa medians, Haraj structural (type-stratified area + age).
+Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
 
 ---
 
@@ -182,7 +182,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v14 stacks, pulled from the HF model repo at build
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v15 stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)
@@ -195,7 +195,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   └── sw.js             # Service worker
 ├── training/
 │   ├── train_nyc_stack.py        # NYC stack
-│   ├── train_riyadh_stack.py     # Riyadh stack (v14 recipe; EXP flags for experiments)
+│   ├── train_riyadh_stack.py     # Riyadh stack (v15 recipe; EXP flags for experiments)
 │   └── archive/                  # Earlier Riyadh recipes (v12, v13)
 ├── scripts/
 │   ├── data_nyc/ data_riyadh/    # Fetch + build data (Suhail scraper, PLUTO, condo fix ...)
@@ -208,7 +208,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 219 tests across 19 files
+├── tests/                # 217 tests across 19 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -227,9 +227,8 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 
 ### Riyadh
 - **Transactions** — MOJ deed transfers 2018–2025 (training) + Suhail / Real Estate Registry, 118,154 transactions Jun 2025–Dec 2026 (serving prices)
-- **Asking Prices** — Haraj and Bayut listings (2026)
 - **Metro** — Riyadh Metro (94 stations, 6 lines)
-- **Market Benchmarks** — weerate Jun 2026 (Bayut · Knight Frank · Cavendish Maxwell · GASTAT · JLL)
+- **Market Benchmarks** — weerate Jun 2026 (Knight Frank · Cavendish Maxwell · GASTAT · JLL)
 - **POIs** — OSM (mosques, malls, schools, hospitals, parks)
 - **Price Index** — REGA REI (by type) and GASTAT Real Estate Price Index
 
@@ -238,7 +237,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 219 tests across 19 files
+python -m pytest tests/ -q   # 217 tests across 19 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.

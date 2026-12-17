@@ -263,22 +263,21 @@ transactions 2022--2026, verified against PLUTO building records.
 
 \begin{question}{How do you validate your Riyadh predictions against real prices?}
 \begin{shortanswer}
-Compared model output to 1,615 active Haraj listings. Model median was 54\%
-below asking price --- consistent with asking vs.\ transacted price gap in
-Saudi market.
+Against recorded sale prices the model never saw: all of 2026 is held out
+(479 district-quarter records, MedAPE 15.3\%), and the price ranges are
+checked on later individual deals (84.5\% fall inside).
 \end{shortanswer}
 
 \begin{detail}
 \begin{itemize}
-  \item Scraped 1,615 Haraj.com listings (444 apartments, 630 villas, 526
-        residential plots, 15 buildings) with asking price and location.
-  \item THAMAN predicts \textbf{transacted} price (MoJ quarterly data). Haraj
-        shows \textbf{asking} price. In Saudi real estate, asking price is
-        typically 30--70\% above transacted price (negotiation culture,
-        inflated initial ask).
-  \item MedAPE of 54\% between THAMAN output and Haraj asking price is
-        expected. It is \textbf{not} a model error --- it is the
-        asking-vs-transacted gap.
+  \item Training stops at the end of 2025; every 2026 record is a holdout the
+        model never saw, so the test is out of time, as in real use.
+  \item Individual Suhail / Real Estate Registry deals after the calibration
+        date check the price ranges: 84.5\% of real prices fall inside.
+  \item Villas have no 2026 deals, so they are checked against REGA's published
+        district villa prices.
+  \item The model uses recorded deal prices only; for-sale listing prices are
+        not used for training or validation.
 \end{itemize}
 \end{detail}
 \end{question}
@@ -539,12 +538,10 @@ accuracy in premium districts.
 \begin{itemize}
   \item \textbf{Rent freeze (late 2025)}: government capped annual rent
         increases. SA\_Aqar rental features reflect pre-freeze yields ---
-        partly explains why premium-district predictions lag asking prices.
+        partly explains why premium-district predictions lag recent prices.
   \item \textbf{Foreign ownership reform (Jan 2026)}: expanded GCC /
         international ownership rights in Riyadh urban zones. Drives premium
-        district appreciation: Al Nakheel asking 26,000 SAR/m$^2$,
-        Al Hada 20,000 SAR/m$^2$ --- vs.\ THAMAN predictions of
-        $\approx$2,800--3,100 SAR/m$^2$ (transaction-price reference).
+        district appreciation that the transaction history has not yet caught up with.
   \item \textbf{57,000-unit pipeline}: northern/western corridors
         (Al Qirawan, Al Yasmin, Al Narjis). May moderate outer-ring
         appreciation; inner-ring supply-constrained districts maintain
@@ -577,25 +574,6 @@ training rows across 163 districts gives sparse per-district coverage. The
 gap has narrowed significantly vs.\ v1 (8.28\% OOF vs.\ 23.45\% holdout $\to$
 8.40\% vs.\ 14.01\%), confirming that adding 2024 Metro-era data was the right
 call.
-\end{detail}
-\end{question}
-
-\bigskip
-
-\begin{question}{Why does THAMAN predict 54\% below Haraj asking prices?}
-\begin{shortanswer}
-THAMAN was trained on deed-recorded transaction prices. Haraj shows asking
-prices before negotiation. The gap is structurally expected.
-\end{shortanswer}
-
-\begin{detail}
-THAMAN was trained exclusively on Ministry of Justice deed records (what buyers
-actually paid). Haraj shows aspirational asking prices. The Saudi residential
-market has documented negotiation margins of 20--50\% (Al-Otaibi \&
-Al-Subaihi, 2021). An 80\% listing premium over transaction prices is
-consistent with prior research (CBRE, 2024). Districts where the gap is
-smallest --- \textarabic{النسيم الغربي} at 17\%, \textarabic{شبرا} at 21\% ---
-are more transparent, liquid markets.
 \end{detail}
 \end{question}
 
