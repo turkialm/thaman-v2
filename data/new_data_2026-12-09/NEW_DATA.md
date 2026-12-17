@@ -13,12 +13,10 @@ retrain. Status: ✅ collected · 🚩 FLAGGED (needs manual download) · ⏳ in
 | 6 | NYC | 311 livability (dirt, rodent, heat) | Socrata `erm2-nwe9` | undated | 2025-12→now | ⏳ | `nyc/livability_311_2025-12_2026-12.csv` |
 | 7 | NYC | DOB permits (A1/A2/NB) | Socrata `ipu4-2q9a` | to 2026-03 | 2026-03→now | ⏳ | `nyc/dob_permits_2026.csv` |
 | 8 | NYC | 30-yr mortgage rate | FRED `MORTGAGE30US` | to 2026-03-05 | to 2026-12-03 (7.21%) | ✅ | `nyc/mortgage_rates_MORTGAGE30US.csv` |
-| 9 | Riyadh | Haraj asking prices | haraj.com.sa (`scripts/scrape_saudi_listings.py`) | 2026-05-18 (also unused 2026-08-12) | 2026-12-09 scrape · 1,770 listings | ✅ | `riyadh/saudi_listings_haraj_20261209.csv` |
 | 10 | Riyadh | OSM places: mosques 2,245 · schools 467 · malls 94 · hospitals 133 · parks 575 | Overpass API | 2026-05 | 2026-12-09 | ✅ partial: malls/parks/hospitals queried narrower than original, don't swap blindly | `riyadh/riyadh_*_osm_20261209.csv` |
 | 11 | NYC | ACS 5-yr tract income + population | api.census.gov | ACS 2020 | ACS 2024 | 🚩 API now needs a free key | — |
 | 12 | Riyadh | GASTAT Real Estate Price Index | stats.gov.sa | ends 2024 Q4 | 2025 Q1→2026 Q3 | ✅ tables 2023 Q4→2025 Q3 (open.data.gov.sa, GASTAT org) + Q3 2026 PDF. + user Excel 2025 Q1→2026 Q3 (sheet 3 = by region incl. Riyadh) → complete 2023 Q4→2026 Q3 | `riyadh/gastat_rei/`, `riyadh/gastat_RPI_Q3_2026_EN.pdf` |
 | 13 | Riyadh | **MOJ sale deeds, all KSA, every quarter** | open.data.gov.sa (MOJ org; browser session — portal blocks scripts) | 7 small Riyadh extracts (2024 Q2 missing) | **27 quarters 2020 Q1→2026 Q3 · 1,504,731 deals · 334,493 Riyadh city** | ✅ NOTE: Riyadh city disappears from MOJ files after 2025 Q1 (2026 Q3 = 1 deal) — Riyadh deeds moved to the Real Estate Registry. Suhail (#1) covers Jun 2025→Dec 2026, so MOJ 2020→2025 + Suhail = no gap | `riyadh/moj_sales_official/moj_sales_YYYY_Qn.csv` |
-| 14 | Riyadh | Bayut asking prices | bayut.sa | 2026-05 | — | 🚩 no scraper in repo | — |
 | 15 | Riyadh | Metro / bus network | Riyadh open data | 2024 | metro fully open | 🚩 low priority | — |
 
 | 16 | Riyadh | REGA sales indicators 2024 Q1→2026 Q1 (**fills missing 2024 Q2**) + rental indicators (Ejar) 2025 Q1→2026 Q1 | open.data.gov.sa, REGA org | none | new | ✅ | `riyadh/rega_riyadh/` |
@@ -44,7 +42,6 @@ retrain. Status: ✅ collected · 🚩 FLAGGED (needs manual download) · ⏳ in
 
 ## Applied to the app (display-only layers, models untouched — user chose NO retrain) 2026-12-09
 - Riyadh activity heatmap: `data/raw/suhail_riyadh_quarterly.csv` rebuilt from combined Suhail (now to 2026 Q4).
-- Riyadh listings layer: `data/raw/saudi_listings_haraj_20261209.csv` (Dockerfile COPY switched; May file kept locally for training).
 - NYC sales heatmap: `data/raw/sales_geocoded.csv` 229,599 → 291,439 rows (+61,840 sales Feb→Oct 2026, located via PLUTO 26v3; 16,896 condo units at block centre). Hub upload needed for the live Space.
 - 117 tests pass → model inputs/predictions unchanged.
 
@@ -64,7 +61,7 @@ retrain. Status: ✅ collected · 🚩 FLAGGED (needs manual download) · ⏳ in
 | A1 | REGA sales indicators, Riyadh **by district** × quarter (avg SAR/m², area, contract count) — rega.gov.sa/en/open-data, rei.rega.gov.sa | official district price levels after MOJ stopped covering Riyadh city; cross-check Suhail; villa vs apartment split | open data (CSV per quarter); we hold 2024 Q1→2026 Q1 regional only | high |
 | A2 | Ejar rents per district, last 12 months (rei.rega.gov.sa rental market) | rent level, price-to-rent per district; rent freeze since 2025-09-25 | portal (manual/browser) | high |
 | A3 | civillizard/Saudi-Real-Estate-Data (GitHub, MIT code, MOJ terms on data) | MOJ district price indices 2018–2021, monthly aggregates, REGA regional sets, SAMA | git clone --depth 1 (~910 MB) | medium-high |
-| A4 | Aqar.fm / Bayut / Wasalt listings with attributes (rooms, age, street width, facade, text) | structural features our deeds lack; IJACSA 2026 paper: location + Arabic keyword features on 19,971 Aqar listings | scrape (Apify actors exist) — asking prices, ToS check | medium-high |
+| A4 | Aqar.fm / Wasalt listings with attributes (rooms, age, street width, facade, text) | structural features our deeds lack; IJACSA 2026 paper: location + Arabic keyword features on 19,971 Aqar listings | scrape (Apify actors exist) — asking prices, ToS check | medium-high |
 | B1 | Policy events: White Land tax 10% (Apr 2025), north Riyadh 81.5 km² release (Apr 2025), rent freeze (2025-09-25), Tawazoun plots up to 84% below market | regime flags; may explain cheap-plot errors (41–49%) | news/official dates | medium |
 | B2 | Riyadh Metro: full network open Jan 2025; Knight Frank: villas near stations +78% (Al Yarmuk) vs +22%; apartments +SAR 96/m² per 500 m closer | time-varying metro feature (we have static distances) | dates public; KF white paper | medium |
 | B3 | SAMA monthly mortgages (contracts, avg loan; H1 2026 −21% contracts) | demand/credit macro per month | SAMA monthly bulletin PDFs | medium (city-wide only) |

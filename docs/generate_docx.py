@@ -452,45 +452,18 @@ def build_paper(path):
         caption="Riyadh model performance",
     )
 
-    set_heading(doc, "9.4 Market Validation (Haraj.com.sa)", level=2)
-    doc.add_paragraph(
-        "1,615 active listings compared to THAMAN predictions. Overall MedAPE: 54.33%. "
-        "The gap is structurally expected: THAMAN was trained on deed-recorded transaction "
-        "prices; Haraj shows pre-negotiation asking prices. Documented Saudi negotiation "
-        "margins are 20–50% (Al-Otaibi & Al-Subaihi, 2021). Asking-price median: "
-        "5,232 SAR/m² vs. training median 2,903 SAR/m² (≈80% listing premium)."
-    )
-    add_table_style(
-        doc,
-        headers=["District", "Type", "n", "Asking (SAR/m²)", "THAMAN (SAR/m²)"],
-        rows=[
-            ("النخيل (Al Nakheel)",       "Plot",      "3",    "26,000", "2,801"),
-            ("الهدا (Al Hada)",           "Plot",      "1",    "20,000", "3,052"),
-            ("ام الحمام الغربي",          "Mixed",     "2",    "18,668", "2,634"),
-            ("الفلاح (Al Falah)",         "Mixed",     "3",    "16,387", "2,826"),
-            ("الخزامى (Al Khuzama)",      "Villa",     "5",    "16,298", "2,664"),
-            ("الرحمانية (Al Rahmaniyah)", "Villa",     "1",    "16,000", "2,813"),
-            ("العقيق (Al Aqiq)",          "Mixed",     "10",   "14,961", "3,042"),
-            ("الصحافة (Al Sahafah)",      "Apartment", "2",    "14,595", "2,938"),
-            ("العليا (Al Olaya)",         "Mixed",     "12",   "12,359", "2,676"),
-            ("حطين (Hittin)",             "Mixed",     "4",    "12,107", "2,996"),
-            ("All districts — median",    "—",         "1,615","5,232",  "2,903"),
-        ],
-        caption="Top-10 premium districts by Haraj asking price (May 2026)",
-    )
-
-    set_heading(doc, "9.5 2026 Saudi Real Estate Policy Context", level=2)
+    set_heading(doc, "9.4 2026 Saudi Real Estate Policy Context", level=2)
     doc.add_paragraph(
         "Three structural shifts in 2025–2026 create temporal distribution shift "
-        "beyond the training window and provide context for interpreting the Haraj gap:"
+        "beyond the training window:"
     )
     for item in [
         "Rent freeze (late 2025): government capped annual rent increases. "
         "SA_Aqar rental features in the model reflect pre-freeze yields, "
         "partly explaining premium-district prediction gaps.",
         "Foreign ownership reform (January 2026): expanded GCC/international "
-        "ownership rights in Riyadh urban zones — contributes to Al Nakheel "
-        "(26,000 SAR/m²) and Al Hada (20,000 SAR/m²) appreciation.",
+        "ownership rights in Riyadh urban zones — contributes to premium-district "
+        "appreciation.",
         "57,000-unit supply pipeline: northern/western Riyadh corridors "
         "(Al Qirawan, Al Yasmin, Al Narjis). May moderate outer-ring "
         "appreciation while inner-ring supply-constrained districts "
@@ -540,27 +513,13 @@ def build_paper(path):
     set_heading(doc, "10.2 Practical Implications", level=2)
     doc.add_paragraph(
         "THAMAN's use of deed-recorded transaction prices provides a reliable pricing anchor. "
-        "In Riyadh, digital listing platforms carry an ~80% asking-price premium over final "
+        "In Riyadh, asking prices on listing platforms are documented to exceed final "
         "transacted values (Al-Otaibi & Al-Subaihi, 2021; CBRE, 2024). Average days-on-market "
         "lengthened to ~45–60 days in early 2026 due to higher financing costs and buyer "
         "selectivity. Sellers anchoring to listing-platform prices risk overpricing relative "
         "to market-clearing values. Transaction-price AVMs like THAMAN provide a corrective "
         "benchmark reflecting genuine market equilibrium."
     )
-    doc.add_paragraph(
-        "Two live validation exercises empirically demonstrate this divergence. "
-        "First, the Haraj validation: across 1,615 active listings, the asking-price median of "
-        "5,232 SAR/m² exceeds THAMAN's transaction-price prediction by ~80%. "
-        "Second, a cross-platform check against Bayut.sa (May 2026) using 14 live Riyadh apartment "
-        "listings confirms the pattern: median Bayut asking premium over THAMAN is +162% "
-        "(range: +42% to +278% for standard residential districts). Districts with deep training "
-        "coverage (Al Nuzhah: +42%; Al Nafal: +51%; Al Wadi: +86%) show premiums consistent with "
-        "documented Riyadh negotiation discounts of 20–40%, while thinly traded districts exhibit "
-        "larger apparent gaps attributable to small sample size. This systematic bias indicates that "
-        "relying on listing-platform data for portfolio valuation or mortgage underwriting would "
-        "materially overstate collateral values."
-    )
-
     set_heading(doc, "10.3 Future Work", level=2)
     for item in [
         "Interior features: StreetEasy/Zillow API for floor number, renovation year, interior photos (CNN).",
@@ -928,11 +887,12 @@ def build_defense_qa(path):
             },
             {
                 "q": "How do you validate your Riyadh predictions against real prices?",
-                "short": "Compared model output to 1,615 active Haraj listings. Model median was 54% below asking price — consistent with asking vs. transacted price gap in Saudi market.",
+                "short": "Against recorded sale prices the model never saw: all of 2026 is held out (479 district-quarter records, MedAPE 15.3%), and the price ranges are checked on later individual deals (84.5% fall inside).",
                 "detail": [
-                    "Scraped 1,615 Haraj.com listings (444 apartments, 630 villas, 526 residential plots, 15 buildings).",
-                    "THAMAN predicts TRANSACTED price (MoJ quarterly data). Haraj shows ASKING price.",
-                    "MedAPE of 54% between THAMAN and Haraj asking price is expected — NOT a model error.",
+                    "Training stops at the end of 2025; every 2026 record is an out-of-time holdout.",
+                    "Individual Suhail / Real Estate Registry deals after the calibration date check the price ranges: 84.5% of real prices fall inside.",
+                    "Villas have no 2026 deals, so they are checked against REGA's published district villa prices.",
+                    "The model uses recorded deal prices only; for-sale listing prices are not used for training or validation.",
                 ],
             },
         ]),
@@ -1015,7 +975,7 @@ def build_defense_qa(path):
                 "short": "Three shifts (rent freeze, foreign ownership reform, 57,000-unit supply pipeline) create temporal distribution shift beyond the training window. Model direction remains valid; retraining on 2025–2026 data would improve accuracy in premium districts.",
                 "detail": [
                     "Rent freeze (late 2025): government capped annual rent increases. SA_Aqar rental features reflect pre-freeze yields — partly explains premium-district prediction gaps.",
-                    "Foreign ownership reform (Jan 2026): expanded GCC/international ownership rights in Riyadh urban zones. Drives premium district appreciation: Al Nakheel asking 26,000 SAR/m², Al Hada 20,000 SAR/m² — vs. THAMAN predictions of ~2,800–3,100 SAR/m² (transaction-price reference).",
+                    "Foreign ownership reform (Jan 2026): expanded GCC/international ownership rights in Riyadh urban zones. Drives premium district appreciation that the transaction history has not yet caught up with.",
                     "57,000-unit pipeline: northern/western corridors (Al Qirawan, Al Yasmin, Al Narjis). May moderate outer-ring appreciation; inner-ring supply-constrained districts maintain upward pressure.",
                     "REI yields: 8.5–9.5% gross rental yields in prime Riyadh — among highest in GCC. THAMAN's quarterly REI features will absorb these when retrained.",
                     "For 2026 predictions: acknowledge the policy-shift caveat. The 15.45% holdout MedAPE (v14, all of 2026) is the current reference until the next retrain.",
@@ -1076,7 +1036,7 @@ def build_demo_script(path):
         title="THAMAN — Graduation Defense Demo Script",
         subtitle="BSc Computer Science · Umm Al-Qura University · 2026",
         author="",
-        year="Total time: 5 minutes",
+        year="Total time: 4.5 minutes",
     )
     add_update_note(doc)
 
@@ -1151,7 +1111,7 @@ def build_demo_script(path):
               "Let's select Villa, 400 square metres.\"\n\n"
               "[Submit prediction — wait for result]\n\n"
               "\"The model returns a prediction in SAR per square metre. The SHAP breakdown: district price history, "
-              "the district-type encoding, and the Bayut asking-price signal are the top drivers — and the spatial "
+              "and the district-type encoding are the top drivers — and the spatial "
               "grid shows this location sits about 575 metres from a metro station.\"\n\n"
               "\"The Riyadh Metro opened in 2024 — a novel infrastructure signal the model captures, "
               "entirely absent from pre-2024 models.\""),
@@ -1164,19 +1124,7 @@ def build_demo_script(path):
               "Holdout, all of 2026 (four unseen quarters): R²=0.75, MedAPE=15.5% — new-quarter stress test, not a random sample.\n"
               "Live: on 978 unseen 2026 records R²=0.77, MedAPE=14.7%; 85.5% of real prices fall inside the price range."),
          ]),
-        ("Step 4 — Listings Layer (30 seconds)",
-         "Toggle on the Haraj active listings layer.",
-         [
-             ("English",
-              "\"This layer shows 1,615 active property listings scraped from Haraj.com.sa — Saudi Arabia's "
-              "largest classifieds marketplace. Each point is colour-coded: blue=apartments, green=villas, amber=plots.\"\n\n"
-              "\"The model systematically predicts lower than asking prices — that's expected. THAMAN was trained "
-              "on deed-recorded transaction prices. Haraj shows what sellers ask, before negotiation. The overall gap "
-              "is 54% MedAPE — consistent with documented Saudi negotiation margins of 20–50 percent.\""),
-             ("Arabic",
-              "\"هذه الطبقة تُظهر 1615 عرضاً نشطاً من موقع حراج.كوم — أكبر سوق للعقارات في السعودية.\""),
-         ]),
-        ("Step 5 — Analytics Dashboard (30 seconds)",
+        ("Step 4 — Analytics Dashboard (30 seconds)",
          "Switch to second browser tab — charts.html.",
          [
              ("English",
@@ -1190,7 +1138,7 @@ def build_demo_script(path):
               "\"لوحة التحليلات تُظهر أداء النموذج مقسّماً حسب منطقة نيويورك وشريحة السعر.\"\n\n"
               "\"لاحظوا مفارقة ستاتن آيلاند: أقل R² لكن أفضل MedAPE.\""),
          ]),
-        ("Step 6 — Q&A Talking Points / Closing (1 minute)",
+        ("Step 5 — Q&A Talking Points / Closing (1 minute)",
          "Use this minute as a buffer or for closing summary.",
          [
              ("English closing",
@@ -1254,8 +1202,6 @@ def build_demo_script(path):
             ("Riyadh holdout R²",       "0.7462",       "All of 2026, n=479"),
             ("Riyadh holdout MedAPE",   "15.45%",       "Out-of-sample stress test"),
             ("Riyadh holdout MAE",      "1,152 SAR/m²", "Out-of-sample stress test"),
-            ("Haraj validation MedAPE", "54.33%",       "Asking vs. transaction (expected)"),
-            ("Haraj listings",          "1,615",        "444 apts, 630 villas, 526 plots"),
             ("NYC NTA groups",          "212",          "Neighbourhood spatial units"),
             ("Riyadh district polygons","133",          "From OSM admin_level=10"),
             ("API latency",             "200–400 ms local · ~1 s live", "Incl. SHAP; live adds free-tier CPU + network"),

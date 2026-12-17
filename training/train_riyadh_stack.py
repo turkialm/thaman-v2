@@ -1,8 +1,8 @@
 """
 THAMAN Riyadh Model — Stack Training v2
 ========================================
-Trains on transaction data only (MOJ deeds, Suhail / Real Estate Registry deals, REGA and GASTAT
-indices) plus open map features; no listing-site data.
+Trains on recorded deals (MOJ deeds, Suhail / Real Estate Registry), REGA and GASTAT indices, open map
+features and public rental statistics (SA_Aqar); no for-sale listing data.
 
 Run:  python training/train_riyadh_stack.py
 """

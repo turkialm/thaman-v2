@@ -25,12 +25,6 @@ Tell Claude when done; it will check and load them.
 - **Save:** `riyadh/`
 - Priority: low.
 
-## 4. Bayut asking prices — Riyadh
-- **Link:** https://www.bayut.sa/en/riyadh/properties-for-sale/
-- **Do:** only if you have the method you used in May 2026 (the old file is `data/processed/bayut_listings_riyadh.json`). Otherwise **skip** — Haraj listings are being refreshed already.
-- **Save:** `riyadh/bayut_listings_riyadh_YYYYMMDD.json`
-- Priority: low.
-
 ## 5. Riyadh metro / bus network — newer version
 - **Link:** https://data.rcrc.gov.sa/ (Royal Commission for Riyadh City open data) — or wherever the 2024 file `metro-stations-in-riyadh-by-metro-line-and-station-type-2024.geojson` came from.
 - **Do:** download a **2025 or 2026** version of metro stations / metro lines / bus stops, **only if one exists**.
@@ -44,5 +38,4 @@ Tell Claude when done; it will check and load them.
 | 1 | Census API key | high | ☐ |
 | 2 | GASTAT price index tables | — | ✅ done |
 | 3 | MOJ 2026 Q2–Q3 | — | ✅ done |
-| 4 | Bayut | low (skip ok) | ☐ |
 | 5 | Metro/bus update | low (skip ok) | ☐ |
