@@ -26,7 +26,7 @@ def test_L1_no_catch_warnings_on_the_request_path():
     assert not bad, f"catch_warnings in serving code: {bad}"
 
 
-@pytest.mark.parametrize("layer,limit", [("nta", 500_000), ("district", 260_000), ("listings", 700_000)])
+@pytest.mark.parametrize("layer,limit", [("nta", 500_000), ("district", 260_000)])
 def test_L2_L9_map_layers_are_compact(client, layer, limit):
     """The NTA layer once shipped 15-decimal coordinates (644 KB, the page's slowest request); the
     district layer bypassed the compactor by returning its source file as is (L-9)."""

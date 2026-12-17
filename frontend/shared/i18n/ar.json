@@ -164,7 +164,6 @@
     "trendAria": "متوسط سعر البيع الشهري",
     "medianSource": "المتوسط {value} · المصدر: {source}",
     "sales": "{n} صفقة · {period}",
-    "viewListing": "عرض الإعلان",
     "partialYear": "{year} (جزئي)",
     "districtTrendNote": "{range}: متوسط سعر الصفقات من {from} إلى {to} لكل {unit} ({change})",
     "districtTrendAria": "متوسط سعر الصفقات لكل {unit} في {area}، {range}: من {from} إلى {to} ({change}).",
@@ -283,8 +282,7 @@
   "activity": {
     "sales_activity": "نشاط المبيعات",
     "sales": "المبيعات الأخيرة",
-    "transactions": "نشاط الصفقات",
-    "listings": "إعلانات العرض"
+    "transactions": "نشاط الصفقات"
   },
   "examples": {
     "nyc1": "بيد-ستاي، بروكلين",

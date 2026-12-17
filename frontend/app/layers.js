@@ -88,17 +88,6 @@ const ACTIVITY = {
           h("span", {}, moneyNode(v, meta.currency, lang()), " / ", unitLabel(meta.area_unit, lang()))));
     }));
   },
-  async listings(ly, meta, a) {
-    const d = await request(a.url), F = a.fields, br = breaks(d.features.map((f) => f.properties[F.ppu]));
-    return L.layerGroup(d.features.map((f) => {
-      const p = f.properties, [lon, lat] = f.geometry.coordinates;
-      const link = p.url && h("a", { href: p.url, target: "_blank", rel: "noopener" }, t("market.viewListing"));
-      return L.circleMarker([lat, lon], { renderer: ly.m.canvas, radius: 4, weight: 1, color: css("--th-marker-outline"),
-        fillColor: rampColor(p[F.ppu], br), fillOpacity: 0.9 })
-        .bindPopup(popup(`${t(`types.${p[F.type]}`)} · ${p[F.place]}`, moneyNode(p[F.price], meta.currency, lang()),
-          h("span", {}, num(p[F.area], lang()), " ", unitLabel(meta.area_unit, lang())), link));
-    }));
-  },
   async sales(ly, meta, a) {
     const group = L.layerGroup(), cache = new Map();
     const refresh = async () => {

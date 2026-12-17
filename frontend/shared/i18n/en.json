@@ -164,7 +164,6 @@
     "trendAria": "Monthly median sale price",
     "medianSource": "Median {value} · Source: {source}",
     "sales": "{n} sales · {period}",
-    "viewListing": "View listing",
     "partialYear": "{year} (partial)",
     "districtTrendNote": "Median deed price {from} → {to} per {unit} ({change}), {range}",
     "districtTrendAria": "Median deed price per {unit} in {area}, {range}: {from} to {to} ({change}).",
@@ -283,8 +282,7 @@
   "activity": {
     "sales_activity": "Sales activity",
     "sales": "Recent sales",
-    "transactions": "Transaction activity",
-    "listings": "Asking-price listings"
+    "transactions": "Transaction activity"
   },
   "examples": {
     "nyc1": "Bed-Stuy, Brooklyn",
