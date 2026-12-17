@@ -8,7 +8,7 @@ predictions the reported metrics were computed on.
   python scripts/figures/scatter_riyadh_from_holdout.py [holdout_csv]
 
 Default input: models/candidates/riyadh_v13a/holdout_preds_riyadh.csv
-(written by training/archive/train_stack_riyadh_v13.py).
+(written by training/train_riyadh_stack.py).
 """
 import json
 import sys

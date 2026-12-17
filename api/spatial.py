@@ -796,8 +796,8 @@ class RiyadhSpatialLookup:
         print(f"  Air quality: {len(self._aq_arr)} stations | {self._aq_components}")
 
     def _load_district_stats(self):
-        """Load per-district aggregated stats from features_riyadh_v2.csv (the training table:
-        features_riyadh.csv + 6 Bayut district features); features_riyadh.csv as fallback."""
+        """Load per-district aggregated stats from features_riyadh_v2.csv (the training table);
+        features_riyadh.csv as fallback."""
         feat_path = os.path.join(PROC, "features_riyadh_v2.csv")
         if not os.path.exists(feat_path):
             feat_path = os.path.join(PROC, "features_riyadh.csv")
@@ -837,35 +837,6 @@ class RiyadhSpatialLookup:
             .median()
             .reset_index()
         )
-        # ── Haraj override from riyadh_meta.json (fresher May 2026 snapshot) ──────
-        _rmeta_path = os.path.join(os.path.dirname(PROC), "models", "riyadh_meta.json")
-        _haraj_lu = {}
-        if os.path.exists(_rmeta_path):
-            try:
-                with open(_rmeta_path) as _rf:
-                    _rmeta = json.load(_rf)
-                _haraj_lu = _rmeta.get("haraj_district_lookup", {})
-            except Exception:
-                pass
-        if _haraj_lu:
-            _haraj_cols = ["haraj_listing_count","haraj_median_psqm","haraj_p25_psqm","haraj_p75_psqm","haraj_iqr_psqm"]
-            for _col in _haraj_cols:
-                if _col not in self._district_feat_df.columns:
-                    self._district_feat_df[_col] = float("nan")
-            for _idx, _drow in self._district_feat_df.iterrows():
-                _dname = _drow["district_ar"]
-                if _dname in _haraj_lu:
-                    _lu_row = _haraj_lu[_dname]
-                    for _col in _haraj_cols:
-                        _val = _lu_row.get(_col)
-                        if _val is not None:
-                            self._district_feat_df.at[_idx, _col] = float(_val)
-            # Recompute haraj_asking_premium from updated median
-            if "haraj_median_psqm" in self._district_feat_df.columns and "district_median_price_sqm" in self._district_feat_df.columns:
-                _dmed = self._district_feat_df["district_median_price_sqm"].replace(0, float("nan"))
-                self._district_feat_df["haraj_asking_premium"] = self._district_feat_df["haraj_median_psqm"] / _dmed
-            print(f"  Haraj override: {len(_haraj_lu)} districts from riyadh_meta.json")
-
         # Separate lookup for target-encoded district features (excluded from feat_cols
         # to avoid leakage during training, but valid and important at inference time).
         _enc_cols = [c for c in [

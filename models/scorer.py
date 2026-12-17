@@ -523,7 +523,6 @@ class ThamanScorer:
         "district_lookback_mean":       "District price history",
         "district_lookback_apt_mean":   "District apartment price history",
         "city_quarter_mean":            "City market level",
-        "bayut_asking_psqm":            "Bayut listing price signal",
         "is_apartment":                 "Property: apartment",
         "is_villa":                     "Property: villa",
         "is_residential_plot":          "Property: residential plot",
@@ -559,20 +558,6 @@ class ThamanScorer:
         "dist_sports_m":                "Distance to sports centre",
         "log_dist_sports_m":            "Distance to sports centre (log)",
         "sports_count_500m":            "Sports centres within 500 m",
-        # Haraj listing signals
-        "haraj_listing_count":          "Haraj active listings (district)",
-        "haraj_median_psqm":            "Haraj median asking price",
-        "haraj_p25_psqm":               "Haraj 25th pct asking price",
-        "haraj_p75_psqm":               "Haraj 75th pct asking price",
-        "haraj_iqr_psqm":               "Haraj price spread (IQR)",
-        "haraj_asking_premium":         "Haraj asking premium vs transaction",
-        # Bayut structural
-        "bayut_apt_median_psqm":        "Bayut apartment asking price",
-        "bayut_plot_median_psqm":       "Bayut plot asking price",
-        "bayut_apt_median_area_sqm":    "Bayut apartment median size",
-        "bayut_plot_median_area_sqm":   "Bayut plot median size",
-        "bayut_apt_median_rooms":       "Bayut apartment median rooms",
-        "bayut_plot_median_rooms":      "Bayut plot median rooms",
         # Temporal lag features (v4)
         "district_lag1q_median_psqm":  "District price last quarter",
         "district_lag2q_median_psqm":  "District price 2 quarters ago",

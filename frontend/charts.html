@@ -542,13 +542,13 @@
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.45%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.34%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE</div>
         <div style="font-size:.7rem;color:var(--th-text-muted)">2026 Q1–Q4 · 479 rows unseen · v13 on same rows 18.09%</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7462</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7522</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R²</div>
         <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 1,152 SAR/m² · v13 same rows 0.6942</div>
       </div>
@@ -612,7 +612,7 @@
     <!-- Full-width: Predicted vs Actual scatter (Riyadh) -->
     <div class="chart-card" style="padding:16px;margin-bottom:20px" id="riyadhScatterCard">
       <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Predicted vs Actual — Riyadh Holdout (v14, 2026)</h2>
-      <div class="chart-sub">All 479 holdout records (2026) · coloured by property type · diagonal = perfect prediction · full-stack R²=0.7462 · MedAPE=15.45%</div>
+      <div class="chart-sub">All 479 holdout records (2026) · coloured by property type · diagonal = perfect prediction · full-stack R²=0.7522 · MedAPE=15.34%</div>
       <div id="riyadhScatterLoading" style="text-align:center;padding:40px;color:var(--th-text-muted);font-size:.85rem">Loading scatter data…</div>
       <div id="riyadhScatterWrap" style="display:none">
         <div class="chart-wrap" style="height:380px"><canvas id="riyadhScatterChart"></canvas></div>
@@ -623,7 +623,7 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
       <div class="chart-card" style="padding:16px">
         <h2 style="font-size:.9rem;font-weight:700;margin-bottom:2px">Market Growth Trends</h2>
-        <div class="chart-sub">YoY % by quarter · weerate Jun 2026 · Bayut · Knight Frank</div>
+        <div class="chart-sub">YoY % by quarter · weerate Jun 2026 · Knight Frank</div>
         <div class="chart-wrap" style="height:240px"><canvas id="riyadhGrowthChart"></canvas></div>
       </div>
       <div class="chart-card" style="padding:16px">
@@ -636,7 +636,7 @@
     <!-- Full-width: District avg price (weerate) -->
     <div class="chart-card" style="padding:16px;margin-bottom:20px">
       <h2 style="font-size:.9rem;font-weight:700;margin-bottom:2px">District Apartment Prices (weerate Jun 2026)</h2>
-      <div class="chart-sub">Average total price SAR million · Bayut listings · 6 key districts</div>
+      <div class="chart-sub">Average total price SAR million · 6 key districts</div>
       <div class="chart-wrap" style="height:220px"><canvas id="riyadhDistrictPriceChart"></canvas></div>
     </div>
 
@@ -1649,7 +1649,7 @@ function showCity(city) {
   // Swap header badges
   const rm = window._riyadhMetrics;
   document.getElementById('hdrStack').textContent            = isRiyadh ? (rm ? rm.version : 'riyadh_v14') : 'Stack v22';
-  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.7462') : 'R² = 0.6495';
+  document.getElementById('hdrR2').textContent               = isRiyadh ? (rm ? `R² = ${rm.hold_r2.toFixed(4)}` : 'R² = 0.7522') : 'R² = 0.6495';
   document.getElementById('chartsFeaturesBadge').textContent = isRiyadh ? (rm ? `${rm.n_features} Features` : '149 Features') : '134 Features';
   if (isRiyadh) loadRiyadhCharts();
 }
@@ -1670,7 +1670,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 15.45).toFixed(2) + '%', sub: 'Holdout 2026 Q1–Q4 · v14' },
+      { label: 'Model MedAPE', value: (ov.model_medape || 15.34).toFixed(2) + '%', sub: 'Holdout 2026 Q1–Q4 · v15' },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1779,7 +1779,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout',
-            data: [15.45, null],
+            data: [15.34, null],
             backgroundColor: TH('accent-600', .18),
             borderColor: TH('accent-600'),
             borderWidth: 2, borderRadius: 6,
@@ -1795,7 +1795,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout R²',
-            data: [null, 0.7462],
+            data: [null, 0.7522],
             backgroundColor: 'rgba(124,58,237,.18)',
             borderColor: TH('ramp-4'),
             borderWidth: 2, borderRadius: 6,
@@ -1851,8 +1851,6 @@ async function loadRiyadhCharts() {
         rei_qoq_change:             'REI QoQ Change',
         rei_apt_idx:                'REI Apartment Index',
         district_encoded:           'District Encoding',
-        bayut_p25_psqm:             'Bayut P25 Asking SAR/m²',
-        bayut_asking_premium:       'Bayut Asking Premium',
         is_villa:                   'Property Type: Villa',
         district_lat:               'District Latitude',
         dist_metro_m:               'Dist. Metro Station (v10)',
@@ -1865,8 +1863,7 @@ async function loadRiyadhCharts() {
         rei_type_idx: TH('teal'), district_lag2q_median_psqm: TH('accent'),
         log_deed_count: TH('text-muted'), rei_residential_qtr_idx: TH('ramp-4'),
         rei_qoq_change: TH('ramp-4'), rei_apt_idx: TH('ramp-4'),
-        district_encoded: TH('primary'), bayut_p25_psqm: TH('warning'),
-        bayut_asking_premium: TH('warning'), is_villa: TH('teal'),
+        district_encoded: TH('primary'), is_villa: TH('teal'),
         district_lat: TH('primary'), dist_metro_m: TH('danger'),
         metro_500m: TH('danger'), log_dist_metro_m: TH('danger'),
       };
@@ -2118,7 +2115,7 @@ const NYC_VERSIONS = [
 const RIYADH_VERSIONS = [
   { ver: 'v1–v5 (base)', desc: 'District aggs, REI index, OSM QoL POIs',       r2: 0.755,  medape: 21.30, feats: 82 },
   { ver: 'v6',           desc: 'Suhail 2025–2026 transactions (+348 rows)',      r2: 0.760,  medape: 20.10, feats: 92 },
-  { ver: 'v7',           desc: 'Haraj refresh May 2026 (140 districts)',         r2: 0.762,  medape: 19.48, feats: 105 },
+  { ver: 'v7',           desc: 'District feature refresh (140 districts)',       r2: 0.762,  medape: 19.48, feats: 105 },
   { ver: 'v8',           desc: 'Type-matched REI (apt/villa/plot/bldg fixed)',   r2: 0.7677, medape: 18.02, feats: 125 },
   { ver: 'v9',           desc: 'Hub distances: KAFD, old city, airport (≈flat)', r2: 0.7646, medape: 18.36, feats: 133 },
   { ver: 'v10',          desc: 'Riyadh Metro 94 stations, 6 lines (Dec 2024)',   r2: 0.7634, medape: 18.45, feats: 136 },
@@ -2126,6 +2123,7 @@ const RIYADH_VERSIONS = [
   { ver: 'v12',         desc: 'Suhail 2025–2026 refresh + 9 new spatial features', r2: 0.8014, medape: 15.59, feats: 149 },
   { ver: 'v13',         desc: 'New data to Dec 2026 · 2025–26 holdout (v12 same rows: 0.7875 / 15.90%)', r2: 0.8142, medape: 14.01, feats: 149 },
   { ver: 'v14',         desc: 'Trained through 2025 · 2026-only holdout, harder (v13 same rows: 0.6942 / 18.09%)', r2: 0.7462, medape: 15.45, feats: 149 },
+  { ver: 'v15',         desc: 'Transaction data only: 27 listing-site features removed (v14 same rows: 0.7601 / 15.32%)', r2: 0.7522, medape: 15.34, feats: 122 },
 ];
 
 function renderVersionTable(data, tbodyId) {

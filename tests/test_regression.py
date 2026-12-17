@@ -71,8 +71,8 @@ _RYD_PINS = [
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  4914,          # re-pinned 2026-12-13 (approved): L-33, Al-Hamra plot lag pre-2025 5,168 -> 2026 Q4 8,000 (4 deeds). Was 3913. 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
-        "expected_total": 2_948_400,
+        "expected_psqm":  5216,          # re-pinned 2026-12-17: Riyadh v15 (no listing-site features; v14 gave 4914). 2026-12-13 (approved): L-33, Al-Hamra plot lag pre-2025 5,168 -> 2026 Q4 8,000 (4 deeds). Was 3913. 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
+        "expected_total": 3_129_600,
         "tolerance_pct":  5.0,
     },
 ]
