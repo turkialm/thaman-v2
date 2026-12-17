@@ -45,7 +45,6 @@ COPY data/raw/riyadh_schools.csv                 data/raw/riyadh_schools.csv
 COPY data/raw/riyadh_hospitals.csv               data/raw/riyadh_hospitals.csv
 COPY data/raw/riyadh_parks.csv                   data/raw/riyadh_parks.csv
 COPY data/raw/rcrc_entertainment.csv             data/raw/rcrc_entertainment.csv
-COPY data/raw/saudi_listings_haraj_20261209.csv  data/raw/saudi_listings_haraj_20261209.csv
 
 COPY data/processed/riyadh_district_polygons.geojson  data/processed/riyadh_district_polygons.geojson
 COPY data/processed/riyadh_market.json  data/processed/riyadh_market.json
@@ -60,8 +59,6 @@ COPY data/processed/district_centroids.csv        data/processed/district_centro
 COPY data/processed/scatter_nyc.json              data/processed/scatter_nyc.json
 COPY data/processed/scatter_riyadh.json           data/processed/scatter_riyadh.json
 COPY data/processed/asking_price_spreads_nyc.json data/processed/asking_price_spreads_nyc.json
-COPY data/processed/asking_price_spreads_riyadh.json data/processed/asking_price_spreads_riyadh.json
-COPY data/processed/bayut_listings_riyadh.json    data/processed/bayut_listings_riyadh.json
 COPY data/raw/weerate_riyadh_jun2026.json         data/raw/weerate_riyadh_jun2026.json
 COPY data/processed/nta_layer_stats.json         data/processed/nta_layer_stats.json
 COPY data/raw/suhail_riyadh_quarterly.csv        data/raw/suhail_riyadh_quarterly.csv

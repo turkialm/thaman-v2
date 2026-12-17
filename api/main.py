@@ -57,7 +57,6 @@ _spatial:     SpatialLookup | None = None
 _nearby_df                         = None   # pl.DataFrame — runtime sales lookup
 _nearby_tree                       = None   # scipy cKDTree for nearby queries
 _nta_geojson_cache: str | None     = None   # pre-built NTA choropleth GeoJSON
-_listings_geojson_cache: str | None = None  # pre-built Haraj listings GeoJSON
 _riyadh_spatial: RiyadhSpatialLookup | None = None
 _district_geojson_cache: str | None = None  # pre-built Riyadh district GeoJSON
 _riyadh_heatmap_cache: str | None   = None  # pre-built Suhail transaction heatmap JSON
@@ -82,9 +81,7 @@ _v11_nta_fallbacks: dict = {}   # pre-computed fallback medians by col (NTA feat
 _integrity: dict = {"checked": False, "ok": None, "missing_files": [], "issues": []}
 
 # ── Asking-price spread tables ────────────────────────────────────────
-_riyadh_spreads: dict = {}      # district_ar → {bayut_median_psqm, spread_pct, …}
 _nyc_spreads:    dict = {}      # borough_name → {redfin_median_psqm, spread_pct, …}
-_riyadh_spread_global: float = 39.7
 _nyc_spread_global:    float = 14.4
 _nta_etag:      str = ""        # MD5 of NTA GeoJSON for 304 support
 _district_etag: str = ""        # MD5 of district GeoJSON for 304 support
@@ -334,49 +331,6 @@ def _startup_riyadh_stats():
     except Exception as e:
         print(f"  Riyadh stats: build failed — {e}")
 
-def _startup_listings_geojson():
-    global _listings_geojson_cache
-    import glob, csv
-    from pathlib import Path
-    try:
-        pattern = str(Path(BASE) / "data" / "raw" / "saudi_listings_haraj_*.csv")
-        files = sorted(glob.glob(pattern))
-        if not files:
-            return
-        features = []
-        with open(files[-1], encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                try:
-                    lat = float(row["lat"]); lon = float(row["lon"])
-                    psqm = float(row["price_per_sqm"])
-                    price = float(row["price_sar"])
-                    area = float(row["area_sqm"])
-                    if not (23.5 <= lat <= 26.0 and 45.5 <= lon <= 48.0):
-                        continue
-                    if psqm <= 0:
-                        continue
-                    features.append({
-                        "type": "Feature",
-                        "geometry": {"type": "Point", "coordinates": [lon, lat]},
-                        "properties": {
-                            "listing_id":    row.get("listing_id", ""),
-                            "district":      row.get("district", ""),
-                            "type_en":       row.get("property_type_en", ""),
-                            "type_ar":       row.get("property_type_ar", ""),
-                            "price_sar":     round(price),
-                            "area_sqm":      round(area, 1),
-                            "price_per_sqm": round(psqm),
-                            "bedrooms":      row.get("bedrooms", ""),
-                            "url":           row.get("url", ""),
-                        }
-                    })
-                except (ValueError, KeyError):
-                    continue
-        _listings_geojson_cache = _compact_geojson({"type": "FeatureCollection", "features": features})
-        print(f"  Listings GeoJSON: {len(features)} features cached")
-    except Exception as e:
-        print(f"  Listings GeoJSON: build failed — {e}")
-
 def _startup_mta_tree():
     global _mta_tree, _mta_feats
     if _scorer is None:
@@ -614,16 +568,7 @@ def _startup_nyc_heatmap():
 
 
 def _startup_spread_tables():
-    global _riyadh_spreads, _nyc_spreads, _riyadh_spread_global, _nyc_spread_global
-    try:
-        _rp = os.path.join(BASE, "data", "processed", "asking_price_spreads_riyadh.json")
-        with open(_rp, encoding="utf-8") as f:
-            _rd = json.load(f)
-        _riyadh_spread_global = _rd.get("global_spread_pct", 39.7)
-        _riyadh_spreads       = _rd.get("districts", {})
-        print(f"  Riyadh spreads: {len(_riyadh_spreads)} districts loaded")
-    except Exception as e:
-        print(f"  Riyadh spreads: load failed — {e}")
+    global _nyc_spreads, _nyc_spread_global
     try:
         _np = os.path.join(BASE, "data", "processed", "asking_price_spreads_nyc.json")
         with open(_np, encoding="utf-8") as f:
@@ -704,7 +649,6 @@ async def lifespan(app: FastAPI):
         asyncio.to_thread(_startup_nearby_df),
         asyncio.to_thread(_startup_nta_geojson),
         asyncio.to_thread(_startup_riyadh_stats),
-        asyncio.to_thread(_startup_listings_geojson),
         asyncio.to_thread(_startup_spread_tables),
         asyncio.to_thread(_startup_riyadh_heatmap),
         asyncio.to_thread(_startup_nyc_heatmap),
@@ -2230,7 +2174,7 @@ def _build_riyadh_stats() -> dict:
                 "market_phase":        _wr.get("market_overview", {}).get("market_phase"),
                 "transaction_vol_chg": _wr.get("market_overview", {}).get("transaction_volume_change_pct"),
                 "rental_demand_apt":   _wr.get("market_overview", {}).get("rental_demand_apt_change_pct"),
-                "source": "weerate · Bayut · Knight Frank · Cavendish Maxwell · GASTAT · JLL",
+                "source": "weerate · Knight Frank · Cavendish Maxwell · GASTAT · JLL",
             }
         except Exception:
             pass
@@ -2294,7 +2238,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
 
     _lag_stale = None                                  # L-30: last quarter label when the district x type lag is stale
     _lag_missing = False                               # L-31: no district x type lag (city fallback)
-    # ── Inject v2 features (look-back + OOF encodings + Bayut signal) ────────
+    # ── Inject v2 features (look-back + OOF encodings) ────────
     # Maps are stored in riyadh_stack.pkl at training time.
     if _scorer and _scorer._riyadh_stack:
         _rs = _scorer._riyadh_stack
@@ -2306,15 +2250,12 @@ def predict_riyadh(req: RiyadhPredictRequest):
         _enc_gm      = float(_rs.get("district_enc_global",  8.1))
         _apt_enc_map = _rs.get("district_apt_enc_map",       {})
         _apt_enc_gm  = float(_rs.get("district_apt_enc_global", 8.1))
-        _bayut_map   = _rs.get("bayut_psqm_map",             {})
-        _bayut_gm    = float(_rs.get("bayut_psqm_global",    7402.0))
         d = district_ar
         feat_dict["district_lookback_mean"]     = float(_lb_map.get(d, _city_lb))      if d else _city_lb
         feat_dict["district_lookback_apt_mean"] = float(_lb_apt_map.get(d, _city_lb_apt)) if d else _city_lb_apt
         feat_dict["city_quarter_mean"]          = _city_lb
         feat_dict["district_enc_oof"]           = float(_enc_map.get(d, _enc_gm))      if d else _enc_gm
         feat_dict["district_apt_enc_oof"]       = float(_apt_enc_map.get(d, _apt_enc_gm)) if d else _apt_enc_gm
-        feat_dict["bayut_asking_psqm"]          = float(_bayut_map.get(d, _bayut_gm))  if d else _bayut_gm
         # v4 temporal lag features
         _lag_map  = _rs.get("district_lag_map",   {})
         _city_lg1 = float(_rs.get("city_lag1_median", 5000.0))
@@ -2431,16 +2372,6 @@ def predict_riyadh(req: RiyadhPredictRequest):
     conf_medape = float(max(10.0, min(50.0, raw_district_medape)))
     medape_frac = conf_medape / 100.0
 
-    # Asking-price overlay: look up Bayut district spread
-    _spread_row  = _riyadh_spreads.get(district_ar, {}) if district_ar else {}
-    _asking_psqm = _spread_row.get("bayut_median_psqm") if _spread_row else None
-    _spread_pct  = _spread_row.get("spread_pct") if _spread_row else None
-    # Fallback to global spread if district not in table
-    if _asking_psqm is None:
-        _spread_pct  = _riyadh_spread_global
-        _asking_psqm = psqm * (1 + _riyadh_spread_global / 100.0)
-    _asking_total = int(round(_asking_psqm * req.area_sqm)) if _asking_psqm is not None else None
-
     # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
     _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
@@ -2497,10 +2428,6 @@ def predict_riyadh(req: RiyadhPredictRequest):
                                           "nearest_metro_line", "bus_stops_500m")},
         top_drivers          = _riy_drivers,
         shap_base_value      = _riy_base,
-        asking_price_psqm    = int(round(_asking_psqm)) if _asking_psqm is not None else None,
-        asking_price_total   = _asking_total,
-        asking_spread_pct    = round(float(_spread_pct), 1) if _spread_pct is not None else None,
-        asking_price_source  = "Bayut.sa",
     )
 
 
@@ -2987,21 +2914,6 @@ def district_layer(request: Request):
         hdrs["ETag"] = etag
     return Response(content=_district_geojson_cache, media_type="application/json", headers=hdrs)
 
-
-@app.get("/layers/listings", tags=["Riyadh"])
-def get_listings_layer():
-    """Return scraped Haraj listings as GeoJSON for map display."""
-    if not _listings_geojson_cache:
-        return Response(
-            content='{"type":"FeatureCollection","features":[]}',
-            media_type="application/json",
-            headers={"Cache-Control": "public, max-age=1800"},
-        )
-    return Response(
-        content=_listings_geojson_cache,
-        media_type="application/json",
-        headers={"Cache-Control": "public, max-age=1800"},
-    )
 
 
 @app.get("/layers/riyadh-heatmap", tags=["Riyadh"])

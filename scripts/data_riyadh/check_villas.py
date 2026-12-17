@@ -9,9 +9,6 @@ Villa accuracy check for the Riyadh model (the 2026 holdout had no villa deals).
   C. REGA Q1 2026 Riyadh-city villa total (2,045 deals; the only villa sales after v14's 2025
      cutoff): model prices weighted by each district's 2025 villa sales area vs the city average.
   (Suhail has only 4 Riyadh-city villa deals in 2026, too few to use.)
-  B. Haraj listings (Dec 2026, asking prices, own lat/lon and area). Asking prices sit above sale
-     prices, so the asking premium is measured on apartments and plots (types the model is checked
-     on against deals) and villas are compared with that premium.
 
   python scripts/data_riyadh/check_villas.py
 """
@@ -26,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 NEWD = ROOT / "data/new_data_2026-12-09/riyadh"
 OUT = ROOT / "data/processed/villa_check.csv"
-EN = {"apartment": "شقة", "villa": "فيلا", "land": "قطعة أرض-سكنى", "residential_plot": "قطعة أرض-سكنى", "plot": "قطعة أرض-سكنى"}
 
 
 def main():
@@ -51,10 +47,6 @@ def main():
     a = a[a.d.isin(pts) & (a.n >= 5)]
     a["actual"] = a.value / a.area
     city2025 = reg.value.sum() / reg.area.sum()
-    h = pd.read_csv(NEWD / "saudi_listings_haraj_20261209.csv", low_memory=False)
-    h["ptype"] = h.property_type_en.str.lower().map(EN)
-    h = h[h.ptype.notna() & h.lat.between(24.3, 25.2) & h.lon.between(46.3, 47.1) & h.area_sqm.between(60, 3000)
-          & h.price_per_sqm.between(300, 40000)]
     rows = []
 
     class _NoShap:
@@ -74,10 +66,6 @@ def main():
             pr, lo, hi = pred(p.y, p.x, "فيلا", float(np.clip(r.area / r.n, 250, 1200)))
             rows.append(dict(src="A-rega-2025", ptype="villa", district=r.district, area=r.area / r.n, actual=r.actual,
                              pred=pr, lo=lo, hi=hi, n=r.n, w_area=r.area))
-        for r in h.itertuples():
-            pr, lo, hi = pred(r.lat, r.lon, r.ptype, r.area_sqm)
-            rows.append(dict(src="B-haraj-asking", ptype={"شقة": "apartment", "فيلا": "villa"}.get(r.ptype, "plot"),
-                             district=r.district, area=r.area_sqm, actual=r.price_per_sqm, pred=pr, lo=lo, hi=hi))
     df = pd.DataFrame(rows).dropna(subset=["pred"])
     df["ratio"] = df.pred / df.actual
     df.to_csv(OUT, index=False)
@@ -90,11 +78,6 @@ def main():
     wm = float((A.pred * A.w_area).sum() / A.w_area.sum())
     print(f"C  city villa SAR/m2: REGA 2025 Q1-Q3 {city2025:,.0f} -> Q4 2025 4,364 -> Q1 2026 4,460 (2,045 deals; value/area). "
           f"Model today, weighted by 2025 villa sales area: {wm:,.0f} ({wm / 4460 - 1:+.0%} vs Q1 2026)")
-    B = df[df.src == "B-haraj-asking"]
-    print("B  Haraj asking (pred/asking median; asking premium implied = 1/ratio):")
-    for t, g in B.groupby("ptype"):
-        rr = np.exp(np.log(g.ratio).median())
-        print(f"   {t:9} n={len(g):3}  pred/asking {rr:.2f}  (asking ≈ {1 / rr - 1:+.0%} over model)  IQR {g.ratio.quantile(.25):.2f}–{g.ratio.quantile(.75):.2f}")
 
 
 if __name__ == "__main__":
