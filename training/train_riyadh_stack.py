@@ -1,12 +1,10 @@
 """
 THAMAN Riyadh Model — Stack Training v2
 ========================================
-Extends v1 with 6 Bayut listing features (per-district asking price signals):
-  bayut_listing_count, bayut_median_psqm, bayut_p25_psqm,
-  bayut_p75_psqm, bayut_iqr_psqm, bayut_asking_premium
+Trains on transaction data only (MOJ deeds, Suhail / Real Estate Registry deals, REGA and GASTAT
+indices) plus open map features; no listing-site data.
 
-Run:  python scripts/data_riyadh/enrich_riyadh_bayut.py   # generates features_riyadh_v2.csv
-      python training/archive/train_stack_riyadh_v2.py
+Run:  python training/train_riyadh_stack.py
 """
 
 import json
@@ -126,30 +124,6 @@ FEATURES = [
     "aqar_median_bedrooms",
     "aqar_median_property_age",
     "aqar_rent_per_sqm",
-    # Bayut listing signals (current asking prices — market demand/heat indicators)
-    "bayut_listing_count",
-    "bayut_median_psqm",
-    "bayut_p25_psqm",
-    "bayut_p75_psqm",
-    "bayut_iqr_psqm",
-    "bayut_asking_premium",
-    # Bayut structural (apt/plot/villa medians)
-    "bayut_apt_median_psqm",
-    "bayut_plot_median_psqm",
-    "bayut_villa_median_psqm",
-    "bayut_apt_median_area_sqm",
-    "bayut_plot_median_area_sqm",
-    "bayut_villa_median_area_sqm",
-    "bayut_apt_median_rooms",
-    "bayut_plot_median_rooms",
-    "bayut_villa_median_rooms",
-    # Haraj structural (type-stratified area + age — v12)
-    "haraj_apt_area_sqm",
-    "haraj_plot_area_sqm",
-    "haraj_villa_area_sqm",
-    "haraj_apt_age_yr",
-    "haraj_plot_age_yr",
-    "haraj_villa_age_yr",
     # New QoL POIs (OSM, May 2026)
     "dist_pharmacy_m", "log_dist_pharmacy_m", "pharmacy_count_500m",
     "dist_gym_m", "log_dist_gym_m", "gym_count_500m",
@@ -159,13 +133,6 @@ FEATURES = [
     "dist_supermarket_m", "log_dist_supermarket_m", "supermarket_count_500m",
     "dist_cinema_m", "log_dist_cinema_m", "cinema_count_500m",
     "dist_sports_m", "log_dist_sports_m", "sports_count_500m",
-    # Haraj listing signals (corr=0.735 with transaction prices)
-    "haraj_listing_count",
-    "haraj_median_psqm",
-    "haraj_p25_psqm",
-    "haraj_p75_psqm",
-    "haraj_iqr_psqm",
-    "haraj_asking_premium",
     # District temporal lag features (v4 — computed in training script)
     "district_lag1q_median_psqm",   # district median price last quarter
     "district_lag2q_median_psqm",   # district median price 2 quarters ago
@@ -358,76 +325,6 @@ if len(_gap):
         _g[_c] = (_g["typecategoryar"] == _t).astype(int)
     df = pd.concat([df, _g], ignore_index=True)
     print(f"  v13 gap fill: +{len(_g)} rows for quarters {sorted(_g.quarter_id.unique().tolist())}")
-
-# ── Refresh haraj features from May 2026 snapshot ────────────────────────────
-_haraj_new_path = NEWD / "saudi_listings_haraj_20261209.csv"   # v13: Dec 2026 snapshot
-if _haraj_new_path.exists():
-    import polars as _pl, re as _re
-    _h = _pl.read_csv(_haraj_new_path, ignore_errors=True)
-    _arabic_re = _re.compile(r'[؀-ۿ]')
-    _h = (_h
-        .filter(_h["district"].map_elements(lambda x: bool(_arabic_re.search(str(x))), return_dtype=_pl.Boolean))
-        .filter((_pl.col("price_per_sqm") >= 500) & (_pl.col("price_per_sqm") <= 50_000))
-        .filter(_pl.col("price_per_sqm").is_not_null())
-        .rename({"district": "district_ar"})
-    )
-    # Overall aggregates (update existing haraj columns)
-    _h_overall = (
-        _h.group_by("district_ar")
-        .agg([
-            _pl.len().alias("haraj_listing_count"),
-            _pl.col("price_per_sqm").median().alias("haraj_median_psqm"),
-            _pl.col("price_per_sqm").quantile(0.25).alias("haraj_p25_psqm"),
-            _pl.col("price_per_sqm").quantile(0.75).alias("haraj_p75_psqm"),
-            (_pl.col("price_per_sqm").quantile(0.75) - _pl.col("price_per_sqm").quantile(0.25)).alias("haraj_iqr_psqm"),
-        ])
-    ).to_pandas()
-    # Type-specific aggregates (new features)
-    _type_map_h = {"apartment": "haraj_apt_median_psqm",
-                   "villa":     "haraj_villa_median_psqm",
-                   "plot":      "haraj_plot_median_psqm"}
-    _h_type_dfs = []
-    for _ptyp, _col in _type_map_h.items():
-        _sub = (_h.filter(_pl.col("property_type_en") == _ptyp)
-                .group_by("district_ar")
-                .agg(_pl.col("price_per_sqm").median().alias(_col))
-                .to_pandas())
-        _h_type_dfs.append(_sub)
-
-    # Update overall haraj columns in df via merge
-    _haraj_update_cols = ["haraj_listing_count","haraj_median_psqm","haraj_p25_psqm","haraj_p75_psqm","haraj_iqr_psqm"]
-    df = df.drop(columns=[c for c in _haraj_update_cols if c in df.columns])
-    df = df.merge(_h_overall[["district_ar"] + _haraj_update_cols], on="district_ar", how="left")
-    # Recompute haraj_asking_premium from updated median
-    if "district_median_price_sqm" in df.columns:
-        df["haraj_asking_premium"] = df["haraj_median_psqm"] / df["district_median_price_sqm"].replace(0, np.nan)
-
-    # Add type-specific columns
-    for _sub in _h_type_dfs:
-        _col = [c for c in _sub.columns if c != "district_ar"][0]
-        if _col in df.columns:
-            df = df.drop(columns=[_col])
-        df = df.merge(_sub, on="district_ar", how="left")
-
-    _matched_pct = df["haraj_median_psqm"].notna().mean() * 100
-    print(f"  Haraj refresh (May 2026): {len(_h_overall)} districts | match rate: {_matched_pct:.1f}%")
-    # Save haraj district lookup for inference (so spatial.py uses same fresh values)
-    _haraj_lu_src = _h_overall[["district_ar","haraj_listing_count","haraj_median_psqm","haraj_p25_psqm","haraj_p75_psqm","haraj_iqr_psqm"]].copy()
-    _HARAJ_DISTRICT_LOOKUP = {}
-    for _, _hrow in _haraj_lu_src.iterrows():
-        _dname = _hrow["district_ar"]
-        _dmedian = _hrow["haraj_median_psqm"]
-        if pd.isna(_dmedian):
-            continue
-        _HARAJ_DISTRICT_LOOKUP[_dname] = {
-            "haraj_listing_count": int(_hrow["haraj_listing_count"]) if not pd.isna(_hrow["haraj_listing_count"]) else None,
-            "haraj_median_psqm":   round(float(_dmedian), 2),
-            "haraj_p25_psqm":      round(float(_hrow["haraj_p25_psqm"]), 2) if not pd.isna(_hrow["haraj_p25_psqm"]) else None,
-            "haraj_p75_psqm":      round(float(_hrow["haraj_p75_psqm"]), 2) if not pd.isna(_hrow["haraj_p75_psqm"]) else None,
-            "haraj_iqr_psqm":      round(float(_hrow["haraj_iqr_psqm"]), 2) if not pd.isna(_hrow["haraj_iqr_psqm"]) else None,
-        }
-else:
-    print("  Haraj refresh: file not found, skipping")
 
 # ── Type-specific REI index (v8) ─────────────────────────────────────────────
 # Existing rei_apt_idx applies apartment index to ALL property types.
@@ -1000,14 +897,6 @@ meta_dict.update({
     "y_unit": "SAR/sqm",
     "segment_by_type": _seg_by_type,
 })
-
-# Save haraj district lookup if refresh was run
-try:
-    if _HARAJ_DISTRICT_LOOKUP:
-        meta_dict["haraj_district_lookup"] = _HARAJ_DISTRICT_LOOKUP
-        print(f"  haraj_district_lookup: {len(_HARAJ_DISTRICT_LOOKUP)} districts saved to meta.json")
-except NameError:
-    pass
 
 # Save rei_type_idx lookup for inference (most recent quarter per type)
 try:

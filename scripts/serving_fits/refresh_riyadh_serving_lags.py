@@ -9,7 +9,7 @@ Only lag1/lag2 are refreshed. std1 keeps its old value: the dump has one row per
 not the quantity the old map holds. city_type_lag_fallback (districts with no data, mostly outskirts)
 is left alone: a median over data-rich districts would roughly double the plot fallback.
 
-These are the model's most important inputs (last-quarter district×type price). train_stack_riyadh_v13.py
+These are the model's most important inputs (last-quarter district×type price). train_riyadh_stack.py
 rebuilt the district-level map in the stack pickle but never this one, so v13 served the v12-era values.
 
 Same rule as the trainer's district map: per district×type, the latest available quarter's median is

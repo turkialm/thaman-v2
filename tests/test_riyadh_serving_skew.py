@@ -1,6 +1,5 @@
 """Train/serve skew guards for Riyadh: every model feature must be supplied at serving, and the
-serving lag lookups must be current. (Bayut district features were silently 0 and the
-district×type lag map was v12-era: serving ran 15-20% below the model's offline predictions.)"""
+serving lag lookups must be current. (The district×type lag map was once v12-era: serving ran 15-20% below the model's offline predictions.)"""
 import json
 from pathlib import Path
 
@@ -10,8 +9,7 @@ import api.main as M
 
 ROOT = Path(__file__).resolve().parent.parent
 # Constant in training too, so 0 at serving matches what the model learned.
-INTENTIONAL = {"log_suhail_n_trans",       # Suhail starts Jun 2025, training rows end 2024 → always 0
-               "haraj_plot_age_yr"}        # all-NaN in training → trees never split on it
+INTENTIONAL = {"log_suhail_n_trans"}       # Suhail starts Jun 2025, training rows end 2024 → always 0
 
 
 @pytest.fixture(scope="module")
@@ -33,11 +31,6 @@ def test_every_feature_is_supplied(served):
     names, rows = served
     missing = {f for f in names if all(f not in r for r in rows)} - INTENTIONAL
     assert not missing, f"features never supplied at serving (silently 0): {sorted(missing)}"
-
-
-def test_bayut_district_features_are_real(served):
-    _, rows = served
-    assert all(r.get("bayut_median_psqm", 0) > 0 for r in rows)
 
 
 def test_district_resolved_by_polygon(client):

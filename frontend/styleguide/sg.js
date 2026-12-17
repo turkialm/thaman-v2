@@ -25,7 +25,7 @@ const cell = (cap, ...node) => h("div", { class: "sg-cell" }, h("span", { class:
 function sample(city) {
   return { prediction: 1640100, low: 1384408, high: 1895791, currency: city.currency, area_unit: city.unit,
     area: 300, price_per_unit: 5467, medape: city.meta.model.medape, target: "log", base_value: 1156033,
-    shap: [["district_type_lag1q_psqm", 10005, 0.143], ["bayut_asking_premium", 0.3, -0.087], ["dist_metro_m", 450, 0.061],
+    shap: [["district_type_lag1q_psqm", 10005, 0.143], ["district_lag_momentum", 120, -0.087], ["dist_metro_m", 450, 0.061],
       ["area_sqm", 300, -0.032], ["dist_mall_m", 900, 0.021], ["commercial_count_1km", 34, 0.014], ["dist_park_m", 1300, -0.009],
       ["air_quality_score", 62, -0.004], ["bus_stops_500m", 6, 0.003], ["dist_school_m", 400, 0.002]]
       .map(([feature, value, contribution]) => ({ feature, value, contribution })) };

@@ -147,10 +147,12 @@ def test_riyadh_direction_matches_sign(client):
 
 
 def test_riyadh_property_type_in_drivers(client):
-    """is_villa or is_residential_plot should appear in top drivers."""
+    """A property-type input (the type flags or a type-matched price/index) should appear in top drivers.
+    v15 (no listing features) carries the type mostly through the type-matched lags and REI index."""
     drivers_villa = client.post("/predict/riyadh", json=_RYD_VILLA).json()["top_drivers"]
     feat_names = {d["feature"] for d in drivers_villa}
-    type_feats = {"is_villa", "is_apartment", "is_residential_plot"}
+    type_feats = {"is_villa", "is_apartment", "is_residential_plot", "rei_type_idx",
+                  "district_type_lag1q_psqm", "district_type_lag2q_psqm", "district_type_encoded"}
     assert feat_names & type_feats, f"No property-type feature in Riyadh drivers: {feat_names}"
 
 

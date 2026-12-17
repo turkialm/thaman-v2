@@ -128,7 +128,7 @@ def test_riyadh_feature_count(scorer):
     """Riyadh v2 model must have the features stored in riyadh_meta.json."""
     assert scorer._riyadh_meta.get("n_features", 0) > 0
     n = scorer._riyadh_meta["n_features"]
-    assert 130 <= n <= 160, f"Riyadh n_features={n} outside expected range"
+    assert 115 <= n <= 160, f"Riyadh n_features={n} outside expected range"
 
 
 def test_riyadh_feature_names_no_duplicates(scorer):

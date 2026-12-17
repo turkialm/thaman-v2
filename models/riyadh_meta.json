@@ -124,27 +124,6 @@
     "aqar_median_bedrooms",
     "aqar_median_property_age",
     "aqar_rent_per_sqm",
-    "bayut_listing_count",
-    "bayut_median_psqm",
-    "bayut_p25_psqm",
-    "bayut_p75_psqm",
-    "bayut_iqr_psqm",
-    "bayut_asking_premium",
-    "bayut_apt_median_psqm",
-    "bayut_plot_median_psqm",
-    "bayut_villa_median_psqm",
-    "bayut_apt_median_area_sqm",
-    "bayut_plot_median_area_sqm",
-    "bayut_villa_median_area_sqm",
-    "bayut_apt_median_rooms",
-    "bayut_plot_median_rooms",
-    "bayut_villa_median_rooms",
-    "haraj_apt_area_sqm",
-    "haraj_plot_area_sqm",
-    "haraj_villa_area_sqm",
-    "haraj_apt_age_yr",
-    "haraj_plot_age_yr",
-    "haraj_villa_age_yr",
     "dist_pharmacy_m",
     "log_dist_pharmacy_m",
     "pharmacy_count_500m",
@@ -169,12 +148,6 @@
     "dist_sports_m",
     "log_dist_sports_m",
     "sports_count_500m",
-    "haraj_listing_count",
-    "haraj_median_psqm",
-    "haraj_p25_psqm",
-    "haraj_p75_psqm",
-    "haraj_iqr_psqm",
-    "haraj_asking_premium",
     "district_lag1q_median_psqm",
     "district_lag2q_median_psqm",
     "district_lag_momentum",
@@ -183,28 +156,27 @@
     "district_lag1q_std_psqm",
     "log_suhail_n_trans"
   ],
-  "n_features": 149,
-  "holdout_r2": 0.7462,
-  "holdout_medape_pct": 15.45,
-  "holdout_mae_sar_sqm": 1151.56,
-  "oof_r2": 0.9243,
-  "oof_medape_pct": 8.63,
-  "model_version": "riyadh_v14",
+  "n_features": 122,
+  "holdout_r2": 0.7522,
+  "holdout_medape_pct": 15.34,
+  "holdout_mae_sar_sqm": 1131.69,
+  "oof_r2": 0.9238,
+  "oof_medape_pct": 8.7,
+  "model_version": "riyadh_v15",
   "n_folds": 5,
   "train_rows": 7294,
   "holdout_rows": 479,
   "meta_coefficients": [
-    0.3075203955935842,
-    0.25221942368530226,
-    0.44985826344673246
+    0.3359601101705534,
+    0.21809132620323127,
+    0.45593866788295506
   ],
-  "meta_intercept": -0.07313452363091599,
+  "meta_intercept": -0.07594358141179214,
   "target": "log1p(sale_price_sar_sqm)",
   "y_unit": "SAR/sqm",
   "v2_improvements": [
     "OOF target encodings (no leakage)",
     "District look-back mean (past quarters only)",
-    "Bayut asking price as feature",
     "LGB min_child_samples 10->20",
     "CAT l2_leaf_reg 2->3"
   ],
@@ -214,1031 +186,96 @@
     "XGB min_child_weight 5->7"
   ],
   "v4_improvements": [
-    "SA_Aqar rental structure features (size, age, rent/sqm)",
-    "Bayut per-type structural features (villa/apt/plot area + psqm)",
-    "Haraj property age proxy (villa, apt)"
+    "SA_Aqar rental structure features (size, age, rent/sqm)"
   ],
   "district_medape": {
-    "\u0623\u062e\u0631\u0649": 42.09,
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": 30.12,
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629": 33.34,
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631": 23.02,
-    "\u0627\u0644\u0628\u064a\u0627\u0646": 8.45,
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": 12.78,
-    "\u0627\u0644\u062d\u0632\u0645": 17.81,
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621": 25.8,
-    "\u0627\u0644\u062e\u0644\u064a\u062c": 14.93,
-    "\u0627\u0644\u062e\u064a\u0631": 42.84,
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621": 25.03,
-    "\u0627\u0644\u0631\u0627\u064a\u0629": 17.7,
-    "\u0627\u0644\u0631\u0628\u0648\u0629": 12.32,
-    "\u0627\u0644\u0631\u0645\u0627\u0644": 7.07,
-    "\u0627\u0644\u0631\u0648\u0636\u0629": 15.31,
-    "\u0627\u0644\u0631\u064a\u0627\u0646": 8.2,
-    "\u0627\u0644\u0632\u0627\u0647\u0631": 20.38,
-    "\u0627\u0644\u0632\u0647\u0631\u0629": 10.61,
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629": 13.3,
-    "\u0627\u0644\u0633\u0644\u064a": 13.09,
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629": 14.12,
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a": 25.57,
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a": 26.53,
-    "\u0627\u0644\u0634\u0639\u0644\u0629": 20.91,
-    "\u0627\u0644\u0634\u0641\u0627\u0621": 16.87,
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629": 6.3,
-    "\u0627\u0644\u0635\u0641\u0627\u0621": 35.66,
-    "\u0627\u0644\u0639\u0627\u0631\u0636": 12.19,
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637": 24.66,
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a": 24.08,
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629": 18.88,
-    "\u0627\u0644\u0639\u0642\u064a\u0642": 23.77,
-    "\u0627\u0644\u0639\u0644\u0627": 22.35,
-    "\u0627\u0644\u0639\u0644\u064a\u0627": 10.97,
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a": 5.15,
-    "\u0627\u0644\u0639\u0648\u062f": 8.73,
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629": 33.7,
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642": 22.51,
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621": 17.96,
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629": 10.78,
-    "\u0627\u0644\u0642\u062f\u0633": 20.2,
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646": 25.4,
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646": 16.8,
-    "\u0627\u0644\u0645\u0634\u0631\u0642": 21.46,
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629": 48.11,
-    "\u0627\u0644\u0645\u0635\u064a\u0641": 12.58,
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629": 29.15,
-    "\u0627\u0644\u0645\u0644\u0632": 31.68,
-    "\u0627\u0644\u0645\u0644\u0642\u0627": 8.19,
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f": 34.12,
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644": 27.92,
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629": 21.73,
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629": 17.81,
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629": 19.19,
-    "\u0627\u0644\u0646\u062e\u0628\u0629": 10.42,
-    "\u0627\u0644\u0646\u062f\u0648\u0629": 16.01,
-    "\u0627\u0644\u0646\u062f\u0649": 11.87,
-    "\u0627\u0644\u0646\u0631\u062c\u0633": 18.66,
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": 18.69,
-    "\u0627\u0644\u0646\u0638\u064a\u0645": 29.54,
-    "\u0627\u0644\u0646\u0641\u0644": 24.19,
-    "\u0627\u0644\u0646\u0647\u0636\u0629": 20.18,
-    "\u0627\u0644\u0648\u0627\u062f\u064a": 11.95,
-    "\u0627\u0644\u0648\u0633\u0627\u0645": 8.97,
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": 10.88,
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643": 16.9,
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629": 20.56,
-    "\u0628\u062f\u0631": 19.32,
-    "\u062d\u0637\u064a\u0646": 17.53,
-    "\u062f\u064a\u0631\u0627\u0628": 23.97,
-    "\u0633\u062f\u0631\u0629": 27.17,
-    "\u0634\u0628\u0631\u0627": 27.65,
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631": 15.63,
-    "\u0637\u0648\u064a\u0642": 9.73,
-    "\u0637\u064a\u0628\u0629": 27.47,
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629": 13.69,
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646": 24.01,
-    "\u0639\u0631\u0642\u0629": 11.82,
-    "\u0639\u0631\u064a\u0636": 26.01,
-    "\u0639\u0643\u0627\u0638": 14.67,
-    "\u063a\u0628\u064a\u0631\u0627": 38.55,
-    "\u0642\u0631\u0637\u0628\u0629": 12.88,
-    "\u0644\u0628\u0646": 19.92,
-    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a": 7.63,
-    "\u0645\u0646\u0641\u0648\u062d\u0629": 21.53,
-    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": 31.19,
-    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646": 46.94
-  },
-  "haraj_district_lookup": {
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629": {
-      "haraj_listing_count": 9,
-      "haraj_median_psqm": 3333.33,
-      "haraj_p25_psqm": 1443.33,
-      "haraj_p75_psqm": 4750.0,
-      "haraj_iqr_psqm": 3306.67
-    },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0647": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 7053.43,
-      "haraj_p25_psqm": 7053.43,
-      "haraj_p75_psqm": 7053.43,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a": {
-      "haraj_listing_count": 17,
-      "haraj_median_psqm": 4736.84,
-      "haraj_p25_psqm": 4000.0,
-      "haraj_p75_psqm": 5530.97,
-      "haraj_iqr_psqm": 1530.97
-    },
-    "\u0627\u0644\u0641\u0644\u0627\u062d": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 2232.14,
-      "haraj_p25_psqm": 2232.14,
-      "haraj_p75_psqm": 2232.14,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 7788.16,
-      "haraj_p25_psqm": 7788.16,
-      "haraj_p75_psqm": 7788.16,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0641\u0644": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6666.67,
-      "haraj_p25_psqm": 6666.67,
-      "haraj_p75_psqm": 6666.67,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0645\u0631\u0627\u0643\u0632 \u0635\u062d\u064a\u0629 \u0639\u0644\u0649 \u0642\u0631\u064a\u0628\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6000.0,
-      "haraj_p25_psqm": 6000.0,
-      "haraj_p75_psqm": 6000.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0639\u0642\u064a\u0642": {
-      "haraj_listing_count": 10,
-      "haraj_median_psqm": 9565.92,
-      "haraj_p25_psqm": 6111.11,
-      "haraj_p75_psqm": 14013.45,
-      "haraj_iqr_psqm": 7902.34
-    },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a": {
-      "haraj_listing_count": 33,
-      "haraj_median_psqm": 4890.51,
-      "haraj_p25_psqm": 3969.47,
-      "haraj_p75_psqm": 6321.84,
-      "haraj_iqr_psqm": 2352.37
-    },
-    "\u0627\u0644\u0628\u064a\u0627\u0646": {
-      "haraj_listing_count": 44,
-      "haraj_median_psqm": 4926.78,
-      "haraj_p25_psqm": 4259.26,
-      "haraj_p75_psqm": 6176.96,
-      "haraj_iqr_psqm": 1917.7
-    },
-    "\u0627\u0644\u0632\u0627\u0647\u0631": {
-      "haraj_listing_count": 4,
-      "haraj_median_psqm": 828.77,
-      "haraj_p25_psqm": 806.35,
-      "haraj_p75_psqm": 851.19,
-      "haraj_iqr_psqm": 44.84
-    },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646": {
-      "haraj_listing_count": 42,
-      "haraj_median_psqm": 5172.78,
-      "haraj_p25_psqm": 3900.0,
-      "haraj_p75_psqm": 6352.94,
-      "haraj_iqr_psqm": 2452.94
-    },
-    "\u0627\u0644\u0646\u0632\u0647\u0629": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 19200.0,
-      "haraj_p25_psqm": 19200.0,
-      "haraj_p75_psqm": 21333.33,
-      "haraj_iqr_psqm": 2133.33
-    },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629": {
-      "haraj_listing_count": 21,
-      "haraj_median_psqm": 7000.0,
-      "haraj_p25_psqm": 4700.85,
-      "haraj_p75_psqm": 8250.0,
-      "haraj_iqr_psqm": 3549.15
-    },
-    "\u0627\u0644\u0645\u0631\u0648\u0629": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 3805.59,
-      "haraj_p25_psqm": 3382.02,
-      "haraj_p75_psqm": 3895.53,
-      "haraj_iqr_psqm": 513.51
-    },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646": {
-      "haraj_listing_count": 17,
-      "haraj_median_psqm": 12000.0,
-      "haraj_p25_psqm": 8943.57,
-      "haraj_p75_psqm": 13981.48,
-      "haraj_iqr_psqm": 5037.91
-    },
-    "\u0627\u0644\u0646\u062f\u0649": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 10082.35,
-      "haraj_p25_psqm": 8400.0,
-      "haraj_p75_psqm": 11764.71,
-      "haraj_iqr_psqm": 3364.71
-    },
-    "\u0627\u0644\u0631\u0628\u0648\u0629": {
-      "haraj_listing_count": 15,
-      "haraj_median_psqm": 7812.5,
-      "haraj_p25_psqm": 6500.0,
-      "haraj_p75_psqm": 8320.0,
-      "haraj_iqr_psqm": 1820.0
-    },
-    "\u0627\u0644\u0648\u0627\u062f\u064a": {
-      "haraj_listing_count": 14,
-      "haraj_median_psqm": 10395.2,
-      "haraj_p25_psqm": 8710.8,
-      "haraj_p75_psqm": 12681.93,
-      "haraj_iqr_psqm": 3971.13
-    },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 750.0,
-      "haraj_p25_psqm": 750.0,
-      "haraj_p75_psqm": 750.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u0631\u0648\u062c": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 12037.04,
-      "haraj_p25_psqm": 12037.04,
-      "haraj_p75_psqm": 12037.04,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0632\u0647\u0631\u0629": {
-      "haraj_listing_count": 13,
-      "haraj_median_psqm": 5000.0,
-      "haraj_p25_psqm": 4194.63,
-      "haraj_p75_psqm": 6849.32,
-      "haraj_iqr_psqm": 2654.69
-    },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631": {
-      "haraj_listing_count": 61,
-      "haraj_median_psqm": 3391.53,
-      "haraj_p25_psqm": 2656.25,
-      "haraj_p75_psqm": 4444.44,
-      "haraj_iqr_psqm": 1788.19
-    },
-    "\u0639\u0631\u0642\u0629 ; \u0627\u0644\u0631\u064a\u0627\u0636": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 19480.52,
-      "haraj_p25_psqm": 19480.52,
-      "haraj_p75_psqm": 19480.52,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0628\u062f\u0631": {
-      "haraj_listing_count": 42,
-      "haraj_median_psqm": 3723.4,
-      "haraj_p25_psqm": 3269.23,
-      "haraj_p75_psqm": 4485.05,
-      "haraj_iqr_psqm": 1215.82
-    },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629": {
-      "haraj_listing_count": 8,
-      "haraj_median_psqm": 7876.22,
-      "haraj_p25_psqm": 2948.72,
-      "haraj_p75_psqm": 10400.0,
-      "haraj_iqr_psqm": 7451.28
-    },
-    "\u0627\u0644\u0631\u0645\u0627\u0644": {
-      "haraj_listing_count": 61,
-      "haraj_median_psqm": 5666.67,
-      "haraj_p25_psqm": 4448.4,
-      "haraj_p75_psqm": 7854.98,
-      "haraj_iqr_psqm": 3406.58
-    },
-    "\u0627\u0644\u062c\u0628\u064a\u0644\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 4800.0,
-      "haraj_p25_psqm": 4800.0,
-      "haraj_p75_psqm": 4800.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 5797.1,
-      "haraj_p25_psqm": 5797.1,
-      "haraj_p75_psqm": 5797.1,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629": {
-      "haraj_listing_count": 19,
-      "haraj_median_psqm": 10833.33,
-      "haraj_p25_psqm": 10177.3,
-      "haraj_p75_psqm": 16339.87,
-      "haraj_iqr_psqm": 6162.57
-    },
-    "\u0642\u0631\u064a\u0628 \u0645\u0646 \u0637\u0631\u064a\u0642 \u0635\u0644\u0627\u062d \u0627\u0644\u062f\u064a\u0646 \u0627\u0644\u0627\u064a\u0648\u0628\u064a (\u0637\u0631\u064a\u0642 \u0627\u0644\u0633\u062a\u064a\u0646)": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 1375.0,
-      "haraj_p25_psqm": 1375.0,
-      "haraj_p75_psqm": 1375.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0631\u0648\u0636\u0629": {
-      "haraj_listing_count": 8,
-      "haraj_median_psqm": 7317.96,
-      "haraj_p25_psqm": 6666.67,
-      "haraj_p75_psqm": 8547.01,
-      "haraj_iqr_psqm": 1880.34
-    },
-    "\u0639\u0643\u0627\u0638": {
-      "haraj_listing_count": 38,
-      "haraj_median_psqm": 3965.29,
-      "haraj_p25_psqm": 2937.66,
-      "haraj_p75_psqm": 4651.6,
-      "haraj_iqr_psqm": 1713.94
-    },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642": {
-      "haraj_listing_count": 10,
-      "haraj_median_psqm": 8375.0,
-      "haraj_p25_psqm": 7391.3,
-      "haraj_p75_psqm": 8571.43,
-      "haraj_iqr_psqm": 1180.13
-    },
-    "\u0627\u0644\u062e\u0644\u064a\u062c": {
-      "haraj_listing_count": 22,
-      "haraj_median_psqm": 5521.27,
-      "haraj_p25_psqm": 4437.87,
-      "haraj_p75_psqm": 6902.65,
-      "haraj_iqr_psqm": 2464.78
-    },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621": {
-      "haraj_listing_count": 9,
-      "haraj_median_psqm": 6333.33,
-      "haraj_p25_psqm": 6000.49,
-      "haraj_p75_psqm": 8965.52,
-      "haraj_iqr_psqm": 2965.03
-    },
-    "\u0627\u0644\u0648\u0633\u0627\u0645": {
-      "haraj_listing_count": 9,
-      "haraj_median_psqm": 6666.67,
-      "haraj_p25_psqm": 5301.2,
-      "haraj_p75_psqm": 7333.33,
-      "haraj_iqr_psqm": 2032.13
-    },
-    "\u0627\u0644\u0642\u062f\u0633": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 7833.34,
-      "haraj_p25_psqm": 7600.0,
-      "haraj_p75_psqm": 8904.11,
-      "haraj_iqr_psqm": 1304.11
-    },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0648\u0633\u0637\u0649": {
-      "haraj_listing_count": 9,
-      "haraj_median_psqm": 4707.82,
-      "haraj_p25_psqm": 3117.21,
-      "haraj_p75_psqm": 5296.3,
-      "haraj_iqr_psqm": 2179.09
-    },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": {
-      "haraj_listing_count": 57,
-      "haraj_median_psqm": 4198.32,
-      "haraj_p25_psqm": 3247.86,
-      "haraj_p75_psqm": 5306.88,
-      "haraj_iqr_psqm": 2059.02
-    },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 11773.12,
-      "haraj_p25_psqm": 11773.12,
-      "haraj_p75_psqm": 21688.36,
-      "haraj_iqr_psqm": 9915.24
-    },
-    "\u0646\u0645\u0627\u0631": {
-      "haraj_listing_count": 6,
-      "haraj_median_psqm": 2789.15,
-      "haraj_p25_psqm": 1780.31,
-      "haraj_p75_psqm": 3168.95,
-      "haraj_iqr_psqm": 1388.64
-    },
-    "\u0627\u0644\u0645\u0646\u0627\u0631": {
-      "haraj_listing_count": 7,
-      "haraj_median_psqm": 5120.0,
-      "haraj_p25_psqm": 4700.0,
-      "haraj_p75_psqm": 6240.0,
-      "haraj_iqr_psqm": 1540.0
-    },
-    "\u0627\u0644\u0646\u062f\u0648\u0629": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 4699.58,
-      "haraj_p25_psqm": 4139.07,
-      "haraj_p75_psqm": 5459.4,
-      "haraj_iqr_psqm": 1320.33
-    },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629": {
-      "haraj_listing_count": 6,
-      "haraj_median_psqm": 1923.72,
-      "haraj_p25_psqm": 1456.93,
-      "haraj_p75_psqm": 2302.58,
-      "haraj_iqr_psqm": 845.65
-    },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629": {
-      "haraj_listing_count": 57,
-      "haraj_median_psqm": 6385.61,
-      "haraj_p25_psqm": 5522.39,
-      "haraj_p75_psqm": 8166.67,
-      "haraj_iqr_psqm": 2644.28
-    },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 5955.23,
-      "haraj_p25_psqm": 5681.82,
-      "haraj_p75_psqm": 6285.71,
-      "haraj_iqr_psqm": 603.89
-    },
-    "\u0627\u0644\u062d\u0632\u0645": {
-      "haraj_listing_count": 26,
-      "haraj_median_psqm": 4655.51,
-      "haraj_p25_psqm": 4074.07,
-      "haraj_p75_psqm": 5253.68,
-      "haraj_iqr_psqm": 1179.61
-    },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
-      "haraj_listing_count": 6,
-      "haraj_median_psqm": 3497.09,
-      "haraj_p25_psqm": 2539.68,
-      "haraj_p75_psqm": 5263.16,
-      "haraj_iqr_psqm": 2723.48
-    },
-    "\u0627\u0644\u0645\u0634\u0631\u0642\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 5714.29,
-      "haraj_p25_psqm": 5714.29,
-      "haraj_p75_psqm": 5714.29,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0634\u0639\u0644\u0629": {
-      "haraj_listing_count": 7,
-      "haraj_median_psqm": 599.67,
-      "haraj_p25_psqm": 539.26,
-      "haraj_p75_psqm": 704.79,
-      "haraj_iqr_psqm": 165.53
-    },
-    "\u0644\u0628\u0646": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 6666.67,
-      "haraj_p25_psqm": 4385.96,
-      "haraj_p75_psqm": 7925.69,
-      "haraj_iqr_psqm": 3539.73
-    },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629": {
-      "haraj_listing_count": 31,
-      "haraj_median_psqm": 6666.67,
-      "haraj_p25_psqm": 5602.08,
-      "haraj_p75_psqm": 7377.05,
-      "haraj_iqr_psqm": 1774.97
-    },
-    "\u062d\u064a \u0627\u0644\u0645\u0644\u0632 / \u0627\u0644\u0636\u0628\u0627\u0637.&nbsp;": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 3787.88,
-      "haraj_p25_psqm": 3787.88,
-      "haraj_p75_psqm": 3787.88,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0631\u062c\u0633": {
-      "haraj_listing_count": 61,
-      "haraj_median_psqm": 10000.0,
-      "haraj_p25_psqm": 9074.07,
-      "haraj_p75_psqm": 13888.89,
-      "haraj_iqr_psqm": 4814.82
-    },
-    "\u0634\u0628\u0631\u0627": {
-      "haraj_listing_count": 7,
-      "haraj_median_psqm": 5154.64,
-      "haraj_p25_psqm": 4571.43,
-      "haraj_p75_psqm": 5500.0,
-      "haraj_iqr_psqm": 928.57
-    },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f": {
-      "haraj_listing_count": 4,
-      "haraj_median_psqm": 8149.46,
-      "haraj_p25_psqm": 7291.67,
-      "haraj_p75_psqm": 9007.25,
-      "haraj_iqr_psqm": 1715.58
-    },
-    "\u0625\u0645\u0643\u0627\u0646\u064a\u0629 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0637\u0631\u064a\u0642 \u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 5448.72,
-      "haraj_p25_psqm": 5448.72,
-      "haraj_p75_psqm": 5448.72,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0633\u0644\u0637\u0627\u0646\u0629": {
-      "haraj_listing_count": 4,
-      "haraj_median_psqm": 3113.72,
-      "haraj_p25_psqm": 2923.08,
-      "haraj_p75_psqm": 3304.35,
-      "haraj_iqr_psqm": 381.27
-    },
-    "\u0639\u0631\u064a\u0636": {
-      "haraj_listing_count": 35,
-      "haraj_median_psqm": 2040.0,
-      "haraj_p25_psqm": 1440.33,
-      "haraj_p75_psqm": 2954.17,
-      "haraj_iqr_psqm": 1513.84
-    },
-    "\u0637\u064a\u0628\u0629": {
-      "haraj_listing_count": 28,
-      "haraj_median_psqm": 3646.45,
-      "haraj_p25_psqm": 3200.0,
-      "haraj_p75_psqm": 4909.25,
-      "haraj_iqr_psqm": 1709.25
-    },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 11000.0,
-      "haraj_p25_psqm": 11000.0,
-      "haraj_p75_psqm": 11000.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u0635\u064a\u0641": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 9771.43,
-      "haraj_p25_psqm": 9771.43,
-      "haraj_p75_psqm": 10678.39,
-      "haraj_iqr_psqm": 906.96
-    },
-    "\u0627\u0644\u0631\u0645\u0627\u0644 \u0645\u062e\u0637\u0637 \u0633\u0645\u0627 \u0646\u062c\u062f": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6228.71,
-      "haraj_p25_psqm": 6228.71,
-      "haraj_p75_psqm": 6228.71,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0635\u0641\u0627": {
-      "haraj_listing_count": 11,
-      "haraj_median_psqm": 7333.33,
-      "haraj_p25_psqm": 6250.0,
-      "haraj_p75_psqm": 10000.0,
-      "haraj_iqr_psqm": 3750.0
-    },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 4380.17,
-      "haraj_p25_psqm": 4380.17,
-      "haraj_p75_psqm": 4380.17,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 12000.0,
-      "haraj_p25_psqm": 10000.0,
-      "haraj_p75_psqm": 14000.0,
-      "haraj_iqr_psqm": 4000.0
-    },
-    "\u0637\u0648\u064a\u0642": {
-      "haraj_listing_count": 49,
-      "haraj_median_psqm": 4137.93,
-      "haraj_p25_psqm": 3281.84,
-      "haraj_p75_psqm": 5238.1,
-      "haraj_iqr_psqm": 1956.26
-    },
-    "\u0627\u0644\u0639\u0627\u0631\u0636": {
-      "haraj_listing_count": 48,
-      "haraj_median_psqm": 9704.59,
-      "haraj_p25_psqm": 7555.27,
-      "haraj_p75_psqm": 11192.27,
-      "haraj_iqr_psqm": 3637.0
-    },
-    "\u0627\u0644\u062d\u0627\u0626\u0631": {
-      "haraj_listing_count": 4,
-      "haraj_median_psqm": 969.05,
-      "haraj_p25_psqm": 866.67,
-      "haraj_p75_psqm": 1071.43,
-      "haraj_iqr_psqm": 204.76
-    },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621": {
-      "haraj_listing_count": 27,
-      "haraj_median_psqm": 3600.0,
-      "haraj_p25_psqm": 3194.65,
-      "haraj_p75_psqm": 4400.0,
-      "haraj_iqr_psqm": 1205.35
-    },
-    "\u0627\u0644\u0645\u0634\u0631\u0642": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6976.74,
-      "haraj_p25_psqm": 6976.74,
-      "haraj_p75_psqm": 6976.74,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u063a\u0631\u0632\u0627\u062a": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 12402.4,
-      "haraj_p25_psqm": 12004.8,
-      "haraj_p75_psqm": 12800.0,
-      "haraj_iqr_psqm": 795.2
-    },
-    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 3822.31,
-      "haraj_p25_psqm": 3822.31,
-      "haraj_p75_psqm": 4132.23,
-      "haraj_iqr_psqm": 309.92
-    },
-    "\u0627\u0644\u0631\u0628\u064a\u0639": {
-      "haraj_listing_count": 11,
-      "haraj_median_psqm": 10229.28,
-      "haraj_p25_psqm": 9876.54,
-      "haraj_p75_psqm": 12345.68,
-      "haraj_iqr_psqm": 2469.14
-    },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 10361.8,
-      "haraj_p25_psqm": 9733.33,
-      "haraj_p75_psqm": 11214.95,
-      "haraj_iqr_psqm": 1481.62
-    },
-    "\u0627\u0644\u0641\u0631\u0633\u0627\u0646": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 12254.9,
-      "haraj_p25_psqm": 12254.9,
-      "haraj_p75_psqm": 12254.9,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629 - \u0648\u0627\u062f\u064a \u0627\u0644\u0634\u0627\u0637\u0626": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 5308.31,
-      "haraj_p25_psqm": 5308.31,
-      "haraj_p75_psqm": 5308.31,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u0631\u0628\u0639": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 4500.0,
-      "haraj_p25_psqm": 4500.0,
-      "haraj_p75_psqm": 4500.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0633\u062d\u0627\u0628": {
-      "haraj_listing_count": 4,
-      "haraj_median_psqm": 5750.0,
-      "haraj_p25_psqm": 5333.33,
-      "haraj_p75_psqm": 6166.67,
-      "haraj_iqr_psqm": 833.34
-    },
-    "\u0627\u0644\u0631\u064a\u0627\u0636 - \u062d\u064a \u0627\u0644\u064a\u0631\u0645\u0648\u0643 - \u0634\u0627\u0631\u0639 \u0627\u0644\u062d\u0644\u0629.": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6746.03,
-      "haraj_p25_psqm": 6746.03,
-      "haraj_p75_psqm": 6746.03,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0634\u0628\u064a\u0644\u064a\u0629": {
-      "haraj_listing_count": 11,
-      "haraj_median_psqm": 6800.0,
-      "haraj_p25_psqm": 4678.36,
-      "haraj_p75_psqm": 7817.59,
-      "haraj_iqr_psqm": 3139.23
-    },
-    "\u0627\u0644\u0646\u062e\u064a\u0644": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 12401.08,
-      "haraj_p25_psqm": 1285.71,
-      "haraj_p75_psqm": 13049.5,
-      "haraj_iqr_psqm": 11763.79
-    },
-    "\u0631\u0627\u0628\u064a\u0647 \u0642\u0631\u0637\u0628\u0647": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 3324.1,
-      "haraj_p25_psqm": 3324.1,
-      "haraj_p75_psqm": 3324.1,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0647\u0636\u0629": {
-      "haraj_listing_count": 28,
-      "haraj_median_psqm": 6571.65,
-      "haraj_p25_psqm": 5400.96,
-      "haraj_p75_psqm": 8800.0,
-      "haraj_iqr_psqm": 3399.04
-    },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a": {
-      "haraj_listing_count": 18,
-      "haraj_median_psqm": 3732.81,
-      "haraj_p25_psqm": 2400.0,
-      "haraj_p75_psqm": 4798.46,
-      "haraj_iqr_psqm": 2398.46
-    },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": {
-      "haraj_listing_count": 33,
-      "haraj_median_psqm": 10067.11,
-      "haraj_p25_psqm": 8000.0,
-      "haraj_p75_psqm": 11738.93,
-      "haraj_iqr_psqm": 3738.93
-    },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 4610.85,
-      "haraj_p25_psqm": 2285.71,
-      "haraj_p75_psqm": 6936.0,
-      "haraj_iqr_psqm": 4650.29
-    },
-    "\u062d\u0637\u064a\u0646": {
-      "haraj_listing_count": 18,
-      "haraj_median_psqm": 13397.44,
-      "haraj_p25_psqm": 10427.53,
-      "haraj_p75_psqm": 16112.0,
-      "haraj_iqr_psqm": 5684.47
-    },
-    "\u0627\u0644\u0646\u062e\u0628\u0629": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 653.85,
-      "haraj_p25_psqm": 653.85,
-      "haraj_p75_psqm": 803.76,
-      "haraj_iqr_psqm": 149.91
-    },
-    "\u0627\u0644\u0633\u0644\u0627\u0645": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 5231.79,
-      "haraj_p25_psqm": 5000.0,
-      "haraj_p75_psqm": 6902.65,
-      "haraj_iqr_psqm": 1902.65
-    },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 10619.05,
-      "haraj_p25_psqm": 8571.43,
-      "haraj_p75_psqm": 12666.67,
-      "haraj_iqr_psqm": 4095.24
-    },
-    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 3333.33,
-      "haraj_p25_psqm": 3333.33,
-      "haraj_p75_psqm": 3333.33,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643": {
-      "haraj_listing_count": 37,
-      "haraj_median_psqm": 6242.04,
-      "haraj_p25_psqm": 5401.66,
-      "haraj_p75_psqm": 7515.15,
-      "haraj_iqr_psqm": 2113.49
-    },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a": {
-      "haraj_listing_count": 11,
-      "haraj_median_psqm": 4444.44,
-      "haraj_p25_psqm": 3761.76,
-      "haraj_p75_psqm": 6465.52,
-      "haraj_iqr_psqm": 2703.76
-    },
-    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 7638.89,
-      "haraj_p25_psqm": 7638.89,
-      "haraj_p75_psqm": 7638.89,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0634\u0641\u0627": {
-      "haraj_listing_count": 19,
-      "haraj_median_psqm": 2931.69,
-      "haraj_p25_psqm": 2693.33,
-      "haraj_p75_psqm": 3851.35,
-      "haraj_iqr_psqm": 1158.02
-    },
-    "\u0627\u0644\u0645\u0644\u0642\u0627": {
-      "haraj_listing_count": 37,
-      "haraj_median_psqm": 12192.11,
-      "haraj_p25_psqm": 9375.0,
-      "haraj_p75_psqm": 18095.24,
-      "haraj_iqr_psqm": 8720.24
-    },
-    "\u0627\u0644\u0639\u0644\u064a\u0627": {
-      "haraj_listing_count": 8,
-      "haraj_median_psqm": 9261.33,
-      "haraj_p25_psqm": 7159.9,
-      "haraj_p75_psqm": 18348.62,
-      "haraj_iqr_psqm": 11188.72
-    },
-    "\u0648\u0644\u064a \u0627\u0644\u0639\u0647\u062f": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 829.21,
-      "haraj_p25_psqm": 829.21,
-      "haraj_p75_psqm": 829.21,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 9006.76,
-      "haraj_p25_psqm": 7485.71,
-      "haraj_p75_psqm": 10462.45,
-      "haraj_iqr_psqm": 2976.74
-    },
-    "\u0627\u062d\u062f": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 3800.0,
-      "haraj_p25_psqm": 3800.0,
-      "haraj_p75_psqm": 4166.67,
-      "haraj_iqr_psqm": 366.67
-    },
-    "\u062f\u064a\u0631\u0627\u0628": {
-      "haraj_listing_count": 24,
-      "haraj_median_psqm": 3446.44,
-      "haraj_p25_psqm": 2948.93,
-      "haraj_p75_psqm": 4187.02,
-      "haraj_iqr_psqm": 1238.09
-    },
-    "\u062c\u0631\u064a\u0631": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 7051.28,
-      "haraj_p25_psqm": 5648.54,
-      "haraj_p75_psqm": 8000.0,
-      "haraj_iqr_psqm": 2351.46
-    },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629": {
-      "haraj_listing_count": 27,
-      "haraj_median_psqm": 7903.23,
-      "haraj_p25_psqm": 5830.9,
-      "haraj_p75_psqm": 9875.0,
-      "haraj_iqr_psqm": 4044.1
-    },
-    "\u0627\u0644\u0639\u0631\u0648\u0628\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 1877.93,
-      "haraj_p25_psqm": 1877.93,
-      "haraj_p75_psqm": 1877.93,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a (\u0638\u0647\u0631\u0629 \u0646\u0645\u0627\u0631)": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6265.66,
-      "haraj_p25_psqm": 6265.66,
-      "haraj_p75_psqm": 6265.66,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0645\u0648\u0627\u062f \u0635\u062d\u064a\u0629 \u0642\u0631\u0648\u0647\u064a": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 7692.31,
-      "haraj_p25_psqm": 7692.31,
-      "haraj_p75_psqm": 7692.31,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0639\u0644\u0627": {
-      "haraj_listing_count": 6,
-      "haraj_median_psqm": 640.6,
-      "haraj_p25_psqm": 552.0,
-      "haraj_p75_psqm": 701.75,
-      "haraj_iqr_psqm": 149.75
-    },
-    "\u0627\u0644\u0645\u0644\u0632": {
-      "haraj_listing_count": 15,
-      "haraj_median_psqm": 4400.95,
-      "haraj_p25_psqm": 4000.0,
-      "haraj_p75_psqm": 6711.01,
-      "haraj_iqr_psqm": 2711.01
-    },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": {
-      "haraj_listing_count": 18,
-      "haraj_median_psqm": 3385.72,
-      "haraj_p25_psqm": 3066.67,
-      "haraj_p75_psqm": 4864.0,
-      "haraj_iqr_psqm": 1797.33
-    },
-    "\u063a\u0631\u0646\u0627\u0637\u0629": {
-      "haraj_listing_count": 5,
-      "haraj_median_psqm": 6987.18,
-      "haraj_p25_psqm": 4748.6,
-      "haraj_p75_psqm": 8814.1,
-      "haraj_iqr_psqm": 4065.5
-    },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a\u0629": {
-      "haraj_listing_count": 13,
-      "haraj_median_psqm": 4994.19,
-      "haraj_p25_psqm": 3655.2,
-      "haraj_p75_psqm": 5750.0,
-      "haraj_iqr_psqm": 2094.8
-    },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 2097.9,
-      "haraj_p25_psqm": 2097.9,
-      "haraj_p75_psqm": 2097.9,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0628\u0631\u064a\u0629": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 2742.51,
-      "haraj_p25_psqm": 2310.43,
-      "haraj_p75_psqm": 3174.6,
-      "haraj_iqr_psqm": 864.17
-    },
-    "\u0627\u0644\u0646\u0638\u064a\u0645": {
-      "haraj_listing_count": 44,
-      "haraj_median_psqm": 4459.88,
-      "haraj_p25_psqm": 2943.34,
-      "haraj_p75_psqm": 5028.74,
-      "haraj_iqr_psqm": 2085.4
-    },
-    "\u0627\u0644\u0633\u0644\u064a": {
-      "haraj_listing_count": 6,
-      "haraj_median_psqm": 2950.0,
-      "haraj_p25_psqm": 1230.77,
-      "haraj_p75_psqm": 4301.08,
-      "haraj_iqr_psqm": 3070.31
-    },
-    "\u064a\u0648\u062c\u062f \u0645\u0648\u0642\u0641\u064a\u0646 \u0644\u0644\u0633\u064a\u0627\u0631\u0627\u062a": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 10000.0,
-      "haraj_p25_psqm": 10000.0,
-      "haraj_p75_psqm": 10000.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644": {
-      "haraj_listing_count": 11,
-      "haraj_median_psqm": 9200.0,
-      "haraj_p25_psqm": 8000.0,
-      "haraj_p75_psqm": 9800.0,
-      "haraj_iqr_psqm": 1800.0
-    },
-    "\u0642\u0631\u0637\u0628\u0629": {
-      "haraj_listing_count": 25,
-      "haraj_median_psqm": 7858.05,
-      "haraj_p25_psqm": 6856.17,
-      "haraj_p75_psqm": 10000.0,
-      "haraj_iqr_psqm": 3143.83
-    },
-    "\u0627\u0644\u0648\u0631\u0648\u062f": {
-      "haraj_listing_count": 3,
-      "haraj_median_psqm": 8276.84,
-      "haraj_p25_psqm": 8276.84,
-      "haraj_p75_psqm": 11826.12,
-      "haraj_iqr_psqm": 3549.28
-    },
-    "\u0639\u0631\u064a\u0636 ....\u0627\u0644\u0631\u064a\u0627\u0636": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6000.0,
-      "haraj_p25_psqm": 6000.0,
-      "haraj_p75_psqm": 6000.0,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0631\u064a\u0627\u0646": {
-      "haraj_listing_count": 12,
-      "haraj_median_psqm": 10012.58,
-      "haraj_p25_psqm": 6600.0,
-      "haraj_p75_psqm": 11520.0,
-      "haraj_iqr_psqm": 4920.0
-    },
-    "\u0627\u0644\u062e\u064a\u0631": {
-      "haraj_listing_count": 19,
-      "haraj_median_psqm": 3065.12,
-      "haraj_p25_psqm": 2659.34,
-      "haraj_p75_psqm": 5500.0,
-      "haraj_iqr_psqm": 2840.66
-    },
-    "\u0627\u0644\u0631\u064a\u0627\u0636 \u062d\u064a \u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 8547.01,
-      "haraj_p25_psqm": 8547.01,
-      "haraj_p75_psqm": 8547.01,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0646\u0631\u062c\u0633 ( \u062c\u0646\u0648\u0628 \u0637\u0631\u064a\u0642 \u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646)": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 7471.26,
-      "haraj_p25_psqm": 7471.26,
-      "haraj_p75_psqm": 7471.26,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629": {
-      "haraj_listing_count": 16,
-      "haraj_median_psqm": 3907.2,
-      "haraj_p25_psqm": 3304.4,
-      "haraj_p75_psqm": 5066.67,
-      "haraj_iqr_psqm": 1762.27
-    },
-    "\u0642\u0631\u064a\u0628 \u0645\u0646 \u0637\u0631\u064a\u0642 \u0635\u0644\u0627\u062d \u0627\u0644\u062f\u064a\u0646 \u0627\u0644\u0627\u064a\u0648\u0628\u064a": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 10428.57,
-      "haraj_p25_psqm": 10428.57,
-      "haraj_p75_psqm": 10428.57,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646": {
-      "haraj_listing_count": 52,
-      "haraj_median_psqm": 5376.15,
-      "haraj_p25_psqm": 4447.56,
-      "haraj_p75_psqm": 7200.0,
-      "haraj_iqr_psqm": 2752.44
-    },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 6666.67,
-      "haraj_p25_psqm": 6666.67,
-      "haraj_p75_psqm": 6666.67,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u063a\u062f\u064a\u0631": {
-      "haraj_listing_count": 2,
-      "haraj_median_psqm": 18126.83,
-      "haraj_p25_psqm": 9000.0,
-      "haraj_p75_psqm": 27253.67,
-      "haraj_iqr_psqm": 18253.67
-    },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a \u0637\u0648\u064a\u0642": {
-      "haraj_listing_count": 1,
-      "haraj_median_psqm": 4260.87,
-      "haraj_p25_psqm": 4260.87,
-      "haraj_p75_psqm": 4260.87,
-      "haraj_iqr_psqm": 0.0
-    },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u0644\u0629": {
-      "haraj_listing_count": 15,
-      "haraj_median_psqm": 6089.24,
-      "haraj_p25_psqm": 5190.04,
-      "haraj_p75_psqm": 6769.23,
-      "haraj_iqr_psqm": 1579.19
-    }
+    "أخرى": 42.09,
+    "أم الحمام الغربي": 30.12,
+    "إشبيلية": 33.34,
+    "الإزدهار": 23.02,
+    "البيان": 8.45,
+    "الجنادرية": 12.78,
+    "الحزم": 17.81,
+    "الحمراء": 25.8,
+    "الخليج": 14.93,
+    "الخير": 42.84,
+    "الدار البيضاء": 25.03,
+    "الراية": 17.7,
+    "الربوة": 12.32,
+    "الرمال": 7.07,
+    "الروضة": 15.31,
+    "الريان": 8.2,
+    "الزاهر": 20.38,
+    "الزهرة": 10.61,
+    "السعادة": 13.3,
+    "السلي": 13.09,
+    "السليمانية": 14.12,
+    "السويدي": 25.57,
+    "السويدي الغربي": 26.53,
+    "الشعلة": 20.91,
+    "الشفاء": 16.87,
+    "الصحافة": 6.3,
+    "الصفاء": 35.66,
+    "العارض": 12.19,
+    "العريجاء الأوسط": 24.66,
+    "العريجاء الغربي": 24.08,
+    "العزيزية": 18.88,
+    "العقيق": 23.77,
+    "العلا": 22.35,
+    "العليا": 10.97,
+    "العوالي": 5.15,
+    "العود": 8.73,
+    "الغنامية": 33.7,
+    "الفاروق": 22.51,
+    "الفيحاء": 17.96,
+    "القادسية": 10.78,
+    "القدس": 20.2,
+    "القيروان": 25.4,
+    "المرجان": 16.8,
+    "المشرق": 21.46,
+    "المصفاة": 48.11,
+    "المصيف": 12.58,
+    "المعيزيلة": 29.15,
+    "الملز": 31.68,
+    "الملقا": 8.19,
+    "الملك فهد": 34.12,
+    "الملك فيصل": 27.92,
+    "المنصورة": 21.73,
+    "المهدية": 17.81,
+    "المونسية": 19.19,
+    "النخبة": 10.42,
+    "الندوة": 16.01,
+    "الندى": 11.87,
+    "النرجس": 18.66,
+    "النسيم الغربي": 18.69,
+    "النظيم": 29.54,
+    "النفل": 24.19,
+    "النهضة": 20.18,
+    "الوادي": 11.95,
+    "الوسام": 8.97,
+    "الياسمين": 10.88,
+    "اليرموك": 16.9,
+    "اليمامة": 20.56,
+    "بدر": 19.32,
+    "حطين": 17.53,
+    "ديراب": 23.97,
+    "سدرة": 27.17,
+    "شبرا": 27.65,
+    "ضاحية نمار": 15.63,
+    "طويق": 9.73,
+    "طيبة": 27.47,
+    "ظهرة البديعة": 13.69,
+    "ظهرة لبن": 24.01,
+    "عرقة": 11.82,
+    "عريض": 26.01,
+    "عكاظ": 14.67,
+    "غبيرا": 38.55,
+    "قرطبة": 12.88,
+    "لبن": 19.92,
+    "مطار الملك خالد الدولي": 7.63,
+    "منفوحة": 21.53,
+    "منفوحة الجديدة": 31.19,
+    "وادي لبن": 46.94
   },
   "rei_type_idx_latest": {
     "apartment": 99.25,
@@ -1363,817 +400,817 @@
     }
   },
   "metro_district_lookup": {
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629": {
+    "الصحافة": {
       "dist_metro_m": 1730.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 1
     },
-    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633": {
+    "الأندلس": {
       "dist_metro_m": 1440.8,
       "nearest_metro_line": 6,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u0646\u0638\u064a\u0645": {
+    "النظيم": {
       "dist_metro_m": 6088.2,
       "nearest_metro_line": 2,
       "bus_stops_500m": 4
     },
-    "\u062d\u0637\u064a\u0646": {
+    "حطين": {
       "dist_metro_m": 5030.0,
       "nearest_metro_line": 6,
       "bus_stops_500m": 2
     },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646": {
+    "ظهرة لبن": {
       "dist_metro_m": 4596.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0639\u0631\u0642\u0629": {
+    "عرقة": {
       "dist_metro_m": 4523.9,
       "nearest_metro_line": 2,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0639\u0644\u064a\u0627": {
+    "العليا": {
       "dist_metro_m": 387.7,
       "nearest_metro_line": 1,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639": {
+    "المصانع": {
       "dist_metro_m": 2510.8,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u063a\u0628\u064a\u0631\u0627": {
+    "غبيرا": {
       "dist_metro_m": 828.6,
       "nearest_metro_line": 1,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0631\u0648\u0636\u0629": {
+    "الروضة": {
       "dist_metro_m": 3740.8,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0633\u0644\u064a": {
+    "السلي": {
       "dist_metro_m": 4327.7,
       "nearest_metro_line": 3,
       "bus_stops_500m": 1
     },
-    "\u0627\u0644\u0645\u0635\u064a\u0641": {
+    "المصيف": {
       "dist_metro_m": 3235.8,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0646\u0627\u0631": {
+    "المنار": {
       "dist_metro_m": 1414.6,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629": {
+    "الرحمانية": {
       "dist_metro_m": 798.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646": {
+    "التعاون": {
       "dist_metro_m": 3067.1,
       "nearest_metro_line": 2,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0641\u0644\u0627\u062d": {
+    "الفلاح": {
       "dist_metro_m": 1082.8,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a": {
+    "العوالي": {
       "dist_metro_m": 2841.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646": {
+    "القيروان": {
       "dist_metro_m": 2746.8,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0637\u0648\u064a\u0642": {
+    "طويق": {
       "dist_metro_m": 2493.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": {
+    "الجنادرية": {
       "dist_metro_m": 5812.1,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u062d\u0632\u0645": {
+    "الحزم": {
       "dist_metro_m": 6234.6,
       "nearest_metro_line": 3,
       "bus_stops_500m": 2
     },
-    "\u062f\u064a\u0631\u0627\u0628": {
+    "ديراب": {
       "dist_metro_m": 9841.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621": {
+    "الدار البيضاء": {
       "dist_metro_m": 1165.0,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629": {
+    "المونسية": {
       "dist_metro_m": 3947.6,
       "nearest_metro_line": 6,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644": {
+    "الملك فيصل": {
       "dist_metro_m": 1381.7,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0639\u0627\u0631\u0636": {
+    "العارض": {
       "dist_metro_m": 4946.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a": {
+    "النسيم الشرقي": {
       "dist_metro_m": 2651.8,
       "nearest_metro_line": 3,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u062e\u0644\u064a\u062c": {
+    "الخليج": {
       "dist_metro_m": 1113.0,
       "nearest_metro_line": 2,
       "bus_stops_500m": 1
     },
-    "\u0623\u062d\u062f": {
+    "أحد": {
       "dist_metro_m": 10423.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 1
     },
-    "\u0628\u062f\u0631": {
+    "بدر": {
       "dist_metro_m": 7038.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629": {
+    "المصفاة": {
       "dist_metro_m": 19349.7,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0631\u0628\u064a\u0639": {
+    "الربيع": {
       "dist_metro_m": 1060.6,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629": {
+    "الرفيعة": {
       "dist_metro_m": 2627.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0631\u0627\u0626\u062f": {
+    "الرائد": {
       "dist_metro_m": 1030.8,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0639\u0642\u064a\u0642": {
+    "العقيق": {
       "dist_metro_m": 1996.4,
       "nearest_metro_line": 6,
       "bus_stops_500m": 7
     },
-    "\u0627\u0644\u0645\u0644\u0642\u0627": {
+    "الملقا": {
       "dist_metro_m": 1872.9,
       "nearest_metro_line": 1,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629": {
+    "السعادة": {
       "dist_metro_m": 1618.2,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0646\u0631\u062c\u0633": {
+    "النرجس": {
       "dist_metro_m": 3798.6,
       "nearest_metro_line": 4,
       "bus_stops_500m": 0
     },
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629": {
+    "إشبيلية": {
       "dist_metro_m": 1380.4,
       "nearest_metro_line": 2,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a": {
+    "العريجاء الغربي": {
       "dist_metro_m": 1665.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0645\u0644\u0632": {
+    "الملز": {
       "dist_metro_m": 1500.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 11
     },
-    "\u0627\u0644\u0646\u0632\u0647\u0629": {
+    "النزهة": {
       "dist_metro_m": 1250.5,
       "nearest_metro_line": 2,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u0631\u0628\u0648\u0629": {
+    "الربوة": {
       "dist_metro_m": 2034.7,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631": {
+    "الإزدهار": {
       "dist_metro_m": 1718.1,
       "nearest_metro_line": 6,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0628\u064a\u0627\u0646": {
+    "البيان": {
       "dist_metro_m": 9756.0,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u063a\u062f\u064a\u0631": {
+    "الغدير": {
       "dist_metro_m": 1659.2,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621": {
+    "الفيحاء": {
       "dist_metro_m": 1846.2,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u0631\u0645\u0627\u0644": {
+    "الرمال": {
       "dist_metro_m": 8395.4,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a": {
+    "السويدي": {
       "dist_metro_m": 2494.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0631\u064a\u0627\u0646": {
+    "الريان": {
       "dist_metro_m": 2949.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629": {
+    "المحمدية": {
       "dist_metro_m": 869.2,
       "nearest_metro_line": 2,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0642\u062f\u0633": {
+    "القدس": {
       "dist_metro_m": 1655.9,
       "nearest_metro_line": 2,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0648\u0631\u0648\u062f": {
+    "الورود": {
       "dist_metro_m": 876.7,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0631\u0648\u062c": {
+    "المروج": {
       "dist_metro_m": 1070.7,
       "nearest_metro_line": 1,
       "bus_stops_500m": 1
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f": {
+    "الملك فهد": {
       "dist_metro_m": 946.8,
       "nearest_metro_line": 1,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u0645\u0646\u0627\u062e": {
+    "المناخ": {
       "dist_metro_m": 6112.6,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u062f\u064a\u0631\u0629": {
+    "الديرة": {
       "dist_metro_m": 491.5,
       "nearest_metro_line": 1,
       "bus_stops_500m": 11
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0629": {
+    "الزهرة": {
       "dist_metro_m": 2506.2,
       "nearest_metro_line": 3,
       "bus_stops_500m": 7
     },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629": {
+    "السليمانية": {
       "dist_metro_m": 1466.3,
       "nearest_metro_line": 5,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643": {
+    "اليرموك": {
       "dist_metro_m": 2627.6,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629": {
+    "العزيزية": {
       "dist_metro_m": 472.1,
       "nearest_metro_line": 1,
       "bus_stops_500m": 7
     },
-    "\u0627\u0644\u0646\u062f\u0649": {
+    "الندى": {
       "dist_metro_m": 1333.4,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0646\u0647\u0636\u0629": {
+    "النهضة": {
       "dist_metro_m": 2523.4,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0644\u0628\u0646": {
+    "لبن": {
       "dist_metro_m": 4810.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": {
+    "الياسمين": {
       "dist_metro_m": 2373.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 4
     },
-    "\u0645\u063a\u0631\u0632\u0627\u062a": {
+    "مغرزات": {
       "dist_metro_m": 9324.6,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0628\u0646\u0628\u0627\u0646": {
+    "بنبان": {
       "dist_metro_m": 22769.9,
       "nearest_metro_line": 4,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a": {
+    "الروابي": {
       "dist_metro_m": 1270.2,
       "nearest_metro_line": 3,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0646\u0641\u0644": {
+    "النفل": {
       "dist_metro_m": 1304.4,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0639\u0630\u0631": {
+    "المعذر": {
       "dist_metro_m": 2522.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a": {
+    "السويدي الغربي": {
       "dist_metro_m": 904.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u062c\u0631\u064a\u0631": {
+    "جرير": {
       "dist_metro_m": 1434.7,
       "nearest_metro_line": 3,
       "bus_stops_500m": 12
     },
-    "\u0646\u0645\u0627\u0631": {
+    "نمار": {
       "dist_metro_m": 4275.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0646\u062f\u0648\u0629": {
+    "الندوة": {
       "dist_metro_m": 4507.2,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0631\u0628\u0639": {
+    "المربع": {
       "dist_metro_m": 345.9,
       "nearest_metro_line": 1,
       "bus_stops_500m": 8
     },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621": {
+    "الحمراء": {
       "dist_metro_m": 1234.3,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629": {
+    "الدريهمية": {
       "dist_metro_m": 3147.8,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0646\u062e\u064a\u0644": {
+    "النخيل": {
       "dist_metro_m": 3419.9,
       "nearest_metro_line": 2,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629": {
+    "القادسية": {
       "dist_metro_m": 3111.8,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629": {
+    "المهدية": {
       "dist_metro_m": 7990.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0639\u0643\u0627\u0638": {
+    "عكاظ": {
       "dist_metro_m": 8062.6,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629": {
+    "اليمامة": {
       "dist_metro_m": 1725.9,
       "nearest_metro_line": 1,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649": {
+    "الخزامى": {
       "dist_metro_m": 2480.2,
       "nearest_metro_line": 4,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647": {
+    "الملك عبدالله": {
       "dist_metro_m": 1614.7,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u063a\u0631\u0646\u0627\u0637\u0629": {
+    "غرناطة": {
       "dist_metro_m": 1900.0,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631": {
+    "ضاحية نمار": {
       "dist_metro_m": 11702.3,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0648\u0627\u062f\u064a": {
+    "الوادي": {
       "dist_metro_m": 1352.2,
       "nearest_metro_line": 6,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644": {
+    "المشاعل": {
       "dist_metro_m": 9513.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
+    "البديعة": {
       "dist_metro_m": 686.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 8
     },
-    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629": {
+    "الجزيرة": {
       "dist_metro_m": 1849.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": {
+    "النسيم الغربي": {
       "dist_metro_m": 1471.1,
       "nearest_metro_line": 6,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u062d\u0627\u0626\u0631": {
+    "الحائر": {
       "dist_metro_m": 18440.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621": {
+    "العريجاء": {
       "dist_metro_m": 2425.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0634\u0628\u0631\u0627": {
+    "شبرا": {
       "dist_metro_m": 3860.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629": {
+    "الغنامية": {
       "dist_metro_m": 9408.1,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0642\u0631\u0637\u0628\u0629": {
+    "قرطبة": {
       "dist_metro_m": 3444.0,
       "nearest_metro_line": 4,
       "bus_stops_500m": 2
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a": {
+    "أم الحمام الشرقي": {
       "dist_metro_m": 2966.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a": {
+    "الشميسي": {
       "dist_metro_m": 599.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a": {
+    "المرسلات": {
       "dist_metro_m": 1296.5,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621": {
+    "الشهداء": {
       "dist_metro_m": 672.0,
       "nearest_metro_line": 6,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0631\u0648\u0629": {
+    "المروة": {
       "dist_metro_m": 7120.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0633\u0644\u0627\u0645": {
+    "السلام": {
       "dist_metro_m": 1707.7,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629": {
+    "الخالدية": {
       "dist_metro_m": 2624.3,
       "nearest_metro_line": 3,
       "bus_stops_500m": 2
     },
-    "\u0633\u0644\u0637\u0627\u0646\u0629": {
+    "سلطانة": {
       "dist_metro_m": 1243.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 8
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637": {
+    "العريجاء الأوسط": {
       "dist_metro_m": 1408.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 5
     },
-    "\u0637\u064a\u0628\u0629": {
+    "طيبة": {
       "dist_metro_m": 6856.8,
       "nearest_metro_line": 1,
       "bus_stops_500m": 2
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629": {
+    "منفوحة": {
       "dist_metro_m": 938.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632": {
+    "الملك عبدالعزيز": {
       "dist_metro_m": 588.9,
       "nearest_metro_line": 5,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629": {
+    "الجرادية": {
       "dist_metro_m": 116.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0636\u0628\u0627\u0637": {
+    "الضباط": {
       "dist_metro_m": 574.9,
       "nearest_metro_line": 5,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0639\u0648\u062f": {
+    "العود": {
       "dist_metro_m": 764.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": {
+    "المدينة الصناعية الجديدة": {
       "dist_metro_m": 11301.1,
       "nearest_metro_line": 1,
       "bus_stops_500m": 2
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
+    "ظهرة البديعة": {
       "dist_metro_m": 522.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629": {
+    "المعيزيلة": {
       "dist_metro_m": 1304.6,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642": {
+    "الفاروق": {
       "dist_metro_m": 2354.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621": {
+    "الزهراء": {
       "dist_metro_m": 1158.6,
       "nearest_metro_line": 5,
       "bus_stops_500m": 1
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": {
+    "منفوحة الجديدة": {
       "dist_metro_m": 627.0,
       "nearest_metro_line": 1,
       "bus_stops_500m": 8
     },
-    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a": {
+    "مطار الملك خالد الدولي": {
       "dist_metro_m": 2932.4,
       "nearest_metro_line": 4,
       "bus_stops_500m": 0
     },
-    "\u0639\u0631\u064a\u0636": {
+    "عريض": {
       "dist_metro_m": 9800.5,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0641\u0631\u0633\u0627\u0646": {
+    "الفرسان": {
       "dist_metro_m": 47074.5,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0628\u0631\u064a\u0629": {
+    "البرية": {
       "dist_metro_m": 12724.4,
       "nearest_metro_line": 1,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0631\u0633\u0627\u0644\u0629": {
+    "الرسالة": {
       "dist_metro_m": 4337.3,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0639\u062a\u064a\u0642\u0629": {
+    "عتيقة": {
       "dist_metro_m": 2022.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 14
     },
-    "\u0627\u0644\u0647\u062f\u0627": {
+    "الهدا": {
       "dist_metro_m": 5327.7,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u062b\u0644\u064a\u0645": {
+    "ثليم": {
       "dist_metro_m": 350.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 1
     },
-    "\u0627\u0644\u0632\u0647\u0648\u0631": {
+    "الزهور": {
       "dist_metro_m": 1178.3,
       "nearest_metro_line": 4,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629": {
+    "الصالحية": {
       "dist_metro_m": 560.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": {
+    "أم الحمام الغربي": {
       "dist_metro_m": 2928.9,
       "nearest_metro_line": 2,
       "bus_stops_500m": 1
     },
-    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a": {
+    "الوزارات": {
       "dist_metro_m": 649.7,
       "nearest_metro_line": 5,
       "bus_stops_500m": 8
     },
-    "\u0627\u0644\u062e\u064a\u0631": {
+    "الخير": {
       "dist_metro_m": 7357.4,
       "nearest_metro_line": 4,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0631\u0627\u064a\u0629": {
+    "الراية": {
       "dist_metro_m": 2423.0,
       "nearest_metro_line": 1,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0634\u0631\u0642": {
+    "المشرق": {
       "dist_metro_m": 31686.6,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0632\u0627\u0647\u0631": {
+    "الزاهر": {
       "dist_metro_m": 2066.1,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0639\u0644\u0627": {
+    "العلا": {
       "dist_metro_m": 45598.2,
       "nearest_metro_line": 2,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629": {
+    "الصناعية": {
       "dist_metro_m": 563.8,
       "nearest_metro_line": 3,
       "bus_stops_500m": 3
     },
-    "\u0627\u0644\u0645\u0631\u0642\u0628": {
+    "المرقب": {
       "dist_metro_m": 223.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629": {
+    "الفيصلية": {
       "dist_metro_m": 4163.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629": {
+    "الفاخرية": {
       "dist_metro_m": 2739.2,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0634\u0639\u0644\u0629": {
+    "الشعلة": {
       "dist_metro_m": 3955.0,
       "nearest_metro_line": 2,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0646\u062e\u0628\u0629": {
+    "النخبة": {
       "dist_metro_m": 2767.3,
       "nearest_metro_line": 1,
       "bus_stops_500m": 2
     },
-    "\u0627\u0644\u0639\u0645\u0644": {
+    "العمل": {
       "dist_metro_m": 431.0,
       "nearest_metro_line": 5,
       "bus_stops_500m": 6
     },
-    "\u0627\u0644\u0634\u0641\u0627": {
+    "الشفا": {
       "dist_metro_m": 6046.5,
       "nearest_metro_line": 3,
       "bus_stops_500m": 5
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646": {
+    "الملك سلمان": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0635\u0641\u0627": {
+    "الصفا": {
       "dist_metro_m": 1059.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0639\u0644\u064a\u0634\u0629": {
+    "عليشة": {
       "dist_metro_m": 1671.7,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)": {
+    "المنصورة (خنشليلة)": {
       "dist_metro_m": 1237.5,
       "nearest_metro_line": 1,
       "bus_stops_500m": 8
     },
-    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629": {
+    "الشرفية": {
       "dist_metro_m": 3412.8,
       "nearest_metro_line": 1,
       "bus_stops_500m": 10
     },
-    "\u0627\u0644\u0646\u0648\u0631": {
+    "النور": {
       "dist_metro_m": 6072.9,
       "nearest_metro_line": 3,
       "bus_stops_500m": 0
     },
-    "\u0627\u0644\u0633\u062d\u0627\u0628": {
+    "السحاب": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629": {
+    "الناصرية": {
       "dist_metro_m": 3301.9,
       "nearest_metro_line": 1,
       "bus_stops_500m": 7
     },
-    "\u0627\u0644\u0648\u0633\u0627\u0645": {
+    "الوسام": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646": {
+    "المرجان": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0648\u0634\u0627\u0645": {
+    "الوشام": {
       "dist_metro_m": 2294.4,
       "nearest_metro_line": 3,
       "bus_stops_500m": 6
     },
-    "\u0623\u062e\u0631\u0649": {
+    "أخرى": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0635\u0641\u0627\u0621": {
+    "الصفاء": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0634\u0641\u0627\u0621": {
+    "الشفاء": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646": {
+    "وادي لبن": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0633\u062f\u0631\u0629": {
+    "سدرة": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0639\u0648\u062f\u0629 \u0634\u0631\u0642": {
+    "ظهرة العودة شرق": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0627\u0644\u0631\u0627\u0628\u064a\u0629": {
+    "الرابية": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0638\u0647\u0631\u0647 \u0627\u0644\u0639\u0648\u062f\u0629 \u063a\u0631\u0628": {
+    "ظهره العودة غرب": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
     },
-    "\u0623\u0645 \u0633\u0644\u064a\u0645": {
+    "أم سليم": {
       "dist_metro_m": 1670.0,
       "nearest_metro_line": 3,
       "bus_stops_500m": 4
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629": {
+    "المنصورة": {
       "dist_metro_m": 43.2,
       "nearest_metro_line": 1,
       "bus_stops_500m": 9
@@ -2181,3155 +1218,3155 @@
   },
   "segment_by_type": {
     "apartment": {
-      "r2": 0.5572,
-      "medape": 13.78,
+      "r2": 0.5902,
+      "medape": 13.65,
       "n": 104
     },
     "residential_plot": {
-      "r2": 0.8148,
-      "medape": 18.02,
+      "r2": 0.8144,
+      "medape": 17.07,
       "n": 169
     },
     "building": {
-      "r2": 0.6142,
-      "medape": 14.91,
+      "r2": 0.6254,
+      "medape": 13.54,
       "n": 206
     }
   },
   "district_type_lag_map": {
-    "\u0623\u062d\u062f|apt": {
+    "أحد|apt": {
       "lag1": 4416.0,
       "lag2": 3533.5,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0623\u062d\u062f|plot": {
+    "أحد|plot": {
       "lag1": 2166.5,
       "lag2": 2200.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0623\u062d\u062f|villa": {
+    "أحد|villa": {
       "lag1": 3010.7,
       "lag2": 2880.4,
       "std1": 2305.9
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|plot": {
+    "أم الحمام الشرقي|plot": {
       "lag1": 13292.0,
       "lag2": 6820.5,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|villa": {
+    "أم الحمام الشرقي|villa": {
       "lag1": 6709.0,
       "lag2": 6709.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+    "أم الحمام الغربي|plot": {
       "lag1": 5000.0,
       "lag2": 5300.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|apt": {
+    "إشبيلية|apt": {
       "lag1": 4292.0,
       "lag2": 5098.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|plot": {
+    "إشبيلية|plot": {
       "lag1": 5777.0,
       "lag2": 6000.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|villa": {
+    "إشبيلية|villa": {
       "lag1": 6015.0,
       "lag2": 5170.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|apt": {
+    "الأندلس|apt": {
       "lag1": 6233.0,
       "lag2": 9687.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|plot": {
+    "الأندلس|plot": {
       "lag1": 5800.0,
       "lag2": 6863.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|villa": {
+    "الأندلس|villa": {
       "lag1": 5255.0,
       "lag2": 5809.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|apt": {
+    "الإزدهار|apt": {
       "lag1": 8331.0,
       "lag2": 8322.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|plot": {
+    "الإزدهار|plot": {
       "lag1": 4284.7,
       "lag2": 4687.5,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|villa": {
+    "الإزدهار|villa": {
       "lag1": 8580.0,
       "lag2": 9943.5,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|apt": {
+    "البديعة|apt": {
       "lag1": 7616.0,
       "lag2": 7616.0,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|plot": {
+    "البديعة|plot": {
       "lag1": 2000.0,
       "lag2": 2500.0,
       "std1": 1356.4,
       "quarter": 20254
     },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|villa": {
+    "البديعة|villa": {
       "lag1": 1932.0,
       "lag2": 1932.0,
       "std1": 2305.9,
       "quarter": 20262
     },
-    "\u0627\u0644\u0628\u0631\u064a\u0629|plot": {
+    "البرية|plot": {
       "lag1": 2377.0,
       "lag2": 3611.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0628\u064a\u0627\u0646|apt": {
+    "البيان|apt": {
       "lag1": 5929.0,
       "lag2": 4757.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0628\u064a\u0627\u0646|plot": {
+    "البيان|plot": {
       "lag1": 2897.5,
       "lag2": 3969.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0628\u064a\u0627\u0646|villa": {
+    "البيان|villa": {
       "lag1": 3731.0,
       "lag2": 4239.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|apt": {
+    "التعاون|apt": {
       "lag1": 7874.0,
       "lag2": 9769.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|plot": {
+    "التعاون|plot": {
       "lag1": 20457.0,
       "lag2": 20457.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|villa": {
+    "التعاون|villa": {
       "lag1": 11343.0,
       "lag2": 9479.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|plot": {
+    "الجرادية|plot": {
       "lag1": 2173.0,
       "lag2": 1077.8,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|villa": {
+    "الجرادية|villa": {
       "lag1": 3769.8,
       "lag2": 3160.7,
       "std1": 2305.9
     },
-    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|apt": {
+    "الجزيرة|apt": {
       "lag1": 6651.8,
       "lag2": 6651.8,
       "std1": 2128.5
     },
-    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|plot": {
+    "الجزيرة|plot": {
       "lag1": 4306.0,
       "lag2": 4306.0,
       "std1": 1356.4,
       "quarter": 20254
     },
-    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|villa": {
+    "الجزيرة|villa": {
       "lag1": 2999.5,
       "lag2": 2652.5,
       "std1": 2305.9,
       "quarter": 20252
     },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|apt": {
+    "الجنادرية|apt": {
       "lag1": 4103.5,
       "lag2": 3730.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|plot": {
+    "الجنادرية|plot": {
       "lag1": 2767.0,
       "lag2": 2803.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|villa": {
+    "الجنادرية|villa": {
       "lag1": 3184.0,
       "lag2": 3412.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0627\u0626\u0631|plot": {
+    "الحائر|plot": {
       "lag1": 800.0,
       "lag2": 667.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0627\u0626\u0631|villa": {
+    "الحائر|villa": {
       "lag1": 1174.2,
       "lag2": 1082.4,
       "std1": 2305.9
     },
-    "\u0627\u0644\u062d\u0632\u0645|apt": {
+    "الحزم|apt": {
       "lag1": 3266.0,
       "lag2": 3732.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0632\u0645|plot": {
+    "الحزم|plot": {
       "lag1": 3284.0,
       "lag2": 3196.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0632\u0645|villa": {
+    "الحزم|villa": {
       "lag1": 3076.0,
       "lag2": 3931.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|apt": {
+    "الحمراء|apt": {
       "lag1": 3827.0,
       "lag2": 8408.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|plot": {
+    "الحمراء|plot": {
       "lag1": 8000.0,
       "lag2": 6339.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|villa": {
+    "الحمراء|villa": {
       "lag1": 6519.0,
       "lag2": 5854.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|plot": {
+    "الخالدية|plot": {
       "lag1": 2800.0,
       "lag2": 2800.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|villa": {
+    "الخالدية|villa": {
       "lag1": 3974.5,
       "lag2": 3095.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|apt": {
+    "الخزامى|apt": {
       "lag1": 10759.9,
       "lag2": 9977.9,
       "std1": 2128.5
     },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|plot": {
+    "الخزامى|plot": {
       "lag1": 7219.0,
       "lag2": 7219.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|villa": {
+    "الخزامى|villa": {
       "lag1": 1040.0,
       "lag2": 4162.0,
       "std1": 2305.9,
       "quarter": 20262
     },
-    "\u0627\u0644\u062e\u0644\u064a\u062c|apt": {
+    "الخليج|apt": {
       "lag1": 6685.0,
       "lag2": 5552.5,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u062e\u0644\u064a\u062c|plot": {
+    "الخليج|plot": {
       "lag1": 7933.0,
       "lag2": 5000.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0644\u064a\u062c|villa": {
+    "الخليج|villa": {
       "lag1": 4281.0,
       "lag2": 3940.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u064a\u0631|plot": {
+    "الخير|plot": {
       "lag1": 1096.5,
       "lag2": 1093.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|apt": {
+    "الدار البيضاء|apt": {
       "lag1": 2764.5,
       "lag2": 2758.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|plot": {
+    "الدار البيضاء|plot": {
       "lag1": 2850.0,
       "lag2": 3387.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|villa": {
+    "الدار البيضاء|villa": {
       "lag1": 2684.5,
       "lag2": 2816.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|apt": {
+    "الدريهمية|apt": {
       "lag1": 3295.4,
       "lag2": 3584.6,
       "std1": 2128.5
     },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|plot": {
+    "الدريهمية|plot": {
       "lag1": 2417.4,
       "lag2": 2247.9,
       "std1": 1356.4
     },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|villa": {
+    "الدريهمية|villa": {
       "lag1": 4414.0,
       "lag2": 3759.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u062f\u064a\u0631\u0629|apt": {
+    "الديرة|apt": {
       "lag1": 733.9,
       "lag2": 1795.7,
       "std1": 2128.5
     },
-    "\u0627\u0644\u062f\u064a\u0631\u0629|plot": {
+    "الديرة|plot": {
       "lag1": 1147.4,
       "lag2": 4245.7,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0631\u0627\u0626\u062f|apt": {
+    "الرائد|apt": {
       "lag1": 7368.0,
       "lag2": 9933.3,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0631\u0627\u0626\u062f|plot": {
+    "الرائد|plot": {
       "lag1": 3481.6,
       "lag2": 2254.6,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0631\u0627\u0626\u062f|villa": {
+    "الرائد|villa": {
       "lag1": 12499.5,
       "lag2": 12499.5,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u0627\u064a\u0629|plot": {
+    "الراية|plot": {
       "lag1": 464.6,
       "lag2": 551.8,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0627\u0644\u0631\u0628\u0648\u0629|apt": {
+    "الربوة|apt": {
       "lag1": 6167.0,
       "lag2": 7593.3,
       "std1": 2128.5,
       "quarter": 20261
     },
-    "\u0627\u0644\u0631\u0628\u0648\u0629|plot": {
+    "الربوة|plot": {
       "lag1": 7563.5,
       "lag2": 5397.5,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0631\u0628\u0648\u0629|villa": {
+    "الربوة|villa": {
       "lag1": 8011.0,
       "lag2": 4900.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u0628\u064a\u0639|apt": {
+    "الربيع|apt": {
       "lag1": 8373.0,
       "lag2": 7765.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0628\u064a\u0639|plot": {
+    "الربيع|plot": {
       "lag1": 3300.0,
       "lag2": 8484.5,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0631\u0628\u064a\u0639|villa": {
+    "الربيع|villa": {
       "lag1": 7513.0,
       "lag2": 7621.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|apt": {
+    "الرحمانية|apt": {
       "lag1": 10775.2,
       "lag2": 10775.2,
       "std1": 2128.5,
       "quarter": 20252
     },
-    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|plot": {
+    "الرحمانية|plot": {
       "lag1": 5847.7,
       "lag2": 5595.7,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|villa": {
+    "الرحمانية|villa": {
       "lag1": 12292.0,
       "lag2": 12308.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u0633\u0627\u0644\u0629|plot": {
+    "الرسالة|plot": {
       "lag1": 683.0,
       "lag2": 292.6,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|apt": {
+    "الرفيعة|apt": {
       "lag1": 9271.1,
       "lag2": 3792.4,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|plot": {
+    "الرفيعة|plot": {
       "lag1": 610.0,
       "lag2": 610.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|villa": {
+    "الرفيعة|villa": {
       "lag1": 3634.0,
       "lag2": 2729.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0645\u0627\u0644|apt": {
+    "الرمال|apt": {
       "lag1": 5071.0,
       "lag2": 5204.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0645\u0627\u0644|bldg": {
+    "الرمال|bldg": {
       "lag1": 4459.5,
       "lag2": 5091.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0645\u0627\u0644|plot": {
+    "الرمال|plot": {
       "lag1": 3593.5,
       "lag2": 3400.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0645\u0627\u0644|villa": {
+    "الرمال|villa": {
       "lag1": 4459.5,
       "lag2": 5091.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|apt": {
+    "الروابي|apt": {
       "lag1": 4128.0,
       "lag2": 6929.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|plot": {
+    "الروابي|plot": {
       "lag1": 5000.0,
       "lag2": 6382.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|villa": {
+    "الروابي|villa": {
       "lag1": 4884.0,
       "lag2": 5499.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0636\u0629|apt": {
+    "الروضة|apt": {
       "lag1": 8817.0,
       "lag2": 6013.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0636\u0629|plot": {
+    "الروضة|plot": {
       "lag1": 7203.0,
       "lag2": 8855.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0636\u0629|villa": {
+    "الروضة|villa": {
       "lag1": 5624.0,
       "lag2": 6792.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u064a\u0627\u0646|apt": {
+    "الريان|apt": {
       "lag1": 4873.5,
       "lag2": 8742.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0631\u064a\u0627\u0646|plot": {
+    "الريان|plot": {
       "lag1": 10792.0,
       "lag2": 5677.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u064a\u0627\u0646|villa": {
+    "الريان|villa": {
       "lag1": 5474.0,
       "lag2": 8345.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0627\u0647\u0631|plot": {
+    "الزاهر|plot": {
       "lag1": 545.0,
       "lag2": 590.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|plot": {
+    "الزهراء|plot": {
       "lag1": 4769.6,
       "lag2": 4940.3,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0629|apt": {
+    "الزهرة|apt": {
       "lag1": 4705.0,
       "lag2": 4929.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0629|plot": {
+    "الزهرة|plot": {
       "lag1": 4734.0,
       "lag2": 2780.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0629|villa": {
+    "الزهرة|villa": {
       "lag1": 3079.0,
       "lag2": 3946.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0647\u0648\u0631|plot": {
+    "الزهور|plot": {
       "lag1": 779.1,
       "lag2": 620.9,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0633\u062d\u0627\u0628|plot": {
+    "السحاب|plot": {
       "lag1": 1250.0,
       "lag2": 1600.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|apt": {
+    "السعادة|apt": {
       "lag1": 4177.0,
       "lag2": 4635.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|plot": {
+    "السعادة|plot": {
       "lag1": 3224.5,
       "lag2": 3492.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|villa": {
+    "السعادة|villa": {
       "lag1": 4558.0,
       "lag2": 4444.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u0627\u0645|apt": {
+    "السلام|apt": {
       "lag1": 6379.0,
       "lag2": 6200.7,
       "std1": 2128.5,
       "quarter": 20252
     },
-    "\u0627\u0644\u0633\u0644\u0627\u0645|plot": {
+    "السلام|plot": {
       "lag1": 3971.0,
       "lag2": 5040.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u0627\u0645|villa": {
+    "السلام|villa": {
       "lag1": 4943.0,
       "lag2": 5848.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u064a|apt": {
+    "السلي|apt": {
       "lag1": 5131.5,
       "lag2": 5196.7,
       "std1": 2128.5,
       "quarter": 20252
     },
-    "\u0627\u0644\u0633\u0644\u064a|plot": {
+    "السلي|plot": {
       "lag1": 2667.0,
       "lag2": 1500.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0633\u0644\u064a|villa": {
+    "السلي|villa": {
       "lag1": 3303.6,
       "lag2": 3303.6,
       "std1": 2305.9,
       "quarter": 20251
     },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|apt": {
+    "السليمانية|apt": {
       "lag1": 10006.0,
       "lag2": 11140.7,
       "std1": 2128.5,
       "quarter": 20261
     },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|plot": {
+    "السليمانية|plot": {
       "lag1": 4487.0,
       "lag2": 11300.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|villa": {
+    "السليمانية|villa": {
       "lag1": 2823.0,
       "lag2": 8804.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|apt": {
+    "السويدي|apt": {
       "lag1": 4614.0,
       "lag2": 3935.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|plot": {
+    "السويدي|plot": {
       "lag1": 3279.0,
       "lag2": 2000.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|villa": {
+    "السويدي|villa": {
       "lag1": 2894.0,
       "lag2": 3182.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+    "السويدي الغربي|apt": {
       "lag1": 4387.0,
       "lag2": 4865.5,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+    "السويدي الغربي|plot": {
       "lag1": 4397.0,
       "lag2": 4397.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+    "السويدي الغربي|villa": {
       "lag1": 3412.5,
       "lag2": 4456.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|plot": {
+    "الشرفية|plot": {
       "lag1": 5500.0,
       "lag2": 5500.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0639\u0644\u0629|plot": {
+    "الشعلة|plot": {
       "lag1": 423.1,
       "lag2": 553.8,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0627\u0644\u0634\u0641\u0627|apt": {
+    "الشفا|apt": {
       "lag1": 2888.6,
       "lag2": 3483.0,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0634\u0641\u0627|plot": {
+    "الشفا|plot": {
       "lag1": 1701.6,
       "lag2": 1743.9,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0634\u0641\u0627|villa": {
+    "الشفا|villa": {
       "lag1": 3545.5,
       "lag2": 3764.5,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|plot": {
+    "الشميسي|plot": {
       "lag1": 1671.6,
       "lag2": 1326.6,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|villa": {
+    "الشميسي|villa": {
       "lag1": 4824.7,
       "lag2": 4939.6,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|apt": {
+    "الشهداء|apt": {
       "lag1": 6625.0,
       "lag2": 9929.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|plot": {
+    "الشهداء|plot": {
       "lag1": 5672.1,
       "lag2": 5475.8,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|villa": {
+    "الشهداء|villa": {
       "lag1": 7000.0,
       "lag2": 7000.0,
       "std1": 2305.9,
       "quarter": 20262
     },
-    "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629|plot": {
+    "الصالحية|plot": {
       "lag1": 2540.0,
       "lag2": 2540.0,
       "std1": 1356.4,
       "quarter": 20251
     },
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|apt": {
+    "الصحافة|apt": {
       "lag1": 5229.0,
       "lag2": 14019.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|plot": {
+    "الصحافة|plot": {
       "lag1": 10019.5,
       "lag2": 14333.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|villa": {
+    "الصحافة|villa": {
       "lag1": 5540.0,
       "lag2": 10337.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u0641\u0627|apt": {
+    "الصفا|apt": {
       "lag1": 7808.7,
       "lag2": 7808.7,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0635\u0641\u0627|plot": {
+    "الصفا|plot": {
       "lag1": 3484.5,
       "lag2": 3535.2,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0635\u0641\u0627|villa": {
+    "الصفا|villa": {
       "lag1": 6320.5,
       "lag2": 5412.0,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629|plot": {
+    "الصناعية|plot": {
       "lag1": 3345.9,
       "lag2": 2633.8,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0627\u0644\u0636\u0628\u0627\u0637|plot": {
+    "الضباط|plot": {
       "lag1": 3070.8,
       "lag2": 3466.3,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0636\u0628\u0627\u0637|villa": {
+    "الضباط|villa": {
       "lag1": 5816.6,
       "lag2": 4816.0,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0639\u0627\u0631\u0636|apt": {
+    "العارض|apt": {
       "lag1": 7160.5,
       "lag2": 8350.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0627\u0631\u0636|bldg": {
+    "العارض|bldg": {
       "lag1": 6784.0,
       "lag2": 7344.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0627\u0631\u0636|plot": {
+    "العارض|plot": {
       "lag1": 5600.0,
       "lag2": 5500.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0627\u0631\u0636|villa": {
+    "العارض|villa": {
       "lag1": 6784.0,
       "lag2": 7344.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|plot": {
+    "العريجاء|plot": {
       "lag1": 2557.6,
       "lag2": 1969.0,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|villa": {
+    "العريجاء|villa": {
       "lag1": 1904.0,
       "lag2": 1904.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637|plot": {
+    "العريجاء الأوسط|plot": {
       "lag1": 2050.0,
       "lag2": 2712.5,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637|villa": {
+    "العريجاء الأوسط|villa": {
       "lag1": 2324.0,
       "lag2": 2771.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+    "العريجاء الغربي|apt": {
       "lag1": 3501.0,
       "lag2": 4187.5,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+    "العريجاء الغربي|plot": {
       "lag1": 1900.0,
       "lag2": 2700.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+    "العريجاء الغربي|villa": {
       "lag1": 2533.5,
       "lag2": 3000.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|apt": {
+    "العزيزية|apt": {
       "lag1": 4175.0,
       "lag2": 3459.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|plot": {
+    "العزيزية|plot": {
       "lag1": 2553.5,
       "lag2": 2350.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|villa": {
+    "العزيزية|villa": {
       "lag1": 2790.5,
       "lag2": 2627.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0642\u064a\u0642|apt": {
+    "العقيق|apt": {
       "lag1": 10496.0,
       "lag2": 10686.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0639\u0642\u064a\u0642|plot": {
+    "العقيق|plot": {
       "lag1": 13245.0,
       "lag2": 8491.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0642\u064a\u0642|villa": {
+    "العقيق|villa": {
       "lag1": 10700.0,
       "lag2": 8296.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0644\u0627|plot": {
+    "العلا|plot": {
       "lag1": 541.5,
       "lag2": 533.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0644\u064a\u0627|apt": {
+    "العليا|apt": {
       "lag1": 9506.0,
       "lag2": 12715.5,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0644\u064a\u0627|plot": {
+    "العليا|plot": {
       "lag1": 11100.0,
       "lag2": 7600.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0644\u064a\u0627|villa": {
+    "العليا|villa": {
       "lag1": 6800.0,
       "lag2": 7157.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0645\u0644|bldg": {
+    "العمل|bldg": {
       "lag1": 2291.0,
       "lag2": 2291.0,
       "std1": 3125.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0645\u0644|plot": {
+    "العمل|plot": {
       "lag1": 1100.0,
       "lag2": 1100.0,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|apt": {
+    "العوالي|apt": {
       "lag1": 3493.0,
       "lag2": 3377.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|plot": {
+    "العوالي|plot": {
       "lag1": 4029.0,
       "lag2": 4124.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|villa": {
+    "العوالي|villa": {
       "lag1": 3800.0,
       "lag2": 3266.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0648\u062f|plot": {
+    "العود|plot": {
       "lag1": 1820.2,
       "lag2": 1820.2,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0627\u0644\u0639\u0648\u062f|villa": {
+    "العود|villa": {
       "lag1": 3925.1,
       "lag2": 3794.4,
       "std1": 2305.9,
       "quarter": 20252
     },
-    "\u0627\u0644\u063a\u062f\u064a\u0631|apt": {
+    "الغدير|apt": {
       "lag1": 8746.5,
       "lag2": 8421.5,
       "std1": 2128.5
     },
-    "\u0627\u0644\u063a\u062f\u064a\u0631|plot": {
+    "الغدير|plot": {
       "lag1": 17200.5,
       "lag2": 18830.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|plot": {
+    "الغنامية|plot": {
       "lag1": 891.0,
       "lag2": 1143.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|villa": {
+    "الغنامية|villa": {
       "lag1": 1550.0,
       "lag2": 1520.0,
       "std1": 2305.9,
       "quarter": 20252
     },
-    "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629|plot": {
+    "الفاخرية|plot": {
       "lag1": 2194.2,
       "lag2": 1214.2,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|plot": {
+    "الفاروق|plot": {
       "lag1": 3800.0,
       "lag2": 4781.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|villa": {
+    "الفاروق|villa": {
       "lag1": 4528.0,
       "lag2": 4893.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u0631\u0633\u0627\u0646|plot": {
+    "الفرسان|plot": {
       "lag1": 470.1,
       "lag2": 656.3,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0627\u0644\u0641\u0644\u0627\u062d|apt": {
+    "الفلاح|apt": {
       "lag1": 10955.2,
       "lag2": 10955.2,
       "std1": 2128.5,
       "quarter": 20252
     },
-    "\u0627\u0644\u0641\u0644\u0627\u062d|plot": {
+    "الفلاح|plot": {
       "lag1": 5127.9,
       "lag2": 4766.3,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0641\u0644\u0627\u062d|villa": {
+    "الفلاح|villa": {
       "lag1": 10115.0,
       "lag2": 10115.0,
       "std1": 2305.9,
       "quarter": 20262
     },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|apt": {
+    "الفيحاء|apt": {
       "lag1": 5153.0,
       "lag2": 5447.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|plot": {
+    "الفيحاء|plot": {
       "lag1": 5433.0,
       "lag2": 5433.0,
       "std1": 1356.4,
       "quarter": 20254
     },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|villa": {
+    "الفيحاء|villa": {
       "lag1": 4807.0,
       "lag2": 5252.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|plot": {
+    "الفيصلية|plot": {
       "lag1": 3354.0,
       "lag2": 1247.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|apt": {
+    "القادسية|apt": {
       "lag1": 5288.5,
       "lag2": 5695.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|plot": {
+    "القادسية|plot": {
       "lag1": 4588.5,
       "lag2": 3704.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|villa": {
+    "القادسية|villa": {
       "lag1": 4265.0,
       "lag2": 4353.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u062f\u0633|apt": {
+    "القدس|apt": {
       "lag1": 8459.0,
       "lag2": 8431.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u062f\u0633|plot": {
+    "القدس|plot": {
       "lag1": 8245.5,
       "lag2": 7292.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u062f\u0633|villa": {
+    "القدس|villa": {
       "lag1": 5438.5,
       "lag2": 7847.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|apt": {
+    "القيروان|apt": {
       "lag1": 7777.0,
       "lag2": 5956.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|plot": {
+    "القيروان|plot": {
       "lag1": 7811.5,
       "lag2": 7452.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|villa": {
+    "القيروان|villa": {
       "lag1": 10333.0,
       "lag2": 8829.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|apt": {
+    "المحمدية|apt": {
       "lag1": 14885.0,
       "lag2": 14885.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|plot": {
+    "المحمدية|plot": {
       "lag1": 13490.0,
       "lag2": 13490.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|villa": {
+    "المحمدية|villa": {
       "lag1": 12833.0,
       "lag2": 12652.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|villa": {
+    "المدينة الصناعية الجديدة|villa": {
       "lag1": 1348.0,
       "lag2": 1149.3,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0631\u0628\u0639|apt": {
+    "المربع|apt": {
       "lag1": 10064.3,
       "lag2": 10064.3,
       "std1": 2128.5,
       "quarter": 20251
     },
-    "\u0627\u0644\u0645\u0631\u0628\u0639|plot": {
+    "المربع|plot": {
       "lag1": 4000.0,
       "lag2": 3810.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u0628\u0639|villa": {
+    "المربع|villa": {
       "lag1": 6623.0,
       "lag2": 6623.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|plot": {
+    "المرجان|plot": {
       "lag1": 2450.0,
       "lag2": 1985.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|villa": {
+    "المرجان|villa": {
       "lag1": 3279.0,
       "lag2": 5537.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|apt": {
+    "المرسلات|apt": {
       "lag1": 9958.0,
       "lag2": 9958.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|plot": {
+    "المرسلات|plot": {
       "lag1": 5117.1,
       "lag2": 4463.9,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|villa": {
+    "المرسلات|villa": {
       "lag1": 6571.0,
       "lag2": 9425.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u0642\u0628|plot": {
+    "المرقب|plot": {
       "lag1": 3472.9,
       "lag2": 3472.9,
       "std1": 1356.4,
       "quarter": 20251
     },
-    "\u0627\u0644\u0645\u0631\u0648\u0629|apt": {
+    "المروة|apt": {
       "lag1": 2704.5,
       "lag2": 3412.8,
       "std1": 2128.5,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u0631\u0648\u0629|bldg": {
+    "المروة|bldg": {
       "lag1": 2222.0,
       "lag2": 3600.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u0648\u0629|plot": {
+    "المروة|plot": {
       "lag1": 4413.0,
       "lag2": 3355.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u0648\u0629|villa": {
+    "المروة|villa": {
       "lag1": 3317.3,
       "lag2": 3550.6,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0631\u0648\u062c|apt": {
+    "المروج|apt": {
       "lag1": 13653.0,
       "lag2": 9677.6,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u0648\u062c|plot": {
+    "المروج|plot": {
       "lag1": 15100.0,
       "lag2": 14943.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u0648\u062c|villa": {
+    "المروج|villa": {
       "lag1": 8982.0,
       "lag2": 10104.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644|plot": {
+    "المشاعل|plot": {
       "lag1": 1900.0,
       "lag2": 2100.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644|villa": {
+    "المشاعل|villa": {
       "lag1": 1582.2,
       "lag2": 1513.8,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0634\u0631\u0642|plot": {
+    "المشرق|plot": {
       "lag1": 550.5,
       "lag2": 1230.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|plot": {
+    "المصانع|plot": {
       "lag1": 1950.0,
       "lag2": 2582.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|villa": {
+    "المصانع|villa": {
       "lag1": 2193.8,
       "lag2": 1000.0,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|plot": {
+    "المصفاة|plot": {
       "lag1": 1014.0,
       "lag2": 1700.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|villa": {
+    "المصفاة|villa": {
       "lag1": 1647.0,
       "lag2": 2484.7,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0635\u064a\u0641|apt": {
+    "المصيف|apt": {
       "lag1": 10282.0,
       "lag2": 10287.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0635\u064a\u0641|plot": {
+    "المصيف|plot": {
       "lag1": 10222.0,
       "lag2": 9167.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0635\u064a\u0641|villa": {
+    "المصيف|villa": {
       "lag1": 8129.5,
       "lag2": 8580.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0639\u0630\u0631|apt": {
+    "المعذر|apt": {
       "lag1": 9787.0,
       "lag2": 10096.9,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0645\u0639\u0630\u0631|plot": {
+    "المعذر|plot": {
       "lag1": 8463.7,
       "lag2": 7572.6,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0645\u0639\u0630\u0631|villa": {
+    "المعذر|villa": {
       "lag1": 4408.0,
       "lag2": 10153.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|apt": {
+    "المعيزيلة|apt": {
       "lag1": 4858.0,
       "lag2": 6923.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|plot": {
+    "المعيزيلة|plot": {
       "lag1": 4280.5,
       "lag2": 3500.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|villa": {
+    "المعيزيلة|villa": {
       "lag1": 6365.0,
       "lag2": 4774.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0632|apt": {
+    "الملز|apt": {
       "lag1": 5925.9,
       "lag2": 1808.3,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0645\u0644\u0632|plot": {
+    "الملز|plot": {
       "lag1": 5600.0,
       "lag2": 3142.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u0644\u0632|villa": {
+    "الملز|villa": {
       "lag1": 3198.5,
       "lag2": 3558.5,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0644\u0642\u0627|apt": {
+    "الملقا|apt": {
       "lag1": 7849.0,
       "lag2": 6987.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0642\u0627|plot": {
+    "الملقا|plot": {
       "lag1": 8945.0,
       "lag2": 9772.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0642\u0627|villa": {
+    "الملقا|villa": {
       "lag1": 10231.0,
       "lag2": 11577.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|apt": {
+    "الملك سلمان|apt": {
       "lag1": 9116.0,
       "lag2": 9116.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|plot": {
+    "الملك سلمان|plot": {
       "lag1": 6600.0,
       "lag2": 7319.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632|plot": {
+    "الملك عبدالعزيز|plot": {
       "lag1": 3651.5,
       "lag2": 6368.5,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632|villa": {
+    "الملك عبدالعزيز|villa": {
       "lag1": 4167.6,
       "lag2": 4843.7,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|apt": {
+    "الملك عبدالله|apt": {
       "lag1": 3779.1,
       "lag2": 3779.1,
       "std1": 2128.5
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|plot": {
+    "الملك عبدالله|plot": {
       "lag1": 4800.0,
       "lag2": 5989.1,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|villa": {
+    "الملك عبدالله|villa": {
       "lag1": 9444.1,
       "lag2": 9444.1,
       "std1": 2305.9,
       "quarter": 20253
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|apt": {
+    "الملك فهد|apt": {
       "lag1": 10203.0,
       "lag2": 10160.5,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|plot": {
+    "الملك فهد|plot": {
       "lag1": 6000.0,
       "lag2": 6000.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|villa": {
+    "الملك فهد|villa": {
       "lag1": 8844.5,
       "lag2": 8053.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|apt": {
+    "الملك فيصل|apt": {
       "lag1": 3447.0,
       "lag2": 5267.0,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|plot": {
+    "الملك فيصل|plot": {
       "lag1": 6923.0,
       "lag2": 6815.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|villa": {
+    "الملك فيصل|villa": {
       "lag1": 4850.0,
       "lag2": 5449.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0646\u0627\u062e|plot": {
+    "المناخ|plot": {
       "lag1": 1000.0,
       "lag2": 1320.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0646\u0627\u062e|villa": {
+    "المناخ|villa": {
       "lag1": 1409.7,
       "lag2": 1443.2,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0646\u0627\u0631|apt": {
+    "المنار|apt": {
       "lag1": 7917.0,
       "lag2": 6483.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0646\u0627\u0631|plot": {
+    "المنار|plot": {
       "lag1": 6795.0,
       "lag2": 6916.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0646\u0627\u0631|villa": {
+    "المنار|villa": {
       "lag1": 5511.0,
       "lag2": 5700.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)|plot": {
+    "المنصورة (خنشليلة)|plot": {
       "lag1": 2176.6,
       "lag2": 2662.0,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)|villa": {
+    "المنصورة (خنشليلة)|villa": {
       "lag1": 2730.4,
       "lag2": 2730.4,
       "std1": 2305.9
     },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|apt": {
+    "المهدية|apt": {
       "lag1": 5172.0,
       "lag2": 5625.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|bldg": {
+    "المهدية|bldg": {
       "lag1": 5008.0,
       "lag2": 5276.5,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|plot": {
+    "المهدية|plot": {
       "lag1": 4606.0,
       "lag2": 5142.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|villa": {
+    "المهدية|villa": {
       "lag1": 5008.0,
       "lag2": 5276.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|apt": {
+    "المونسية|apt": {
       "lag1": 4486.0,
       "lag2": 5532.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|plot": {
+    "المونسية|plot": {
       "lag1": 5366.0,
       "lag2": 6434.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|villa": {
+    "المونسية|villa": {
       "lag1": 5338.0,
       "lag2": 5408.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629|plot": {
+    "الناصرية|plot": {
       "lag1": 3397.2,
       "lag2": 3397.2,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0646\u062e\u0628\u0629|plot": {
+    "النخبة|plot": {
       "lag1": 455.3,
       "lag2": 578.3,
       "std1": 1356.4,
       "quarter": 20252
     },
-    "\u0627\u0644\u0646\u062e\u064a\u0644|apt": {
+    "النخيل|apt": {
       "lag1": 10148.0,
       "lag2": 19079.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062e\u064a\u0644|plot": {
+    "النخيل|plot": {
       "lag1": 2886.0,
       "lag2": 7269.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062e\u064a\u0644|villa": {
+    "النخيل|villa": {
       "lag1": 14837.0,
       "lag2": 14121.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062f\u0648\u0629|apt": {
+    "الندوة|apt": {
       "lag1": 2194.0,
       "lag2": 3943.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062f\u0648\u0629|plot": {
+    "الندوة|plot": {
       "lag1": 4064.0,
       "lag2": 3951.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062f\u0649|apt": {
+    "الندى|apt": {
       "lag1": 9006.0,
       "lag2": 4985.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u062f\u0649|plot": {
+    "الندى|plot": {
       "lag1": 8700.0,
       "lag2": 12367.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u062f\u0649|villa": {
+    "الندى|villa": {
       "lag1": 9870.0,
       "lag2": 6191.5,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0631\u062c\u0633|apt": {
+    "النرجس|apt": {
       "lag1": 8124.0,
       "lag2": 8734.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0631\u062c\u0633|plot": {
+    "النرجس|plot": {
       "lag1": 8067.0,
       "lag2": 8376.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0631\u062c\u0633|villa": {
+    "النرجس|villa": {
       "lag1": 7696.0,
       "lag2": 7735.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0632\u0647\u0629|apt": {
+    "النزهة|apt": {
       "lag1": 7319.0,
       "lag2": 4612.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0632\u0647\u0629|plot": {
+    "النزهة|plot": {
       "lag1": 10418.0,
       "lag2": 10418.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0632\u0647\u0629|villa": {
+    "النزهة|villa": {
       "lag1": 9273.0,
       "lag2": 9665.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|apt": {
+    "النسيم الشرقي|apt": {
       "lag1": 3151.0,
       "lag2": 5395.6,
       "std1": 2128.5,
       "quarter": 20262
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|plot": {
+    "النسيم الشرقي|plot": {
       "lag1": 4909.0,
       "lag2": 2675.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|villa": {
+    "النسيم الشرقي|villa": {
       "lag1": 3107.0,
       "lag2": 2787.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+    "النسيم الغربي|apt": {
       "lag1": 5110.0,
       "lag2": 4254.0,
       "std1": 2128.5,
       "quarter": 20261
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+    "النسيم الغربي|plot": {
       "lag1": 4700.0,
       "lag2": 5275.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+    "النسيم الغربي|villa": {
       "lag1": 2547.5,
       "lag2": 2416.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0638\u064a\u0645|apt": {
+    "النظيم|apt": {
       "lag1": 4340.0,
       "lag2": 3814.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0638\u064a\u0645|bldg": {
+    "النظيم|bldg": {
       "lag1": 2441.0,
       "lag2": 2667.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0638\u064a\u0645|plot": {
+    "النظيم|plot": {
       "lag1": 2059.0,
       "lag2": 1500.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0638\u064a\u0645|villa": {
+    "النظيم|villa": {
       "lag1": 2441.0,
       "lag2": 2667.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0641\u0644|apt": {
+    "النفل|apt": {
       "lag1": 11268.2,
       "lag2": 10777.1,
       "std1": 2128.5,
       "quarter": 20253
     },
-    "\u0627\u0644\u0646\u0641\u0644|plot": {
+    "النفل|plot": {
       "lag1": 8867.0,
       "lag2": 10185.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0641\u0644|villa": {
+    "النفل|villa": {
       "lag1": 9373.0,
       "lag2": 9520.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0647\u0636\u0629|apt": {
+    "النهضة|apt": {
       "lag1": 6935.0,
       "lag2": 8571.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u0647\u0636\u0629|plot": {
+    "النهضة|plot": {
       "lag1": 5541.0,
       "lag2": 4400.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0647\u0636\u0629|villa": {
+    "النهضة|villa": {
       "lag1": 3324.0,
       "lag2": 4000.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0648\u0631|plot": {
+    "النور|plot": {
       "lag1": 2100.0,
       "lag2": 2357.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u0647\u062f\u0627|plot": {
+    "الهدا|plot": {
       "lag1": 7800.0,
       "lag2": 5500.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0647\u062f\u0627|villa": {
+    "الهدا|villa": {
       "lag1": 10855.2,
       "lag2": 10855.2,
       "std1": 2305.9,
       "quarter": 20251
     },
-    "\u0627\u0644\u0648\u0627\u062f\u064a|apt": {
+    "الوادي|apt": {
       "lag1": 6705.0,
       "lag2": 8712.5,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0648\u0627\u062f\u064a|plot": {
+    "الوادي|plot": {
       "lag1": 14521.0,
       "lag2": 14521.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0648\u0627\u062f\u064a|villa": {
+    "الوادي|villa": {
       "lag1": 4224.0,
       "lag2": 5902.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0631\u0648\u062f|apt": {
+    "الورود|apt": {
       "lag1": 14426.0,
       "lag2": 18454.5,
       "std1": 2128.5,
       "quarter": 20261
     },
-    "\u0627\u0644\u0648\u0631\u0648\u062f|plot": {
+    "الورود|plot": {
       "lag1": 8538.5,
       "lag2": 5552.0,
       "std1": 1356.4
     },
-    "\u0627\u0644\u0648\u0631\u0648\u062f|villa": {
+    "الورود|villa": {
       "lag1": 10032.5,
       "lag2": 6940.6,
       "std1": 2305.9,
       "quarter": 20261
     },
-    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|plot": {
+    "الوزارات|plot": {
       "lag1": 6655.0,
       "lag2": 6655.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0627\u0644\u0648\u0633\u0627\u0645|plot": {
+    "الوسام|plot": {
       "lag1": 2300.0,
       "lag2": 1950.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0634\u0627\u0645|plot": {
+    "الوشام|plot": {
       "lag1": 3093.4,
       "lag2": 3093.4,
       "std1": 1356.4
     },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|apt": {
+    "الياسمين|apt": {
       "lag1": 9544.0,
       "lag2": 6928.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|plot": {
+    "الياسمين|plot": {
       "lag1": 9951.0,
       "lag2": 7200.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|villa": {
+    "الياسمين|villa": {
       "lag1": 7840.0,
       "lag2": 7500.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|apt": {
+    "اليرموك|apt": {
       "lag1": 5188.0,
       "lag2": 5911.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|plot": {
+    "اليرموك|plot": {
       "lag1": 6276.0,
       "lag2": 5712.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|villa": {
+    "اليرموك|villa": {
       "lag1": 3859.0,
       "lag2": 4926.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|apt": {
+    "اليمامة|apt": {
       "lag1": 2714.7,
       "lag2": 2714.7,
       "std1": 2128.5
     },
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|plot": {
+    "اليمامة|plot": {
       "lag1": 3580.0,
       "lag2": 1780.5,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|villa": {
+    "اليمامة|villa": {
       "lag1": 2412.5,
       "lag2": 2500.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0628\u062f\u0631|apt": {
+    "بدر|apt": {
       "lag1": 3146.5,
       "lag2": 2713.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0628\u062f\u0631|plot": {
+    "بدر|plot": {
       "lag1": 3005.0,
       "lag2": 2996.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0628\u062f\u0631|villa": {
+    "بدر|villa": {
       "lag1": 3038.0,
       "lag2": 2612.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0628\u0646\u0628\u0627\u0646|apt": {
+    "بنبان|apt": {
       "lag1": 4267.4,
       "lag2": 4267.4,
       "std1": 2128.5
     },
-    "\u0628\u0646\u0628\u0627\u0646|plot": {
+    "بنبان|plot": {
       "lag1": 1030.0,
       "lag2": 1410.3,
       "std1": 1356.4
     },
-    "\u0628\u0646\u0628\u0627\u0646|villa": {
+    "بنبان|villa": {
       "lag1": 3005.1,
       "lag2": 1900.1,
       "std1": 2305.9
     },
-    "\u062b\u0644\u064a\u0645|plot": {
+    "ثليم|plot": {
       "lag1": 4345.5,
       "lag2": 3403.8,
       "std1": 1356.4
     },
-    "\u062b\u0644\u064a\u0645|villa": {
+    "ثليم|villa": {
       "lag1": 2705.5,
       "lag2": 2705.5,
       "std1": 2305.9
     },
-    "\u062c\u0631\u064a\u0631|apt": {
+    "جرير|apt": {
       "lag1": 7542.2,
       "lag2": 7542.2,
       "std1": 2128.5,
       "quarter": 20251
     },
-    "\u062c\u0631\u064a\u0631|plot": {
+    "جرير|plot": {
       "lag1": 3574.0,
       "lag2": 3000.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u062c\u0631\u064a\u0631|villa": {
+    "جرير|villa": {
       "lag1": 4870.0,
       "lag2": 4870.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u062d\u0637\u064a\u0646|apt": {
+    "حطين|apt": {
       "lag1": 5722.0,
       "lag2": 3646.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u062d\u0637\u064a\u0646|bldg": {
+    "حطين|bldg": {
       "lag1": 6954.0,
       "lag2": 10022.5,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u062d\u0637\u064a\u0646|plot": {
+    "حطين|plot": {
       "lag1": 11840.0,
       "lag2": 8000.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u062d\u0637\u064a\u0646|villa": {
+    "حطين|villa": {
       "lag1": 10022.5,
       "lag2": 10200.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u062f\u064a\u0631\u0627\u0628|apt": {
+    "ديراب|apt": {
       "lag1": 4719.0,
       "lag2": 3748.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u062f\u064a\u0631\u0627\u0628|plot": {
+    "ديراب|plot": {
       "lag1": 1450.0,
       "lag2": 3739.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u062f\u064a\u0631\u0627\u0628|villa": {
+    "ديراب|villa": {
       "lag1": 2968.5,
       "lag2": 3988.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0633\u0644\u0637\u0627\u0646\u0629|plot": {
+    "سلطانة|plot": {
       "lag1": 2644.5,
       "lag2": 4129.0,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0633\u0644\u0637\u0627\u0646\u0629|villa": {
+    "سلطانة|villa": {
       "lag1": 2123.0,
       "lag2": 1969.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0634\u0628\u0631\u0627|apt": {
+    "شبرا|apt": {
       "lag1": 3336.0,
       "lag2": 2961.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0634\u0628\u0631\u0627|bldg": {
+    "شبرا|bldg": {
       "lag1": 3273.0,
       "lag2": 3000.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0634\u0628\u0631\u0627|plot": {
+    "شبرا|plot": {
       "lag1": 4653.5,
       "lag2": 2275.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0634\u0628\u0631\u0627|villa": {
+    "شبرا|villa": {
       "lag1": 3273.0,
       "lag2": 3000.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|apt": {
+    "ضاحية نمار|apt": {
       "lag1": 4030.0,
       "lag2": 3692.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|bldg": {
+    "ضاحية نمار|bldg": {
       "lag1": 2723.0,
       "lag2": 3030.0,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|plot": {
+    "ضاحية نمار|plot": {
       "lag1": 1983.0,
       "lag2": 1351.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|villa": {
+    "ضاحية نمار|villa": {
       "lag1": 2723.0,
       "lag2": 3030.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0637\u0648\u064a\u0642|apt": {
+    "طويق|apt": {
       "lag1": 4552.0,
       "lag2": 4747.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0637\u0648\u064a\u0642|plot": {
+    "طويق|plot": {
       "lag1": 4031.5,
       "lag2": 4111.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0637\u0648\u064a\u0642|villa": {
+    "طويق|villa": {
       "lag1": 2824.0,
       "lag2": 3180.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0637\u064a\u0628\u0629|apt": {
+    "طيبة|apt": {
       "lag1": 2740.0,
       "lag2": 3954.7,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0637\u064a\u0628\u0629|plot": {
+    "طيبة|plot": {
       "lag1": 2195.0,
       "lag2": 1200.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0637\u064a\u0628\u0629|villa": {
+    "طيبة|villa": {
       "lag1": 2577.9,
       "lag2": 2577.9,
       "std1": 2305.9,
       "quarter": 20251
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|apt": {
+    "ظهرة البديعة|apt": {
       "lag1": 4790.0,
       "lag2": 4532.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|plot": {
+    "ظهرة البديعة|plot": {
       "lag1": 4393.0,
       "lag2": 5155.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|villa": {
+    "ظهرة البديعة|villa": {
       "lag1": 3899.0,
       "lag2": 3812.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|apt": {
+    "ظهرة لبن|apt": {
       "lag1": 3479.5,
       "lag2": 3727.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|plot": {
+    "ظهرة لبن|plot": {
       "lag1": 4811.0,
       "lag2": 5037.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|villa": {
+    "ظهرة لبن|villa": {
       "lag1": 3485.0,
       "lag2": 4241.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0639\u062a\u064a\u0642\u0629|plot": {
+    "عتيقة|plot": {
       "lag1": 3571.0,
       "lag2": 1650.3,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0639\u062a\u064a\u0642\u0629|villa": {
+    "عتيقة|villa": {
       "lag1": 3829.5,
       "lag2": 3829.5,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0639\u0631\u0642\u0629|apt": {
+    "عرقة|apt": {
       "lag1": 8540.0,
       "lag2": 9047.5,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0639\u0631\u0642\u0629|plot": {
+    "عرقة|plot": {
       "lag1": 7250.0,
       "lag2": 5520.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0639\u0631\u0642\u0629|villa": {
+    "عرقة|villa": {
       "lag1": 7576.0,
       "lag2": 8071.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0639\u0631\u064a\u0636|plot": {
+    "عريض|plot": {
       "lag1": 671.0,
       "lag2": 762.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0639\u0631\u064a\u0636|villa": {
+    "عريض|villa": {
       "lag1": 1595.7,
       "lag2": 1412.0,
       "std1": 2305.9,
       "quarter": 20252
     },
-    "\u0639\u0643\u0627\u0638|apt": {
+    "عكاظ|apt": {
       "lag1": 2488.0,
       "lag2": 3089.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0639\u0643\u0627\u0638|plot": {
+    "عكاظ|plot": {
       "lag1": 3076.0,
       "lag2": 2662.5,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0639\u0643\u0627\u0638|villa": {
+    "عكاظ|villa": {
       "lag1": 2974.0,
       "lag2": 2779.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0639\u0644\u064a\u0634\u0629|villa": {
+    "عليشة|villa": {
       "lag1": 2237.4,
       "lag2": 2237.4,
       "std1": 2305.9
     },
-    "\u063a\u0628\u064a\u0631\u0627|plot": {
+    "غبيرا|plot": {
       "lag1": 4259.0,
       "lag2": 2433.5,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u063a\u0628\u064a\u0631\u0627|villa": {
+    "غبيرا|villa": {
       "lag1": 3000.0,
       "lag2": 3000.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u063a\u0631\u0646\u0627\u0637\u0629|apt": {
+    "غرناطة|apt": {
       "lag1": 7703.0,
       "lag2": 5661.0,
       "std1": 2128.5,
       "quarter": 20263
     },
-    "\u063a\u0631\u0646\u0627\u0637\u0629|plot": {
+    "غرناطة|plot": {
       "lag1": 8338.0,
       "lag2": 6026.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u063a\u0631\u0646\u0627\u0637\u0629|villa": {
+    "غرناطة|villa": {
       "lag1": 7077.0,
       "lag2": 7959.5,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0642\u0631\u0637\u0628\u0629|apt": {
+    "قرطبة|apt": {
       "lag1": 6727.0,
       "lag2": 7614.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0642\u0631\u0637\u0628\u0629|plot": {
+    "قرطبة|plot": {
       "lag1": 4624.0,
       "lag2": 6756.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0642\u0631\u0637\u0628\u0629|villa": {
+    "قرطبة|villa": {
       "lag1": 7470.0,
       "lag2": 5305.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0644\u0628\u0646|apt": {
+    "لبن|apt": {
       "lag1": 5074.5,
       "lag2": 4225.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0644\u0628\u0646|plot": {
+    "لبن|plot": {
       "lag1": 2096.0,
       "lag2": 3825.0,
       "std1": 1356.4,
       "quarter": 20264
     },
-    "\u0644\u0628\u0646|villa": {
+    "لبن|villa": {
       "lag1": 4668.0,
       "lag2": 5978.0,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|plot": {
+    "مطار الملك خالد الدولي|plot": {
       "lag1": 3499.0,
       "lag2": 2687.0,
       "std1": 1356.4,
       "quarter": 20262
     },
-    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|villa": {
+    "مطار الملك خالد الدولي|villa": {
       "lag1": 4252.5,
       "lag2": 4900.0,
       "std1": 2305.9,
       "quarter": 20264
     },
-    "\u0645\u063a\u0631\u0632\u0627\u062a|apt": {
+    "مغرزات|apt": {
       "lag1": 7134.0,
       "lag2": 9833.0,
       "std1": 2128.5,
       "quarter": 20264
     },
-    "\u0645\u063a\u0631\u0632\u0627\u062a|plot": {
+    "مغرزات|plot": {
       "lag1": 9559.0,
       "lag2": 9559.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0645\u063a\u0631\u0632\u0627\u062a|villa": {
+    "مغرزات|villa": {
       "lag1": 9802.1,
       "lag2": 1900.0,
       "std1": 2305.9
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629|plot": {
+    "منفوحة|plot": {
       "lag1": 4938.0,
       "lag2": 1981.7,
       "std1": 1356.4,
       "quarter": 20261
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629|villa": {
+    "منفوحة|villa": {
       "lag1": 5041.5,
       "lag2": 5102.1,
       "std1": 2305.9,
       "quarter": 20263
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|plot": {
+    "منفوحة الجديدة|plot": {
       "lag1": 2347.7,
       "lag2": 3307.8,
       "std1": 1356.4,
       "quarter": 20253
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|villa": {
+    "منفوحة الجديدة|villa": {
       "lag1": 2826.9,
       "lag2": 2473.7,
       "std1": 2305.9
     },
-    "\u0646\u0645\u0627\u0631|apt": {
+    "نمار|apt": {
       "lag1": 3457.9,
       "lag2": 4143.4,
       "std1": 2128.5
     },
-    "\u0646\u0645\u0627\u0631|bldg": {
+    "نمار|bldg": {
       "lag1": 3504.5,
       "lag2": 3528.5,
       "std1": 3125.4,
       "quarter": 20264
     },
-    "\u0646\u0645\u0627\u0631|plot": {
+    "نمار|plot": {
       "lag1": 1648.0,
       "lag2": 3125.0,
       "std1": 1356.4,
       "quarter": 20263
     },
-    "\u0646\u0645\u0627\u0631|villa": {
+    "نمار|villa": {
       "lag1": 3939.1,
       "lag2": 3944.0,
       "std1": 2305.9
     },
-    "\u0623\u062e\u0631\u0649|apt": {
+    "أخرى|apt": {
       "std1": 292.6,
       "lag1": 3505.8,
       "lag2": 3533.6,
       "quarter": 20253
     },
-    "\u0623\u062e\u0631\u0649|plot": {
+    "أخرى|plot": {
       "std1": 292.6,
       "lag1": 1478.9,
       "lag2": 1541.8,
       "quarter": 20253
     },
-    "\u0623\u062e\u0631\u0649|villa": {
+    "أخرى|villa": {
       "std1": 158.9,
       "lag1": 2698.2,
       "lag2": 2494.1,
       "quarter": 20253
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|bldg": {
+    "أم الحمام الغربي|bldg": {
       "std1": 292.6,
       "lag1": 4000.0,
       "lag2": 8480.0,
       "quarter": 20264
     },
-    "\u0623\u0645 \u0633\u0644\u064a\u0645|plot": {
+    "أم سليم|plot": {
       "std1": 292.6,
       "lag1": 2112.2,
       "lag2": 1956.2,
       "quarter": 20252
     },
-    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|bldg": {
+    "إشبيلية|bldg": {
       "std1": 292.6,
       "lag1": 6015.0,
       "lag2": 5170.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|bldg": {
+    "البديعة|bldg": {
       "std1": 292.6,
       "lag1": 1932.0,
       "lag2": 1932.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0628\u064a\u0627\u0646|bldg": {
+    "البيان|bldg": {
       "std1": 292.6,
       "lag1": 3731.0,
       "lag2": 4239.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|bldg": {
+    "الجنادرية|bldg": {
       "std1": 292.6,
       "lag1": 3184.0,
       "lag2": 3412.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|apt": {
+    "الخالدية|apt": {
       "std1": 292.6,
       "lag1": 2698.3,
       "lag2": 2698.3,
       "quarter": 20253
     },
-    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|bldg": {
+    "الخالدية|bldg": {
       "std1": 292.6,
       "lag1": 3974.5,
       "lag2": 3095.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|bldg": {
+    "الخزامى|bldg": {
       "std1": 292.6,
       "lag1": 1040.0,
       "lag2": 4162.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u062e\u064a\u0631|villa": {
+    "الخير|villa": {
       "std1": 292.6,
       "lag1": 2300.4,
       "lag2": 2631.3,
       "quarter": 20253
     },
-    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|bldg": {
+    "الدار البيضاء|bldg": {
       "std1": 292.6,
       "lag1": 2684.5,
       "lag2": 2816.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|bldg": {
+    "الدريهمية|bldg": {
       "std1": 292.6,
       "lag1": 3834.0,
       "lag2": 4414.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0627\u0626\u062f|bldg": {
+    "الرائد|bldg": {
       "std1": 292.6,
       "lag1": 10346.0,
       "lag2": 12499.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0627\u0628\u064a\u0629|plot": {
+    "الرابية|plot": {
       "std1": 42.0,
       "lag1": 825.2,
       "lag2": 825.2,
       "quarter": 20251
     },
-    "\u0627\u0644\u0631\u0628\u064a\u0639|bldg": {
+    "الربيع|bldg": {
       "std1": 292.6,
       "lag1": 7513.0,
       "lag2": 7621.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|bldg": {
+    "الرحمانية|bldg": {
       "std1": 292.6,
       "lag1": 11480.5,
       "lag2": 12292.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|bldg": {
+    "الرفيعة|bldg": {
       "std1": 292.6,
       "lag1": 3634.0,
       "lag2": 2729.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|bldg": {
+    "الروابي|bldg": {
       "std1": 292.6,
       "lag1": 4884.0,
       "lag2": 5499.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u064a\u0627\u0646|bldg": {
+    "الريان|bldg": {
       "std1": 292.6,
       "lag1": 5474.0,
       "lag2": 8345.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|apt": {
+    "الزهراء|apt": {
       "std1": 292.6,
       "lag1": 7233.3,
       "lag2": 7233.3,
       "quarter": 20251
     },
-    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|bldg": {
+    "السعادة|bldg": {
       "std1": 292.6,
       "lag1": 4558.0,
       "lag2": 4444.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|bldg": {
+    "الشرفية|bldg": {
       "std1": 292.6,
       "lag1": 4500.0,
       "lag2": 4500.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0634\u0641\u0627\u0621|apt": {
+    "الشفاء|apt": {
       "std1": 17.0,
       "lag1": 3701.0,
       "lag2": 3758.9,
       "quarter": 20263
     },
-    "\u0627\u0644\u0634\u0641\u0627\u0621|plot": {
+    "الشفاء|plot": {
       "std1": 292.6,
       "lag1": 1950.0,
       "lag2": 2687.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0634\u0641\u0627\u0621|villa": {
+    "الشفاء|villa": {
       "std1": 292.6,
       "lag1": 2300.0,
       "lag2": 2754.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|bldg": {
+    "الشهداء|bldg": {
       "std1": 292.6,
       "lag1": 7000.0,
       "lag2": 8455.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|bldg": {
+    "الصحافة|bldg": {
       "std1": 292.6,
       "lag1": 5540.0,
       "lag2": 10337.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u0641\u0627\u0621|apt": {
+    "الصفاء|apt": {
       "std1": 292.6,
       "lag1": 7373.0,
       "lag2": 5759.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u0641\u0627\u0621|bldg": {
+    "الصفاء|bldg": {
       "std1": 292.6,
       "lag1": 6776.0,
       "lag2": 7016.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u0641\u0627\u0621|plot": {
+    "الصفاء|plot": {
       "std1": 292.6,
       "lag1": 4799.0,
       "lag2": 4069.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0635\u0641\u0627\u0621|villa": {
+    "الصفاء|villa": {
       "std1": 292.6,
       "lag1": 6776.0,
       "lag2": 7016.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0636\u0628\u0627\u0637|apt": {
+    "الضباط|apt": {
       "std1": 292.6,
       "lag1": 5572.0,
       "lag2": 6820.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|bldg": {
+    "العريجاء|bldg": {
       "std1": 292.6,
       "lag1": 1904.0,
       "lag2": 1904.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|bldg": {
+    "العزيزية|bldg": {
       "std1": 292.6,
       "lag1": 2790.5,
       "lag2": 2627.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0642\u064a\u0642|bldg": {
+    "العقيق|bldg": {
       "std1": 292.6,
       "lag1": 10700.0,
       "lag2": 8296.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u063a\u062f\u064a\u0631|bldg": {
+    "الغدير|bldg": {
       "std1": 292.6,
       "lag1": 12470.0,
       "lag2": 10395.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|apt": {
+    "الغنامية|apt": {
       "std1": 292.6,
       "lag1": 3023.0,
       "lag2": 3023.0,
       "quarter": 20261
     },
-    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|bldg": {
+    "الغنامية|bldg": {
       "std1": 292.6,
       "lag1": 3111.0,
       "lag2": 1979.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|apt": {
+    "الفاروق|apt": {
       "std1": 292.6,
       "lag1": 6494.0,
       "lag2": 7307.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|bldg": {
+    "الفاروق|bldg": {
       "std1": 292.6,
       "lag1": 4528.0,
       "lag2": 4893.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|bldg": {
+    "الفيحاء|bldg": {
       "std1": 292.6,
       "lag1": 4807.0,
       "lag2": 5252.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|bldg": {
+    "الفيصلية|bldg": {
       "std1": 292.6,
       "lag1": 1366.0,
       "lag2": 1366.0,
       "quarter": 20261
     },
-    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|bldg": {
+    "القادسية|bldg": {
       "std1": 292.6,
       "lag1": 4265.0,
       "lag2": 4353.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|plot": {
+    "المدينة الصناعية الجديدة|plot": {
       "std1": 292.6,
       "lag1": 1200.0,
       "lag2": 1458.0,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u0631\u0628\u0639|bldg": {
+    "المربع|bldg": {
       "std1": 292.6,
       "lag1": 6623.0,
       "lag2": 6623.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|apt": {
+    "المرجان|apt": {
       "std1": 292.6,
       "lag1": 4929.0,
       "lag2": 3897.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|bldg": {
+    "المرجان|bldg": {
       "std1": 292.6,
       "lag1": 3279.0,
       "lag2": 5537.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u0648\u062c|bldg": {
+    "المروج|bldg": {
       "std1": 292.6,
       "lag1": 8982.0,
       "lag2": 10104.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0634\u0631\u0642|bldg": {
+    "المشرق|bldg": {
       "std1": 292.6,
       "lag1": 525.0,
       "lag2": 525.0,
       "quarter": 20254
     },
-    "\u0627\u0644\u0645\u0639\u0630\u0631|bldg": {
+    "المعذر|bldg": {
       "std1": 292.6,
       "lag1": 4408.0,
       "lag2": 10153.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|bldg": {
+    "المعيزيلة|bldg": {
       "std1": 292.6,
       "lag1": 6365.0,
       "lag2": 3295.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0642\u0627|bldg": {
+    "الملقا|bldg": {
       "std1": 292.6,
       "lag1": 10231.0,
       "lag2": 11577.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|villa": {
+    "الملك سلمان|villa": {
       "std1": 292.6,
       "lag1": 9535.0,
       "lag2": 8667.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|bldg": {
+    "الملك فيصل|bldg": {
       "std1": 292.6,
       "lag1": 4850.0,
       "lag2": 5449.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0646\u0627\u0631|bldg": {
+    "المنار|bldg": {
       "std1": 292.6,
       "lag1": 5000.0,
       "lag2": 5511.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629|bldg": {
+    "المنصورة|bldg": {
       "std1": 292.6,
       "lag1": 4592.0,
       "lag2": 3892.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629|plot": {
+    "المنصورة|plot": {
       "std1": 292.6,
       "lag1": 4087.5,
       "lag2": 2704.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629|villa": {
+    "المنصورة|villa": {
       "std1": 292.6,
       "lag1": 3892.5,
       "lag2": 4199.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0646\u062f\u0648\u0629|bldg": {
+    "الندوة|bldg": {
       "std1": 292.6,
       "lag1": 3924.0,
       "lag2": 4323.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062f\u0649|bldg": {
+    "الندى|bldg": {
       "std1": 292.6,
       "lag1": 5109.5,
       "lag2": 9870.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0631\u062c\u0633|bldg": {
+    "النرجس|bldg": {
       "std1": 292.6,
       "lag1": 7696.0,
       "lag2": 7735.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|bldg": {
+    "النسيم الشرقي|bldg": {
       "std1": 292.6,
       "lag1": 2944.5,
       "lag2": 3107.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|bldg": {
+    "النسيم الغربي|bldg": {
       "std1": 292.6,
       "lag1": 2547.5,
       "lag2": 2416.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|bldg": {
+    "الوزارات|bldg": {
       "std1": 292.6,
       "lag1": 7787.0,
       "lag2": 9500.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|villa": {
+    "الوزارات|villa": {
       "std1": 292.6,
       "lag1": 7733.3,
       "lag2": 7733.3,
       "quarter": 20252
     },
-    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|bldg": {
+    "الياسمين|bldg": {
       "std1": 292.6,
       "lag1": 7840.0,
       "lag2": 7500.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|bldg": {
+    "اليمامة|bldg": {
       "std1": 292.6,
       "lag1": 2412.5,
       "lag2": 2500.0,
       "quarter": 20264
     },
-    "\u062c\u0631\u064a\u0631|bldg": {
+    "جرير|bldg": {
       "std1": 292.6,
       "lag1": 7407.0,
       "lag2": 4870.0,
       "quarter": 20264
     },
-    "\u062f\u064a\u0631\u0627\u0628|bldg": {
+    "ديراب|bldg": {
       "std1": 292.6,
       "lag1": 2968.5,
       "lag2": 3988.5,
       "quarter": 20264
     },
-    "\u0633\u062f\u0631\u0629|plot": {
+    "سدرة|plot": {
       "std1": 292.6,
       "lag1": 3100.0,
       "lag2": 9944.0,
       "quarter": 20264
     },
-    "\u0633\u062f\u0631\u0629|villa": {
+    "سدرة|villa": {
       "std1": 1153.1,
       "lag1": 3100.0,
       "lag2": 7558.0,
       "quarter": 20264
     },
-    "\u0633\u0644\u0637\u0627\u0646\u0629|apt": {
+    "سلطانة|apt": {
       "std1": 292.6,
       "lag1": 3878.2,
       "lag2": 3840.3,
       "quarter": 20252
     },
-    "\u0633\u0644\u0637\u0627\u0646\u0629|bldg": {
+    "سلطانة|bldg": {
       "std1": 292.6,
       "lag1": 2000.0,
       "lag2": 2123.0,
       "quarter": 20264
     },
-    "\u0637\u0648\u064a\u0642|bldg": {
+    "طويق|bldg": {
       "std1": 292.6,
       "lag1": 2824.0,
       "lag2": 3180.0,
       "quarter": 20264
     },
-    "\u0637\u064a\u0628\u0629|bldg": {
+    "طيبة|bldg": {
       "std1": 292.6,
       "lag1": 3821.5,
       "lag2": 3277.5,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0639\u0648\u062f\u0629 \u0634\u0631\u0642|plot": {
+    "ظهرة العودة شرق|plot": {
       "std1": 313.7,
       "lag1": 5531.5,
       "lag2": 5531.5,
       "quarter": 20251
     },
-    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|bldg": {
+    "ظهرة لبن|bldg": {
       "std1": 292.6,
       "lag1": 3485.0,
       "lag2": 4241.0,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0647 \u0627\u0644\u0639\u0648\u062f\u0629 \u063a\u0631\u0628|plot": {
+    "ظهره العودة غرب|plot": {
       "std1": 292.6,
       "lag1": 4612.1,
       "lag2": 4612.1,
       "quarter": 20251
     },
-    "\u0639\u062a\u064a\u0642\u0629|bldg": {
+    "عتيقة|bldg": {
       "std1": 292.6,
       "lag1": 3829.5,
       "lag2": 3829.5,
       "quarter": 20263
     },
-    "\u0639\u0631\u0642\u0629|bldg": {
+    "عرقة|bldg": {
       "std1": 292.6,
       "lag1": 7576.0,
       "lag2": 8071.0,
       "quarter": 20264
     },
-    "\u0639\u0631\u064a\u0636|bldg": {
+    "عريض|bldg": {
       "std1": 292.6,
       "lag1": 2400.0,
       "lag2": 2638.0,
       "quarter": 20264
     },
-    "\u063a\u0628\u064a\u0631\u0627|bldg": {
+    "غبيرا|bldg": {
       "std1": 292.6,
       "lag1": 3000.0,
       "lag2": 3000.0,
       "quarter": 20263
     },
-    "\u063a\u0631\u0646\u0627\u0637\u0629|bldg": {
+    "غرناطة|bldg": {
       "std1": 292.6,
       "lag1": 7077.0,
       "lag2": 7959.5,
       "quarter": 20264
     },
-    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|bldg": {
+    "مطار الملك خالد الدولي|bldg": {
       "std1": 292.6,
       "lag1": 4252.5,
       "lag2": 4900.0,
       "quarter": 20264
     },
-    "\u0645\u0646\u0641\u0648\u062d\u0629|bldg": {
+    "منفوحة|bldg": {
       "std1": 292.6,
       "lag1": 3060.0,
       "lag2": 5041.5,
       "quarter": 20264
     },
-    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646|plot": {
+    "وادي لبن|plot": {
       "std1": 292.6,
       "lag1": 2288.1,
       "lag2": 4454.5,
       "quarter": 20253
     },
-    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646|villa": {
+    "وادي لبن|villa": {
       "std1": 292.6,
       "lag1": 3696.6,
       "lag2": 3702.0,
       "quarter": 20253
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+    "أم الحمام الغربي|villa": {
       "std1": 292.6,
       "lag1": 8480.0,
       "lag2": 8480.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|villa": {
+    "الشرفية|villa": {
       "std1": 292.6,
       "lag1": 4500.0,
       "lag2": 4500.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0639\u0645\u0644|villa": {
+    "العمل|villa": {
       "std1": 292.6,
       "lag1": 2291.0,
       "lag2": 2291.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u063a\u062f\u064a\u0631|villa": {
+    "الغدير|villa": {
       "std1": 292.6,
       "lag1": 12470.0,
       "lag2": 10395.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|villa": {
+    "الفيصلية|villa": {
       "std1": 292.6,
       "lag1": 1366.0,
       "lag2": 1366.0,
       "quarter": 20261
     },
-    "\u0627\u0644\u0645\u0634\u0631\u0642|villa": {
+    "المشرق|villa": {
       "std1": 292.6,
       "lag1": 525.0,
       "lag2": 525.0,
       "quarter": 20254
     },
-    "\u0627\u0644\u0646\u062f\u0648\u0629|villa": {
+    "الندوة|villa": {
       "std1": 292.6,
       "lag1": 4323.0,
       "lag2": 3715.0,
       "quarter": 20263
     },
-    "\u0623\u062d\u062f|bldg": {
+    "أحد|bldg": {
       "std1": 292.6,
       "lag1": 2042.0,
       "lag2": 2480.0,
       "quarter": 20263
     },
-    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|bldg": {
+    "أم الحمام الشرقي|bldg": {
       "std1": 292.6,
       "lag1": 7290.5,
       "lag2": 6709.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|bldg": {
+    "الأندلس|bldg": {
       "std1": 292.6,
       "lag1": 5255.0,
       "lag2": 5809.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|bldg": {
+    "الإزدهار|bldg": {
       "std1": 292.6,
       "lag1": 9133.0,
       "lag2": 8580.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0628\u0631\u064a\u0629|bldg": {
+    "البرية|bldg": {
       "std1": 292.6,
       "lag1": 1310.0,
       "lag2": 1310.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|bldg": {
+    "التعاون|bldg": {
       "std1": 292.6,
       "lag1": 11343.0,
       "lag2": 9479.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0632\u0645|bldg": {
+    "الحزم|bldg": {
       "std1": 292.6,
       "lag1": 3076.0,
       "lag2": 3931.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|bldg": {
+    "الحمراء|bldg": {
       "std1": 292.6,
       "lag1": 6519.0,
       "lag2": 5854.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u0644\u064a\u062c|bldg": {
+    "الخليج|bldg": {
       "std1": 292.6,
       "lag1": 4281.0,
       "lag2": 3940.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u062e\u064a\u0631|bldg": {
+    "الخير|bldg": {
       "std1": 292.6,
       "lag1": 1500.0,
       "lag2": 1534.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0631\u0628\u0648\u0629|bldg": {
+    "الربوة|bldg": {
       "std1": 292.6,
       "lag1": 5556.0,
       "lag2": 8011.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0631\u0648\u0636\u0629|bldg": {
+    "الروضة|bldg": {
       "std1": 292.6,
       "lag1": 5624.0,
       "lag2": 6792.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|bldg": {
+    "الزهراء|bldg": {
       "std1": 292.6,
       "lag1": 5100.0,
       "lag2": 3764.5,
       "quarter": 20263
     },
-    "\u0627\u0644\u0632\u0647\u0631\u0629|bldg": {
+    "الزهرة|bldg": {
       "std1": 292.6,
       "lag1": 3079.0,
       "lag2": 3946.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u0627\u0645|bldg": {
+    "السلام|bldg": {
       "std1": 292.6,
       "lag1": 4943.0,
       "lag2": 5848.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|bldg": {
+    "السليمانية|bldg": {
       "std1": 292.6,
       "lag1": 2823.0,
       "lag2": 8804.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|bldg": {
+    "السويدي|bldg": {
       "std1": 292.6,
       "lag1": 2894.0,
       "lag2": 3182.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|bldg": {
+    "السويدي الغربي|bldg": {
       "std1": 292.6,
       "lag1": 3412.5,
       "lag2": 4456.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0634\u0641\u0627\u0621|bldg": {
+    "الشفاء|bldg": {
       "std1": 292.6,
       "lag1": 2300.0,
       "lag2": 2754.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0636\u0628\u0627\u0637|bldg": {
+    "الضباط|bldg": {
       "std1": 292.6,
       "lag1": 9091.0,
       "lag2": 6288.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637|bldg": {
+    "العريجاء الأوسط|bldg": {
       "std1": 292.6,
       "lag1": 2324.0,
       "lag2": 2771.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|bldg": {
+    "العريجاء الغربي|bldg": {
       "std1": 292.6,
       "lag1": 2533.5,
       "lag2": 3000.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0644\u064a\u0627|bldg": {
+    "العليا|bldg": {
       "std1": 292.6,
       "lag1": 6800.0,
       "lag2": 7157.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|bldg": {
+    "العوالي|bldg": {
       "std1": 292.6,
       "lag1": 3652.5,
       "lag2": 3800.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0641\u0644\u0627\u062d|bldg": {
+    "الفلاح|bldg": {
       "std1": 292.6,
       "lag1": 6202.0,
       "lag2": 5125.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u062f\u0633|bldg": {
+    "القدس|bldg": {
       "std1": 292.6,
       "lag1": 5438.5,
       "lag2": 7847.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|bldg": {
+    "القيروان|bldg": {
       "std1": 292.6,
       "lag1": 9744.0,
       "lag2": 10333.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|bldg": {
+    "المحمدية|bldg": {
       "std1": 292.6,
       "lag1": 13963.0,
       "lag2": 12833.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|bldg": {
+    "المرسلات|bldg": {
       "std1": 292.6,
       "lag1": 7144.0,
       "lag2": 6571.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644|bldg": {
+    "المشاعل|bldg": {
       "std1": 292.6,
       "lag1": 4739.0,
       "lag2": 4739.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|bldg": {
+    "المصفاة|bldg": {
       "std1": 292.6,
       "lag1": 1647.0,
       "lag2": 901.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0635\u064a\u0641|bldg": {
+    "المصيف|bldg": {
       "std1": 292.6,
       "lag1": 8129.5,
       "lag2": 8580.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0632|bldg": {
+    "الملز|bldg": {
       "std1": 292.6,
       "lag1": 4061.0,
       "lag2": 3198.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|bldg": {
+    "الملك سلمان|bldg": {
       "std1": 292.6,
       "lag1": 9535.0,
       "lag2": 8667.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|bldg": {
+    "الملك عبدالله|bldg": {
       "std1": 292.6,
       "lag1": 6500.0,
       "lag2": 3548.0,
       "quarter": 20263
     },
-    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|bldg": {
+    "الملك فهد|bldg": {
       "std1": 292.6,
       "lag1": 8844.5,
       "lag2": 8053.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0646\u0627\u062e|bldg": {
+    "المناخ|bldg": {
       "std1": 292.6,
       "lag1": 1216.0,
       "lag2": 1843.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|bldg": {
+    "المونسية|bldg": {
       "std1": 292.6,
       "lag1": 5338.0,
       "lag2": 5408.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u062e\u064a\u0644|bldg": {
+    "النخيل|bldg": {
       "std1": 292.6,
       "lag1": 14837.0,
       "lag2": 14121.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0632\u0647\u0629|bldg": {
+    "النزهة|bldg": {
       "std1": 292.6,
       "lag1": 9273.0,
       "lag2": 9665.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0641\u0644|bldg": {
+    "النفل|bldg": {
       "std1": 292.6,
       "lag1": 9517.0,
       "lag2": 9373.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0646\u0647\u0636\u0629|bldg": {
+    "النهضة|bldg": {
       "std1": 292.6,
       "lag1": 3324.0,
       "lag2": 4000.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0627\u062f\u064a|bldg": {
+    "الوادي|bldg": {
       "std1": 292.6,
       "lag1": 4224.0,
       "lag2": 5902.0,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0631\u0648\u062f|bldg": {
+    "الورود|bldg": {
       "std1": 292.6,
       "lag1": 6000.0,
       "lag2": 9894.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u0648\u0633\u0627\u0645|apt": {
+    "الوسام|apt": {
       "std1": 292.6,
       "lag1": 3460.0,
       "lag2": 3997.0,
       "quarter": 20262
     },
-    "\u0627\u0644\u0648\u0633\u0627\u0645|bldg": {
+    "الوسام|bldg": {
       "std1": 292.6,
       "lag1": 3472.5,
       "lag2": 3848.5,
       "quarter": 20264
     },
-    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|bldg": {
+    "اليرموك|bldg": {
       "std1": 292.6,
       "lag1": 3859.0,
       "lag2": 4926.0,
       "quarter": 20264
     },
-    "\u0628\u062f\u0631|bldg": {
+    "بدر|bldg": {
       "std1": 292.6,
       "lag1": 3038.0,
       "lag2": 2612.5,
       "quarter": 20264
     },
-    "\u0633\u062f\u0631\u0629|bldg": {
+    "سدرة|bldg": {
       "std1": 292.6,
       "lag1": 3100.0,
       "lag2": 7558.0,
       "quarter": 20264
     },
-    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|bldg": {
+    "ظهرة البديعة|bldg": {
       "std1": 292.6,
       "lag1": 3899.0,
       "lag2": 3812.0,
       "quarter": 20264
     },
-    "\u0639\u0643\u0627\u0638|bldg": {
+    "عكاظ|bldg": {
       "std1": 292.6,
       "lag1": 2974.0,
       "lag2": 2779.0,
       "quarter": 20264
     },
-    "\u0642\u0631\u0637\u0628\u0629|bldg": {
+    "قرطبة|bldg": {
       "std1": 292.6,
       "lag1": 7470.0,
       "lag2": 5305.0,
       "quarter": 20264
     },
-    "\u0644\u0628\u0646|bldg": {
+    "لبن|bldg": {
       "std1": 292.6,
       "lag1": 4668.0,
       "lag2": 6207.0,
       "quarter": 20263
     },
-    "\u0645\u063a\u0631\u0632\u0627\u062a|bldg": {
+    "مغرزات|bldg": {
       "std1": 292.6,
       "lag1": 29333.0,
       "lag2": 29333.0,

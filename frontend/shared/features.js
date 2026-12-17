@@ -54,10 +54,6 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     district_lag_momentum:    F("Recent district price change", "تغيّر سعر الحي مؤخراً", "trending-up", "market", "none"),
     district_lag2q_median_psqm: F("District price two quarters ago", "سعر الحي قبل ربعين", "trending-up", "market", "none"),
     district_median_price_sqm:  F("District median price", "متوسط سعر الحي", "wallet", "market", "currency_area"),
-    bayut_asking_premium:     F("Asking-price premium in listings", "فرق أسعار العرض في الإعلانات", "store", "market", "none"),
-    bayut_iqr_psqm:           F("Spread of asking prices", "تفاوت أسعار العرض", "store", "market", "none"),
-    bayut_p25_psqm:           F("Lower asking prices nearby", "أسعار العرض المنخفضة قربك", "store", "market", "none"),
-    bayut_p75_psqm:           F("Higher asking prices nearby", "أسعار العرض المرتفعة قربك", "store", "market", "none"),
     rei_type_idx:             F("Price index for this type", "مؤشر الأسعار لهذا النوع", "trending-up", "market", "none"),
     rei_residential_qtr_idx:  F("Residential price index", "مؤشر أسعار السكني", "trending-up", "market", "index"),
     rei_qoq_change:           F("Quarterly price-index change", "التغير الفصلي في مؤشر الأسعار", "trending-up", "market", "none"),
@@ -82,6 +78,11 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     metro_1km:                F("Metro within 1 km", "مترو ضمن 1 كم", "train-front", "transport", "flag"),
     nearest_metro_line:       F("Nearest metro line", "أقرب خط مترو", "train-front", "transport", "none"),
     bus_stops_500m:           F("Bus stops within 500 m", "مواقف الحافلات ضمن 500 م", "bus", "transport", "count"),
+    dist_kafd_m:              F("Distance to the King Abdullah Financial District", "المسافة إلى مركز الملك عبدالله المالي", "ruler", "transport", "distance"),
+    dist_old_city_m:          F("Distance to the old city centre", "المسافة إلى وسط الرياض القديم", "ruler", "transport", "distance"),
+    log_dist_old_city_m:      F("Distance to the old city centre", "المسافة إلى وسط الرياض القديم", "ruler", "transport", "none"),
+    district_lag1q_std_psqm:  F("District price spread last quarter", "تفاوت أسعار الحي في الربع الماضي", "trending-up", "market", "none"),
+    sale_quarter_cos:         F("Time of year", "وقت السنة", "calendar", "market", "none"),
     riyadh_connectivity_score: F("Connectivity score", "مؤشر الترابط", "trending-up", "transport", "index"),
 
     // ── Education ────────────────────────────────────────────────────────
