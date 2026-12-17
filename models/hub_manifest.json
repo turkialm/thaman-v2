@@ -1,11 +1,11 @@
 {
- "hub_revision": "368064fd20f3de63aeba23434c7d9496000dc048",
+ "hub_revision": "00ab690326362ab4b8d4225b3581c04ab0c7cb97",
  "files": {
   "models/thaman_stack.pkl": {
    "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
   },
   "models/riyadh_stack.pkl": {
-   "sha256": "a94727df38175c63ddeb0e226ba84225b9be0d5a45e7d5d5b1cfb4d1610a1327"
+   "sha256": "a8182d9e68aef5566a4170107bb71f3fa5deec324090d530ec16a648fcec69fc"
   },
   "models/xgboost_model.json": {
    "sha256": "ab5f9f598d063381a658b4d9e41eb5aa174d1779c08b21f35e656f347bad71b5"
@@ -17,7 +17,7 @@
    "size": 3389294
   },
   "models/riyadh_meta.json": {
-   "size": 148774
+   "size": 95017
   },
   "data/raw/nyc_coastline_pts.npy": {
    "sha256": "8ab40e322a19460f29caf7eaa977c235529b142ae012cee62ec36dac9ac93b2c"
@@ -29,10 +29,10 @@
    "sha256": "4a4b704ffd85018c30063c9607cfaead33dce2068d726fcd760d3f97761d2f6a"
   },
   "data/processed/features_riyadh.csv": {
-   "sha256": "7a277bae513c9b3e255224cd53b1371d647792b0d76e8828d7300e056de0eba0"
+   "sha256": "f834c944e3427cb9b587fe993250f04ffa0d020e6d7cc86da8bf3a5952abb1ae"
   },
   "data/processed/features_riyadh_v2.csv": {
-   "sha256": "0d5416d15c8ac1e4cea82060b254d638ab5b42baa0a4488c5aaf7ee264ea4951"
+   "sha256": "f834c944e3427cb9b587fe993250f04ffa0d020e6d7cc86da8bf3a5952abb1ae"
   },
   "data/raw/overture_poi_buckets.npz": {
    "sha256": "5c40eb75f76d29101992a60fd1f3428745d2b29049d963bcc281ca9bb82b9f21"
