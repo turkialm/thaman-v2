@@ -146,7 +146,8 @@
   },
   "footer": {
     "disclaimer": "Automated estimate — not a formal appraisal.",
-    "created_by": "Created by"
+    "created_by": "Created by",
+    "riyadh_sources": "Riyadh metro, bus, air-quality, commercial-services and entertainment data: Royal Commission for Riyadh City open data portal, under the Saudi Open Data License."
   },
   "city": {
     "switcher": "City"
