@@ -524,7 +524,7 @@
   <div id="riyadhChartsLayout" style="display:none;max-width:1240px;margin:0 auto;padding:0 20px 48px;display:none">
     <div style="text-align:center;padding:8px 0 20px">
       <h1 style="font-size:1.4rem;font-weight:800;color:var(--th-text)">Riyadh Property Market — Analytics</h1>
-      <p style="font-size:.85rem;color:var(--th-text-muted);margin-top:4px">Open data only: REGA indicators + MOJ deeds · 7,303 training (2018–2025) + 215 holdout (MOJ 2026 Q1–Q2) · Riyadh Stack v17 · 117 features</p>
+      <p style="font-size:.85rem;color:var(--th-text-muted);margin-top:4px">Open data only: REGA indicators + MOJ deeds · 7,303 training (2018–2025) + 215 holdout (MOJ 2026 Q1–Q2) · Riyadh Stack v18 · 117 features</p>
     </div>
 
     <!-- Market Overview KPI cards -->
@@ -1649,7 +1649,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 17.51).toFixed(2) + '%', sub: 'Holdout MOJ 2026 Q1–Q2 · v17' },
+      { label: 'Model MedAPE', value: (ov.model_medape || 15.61).toFixed(2) + '%', sub: 'Holdout MOJ 2026 Q1–Q2 · v18' },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -2022,6 +2022,7 @@ const RIYADH_VERSIONS = [
   { ver: 'v15',         desc: '27 for-sale listing features removed (v14 same rows: 0.7601 / 15.32%)', r2: 0.7522, medape: 15.34, feats: 122 },
   { ver: 'v16',         desc: '4 SA_Aqar rental features removed (v15 same rows: 0.7522 / 15.34%)', r2: 0.7561, medape: 15.42, feats: 118 },
   { ver: 'v17',         desc: 'Open data only: Suhail removed, MOJ deed cells 2025 Q4–2026 Q2 · new holdout (v16 same rows: 0.7995 / 21.28%)', r2: 0.7914, medape: 17.51, feats: 117 },
+  { ver: 'v18',         desc: 'Price index and district × type encoding as in training (point-in-time GASTAT REI) · same holdout (v17: 0.7914 / 17.51%)', r2: 0.7752, medape: 15.61, feats: 117 },
 ];
 
 function renderVersionTable(data, tbodyId) {

@@ -2146,6 +2146,10 @@ def predict_riyadh(req: RiyadhPredictRequest):
             and _riyadh_spatial._district_names):
         district_ar = _riyadh_spatial._district_names[_riyadh_spatial.district_index(req.latitude, req.longitude)]
 
+    # v18: REI and district_type_encoded as training had them (REI: latest GASTAT quarter before today's)
+    _riyadh_spatial.apply_training_consistent(feat_dict, _scorer._riyadh_meta if _scorer else {}, district_ar,
+                                              req.property_type, now.year * 10 + (now.month - 1) // 3 + 1)
+
     _lag_stale = None                                  # L-30: last quarter label when the district x type lag is stale
     _lag_missing = False                               # L-31: no district x type lag (city fallback)
     # ── Inject v2 features (look-back + OOF encodings) ────────
