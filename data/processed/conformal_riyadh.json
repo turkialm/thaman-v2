@@ -1,0 +1,66 @@
+{
+  "alpha": 0.2,
+  "level": 0.8,
+  "method": "mondrian split conformal, recency-weighted",
+  "score": "|log y - log yhat| on individual MOJ deeds (IAAO 1.5xIQR non-market trim)",
+  "source": "MOJ open data sale deeds (open.data.gov.sa)",
+  "groups": "property type | predicted-price tier",
+  "group_sep": "|",
+  "tiers": [
+    [
+      0,
+      3000,
+      "lt3k"
+    ],
+    [
+      3000,
+      6000,
+      "3k-6k"
+    ],
+    [
+      6000,
+      null,
+      "gt6k"
+    ]
+  ],
+  "rho_per_month": 0.85,
+  "alpha_by_type": {},
+  "calibration_rows": 2654,
+  "calibration_period": [
+    "2026-01-01",
+    "2026-06-17"
+  ],
+  "deal_medape_pct": 23.11,
+  "temporal_check": {
+    "calibrate_before": "2026-04-01",
+    "test_rows": 956,
+    "global": {
+      "coverage": 0.8305,
+      "median_half_width_pct": 68.1
+    },
+    "mondrian_type_tier": {
+      "coverage": 0.84,
+      "median_half_width_pct": 68.8
+    },
+    "mondrian_type_tier_recency": {
+      "coverage": 0.8421,
+      "median_half_width_pct": 68.5
+    },
+    "served: recency + plot level": {
+      "coverage": 0.8421,
+      "median_half_width_pct": 68.5
+    }
+  },
+  "quantiles": {
+    "__all__": 0.50099,
+    "apartment|3k-6k": 0.42133,
+    "apartment|gt6k": 0.32541,
+    "apartment|lt3k": 0.72048,
+    "residential_plot|3k-6k": 0.44085,
+    "residential_plot|gt6k": 0.64347,
+    "residential_plot|lt3k": 0.49677,
+    "apartment": 0.50242,
+    "residential_plot": 0.50026
+  },
+  "fitted": "2026-12-18"
+}

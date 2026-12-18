@@ -1,8 +1,9 @@
 """
 THAMAN Riyadh Model — Stack Training v2
 ========================================
-Trains on recorded deals (MOJ deeds, Suhail / Real Estate Registry), REGA and GASTAT indices, open map
-features; no listing data (no for-sale listings, no SA_Aqar rental listings).
+Trains on open data only: REGA district sales indicators, MOJ sale deeds (open.data.gov.sa), GASTAT indices,
+open map features. No Suhail deals (v17, 2026-12-18: its terms forbid use without written consent) and no
+listing data (no for-sale listings, no SA_Aqar rental listings).
 
 Run:  python training/train_riyadh_stack.py
 """
@@ -36,36 +37,17 @@ VARIANT = os.environ.get("VARIANT", "A").upper()
 MDIR  = BASE / "models" / "candidates" / os.environ.get("CAND_DIR", "riyadh_v14")
 EXP   = {e for e in os.environ.get("EXP", "").split(",") if e}
 _CUT  = int(os.environ.get("CUTOFF", "20261"))
-# nosuhail: no Suhail input at all (extension rows, log_suhail_n_trans). mojhold / mojext: MOJ open deeds
-# (moj_scoring/moj_clean.csv + q2_test, cleaned by clean_moj.py, area rule < 250 m2 = apartment, else plot)
+# v17: no Suhail input at all (its extension rows and the log_suhail_n_trans feature are gone; EXP=nosuhail is
+# accepted and does nothing). mojhold / mojext: MOJ open deeds
+# (data/processed/riyadh_moj_deeds.csv <- scripts/data_riyadh/clean_moj_deeds.py; area rule < 250 m2 = apartment, else plot)
 # as district x type x quarter cells: mojhold adds 2026 Q1-Q2 (holdout only), mojext also 2025 Q4.
-_NOSUHAIL = "nosuhail" in EXP
-_MOJ_DIR = Path(os.environ.get("MOJ_DIR", Path.home() / "Desktop/THAMAN/moj_scoring"))
+_MOJ_DEEDS = Path(os.environ.get("MOJ_DEEDS", BASE / "data/processed/riyadh_moj_deeds.csv"))
 EB_K  = float(os.environ.get("EB_K", "3"))
 SEED  = int(os.environ.get("SEED", "42"))
 MDIR.mkdir(parents=True, exist_ok=True)
 if not (MDIR / "riyadh_meta.json").exists():          # start from live meta (inference lookups)
     shutil.copy(BASE / "models" / "riyadh_meta.json", MDIR / "riyadh_meta.json")
 NEWD = BASE / "data" / "new_data_2026-12-09" / "riyadh"
-# Suhail deals. The v13/v14 snapshot was scraped with the old neighbourhood-ID range and misses half of
-# Riyadh (L-33). EXP=fullholdout: 2026 rows (the holdout) from the full scrape, training rows from the
-# snapshot (baseline on the new holdout). EXP=fullscrape: both from the full scrape. Same holdout rows.
-_SUHAIL_SNAP = NEWD / "suhail_riyadh_tx_combined_2025-06_2026-12.csv"
-_SUHAIL_FULL = BASE / "data" / "raw" / "suhail_riyadh_tx_combined.csv"
-
-
-def _suhail_polars():
-    import polars as _plx
-    snap = _plx.read_csv(_SUHAIL_SNAP, ignore_errors=True, infer_schema_length=0)
-    if not ({"fullholdout", "fullscrape"} & EXP):
-        return snap
-    full = _plx.read_csv(_SUHAIL_FULL, ignore_errors=True, infer_schema_length=0)
-    full = full.rename({c: c.lstrip("\ufeff") for c in full.columns})
-    is26 = lambda f: f.with_columns(_plx.col("date").str.slice(0, 4).alias("_y")).filter(_plx.col("_y") == "2026").drop("_y")
-    pre26 = lambda f: f.with_columns(_plx.col("date").str.slice(0, 4).alias("_y")).filter(_plx.col("_y") != "2026").drop("_y")
-    train = pre26(full if "fullscrape" in EXP else snap)
-    return _plx.concat([train.select(snap.columns), is26(full).select(snap.columns)])
-
 # ── Feature list ─────────────────────────────────────────────────────────────
 
 FEATURES = [
@@ -141,7 +123,6 @@ FEATURES = [
     "district_type_lag1q_psqm",     # lag-1q median per district × property_type
     "district_type_lag2q_psqm",     # lag-2q median per district × property_type
     "district_lag1q_std_psqm",      # lag-1q price std dev (volatility / sparse-market signal)
-    "log_suhail_n_trans",           # log count of individual suhail txns in district-quarter
 ]
 
 TARGET = "sale_price_sar_sqm"
@@ -215,89 +196,6 @@ if bug_mask.sum() > 0:
     ).astype(int)
     print(f"  Fixed {bug_mask.sum()} rows with corrupt quarter_id (2024 data restored to training)")
 
-# ── Extend with Suhail 2025Q4/2026Q1/Q2 ─────────────────────────────────────
-# Individual Suhail transactions cover 2025Q2–2026Q2 but only 2025Q4+ are new.
-# Aggregate by district×quarter×type → append as new training rows.
-_suhail_path = _SUHAIL_SNAP   # v13: fixed paging, to Dec 2026 (see _suhail_polars for EXP=fullholdout/fullscrape)
-if _suhail_path.exists() and not _NOSUHAIL:
-    import polars as _pl
-    _type_map = {
-        "شقة":        "شقة",
-        "فيلا":       "فيلا",
-        "مبنى سكني":  "عمارة",
-        "قطعة أرض":   "قطعة أرض-سكنى",
-        "أرض فضاء":   "قطعة أرض-سكنى",
-    }
-    _tx = (
-        _suhail_polars()
-        .with_columns([_pl.col("psqm").cast(_pl.Float64, strict=False)])
-        .filter(_pl.col("province_name") == "الرياض")
-        .with_columns([
-            _pl.col("date").str.slice(0, 4).cast(_pl.Int64).alias("year"),
-            _pl.col("date").str.slice(5, 2).cast(_pl.Int64).alias("month"),
-        ])
-        .with_columns(((_pl.col("month") - 1) // 3 + 1).alias("quarter"))
-        .with_columns(_pl.col("property_type").replace(_type_map).alias("typecategoryar"))
-        .filter(_pl.col("typecategoryar").is_in(list(set(_type_map.values()))))
-        .filter((_pl.col("psqm") >= 500) & (_pl.col("psqm") <= 50_000))
-        # Only quarters NOT already in training data (2025Q4, 2026Q1, 2026Q2)
-        .filter(
-            ((_pl.col("year") == 2025) & (_pl.col("quarter") == 4)) |
-            (_pl.col("year") == 2026)
-        )
-    )
-    _agg = (
-        _tx.group_by(["district_ar", "year", "quarter", "typecategoryar"])
-        .agg([
-            _pl.col("psqm").median().alias(TARGET),
-            _pl.len().alias("deed_counts"),
-        ])
-        .filter(_pl.col("deed_counts") >= 3)
-    ).to_pandas()
-
-    if len(_agg) > 0:
-        # Spatial template: most recent row per district (forward-fill spatial features)
-        _df_tmpl = _district_template(df)
-        # Columns to take from template (all spatial/static; override temporal below)
-        _temporal_cols = [
-            TARGET, "sale_year", "sale_quarter", "quarter", "year", "quarter_id",
-            "deed_counts", "log_deed_count", "sale_quarter_sin", "sale_quarter_cos",
-            "is_apartment", "is_villa", "is_residential_plot", "is_building",
-            "typecategoryar", "district_lag1q_median_psqm",
-            "district_lag2q_median_psqm", "district_lag_momentum",
-            # v11 (computed post-merge, not from template)
-            "district_type_lag1q_psqm", "district_type_lag2q_psqm",
-            "district_lag1q_std_psqm", "log_suhail_n_trans", "_ptype",
-        ]
-        _spatial_cols = [c for c in _df_tmpl.columns if c not in _temporal_cols]
-        _ext = _agg.merge(_df_tmpl[_spatial_cols], on="district_ar", how="inner")
-        if "typedtmpl" in EXP:
-            _ext["district_type_encoded"] = _typed_encoding(df, _ext)
-
-        # Compute temporal features
-        _q_arr = _ext["quarter"].values.astype(int)
-        _ext["sale_year"]         = _ext["year"].astype(int)
-        _ext["sale_quarter"]      = _q_arr
-        _ext["quarter_id"]        = _ext["year"].astype(int) * 10 + _q_arr
-        _ext["sale_quarter_sin"]  = np.sin(2 * np.pi * _q_arr / 4)
-        _ext["sale_quarter_cos"]  = np.cos(2 * np.pi * _q_arr / 4)
-        _ext["log_deed_count"]    = np.log1p(_ext["deed_counts"])
-        _tc = _ext["typecategoryar"]
-        _ext["is_apartment"]       = (_tc == "شقة").astype(int)
-        _ext["is_villa"]           = (_tc == "فيلا").astype(int)
-        _ext["is_residential_plot"]= (_tc == "قطعة أرض-سكنى").astype(int)
-        _ext["is_building"]        = (_tc == "عمارة").astype(int)
-
-        n_before = len(df)
-        df = pd.concat([df, _ext], ignore_index=True)
-        _new_qs = sorted(_ext[["year","quarter"]].drop_duplicates().apply(
-            lambda r: f"{int(r.year)}Q{int(r.quarter)}", axis=1).tolist())
-        print(f"  Suhail extension: +{len(df)-n_before} rows | quarters: {_new_qs} | total: {len(df)}")
-    else:
-        print("  Suhail extension: no new rows after filter")
-else:
-    print("  Suhail extension: file not found, skipping")
-
 # ── v13: fill quarters missing from the base table with typed district aggregates ──
 # (REGA sales indicators = same format as the original files; adds 2024 Q2)
 _typed = pd.read_csv(PROC / "riyadh_typed_aggregates.csv", encoding="utf-8-sig")
@@ -305,8 +203,7 @@ _typed = _typed[(_typed.level == "district") & _typed.type_ar.isin(["شقة", "�
 _typed["quarter_id"] = _typed.year * 10 + _typed.quarter
 if {"mojhold", "mojext"} & EXP:
     _mq = {20261, 20262} | ({20254} if "mojext" in EXP else set())
-    _m = pd.concat([pd.read_csv(_MOJ_DIR / "moj_clean.csv", encoding="utf-8-sig"),
-                    pd.read_csv(_MOJ_DIR / "q2_test" / "moj_clean.csv", encoding="utf-8-sig")], ignore_index=True)
+    _m = pd.read_csv(_MOJ_DEEDS, encoding="utf-8-sig")
     _m = _m[_m.q.isin(_mq)].drop_duplicates("deal_ref")
     _m["type_ar"] = np.where(_m.type == "apartment", "شقة", "قطعة أرض-سكنى")
     _mc = (_m.groupby(["district_ar", "q", "type_ar"]).psqm.agg(["median", "size"]).reset_index()
@@ -324,7 +221,7 @@ if len(_gap):
         "sale_year", "sale_quarter", "sale_quarter_sin", "sale_quarter_cos", "log_deed_count",
         "is_apartment", "is_villa", "is_residential_plot", "is_building", "district_lag1q_median_psqm",
         "district_lag2q_median_psqm", "district_lag_momentum", "district_type_lag1q_psqm",
-        "district_type_lag2q_psqm", "district_lag1q_std_psqm", "log_suhail_n_trans", "_ptype")]
+        "district_type_lag2q_psqm", "district_lag1q_std_psqm", "_ptype")]
     _g = _g.merge(_tmpl[["district_ar"] + _keep], on="district_ar", how="inner")
     if "typedtmpl" in EXP:
         _g["district_type_encoded"] = _typed_encoding(df, _g)
@@ -500,7 +397,7 @@ lag_fill_pct = df["district_lag1q_median_psqm"].notna().mean() * 100
 print(f"  Lag-1 fill rate: {lag_fill_pct:.1f}%")
 
 # ── v11: type-stratified lags + volatility + density ─────────────────────────
-print("  Computing v11 features (type-stratified lag + std + suhail density)...")
+print("  Computing v11 features (type-stratified lag + std)...")
 
 # Infer property type per row (for grouping)
 _type_col = pd.Series("other", index=df.index)
@@ -624,38 +521,6 @@ df["district_lag1q_std_psqm"].fillna(df["district_lag1q_std_psqm"].median(), inp
 v11_fill = df["district_type_lag1q_psqm"].notna().mean() * 100
 print(f"  district_type_lag1q fill rate: {v11_fill:.1f}%")
 
-# log_suhail_n_trans — individual suhail transaction count per district-quarter
-_suhail_all_path = _SUHAIL_SNAP   # v13
-if _suhail_all_path.exists() and not _NOSUHAIL:
-    import polars as _pl2
-    _stx = (
-        _suhail_polars()
-        .with_columns([_pl2.col("psqm").cast(_pl2.Float64, strict=False)])
-        .filter(_pl2.col("province_name") == "الرياض")
-        .with_columns([
-            _pl2.col("date").str.slice(0, 4).cast(_pl2.Int64).alias("_sy"),
-            _pl2.col("date").str.slice(5, 2).cast(_pl2.Int64).alias("_sm"),
-        ])
-        .with_columns((_pl2.col("_sy") * 10 + (_pl2.col("_sm") - 1) // 3 + 1).alias("quarter_id"))
-        .filter((_pl2.col("psqm") >= 500) & (_pl2.col("psqm") <= 50_000))
-        .group_by(["district_ar", "quarter_id"])
-        .agg(_pl2.len().alias("_s_cnt"))
-    ).to_pandas()
-    _s_dict = {(r["district_ar"], r["quarter_id"]): r["_s_cnt"]
-               for _, r in _stx.iterrows()}
-
-    def _suhail_lag1_cnt(row):
-        pq = _qprev.get(row["quarter_id"])
-        if pq is None: return 0
-        return _s_dict.get((row["district_ar"], pq), 0)
-
-    df["log_suhail_n_trans"] = np.log1p(df.apply(_suhail_lag1_cnt, axis=1))
-    s_fill = (df["log_suhail_n_trans"] > 0).mean() * 100
-    print(f"  log_suhail_n_trans coverage (>0): {s_fill:.1f}%")
-else:
-    df["log_suhail_n_trans"] = 0.0
-    print("  log_suhail_n_trans: suhail file not found → 0")
-
 df.drop(columns=["_ptype"], inplace=True, errors="ignore")
 
 if VARIANT == "B":   # v13b: candidate new district-level features
@@ -665,8 +530,6 @@ if VARIANT == "B":   # v13b: candidate new district-level features
     FEATURES = FEATURES + _new_cols
     print(f"  v13b: +{len(_new_cols)} new district features")
 
-if _NOSUHAIL:   # the column stays (0) only so the live model can be scored on the same rows
-    FEATURES = [f for f in FEATURES if f != "log_suhail_n_trans"]
 # Only keep columns that exist
 feat_cols = [f for f in FEATURES if f in df.columns]
 missing = set(FEATURES) - set(feat_cols)

@@ -3,6 +3,9 @@
 Fresh pulls to update THAMAN. Nothing here is used by the live models until we
 retrain. Status: ✅ collected · 🚩 FLAGGED (needs manual download) · ⏳ in progress
 
+> 2026-12-18 (Riyadh v17): Suhail data (row 1 and the Suhail notes below) is no longer used anywhere: its terms
+> forbid use without written consent. This log keeps the history; v17 uses MOJ, REGA, GASTAT, RCRC and OSM only.
+
 | # | City | Dataset | Source | Old copy | New coverage | Status | File |
 |---|---|---|---|---|---|---|---|
 | 1 | Riyadh | MOJ deed transactions (Suhail) | api2.suhail.ai (`scripts/fetch_suhail_transactions.py`, page bug fixed) | 33,441 · 2025-06-20→2026-06-15 | 41,760 · 2025-12→2026-12-07 (+2,846 recovered by fix) | ✅ | `riyadh/suhail_riyadh_tx_2025-12_2026-12.csv`, combined 57,145: `riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv` |

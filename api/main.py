@@ -59,7 +59,6 @@ _nearby_tree                       = None   # scipy cKDTree for nearby queries
 _nta_geojson_cache: str | None     = None   # pre-built NTA choropleth GeoJSON
 _riyadh_spatial: RiyadhSpatialLookup | None = None
 _district_geojson_cache: str | None = None  # pre-built Riyadh district GeoJSON
-_riyadh_heatmap_cache: str | None   = None  # pre-built Suhail transaction heatmap JSON
 _nyc_heatmap_cache: str | None      = None  # pre-built NYC NTA sales heatmap JSON
 _mta_tree                          = None   # KDTree for MTA station nearest-neighbor
 _mta_feats: dict                   = {}     # arrays: is_cbd, route_count, is_ada
@@ -373,75 +372,6 @@ def _startup_district_geojson():
     except Exception as e:
         print(f"  Riyadh district: build failed — {e}")
 
-def _startup_riyadh_heatmap():
-    """Pre-build Suhail transaction heatmap JSON — district centroids + recent tx stats."""
-    global _riyadh_heatmap_cache
-    try:
-        import pandas as _pd
-
-        tx_path = os.path.join(BASE, "data", "raw", "suhail_riyadh_quarterly.csv")
-        # Centroids: git-tracked district_centroids.csv first, hub-shipped features_riyadh.csv as fallback
-        centroid_paths = [
-            os.path.join(BASE, "data", "processed", "district_centroids.csv"),
-            os.path.join(BASE, "data", "processed", "features_riyadh.csv"),
-        ]
-        centroid_paths = [p for p in centroid_paths if os.path.exists(p)]
-        if not os.path.exists(tx_path) or not centroid_paths:
-            print("  Riyadh heatmap: data files missing — skipping")
-            return
-
-        q = _pd.read_csv(tx_path, encoding="utf-8-sig")
-        centroids = _pd.concat(
-            [_pd.read_csv(p, encoding="utf-8-sig",
-                          usecols=["district_ar", "district_lat", "district_lon"])
-             for p in centroid_paths],
-            ignore_index=True,
-        ).dropna().drop_duplicates("district_ar")
-
-        # Last 4 quarters present in the data
-        last_q = sorted(q["quarter_id"].dropna().astype(int).unique().tolist())[-4:]
-        recent = q[q["quarter_id"].isin(last_q)]
-        agg = recent.groupby("district_ar").agg(
-            deed_count      = ("deed_count", "sum"),
-            median_psqm     = ("sale_price_sar_sqm", "median"),
-            total_sar       = ("total_value_sar", "sum"),
-            quarters_active = ("quarter_id", "nunique"),
-        ).reset_index()
-
-        merged = agg.merge(centroids, on="district_ar", how="inner")
-        merged = merged[merged["deed_count"] >= 3].copy()
-
-        # Normalise deed_count for bubble radius [0-1]
-        max_deeds = float(merged["deed_count"].max()) or 1.0
-        merged["activity_norm"] = (merged["deed_count"] / max_deeds).round(4)
-
-        # Quarter labels
-        quarter_labels = [f"Q{qid % 10} {qid // 10}" for qid in last_q]
-
-        records = []
-        for _, row in merged.iterrows():
-            records.append({
-                "district_ar":     row["district_ar"],
-                "lat":             round(float(row["district_lat"]), 6),
-                "lon":             round(float(row["district_lon"]), 6),
-                "deed_count":      int(row["deed_count"]),
-                "median_psqm":     round(float(row["median_psqm"]), 0) if _pd.notna(row["median_psqm"]) else None,
-                "total_sar_m":     round(float(row["total_sar"]) / 1e6, 1),
-                "activity_norm":   float(row["activity_norm"]),
-                "quarters_active": int(row["quarters_active"]),
-            })
-
-        payload = {
-            "quarters": quarter_labels,
-            "period":   f"{quarter_labels[0]}–{quarter_labels[-1]}" if quarter_labels else "",
-            "districts": records,
-        }
-        _riyadh_heatmap_cache = json.dumps(payload, ensure_ascii=False)
-        print(f"  Riyadh heatmap: {len(records)} districts | {quarter_labels}")
-    except Exception as e:
-        print(f"  Riyadh heatmap: build failed — {e}")
-
-
 def _startup_nyc_heatmap():
     """Pre-build NYC NTA sales heatmap JSON — NTA centroids + recent transaction stats."""
     global _nyc_heatmap_cache
@@ -650,7 +580,6 @@ async def lifespan(app: FastAPI):
         asyncio.to_thread(_startup_nta_geojson),
         asyncio.to_thread(_startup_riyadh_stats),
         asyncio.to_thread(_startup_spread_tables),
-        asyncio.to_thread(_startup_riyadh_heatmap),
         asyncio.to_thread(_startup_nyc_heatmap),
     )
 
@@ -2292,7 +2221,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
         feat_dict["nearest_metro_line"] = int(_metro_entry.get("nearest_metro_line", 0))
         feat_dict["bus_stops_500m"]     = int(_metro_entry.get("bus_stops_500m", 0))
 
-        # v11: type-stratified lag + price std + suhail density
+        # v11: type-stratified lag + price std
         _dtlag_map   = _scorer._riyadh_meta.get("district_type_lag_map", {})
         _city_dt_fb  = _scorer._riyadh_meta.get("city_type_lag_fallback", {})
         _global_std  = float(_scorer._riyadh_meta.get("district_lag1q_std_global", 2000.0))
@@ -2313,7 +2242,6 @@ def predict_riyadh(req: RiyadhPredictRequest):
         feat_dict["district_type_lag1q_psqm"] = float(_dt_entry.get("lag1", _fb_city["lag1"]))
         feat_dict["district_type_lag2q_psqm"] = float(_dt_entry.get("lag2", _fb_city["lag1"]))
         feat_dict["district_lag1q_std_psqm"]  = float(_dt_entry.get("std1", _fb_city.get("std1", _global_std)))
-        feat_dict["log_suhail_n_trans"]       = 0.0  # most recent inference → no lag count available
 
     # Predict (SAR/sqm, log-space)
     try:
@@ -2476,12 +2404,14 @@ def _riyadh_size_log(ptype: str, area: float) -> float:
 
 _RIYADH_LABEL_BY_TIER = {"residential_plot"}
 
-# L-30: 87 of 163 districts have no Suhail (Real Estate Registry) deals yet, so their district x type lag
-# is frozen at <= 2025 Q3. Validated on Suhail districts with lags frozen at 2025 Q3 vs fresh (same 3,887
-# point-in-time deals): MedAPE 32.9 vs 28.6%, building range coverage 72 vs 81%. Factors fitted on
-# 2026 Q1-Q2 restore fresh coverage on 2026 Q3-Q4 (building 71.8 -> 80.2%). Pooled untyped trends do not
-# fix the level (rejected), so stale cells get a wider range and a warning instead.
-_RIYADH_STALE_RANGE_FACTOR = {"apartment": 1.15, "building": 1.25, "residential_plot": 1.05, "villa": 1.25}
+# L-30: a district x type lag more than 2 quarters older than the map's newest quarter, or no cell at all
+# (L-31), gets a wider range and a warning; the price is unchanged. v17 (open data only): the newest cells
+# are MOJ deed cells (2026 Q2, apartments and plots only); villas and buildings have no MOJ type, so their
+# cells end with REGA (2025 Q3 or earlier) and are always flagged. Factors from MOJ deeds 2026 Q1-Q2 (point
+# in time, served size adjustment, v17 table): the 80% quantile of |log err| / served half-width on flagged
+# deeds: apartments 1.30 (80 deeds; 1.20 for 57 no-cell deeds), plots 1.50 (111). Villas and buildings have
+# no typed deeds and take the smaller measured factor. (v16's factors were fitted on Suhail deals: dropped.)
+_RIYADH_STALE_RANGE_FACTOR = {"apartment": 1.30, "building": 1.30, "residential_plot": 1.50, "villa": 1.30}
 _RIYADH_STALE_AFTER_Q = 2          # a cell is stale when its last quarter is > 2 quarters before the map's latest
 
 
@@ -2900,19 +2830,12 @@ def district_layer(request: Request):
 @app.get("/layers/riyadh-heatmap", tags=["Riyadh"])
 def get_riyadh_heatmap():
     """
-    Riyadh transaction heatmap. Off on the Space since 2026-12-18: its input (data/raw/suhail_riyadh_quarterly.csv,
-    Suhail deals) is local only, so this returns an empty list there.
-    District-level aggregated deed counts + median price/sqm for the last 4 quarters.
-    Used for the transaction activity bubble overlay on the Riyadh map.
+    Riyadh transaction heatmap: retired 2026-12-18. It was built from Suhail deals, whose terms forbid using
+    its data; the open MOJ deeds thin out after 2025 Q1 (Riyadh moved to the Real Estate Registry). Kept as an
+    empty layer so older clients do not break.
     """
-    if not _riyadh_heatmap_cache:
-        return Response(
-            content='{"quarters":[],"period":"","districts":[]}',
-            media_type="application/json",
-            headers={"Cache-Control": "public, max-age=3600"},
-        )
     return Response(
-        content=_riyadh_heatmap_cache,
+        content='{"quarters":[],"period":"","districts":[]}',
         media_type="application/json",
         headers={"Cache-Control": "public, max-age=3600"},
     )

@@ -462,7 +462,7 @@ if os.path.exists(riy_csv) and os.path.exists(rstack_path):
     _hold_r["district_lag2q_median_psqm"] = _lag_vals[1].astype(np.float32)
     _hold_r["district_lag_momentum"]      = _lag_vals[2].astype(np.float32)
 
-    # 5. v11: type-stratified lags + price std + suhail density (from training portion)
+    # 5. v11: type-stratified lags + price std (from training portion)
     _TYPE_COL_MAP = {"is_apartment": "apt", "is_villa": "villa",
                      "is_residential_plot": "plot", "is_building": "bldg"}
     def _ptype(row):
@@ -501,31 +501,8 @@ if os.path.exists(riy_csv) and os.path.exists(rstack_path):
     _hold_r["district_type_lag2q_psqm"] = _v11_vals[1].astype(np.float32)
     _hold_r["district_lag1q_std_psqm"]  = _v11_vals[2].astype(np.float32)
 
-    # log_suhail_n_trans: lag-1q individual transaction count from suhail raw
-    _suhail_all = os.path.join(BASE, "data", "raw", "suhail_riyadh_tx_combined.csv")  # gitignored
-    if os.path.exists(_suhail_all):
-        import polars as _pl3
-        _stx = (
-            _pl3.read_csv(str(_suhail_all), ignore_errors=True)
-            .filter(_pl3.col("province_name") == "الرياض")
-            .with_columns([
-                _pl3.col("date").str.slice(0, 4).cast(_pl3.Int64).alias("_sy"),
-                _pl3.col("date").str.slice(5, 2).cast(_pl3.Int64).alias("_sm"),
-            ])
-            .with_columns((_pl3.col("_sy") * 10 + (_pl3.col("_sm") - 1) // 3 + 1).alias("quarter_id"))
-            .filter((_pl3.col("psqm") >= 500) & (_pl3.col("psqm") <= 50_000))
-            .group_by(["district_ar", "quarter_id"])
-            .agg(_pl3.len().alias("_s_cnt"))
-        ).to_pandas()
-        _s_dict2 = {(r["district_ar"], r["quarter_id"]): r["_s_cnt"] for _, r in _stx.iterrows()}
-
-        def _suhail_cnt(row):
-            pq = _qprev.get(int(row.get("quarter_id", 0)))
-            return _s_dict2.get((str(row.get("district_ar", "")), pq), 0) if pq else 0
-
-        _hold_r["log_suhail_n_trans"] = np.log1p(_hold_r.apply(_suhail_cnt, axis=1)).astype(np.float32)
-    else:
-        _hold_r["log_suhail_n_trans"] = np.float32(0.0)
+    # log_suhail_n_trans: models before v17 only (Suhail data is no longer read: its terms forbid using it)
+    _hold_r["log_suhail_n_trans"] = np.float32(0.0)
 
     # ── Build feature matrix ──────────────────────────────────────────────────
     rfeat = rmeta.get("feature_names", [])

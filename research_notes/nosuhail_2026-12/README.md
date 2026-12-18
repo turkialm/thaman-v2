@@ -40,3 +40,19 @@ NSb trains on the 2025 Q4 MOJ deeds that are also in Gate 2 (v16 trains on Suhai
 2026 Q1 and Q2-2026 are out of time for every model.
 
 Files: `train_runs.sh`, `score_pit.py`, `villa_check.py`, `summarize.py`, `*_pit.csv` (per deed), `*_summary.txt`, `logs/`.
+
+## v17 wired in (branch riyadh-v17-nosuhail, 2026-12-18, local only)
+
+Shipped model = NSb seed 42, retrained with the Suhail code removed from the trainer
+(`models/candidates/v17_repro`: holdout predictions identical to `ns_NSb_s42`). Through the real app
+(point in time, MOJ deeds, district_ok):
+
+| Check | v16 | v17 (s42, as served) | NSb 6-seed mean (research harness) |
+|---|---|---|---|
+| Legal holdout, MOJ 2026 cells (215 rows) | 21.28 | 17.51 | 17.95 |
+| Gate 2 PIT, 8,147 deeds | 25.77 | 25.48 (raw 25.21) | 25.00 |
+| Q2-2026, 1,047 deeds | 27.85 | 24.64 (size fit on Q1 only; raw 26.53) | 26.41 |
+| REGA 2025 villas, 90 districts | 16.9 | 15.4 | 17.6 |
+
+Ranges (fit on 2026 Q1, test Q2): 84.2% coverage, median half-width ±68%.
+Full Suhail inventory and what replaced each piece: docs/LEARNING_LEDGER.md L-41 and the commit message.

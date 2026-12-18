@@ -6,7 +6,7 @@ Weekly live accuracy + data-freshness check (run by the cloud health routine).
   python scripts/monitoring/accuracy_monitor.py [--base https://turki-almurahhem-thaman.hf.space]
 
 1. Scores the fixed benchmark (data/processed/monitor_benchmark.json: real sales the models never
-   trained on; Riyadh cases only from the local monitor_benchmark_riyadh.json) against the API and compares MedAPE / bias / range coverage with the stored baseline.
+   trained on; Riyadh cases are MOJ open-data deeds of 2026 Q2) against the API and compares MedAPE / bias / range coverage with the stored baseline.
 2. Reads /health data_freshness: how many quarters old the price lookups are.
 Prints one JSON report; exit code 1 on any alert. Alerts:
   MedAPE > 1.15 × baseline or +3 pp · |bias| > 10% · range coverage < 70% · lookups > 2 quarters stale
@@ -21,9 +21,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "data/processed/monitor_benchmark.json"
-# Riyadh cases are individual Suhail deals (price + location). Suhail's terms forbid redistributing its
-# data, so they live in a local, gitignored file; without it the Riyadh benchmark is skipped.
-BENCH_RIYADH = ROOT / "data/processed/monitor_benchmark_riyadh.json"
 CITY = {"nyc": ("/predict", "predicted_price", "confidence_low", "confidence_high"),
         "riyadh": ("/predict/riyadh", "predicted_price_sqm", "confidence_low_sqm", "confidence_high_sqm"),
         # co-op/condo apartments: must come from same-building comparables (a model price = broken path).
@@ -33,10 +30,8 @@ EXPECT_METHOD = {"nyc_units": "building_comparables"}
 
 
 def load_benchmark():
-    bench = json.loads(BENCH.read_text(encoding="utf-8"))
-    if BENCH_RIYADH.exists():
-        bench["riyadh"] = json.loads(BENCH_RIYADH.read_text(encoding="utf-8"))["riyadh"]
-    return bench
+    # Riyadh cases are MOJ open-data deeds since v17 (until v16: Suhail deals in a local file, now dropped)
+    return json.loads(BENCH.read_text(encoding="utf-8"))
 
 
 def evaluate(post, bench):

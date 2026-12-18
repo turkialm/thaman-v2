@@ -79,22 +79,23 @@ Live, out of time (sales the model never saw, through the real API, after market
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v16 (118 features · 7,773 district-quarter records · 2018–2026)
+### Riyadh — Stack v17 (117 features · open data only · 2018–2026)
 
 | Metric | Value |
 |---|---|
 | OOF R² (5-fold CV) | 0.92 |
-| OOF MedAPE | 8.8% |
-| Holdout R² (all of 2026, unseen) | 0.76 |
-| Holdout MedAPE | 15.4% |
+| OOF MedAPE | 8.9% |
+| Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.79 |
+| Holdout MedAPE | 17.5% |
+| Individual MOJ deeds, 2026 Q2 (point in time, as served) | 24.6% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Holdout MedAPE by type: Apartment 14.0% · Residential Plot 16.8% · Building 13.0% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
+Holdout MedAPE by type: Apartment 16.8% · Residential Plot 19.2% (MOJ deeds carry no villa or building type). Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. v16 on the same 215 rows: 21.3%.
 
-No listing data: prices learned from recorded deals only (v16 dropped the last 4 features built from scraped rental listings). v15 on the same 479 rows: 15.34%. Price ranges cover 84.4% of later individual deals.
+Open data only (v17, 2026-12-18): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.4% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
 
-Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
+Key features: type-stratified district lag prices, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
 
 ---
 
@@ -184,7 +185,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v16 stacks, pulled from the HF model repo at build
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v17 stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)
@@ -197,10 +198,10 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   └── sw.js             # Service worker
 ├── training/
 │   ├── train_nyc_stack.py        # NYC stack
-│   ├── train_riyadh_stack.py     # Riyadh stack (v16 recipe; EXP flags for experiments)
+│   ├── train_riyadh_stack.py     # Riyadh stack (v17: EXP=leakfix,typedfill,mojext; open data only)
 │   └── archive/                  # Earlier Riyadh recipes (v12, v13)
 ├── scripts/
-│   ├── data_nyc/ data_riyadh/    # Fetch + build data (Suhail scraper, PLUTO, condo fix ...)
+│   ├── data_nyc/ data_riyadh/    # Fetch + build data (MOJ deed cleaner, PLUTO, condo fix ...)
 │   ├── serving_fits/             # Calibration, ranges, apartment comparables, Riyadh lags
 │   ├── refresh/                  # Quarterly refresh, no retrain (Riyadh; NYC frozen)
 │   ├── monitoring/               # Weekly accuracy monitor, scoreboard, backtest, drift
@@ -228,7 +229,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 - **Other** — NYPD crime, HPD violations, DOB permits, flood zones, historic districts
 
 ### Riyadh
-- **Transactions** — MOJ deed transfers 2018–2025 (training) + Suhail / Real Estate Registry, 118,154 transactions Jun 2025–Dec 2026 (serving prices)
+- **Transactions** — REGA sales indicators by district × type ([rega.gov.sa open data](https://rega.gov.sa)) and Ministry of Justice sale deeds ([open.data.gov.sa](https://open.data.gov.sa), Saudi Open Data License; Riyadh city to 2026 Q2, after which deeds moved to the Real Estate Registry)
 - **Metro, bus, air quality, commercial services, entertainment** — [Royal Commission for Riyadh City (RCRC) open data portal](https://opendata.rcrc.gov.sa), Saudi Open Data License (Riyadh Metro: 94 stations, 6 lines; 3,010 bus stops; 17 air-quality stations)
 - **POIs** — OSM (mosques, malls, schools, hospitals, parks)
 - **Price Index** — REGA REI (by type) and GASTAT Real Estate Price Index
@@ -247,7 +248,7 @@ Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pi
 
 ## License
 
-Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, RCRC open data under the Saudi Open Data License, OpenStreetMap, Overture Maps); raw Suhail deals are not redistributed here; the MIT license does not cover them.
+Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, MOJ, REGA, GASTAT and RCRC open data under the Saudi Open Data License, OpenStreetMap, Overture Maps); the MIT license does not cover them.
 
 ---
 

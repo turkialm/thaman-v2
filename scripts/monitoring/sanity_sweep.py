@@ -5,7 +5,7 @@ Random-property sanity check of both cities' live predictions against the traini
 
   R-random : random point inside a random Riyadh district polygon, random type, area drawn from real
              deals of that type -> compare with that district x type's recent median price/m2
-             (2025-26 Suhail/MOJ medians; falls back to the training table's latest year).
+             (training cells 2025-26: REGA indicators + MOJ deed cells; falls back to the training table's latest year).
   R-train  : random rows of the Riyadh training table (district x type x quarter medians, 2023+),
              served at the district's polygon point -> compare with their own target.
   N-train  : random whole-building sales from the NYC training table (A/B/C/S classes, 2023+), real
@@ -49,13 +49,15 @@ def riyadh_sets(n, rng):
     gj = json.loads((ROOT / "data/processed/riyadh_district_polygons.geojson").read_text(encoding="utf-8"))
     polys = {norm_district(f["properties"]["name_ar"]): shape(f["geometry"]) for f in gj["features"]}
     rec = pd.read_csv(ROOT / "data/processed/riyadh_district_type_quarter_medians.csv", encoding="utf-8-sig")
+    rec = rec[rec.quarter_id >= 20251]                     # recent cells (the table spans 2018-26)
     rec["ptype"] = rec[list(FLAG)].idxmax(axis=1).map(FLAG)
     rec["d"] = rec.district_ar.map(norm_district)
     tr = pd.read_csv(ROOT / "data/processed/features_riyadh_v2.csv", encoding="utf-8-sig",
                      usecols=["district_ar", "year", "quarter_id", "sale_price_sar_sqm"] + list(FLAG))
     tr["ptype"] = tr[list(FLAG)].idxmax(axis=1).map(FLAG)
     tr["d"] = tr.district_ar.map(norm_district)
-    deals = pd.read_csv(ROOT / "data/processed/riyadh_deals_serving_preds.csv")
+    deals = pd.read_csv(ROOT / "data/processed/riyadh_moj_deeds.csv", encoding="utf-8-sig").rename(columns={"area_sqm": "area"})
+    deals["ptype"] = deals.type.map({"apartment": "apartment", "plot_or_villa": "residential_plot"})   # MOJ open deeds
     ref_rec = rec.groupby(["d", "ptype"]).y_true_psqm.agg(["median", "size"])
     last = tr[tr.year == tr.groupby(["d", "ptype"]).year.transform("max")]
     ref_tr = last.groupby(["d", "ptype"]).sale_price_sar_sqm.median()
@@ -69,7 +71,7 @@ def riyadh_sets(n, rng):
         a = deals[deals.ptype.map(EN2AR).fillna(deals.ptype) == t].area
         area = float(a.iloc[rng.integers(len(a))]) if len(a) else float(rng.choice([300, 360, 400, 450, 500, 625]))  # villa: no deals; common plot sizes
         if (d, t) in ref_rec.index:
-            ref, src = float(ref_rec.loc[(d, t), "median"]), "2025-26 district median"
+            ref, src = float(ref_rec.loc[(d, t), "median"]), "latest district cell median"
         elif (d, t) in ref_tr.index:
             ref, src = float(ref_tr.loc[(d, t)]), "training latest-year median"
         else:

@@ -5,12 +5,14 @@ Fixed accuracy benchmark for scripts/monitoring/accuracy_monitor.py: real sales 
 with the exact request body and the true price.
 
   NYC:    150 whole-property sales, Jul–Oct 2026 (sales_geocoded.csv; v22 trained before 2026)
-  Riyadh: 150 Suhail residential deals, Jul–Dec 2026 (v14 trained through 2025), IAAO-trimmed,
-          placed at their district's polygon point.
+  Riyadh: 150 MOJ open-data sale deeds of 2026 Q2 (v17 trained through 2025; scripts/data_riyadh/clean_moj_deeds.py),
+          75 apartments + 75 residential plots (area rule), IAAO-trimmed, placed at their district's point
+          (district_ok only). Until v16 these were Suhail deals in a local file (its terms forbid using its data).
+          The served lag map holds 2026 Q2 cells built from these deeds, so read the number as a break detector.
 
 Writes data/processed/monitor_benchmark.json. Baselines are taken from the local API at build time.
 
-  python scripts/monitoring/build_monitor_benchmark.py
+  python scripts/monitoring/build_monitor_benchmark.py [--rebaseline | --riyadh-only]
 """
 import json
 import sys
@@ -63,24 +65,21 @@ def nyc_unit_cases(n=150):
 
 
 def riyadh_cases(n=150):
-    p = pd.read_csv(ROOT / "data/processed/riyadh_deals_serving_preds.csv", parse_dates=["date"])
-    from shapely.geometry import shape
-    from api.riyadh_market import norm_district
-    cent = {norm_district(f["properties"]["name_ar"]): shape(f["geometry"]).representative_point()
-            for f in json.loads((ROOT / "data/processed/riyadh_district_polygons.geojson").read_text(encoding="utf-8"))["features"]}
-    p = p[p.date >= "2026-07-01"]
+    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    import score_riyadh_deals_pit as PIT
+    p = pd.read_csv(PIT.OUT, parse_dates=["date"], encoding="utf-8-sig")
+    deeds = pd.read_csv(PIT.DEEDS, encoding="utf-8-sig", usecols=["deal_ref", "lat", "lon"])
+    p = p[p.district_ok & (p.q == 20262)].merge(deeds, on="deal_ref", validate="1:1")
     half = p.date.dt.year * 2 + (p.date.dt.month > 6)
     cell = p.groupby([p.district_ar, p.ptype, half]).psqm
     rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
     q1, q3 = rel[big].quantile([0.25, 0.75])
     p = p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))]
-    p = p.groupby("ptype", group_keys=False).apply(lambda g: g.sample(min(len(g), n // 3), random_state=1))
-    out = []
-    for r in p.itertuples():
-        c = cent[norm_district(r.district_ar)]
-        out.append({"body": {"latitude": c.y, "longitude": c.x, "property_type": r.ptype, "area_sqm": round(float(r.area), 1)},
-                    "true": float(r.psqm), "group": r.ptype})
-    return out
+    p = p.sort_values("deal_ref")
+    p = p.groupby("ptype", group_keys=False).apply(lambda g: g.sample(min(len(g), n // 2), random_state=1))
+    return [{"body": {"latitude": float(r.lat), "longitude": float(r.lon), "property_type": r.ptype,
+                      "area_sqm": round(float(r.area), 1)},
+             "true": float(r.psqm), "group": r.ptype, "deal_ref": str(r.deal_ref)} for r in p.itertuples()]
 
 
 def main():
@@ -88,11 +87,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebaseline", action="store_true",
                     help="keep the existing cases, only re-score the baseline (after an intended change)")
+    ap.add_argument("--riyadh-only", action="store_true",
+                    help="keep the NYC cases and baselines byte-for-byte, redraw the Riyadh cases and re-score them")
     a = ap.parse_args()
     from fastapi.testclient import TestClient
     import api.main as M
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
-    from accuracy_monitor import evaluate, load_benchmark, BENCH_RIYADH
+    from accuracy_monitor import evaluate, load_benchmark
+    if a.riyadh_only and OUT.exists():
+        doc = load_benchmark()
+        doc["riyadh"] = riyadh_cases()
+        with TestClient(M.app) as c:
+            doc["baseline"]["riyadh"] = evaluate(lambda path, body: c.post(path, json=body).json(),
+                                                 {"riyadh": doc["riyadh"]})["riyadh"]
+        OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"wrote {OUT.name}: {len(doc['riyadh'])} Riyadh cases; baseline {doc['baseline']['riyadh']}")
+        return
     if a.rebaseline and OUT.exists():
         doc = load_benchmark()
         if "nyc_units" not in doc:
@@ -102,18 +112,9 @@ def main():
     else:
         doc = {"built": date.today().isoformat(), "nyc": nyc_cases(), "riyadh": riyadh_cases(), "nyc_units": nyc_unit_cases()}
     with TestClient(M.app) as c:
-        old = doc.get("baseline", {})
         doc["baseline"] = evaluate(lambda path, body: c.post(path, json=body).json(), doc)
-        if "riyadh" not in doc["baseline"] and "riyadh" in old:   # no local Riyadh cases: keep its baseline
-            doc["baseline"]["riyadh"] = old["riyadh"]
-    # Riyadh cases are individual Suhail deals: local, gitignored file only (Suhail's terms)
-    if doc.get("riyadh"):
-        BENCH_RIYADH.write_text(json.dumps({"built": doc["built"], "riyadh": doc["riyadh"]}, ensure_ascii=False, indent=1),
-                                encoding="utf-8")
-    n_riyadh = len(doc.get("riyadh", []))
-    doc["riyadh"] = []
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"wrote {OUT.name}: {len(doc['nyc'])} NYC + {n_riyadh} Riyadh (local file) + {len(doc.get('nyc_units', []))} NYC apartment cases; "
+    print(f"wrote {OUT.name}: {len(doc['nyc'])} NYC + {len(doc['riyadh'])} Riyadh + {len(doc.get('nyc_units', []))} NYC apartment cases; "
           f"baseline {doc['baseline']}")
 
 

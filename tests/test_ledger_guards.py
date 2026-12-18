@@ -127,7 +127,7 @@ def test_L11_riyadh_training_is_order_deterministic():
     and a district template picked by an unstable sort on quarter_id alone. Both are pinned now."""
     src = (ROOT / "training/train_riyadh_stack.py").read_text(encoding="utf-8")
     assert 'sort_values("quarter_id").groupby' not in src
-    assert src.count("_district_template(df)") >= 2
+    assert src.count("_district_template(df)") >= 1     # v17: the Suhail extension (the other caller) is gone
     split = src.index('work_mask = df["quarter_id"] < cutoff_qid')
     assert 'df = df.sort_values(["quarter_id", "district_ar"' in src[split - 600:split]
     assert "random_state=42" not in src and "random_seed=42" not in src   # SEED env, default 42
@@ -204,6 +204,7 @@ def test_L19_riyadh_learning_reports_use_point_in_time_scores():
     the point-in-time file, whose lag map for each quarter ends before it."""
     import sys
     sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
     import refresh_riyadh_serving_lags as L
     from score_riyadh_deals_pit import prev_quarter
     assert [prev_quarter(q) for q in (20261, 20262, 20264)] == [20254, 20261, 20263]
@@ -212,11 +213,13 @@ def test_L19_riyadh_learning_reports_use_point_in_time_scores():
     for f in ("backtest.py", "scoreboard.py", "drift_report.py"):
         src = (ROOT / "scripts/monitoring" / f).read_text(encoding="utf-8")
         assert "riyadh_deals_serving_preds" not in src, f
-    # the deal files hold individual Suhail deals: local and gitignored (Suhail's terms), absent in CI
-    pit_f, srv_f = ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv", ROOT / "data/processed/riyadh_deals_serving_preds.csv"
-    if pit_f.exists() and srv_f.exists():
-        import pandas as pd
-        assert len(pd.read_csv(pit_f)) == len(pd.read_csv(srv_f))
+    # v17: the point-in-time file holds MOJ open deeds (tracked); every quarter's lags end before it
+    import backtest as B
+    import pandas as pd
+    import score_riyadh_deals_pit as PIT
+    assert B.RIYADH_PIT == PIT.OUT and PIT.OUT.name == "riyadh_moj_pit_preds_raw.csv"
+    d = pd.read_csv(PIT.OUT, encoding="utf-8-sig")
+    assert d.q.min() >= 20253 and d.pred_psqm.notna().all()
 
 
 def test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix():
@@ -274,7 +277,8 @@ def test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots():
     d = pd.DataFrame({"date": pd.to_datetime(["2025-12-26"] * 5 + ["2025-12-27"]), "district_ar": ["a"] * 6,
                       "ptype": ["residential_plot"] * 6, "psqm": [1000.0] * 5 + [1100.0], "pred_psqm": [1000.0] * 6})
     assert len(market_deals(d)) == 2
-    assert ALPHA_BY_TYPE == {"residential_plot": 0.15, "apartment": 0.25}   # L-24: apartments at 75% nominal
+    # L-24's per-type levels (plots 85%, apartments 75%) were tuned on Suhail deals; v17 (MOJ deeds) starts at 80%
+    assert ALPHA_BY_TYPE == {}
     doc = json.loads((ROOT / "data/processed/conformal_riyadh.json").read_text(encoding="utf-8"))
     assert doc["alpha_by_type"] == ALPHA_BY_TYPE
     for f in ("scoreboard.py", "backtest.py"):
@@ -283,25 +287,9 @@ def test_L23_riyadh_ranges_count_bulk_sales_once_and_widen_plots():
 
 def test_L25_riyadh_deal_sample_does_not_depend_on_row_order():
     """L-25: the refresh re-sorted the deal history with an unstable sort; tied dates changed order and the
-    same seed drew other deals, so every refresh moved the ranges a little for no reason."""
-    import sys
-
-    import numpy as np
-    import pandas as pd
-    sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
-    from fit_conformal_riyadh import SAMPLE_KEY, draw_sample
-    rng = np.random.default_rng(0)
-    n = 400
-    s = pd.DataFrame({"date": rng.choice(["2026-01-01", "2026-01-02"], n), "tx_number": rng.integers(0, 10**6, n).astype(str),
-                      "parcel_no": rng.integers(0, 999, n).astype(str), "district_ar": rng.choice(["a", "b"], n),
-                      "property_type": "x", "price_sar": rng.integers(1, 10**6, n), "psqm": rng.integers(500, 9000, n),
-                      "ptype": rng.choice(["apartment", "residential_plot"], n)})
-    a = draw_sample(s, 50).sort_values(SAMPLE_KEY).reset_index(drop=True)
-    b = draw_sample(s.sample(frac=1, random_state=7), 50).sort_values(SAMPLE_KEY).reset_index(drop=True)
-    assert a.equals(b)
-    for f in ("scripts/refresh/quarterly_refresh_riyadh.py", "scripts/data_riyadh/build_riyadh_deals.py"):
-        assert 'sort_values("date", kind="stable")' in (ROOT / f).read_text(encoding="utf-8"), f
-
+    same seed drew other deals. v17 calibrates on every MOJ deed (no sample), so there is nothing to draw."""
+    src = (ROOT / "scripts/serving_fits/fit_conformal_riyadh.py").read_text(encoding="utf-8")
+    assert ".sample(" not in src and "draw_sample" not in src
 
 def test_L26_nearest_comparables_break_ties_by_row_not_platform():
     """L-26: cKDTree.query breaks distance ties differently on arm64 (localhost) and x86 (the Space): the
@@ -361,27 +349,14 @@ def test_L28_riyadh_label_ignores_price_tier_except_for_plots(client):
         r = client.post("/predict/riyadh", json={"latitude": {"b_mid": 24.70, "b_hi": 24.83}[name],
                         "longitude": {"b_mid": 46.70, "b_hi": 46.66}[name], "area_sqm": 600, "property_type": "building"}).json()
         assert w[name] == round(M._riyadh_interval(r["predicted_price_sqm"], "building", stale=bool(r["valuation_warnings"]))[4], 4)
-    assert w["p_lo"] > 1.05 > w["p_hi"]                  # cheap plots stay "low", dearer plots "medium"
+    for name, lat, lon in (("p_hi", 24.81, 46.64), ("p_lo", 24.55, 46.85)):   # plots: width of their price tier
+        r = client.post("/predict/riyadh", json={"latitude": lat, "longitude": lon, "area_sqm": 600,
+                                                  "property_type": "residential_plot"}).json()
+        assert w[name] == round(M._riyadh_interval(r["predicted_price_sqm"], "residential_plot",
+                                                   stale=bool(r["valuation_warnings"]))[4], 4)
+    assert M._riyadh_interval(2000, "residential_plot")[4] != M._riyadh_interval(9000, "residential_plot")[4]
     js = (ROOT / "frontend/shared/ui/result.js").read_text(encoding="utf-8")
     assert "r.label_width ??" in js
-
-
-def test_L29_suhail_relabels_reach_serving_lags_not_the_trainer_table():
-    """L-29: Suhail's "شقة سكني" apartments were dropped and villa cells froze at 2025 Q3 (Suhail files villas as
-    residential buildings). The fix lives in a serving-only medians table; the trainer table must not move."""
-    import sys
-
-    import pandas as pd
-    sys.path[:0] = [str(ROOT / "scripts" / "refresh"), str(ROOT / "scripts" / "serving_fits")]
-    import quarterly_refresh_riyadh as Q
-    import refresh_riyadh_serving_lags as L
-    assert "شقة سكني" not in Q.TYPE_MAP                       # trainer rule unchanged (holdout stays identical)
-    assert Q.SERVING_EXTRA.get("شقة سكني") == "شقة" and Q.SERVING_ALSO.get("مبنى سكني") == "فيلا"
-    assert Q.SERVING_ALSO_MIN_DEEDS >= 10
-    assert L.SRC == Q.SERVING_MEDIANS
-    s = pd.read_csv(Q.SERVING_MEDIANS, encoding="utf-8-sig")
-    v = s[(s.is_villa == 1) & (s.quarter_id >= Q.FIRST_SUHAIL_Q)]
-    assert len(v) and v.deed_counts.min() >= Q.SERVING_ALSO_MIN_DEEDS   # villa cells refreshed, thin ones kept out
 
 
 def test_L30_stale_district_lags_warn_and_widen(client):
@@ -459,15 +434,6 @@ def test_L36_batch_page_fits_a_phone():
     js = (ROOT / "frontend/app/batch.js").read_text(encoding="utf-8")
     assert "grid-template-columns: minmax(0, 1fr)" in html
     assert 'b.required.map(code)' not in js and "codes(b.required)" in js
-
-
-def test_L33_suhail_scraper_covers_every_riyadh_neighbourhood_id():
-    """L-33: the scraper scanned neighbourhood IDs 1003000-1004999 only; Riyadh city IDs run 1000115-1005440,
-    so 87 of 163 training districts (Al-Olaya, Al-Wurud, Al-Nakhil, ...) never arrived and their lags froze."""
-    import sys
-    sys.path.insert(0, str(ROOT / "scripts" / "data_riyadh"))
-    import fetch_suhail_transactions as F
-    assert F.ID_RANGE.start <= 1000000 and F.ID_RANGE.stop >= 1012000
 
 
 def test_L37_unit_comps_merge_address_spellings():

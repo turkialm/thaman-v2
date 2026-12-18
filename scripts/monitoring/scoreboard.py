@@ -1,16 +1,18 @@
 """
 Accuracy and honesty scoreboard, both cities, strictly out of time.
 
-    python scripts/monitoring/scoreboard.py [--split 2026-07-01] [--json out.json]
+    python scripts/monitoring/scoreboard.py [--split 2026-07-01] [--riyadh-split 2026-04-01] [--json out.json]
 
 Everything served after training is re-fitted here on sales BEFORE --split and scored on sales
 on/after it, so no number below has seen its own test sales:
   NYC buildings  raw v22 serving scores (nyc_oot_2026_preds_raw.csv) -> borough×class calibration
                  (fit_nyc_market_calibration.offsets) and Mondrian ranges (borough × price tier,
                  recency-weighted, as served) fitted on the early months.
-  Riyadh deals   individual Suhail deals, POINT-IN-TIME v14 scores (riyadh_deals_pit_preds_raw.csv: lag map
+  Riyadh deeds   MOJ open-data sale deeds, POINT-IN-TIME v17 scores (riyadh_moj_pit_preds_raw.csv: lag maps
                  from earlier quarters only, ledger L-19) -> size adjustment and ranges per type × SAR/m²
                  tier fitted on the early months; bulk batches once + IAAO trim (fit_conformal_riyadh.market_deals).
+                 MOJ stops carrying Riyadh city after 2026 Q2, so Riyadh uses its own split (--riyadh-split,
+                 default 2026-04-01) and only 2026 deeds (2025 Q3-Q4 cells are in v17's training).
 Reports MedAPE, R² (log), IAAO median ratio / COD / PRD, and 80% range coverage, overall and per
 segment. IAAO targets: median ratio 0.90–1.10, PRD 0.98–1.03; coverage target 78–82%.
 """
@@ -93,8 +95,11 @@ def riyadh(split):
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
     from backtest import riyadh_data
     from fit_conformal_riyadh import fit_ranges
-    raw = pd.read_csv(ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv", parse_dates=["date"])
+    from backtest import read_pit
+    raw = read_pit()
+    raw = raw[raw.q >= A.FIT_FROM]                            # deeds v17 never trained on
     p = riyadh_data()                                         # point-in-time scores, bulk once, non-market trim
+    p = p[p.q >= A.FIT_FROM]
     p["pred_psqm"] = A.apply(p, A.fit(raw[raw.date < split]))  # size adjustment as served (all deals), before the split
     p["score"] = np.abs(np.log(p.psqm / p.pred_psqm))
     p["tier"] = pd.cut(p.pred_psqm, [0, 3000, 6000, np.inf], labels=["lt3k", "3k-6k", "gt6k"], right=False).astype(str)
@@ -103,7 +108,7 @@ def riyadh(split):
     t = fit_ranges(cal.score, cal.group, cal.age, ALPHA, RHO)
     test["inside"] = test.score <= test.group.map(
         lambda g: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k])))
-    return {"fit": f"{len(cal)} deals < {split}", "test": f"{len(test)} deals >= {split}",
+    return {"fit": f"{len(cal)} deeds < {split}", "test": f"{len(test)} deeds >= {split}",
             "by_type": table(test, "ptype", "psqm", "pred_psqm", "inside"),
             "by_tier": table(test, "tier", "psqm", "pred_psqm", "inside")}
 
@@ -119,9 +124,10 @@ def show(title, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="2026-07-01")
+    ap.add_argument("--riyadh-split", default="2026-04-01")
     ap.add_argument("--json")
     a = ap.parse_args()
-    out = {"split": a.split, "nyc_buildings": nyc(a.split), "riyadh_deals": riyadh(a.split)}
+    out = {"split": a.split, "nyc_buildings": nyc(a.split), "riyadh_split": a.riyadh_split, "riyadh_deals": riyadh(a.riyadh_split)}
     n, r = out["nyc_buildings"], out["riyadh_deals"]
     print(f"NYC buildings: calibration + ranges fit on {n['fit']}, scored on {n['test']}")
     print(f"  raw model before calibration: {n['raw_model']}")

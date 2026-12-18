@@ -64,15 +64,15 @@ _RYD_PINS = [
     {
         "desc": "Al-Dubbat apartment 150m²",
         "req":  {"latitude": 24.6877, "longitude": 46.7219, "property_type": "apartment", "area_sqm": 150},
-        "expected_psqm":  5545,          # re-pinned 2026-12-09: Riyadh v14 (4500 on v13 after skew fix; MOJ 2025 district median 6,519)
-        "expected_total": 831_750,
+        "expected_psqm":  5973,          # re-pinned 2026-12-18: Riyadh v17 (open data only, no Suhail; Al-Dubbat apt lag 2025 Q2 6,820, stale). Was 5545. 2026-12-09: Riyadh v14 (4500 on v13 after skew fix; MOJ 2025 district median 6,519)
+        "expected_total": 895_950,
         "tolerance_pct":  5.0,
     },
     {
         "desc": "Northern Riyadh plot 600m²",
         "req":  {"latitude": 24.7743, "longitude": 46.7382, "property_type": "plot",      "area_sqm": 600},
-        "expected_psqm":  5216,          # re-pinned 2026-12-17: Riyadh v15 (no for-sale listing features; v14 gave 4914). 2026-12-13 (approved): L-33, Al-Hamra plot lag pre-2025 5,168 -> 2026 Q4 8,000 (4 deeds). Was 3913. 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
-        "expected_total": 3_129_600,
+        "expected_psqm":  4391,          # re-pinned 2026-12-18: Riyadh v17 (no Suhail: Al-Hamra plot lag back to REGA 2024 Q4 5,168, stale; size adjustment refit on MOJ deeds, 600 m2 plot -12%). Was 5216. 2026-12-17: Riyadh v15 (no for-sale listing features; v14 gave 4914). 2026-12-13 (approved): L-33, Al-Hamra plot lag pre-2025 5,168 -> 2026 Q4 8,000 (4 deeds). Was 3913. 2026-12-09: + size adjustment (600 m² plot −19%; held-out 450–800 m² plots 0.85→0.99× actual). v14 alone 4831
+        "expected_total": 2_634_600,
         "tolerance_pct":  5.0,
     },
 ]

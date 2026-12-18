@@ -1,0 +1,3791 @@
+{
+  "riyadh_connectivity_scaler": {
+    "feature_names": [
+      "metro_stations_1km",
+      "commercial_count_1km",
+      "bus_stops_500m",
+      "inv_dist_metro",
+      "intersections_1km"
+    ],
+    "weights": [
+      0.3,
+      0.25,
+      0.2,
+      0.15,
+      0.1
+    ],
+    "data_min_": [
+      0.0,
+      0.0,
+      0.0,
+      2.124294083263397e-05,
+      0.0
+    ],
+    "data_max_": [
+      6.0,
+      47.0,
+      15.0,
+      0.02313574361701742,
+      18.0
+    ]
+  },
+  "global_mean_log": 7.864549679588488,
+  "city_median_price_sqm": 2902.8582779999997,
+  "holdout_cutoff_quarter_id": 20261,
+  "feature_names": [
+    "district_lat",
+    "district_lon",
+    "is_apartment",
+    "is_villa",
+    "is_residential_plot",
+    "is_building",
+    "metro_stations_1km",
+    "nearest_metro_line_num",
+    "nearest_metro_type_cd",
+    "dist_metro_line1_m",
+    "dist_bus_m",
+    "log_dist_bus_m",
+    "brt_stops_500m",
+    "dist_major_intersection_m",
+    "log_dist_intersection_m",
+    "intersections_1km",
+    "intersections_500m",
+    "commercial_count_1km",
+    "commercial_density_score",
+    "district_commercial_count",
+    "district_commercial_mix",
+    "hypermarket_count_1km",
+    "supermarket_count_1km",
+    "bank_count_1km",
+    "restaurant_count_1km",
+    "hotel_count_1km",
+    "gas_station_count_1km",
+    "no2_nearest_mean",
+    "so2_nearest_mean",
+    "pm10_nearest_mean",
+    "o3_nearest_mean",
+    "dist_air_station_m",
+    "air_quality_score",
+    "rei_residential_qtr_idx",
+    "rei_apt_idx",
+    "rei_yoy_change",
+    "rei_qoq_change",
+    "rei_type_idx",
+    "dist_kafd_m",
+    "log_dist_kafd_m",
+    "dist_old_city_m",
+    "log_dist_old_city_m",
+    "dist_industrial_m",
+    "log_dist_industrial_m",
+    "dist_airport_m",
+    "log_dist_airport_m",
+    "dist_metro_m",
+    "log_dist_metro_m",
+    "metro_500m",
+    "metro_1km",
+    "nearest_metro_line",
+    "bus_stops_500m",
+    "avg_saudi_salary_yr",
+    "salary_yoy_change",
+    "district_median_price_sqm",
+    "district_transaction_volume",
+    "district_price_vs_city_avg",
+    "district_price_trend_slope",
+    "district_median_price_apt_sqm",
+    "district_encoded",
+    "district_type_encoded",
+    "district_apt_encoded",
+    "district_recent_encoded",
+    "district_apt_recent_encoded",
+    "sale_year",
+    "sale_quarter_sin",
+    "sale_quarter_cos",
+    "log_deed_count",
+    "dist_mosque_m",
+    "log_dist_mosque_m",
+    "mosque_count_500m",
+    "dist_mall_m",
+    "log_dist_mall_m",
+    "mall_count_500m",
+    "dist_school_m",
+    "log_dist_school_m",
+    "school_count_500m",
+    "dist_hospital_m",
+    "log_dist_hospital_m",
+    "hospital_count_500m",
+    "dist_park_m",
+    "log_dist_park_m",
+    "park_count_500m",
+    "dist_entertain_m",
+    "log_dist_entertain_m",
+    "entertain_count_500m",
+    "riyadh_connectivity_score",
+    "dist_pharmacy_m",
+    "log_dist_pharmacy_m",
+    "pharmacy_count_500m",
+    "dist_gym_m",
+    "log_dist_gym_m",
+    "gym_count_500m",
+    "dist_coffee_m",
+    "log_dist_coffee_m",
+    "coffee_count_500m",
+    "dist_clinic_m",
+    "log_dist_clinic_m",
+    "clinic_count_500m",
+    "dist_university_m",
+    "log_dist_university_m",
+    "university_count_500m",
+    "dist_supermarket_m",
+    "log_dist_supermarket_m",
+    "supermarket_count_500m",
+    "dist_cinema_m",
+    "log_dist_cinema_m",
+    "cinema_count_500m",
+    "dist_sports_m",
+    "log_dist_sports_m",
+    "sports_count_500m",
+    "district_lag1q_median_psqm",
+    "district_lag2q_median_psqm",
+    "district_lag_momentum",
+    "district_type_lag1q_psqm",
+    "district_type_lag2q_psqm",
+    "district_lag1q_std_psqm"
+  ],
+  "n_features": 117,
+  "holdout_r2": 0.7914,
+  "holdout_medape_pct": 17.51,
+  "holdout_mae_sar_sqm": 1052.85,
+  "oof_r2": 0.9206,
+  "oof_medape_pct": 8.88,
+  "model_version": "riyadh_v17",
+  "n_folds": 5,
+  "train_rows": 7303,
+  "holdout_rows": 215,
+  "meta_coefficients": [
+    0.2283500948147819,
+    0.28155221204667663,
+    0.5033154342892957
+  ],
+  "meta_intercept": -0.10124271176089827,
+  "target": "log1p(sale_price_sar_sqm)",
+  "y_unit": "SAR/sqm",
+  "v2_improvements": [
+    "OOF target encodings (no leakage)",
+    "District look-back mean (past quarters only)",
+    "LGB min_child_samples 10->20",
+    "CAT l2_leaf_reg 2->3"
+  ],
+  "v3_improvements": [
+    "Per-type look-back: villa, plot",
+    "Type x spatial interactions: apt*metro, apt*commercial, villa*park, villa*school, plot*intersections",
+    "XGB min_child_weight 5->7"
+  ],
+  "v4_improvements": [
+    "SA_Aqar rental structure features (size, age, rent/sqm)"
+  ],
+  "district_medape": {
+    "\u0623\u0645 \u0633\u0644\u064a\u0645": 53.69,
+    "\u0627\u0634\u0628\u064a\u0644\u064a\u0629": 40.15,
+    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629": 44.4,
+    "\u0627\u0644\u0628\u064a\u0627\u0646": 10.96,
+    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629": 38.36,
+    "\u0627\u0644\u062d\u0627\u0626\u0631": 34.44,
+    "\u0627\u0644\u062d\u0632\u0645": 26.62,
+    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629": 20.94,
+    "\u0627\u0644\u062e\u064a\u0631": 12.08,
+    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621": 16.9,
+    "\u0627\u0644\u062f\u064a\u0631\u0629": 30.66,
+    "\u0627\u0644\u0631\u0628\u0648\u0629": 19.77,
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a": 19.05,
+    "\u0627\u0644\u0634\u0641\u0627": 41.63,
+    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a": 49.82,
+    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629": 14.7,
+    "\u0627\u0644\u0635\u0641\u0627": 24.01,
+    "\u0627\u0644\u0639\u0627\u0631\u0636": 20.27,
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621": 12.84,
+    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629": 18.85,
+    "\u0627\u0644\u0639\u0644\u064a\u0627": 16.04,
+    "\u0627\u0644\u0639\u0648\u062f": 35.75,
+    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629": 18.19,
+    "\u0627\u0644\u0645\u0631\u0642\u0628": 57.98,
+    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629": 16.87,
+    "\u0627\u0644\u0645\u0644\u0632": 31.94,
+    "\u0627\u0644\u0645\u0644\u0642\u0627": 34.48,
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629": 14.76,
+    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629": 18.83,
+    "\u0627\u0644\u0646\u0631\u062c\u0633": 10.72,
+    "\u0627\u0644\u0646\u0647\u0636\u0629": 21.58,
+    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": 20.4,
+    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629": 54.74,
+    "\u0628\u062f\u0631": 25.25,
+    "\u062d\u064a \u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": 21.5,
+    "\u062d\u064a \u0627\u0644\u0631\u0645\u0627\u0644": 22.38,
+    "\u062d\u064a \u0627\u0644\u0633\u0639\u0627\u062f\u0629": 11.08,
+    "\u062d\u064a \u0627\u0644\u0646\u0638\u064a\u0645": 30.47,
+    "\u062f\u064a\u0631\u0627\u0628": 13.75,
+    "\u0637\u0648\u064a\u0642": 18.81,
+    "\u0639\u062a\u064a\u0642\u0647": 37.18,
+    "\u0639\u0643\u0627\u0638": 16.64,
+    "\u063a\u0628\u064a\u0631\u0627": 29.53,
+    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a": 8.46,
+    "\u0645\u0646\u0641\u0648\u062d\u0629": 43.75,
+    "\u0646\u0645\u0627\u0631": 58.81
+  },
+  "rei_type_idx_latest": {
+    "apartment": 99.25,
+    "building": 98.68,
+    "residential_plot": 100.44,
+    "villa": 102.4
+  },
+  "rei_type_idx_lookup": {
+    "20211": {
+      "apartment": 82.74,
+      "building": 94.27,
+      "residential_plot": 80.6,
+      "villa": 77.25
+    },
+    "20212": {
+      "apartment": 82.92,
+      "building": 90.17,
+      "residential_plot": 83.61,
+      "villa": 75.42
+    },
+    "20213": {
+      "apartment": 84.76,
+      "building": 89.35,
+      "residential_plot": 87.86,
+      "villa": 81.17
+    },
+    "20214": {
+      "apartment": 88.61,
+      "building": 91.74,
+      "residential_plot": 91.02,
+      "villa": 84.14
+    },
+    "20221": {
+      "apartment": 91.45,
+      "building": 94.07,
+      "residential_plot": 92.58,
+      "villa": 85.62
+    },
+    "20222": {
+      "apartment": 95.73,
+      "building": 96.95,
+      "residential_plot": 96.42,
+      "villa": 92.1
+    },
+    "20223": {
+      "apartment": 98.76,
+      "building": 100.21,
+      "residential_plot": 99.88,
+      "villa": 92.63
+    },
+    "20224": {
+      "apartment": 99.59,
+      "building": 100.23,
+      "residential_plot": 98.6,
+      "villa": 94.16
+    },
+    "20231": {
+      "apartment": 101.1,
+      "building": 100.08,
+      "residential_plot": 100.19,
+      "villa": 99.27
+    },
+    "20232": {
+      "apartment": 101.31,
+      "building": 100.3,
+      "residential_plot": 100.28,
+      "villa": 101.79
+    },
+    "20233": {
+      "apartment": 99.05,
+      "building": 100.22,
+      "residential_plot": 99.79,
+      "villa": 100.67
+    },
+    "20234": {
+      "apartment": 98.57,
+      "building": 99.39,
+      "residential_plot": 99.74,
+      "villa": 98.31
+    },
+    "20241": {
+      "apartment": 100.34,
+      "building": 96.28,
+      "residential_plot": 100.21,
+      "villa": 93.61
+    },
+    "20242": {
+      "apartment": 101.07,
+      "building": 96.63,
+      "residential_plot": 101.13,
+      "villa": 101.82
+    },
+    "20243": {
+      "apartment": 100.93,
+      "building": 98.41,
+      "residential_plot": 101.38,
+      "villa": 102.22
+    },
+    "20244": {
+      "apartment": 101.4,
+      "building": 98.73,
+      "residential_plot": 102.25,
+      "villa": 104.66
+    },
+    "20251": {
+      "apartment": 101.58,
+      "building": 98.94,
+      "residential_plot": 105.56,
+      "villa": 103.21
+    },
+    "20252": {
+      "apartment": 100.32,
+      "building": 98.05,
+      "residential_plot": 101.3,
+      "villa": 105.03
+    },
+    "20253": {
+      "apartment": 99.25,
+      "building": 98.68,
+      "residential_plot": 100.44,
+      "villa": 102.4
+    }
+  },
+  "metro_district_lookup": {
+    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629": {
+      "dist_metro_m": 1730.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 1
+    },
+    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633": {
+      "dist_metro_m": 1440.8,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u0646\u0638\u064a\u0645": {
+      "dist_metro_m": 6088.2,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 4
+    },
+    "\u062d\u0637\u064a\u0646": {
+      "dist_metro_m": 5030.0,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 2
+    },
+    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646": {
+      "dist_metro_m": 4596.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0639\u0631\u0642\u0629": {
+      "dist_metro_m": 4523.9,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0639\u0644\u064a\u0627": {
+      "dist_metro_m": 387.7,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639": {
+      "dist_metro_m": 2510.8,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u063a\u0628\u064a\u0631\u0627": {
+      "dist_metro_m": 828.6,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0631\u0648\u0636\u0629": {
+      "dist_metro_m": 3740.8,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0633\u0644\u064a": {
+      "dist_metro_m": 4327.7,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 1
+    },
+    "\u0627\u0644\u0645\u0635\u064a\u0641": {
+      "dist_metro_m": 3235.8,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u0631": {
+      "dist_metro_m": 1414.6,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629": {
+      "dist_metro_m": 798.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646": {
+      "dist_metro_m": 3067.1,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0641\u0644\u0627\u062d": {
+      "dist_metro_m": 1082.8,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a": {
+      "dist_metro_m": 2841.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646": {
+      "dist_metro_m": 2746.8,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0637\u0648\u064a\u0642": {
+      "dist_metro_m": 2493.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629": {
+      "dist_metro_m": 5812.1,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u062d\u0632\u0645": {
+      "dist_metro_m": 6234.6,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 2
+    },
+    "\u062f\u064a\u0631\u0627\u0628": {
+      "dist_metro_m": 9841.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621": {
+      "dist_metro_m": 1165.0,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629": {
+      "dist_metro_m": 3947.6,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644": {
+      "dist_metro_m": 1381.7,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0639\u0627\u0631\u0636": {
+      "dist_metro_m": 4946.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a": {
+      "dist_metro_m": 2651.8,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u062e\u0644\u064a\u062c": {
+      "dist_metro_m": 1113.0,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 1
+    },
+    "\u0623\u062d\u062f": {
+      "dist_metro_m": 10423.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 1
+    },
+    "\u0628\u062f\u0631": {
+      "dist_metro_m": 7038.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629": {
+      "dist_metro_m": 19349.7,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0631\u0628\u064a\u0639": {
+      "dist_metro_m": 1060.6,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629": {
+      "dist_metro_m": 2627.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0631\u0627\u0626\u062f": {
+      "dist_metro_m": 1030.8,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0639\u0642\u064a\u0642": {
+      "dist_metro_m": 1996.4,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 7
+    },
+    "\u0627\u0644\u0645\u0644\u0642\u0627": {
+      "dist_metro_m": 1872.9,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629": {
+      "dist_metro_m": 1618.2,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0646\u0631\u062c\u0633": {
+      "dist_metro_m": 3798.6,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 0
+    },
+    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629": {
+      "dist_metro_m": 1380.4,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a": {
+      "dist_metro_m": 1665.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0645\u0644\u0632": {
+      "dist_metro_m": 1500.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 11
+    },
+    "\u0627\u0644\u0646\u0632\u0647\u0629": {
+      "dist_metro_m": 1250.5,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u0631\u0628\u0648\u0629": {
+      "dist_metro_m": 2034.7,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631": {
+      "dist_metro_m": 1718.1,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0628\u064a\u0627\u0646": {
+      "dist_metro_m": 9756.0,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u063a\u062f\u064a\u0631": {
+      "dist_metro_m": 1659.2,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621": {
+      "dist_metro_m": 1846.2,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u0631\u0645\u0627\u0644": {
+      "dist_metro_m": 8395.4,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a": {
+      "dist_metro_m": 2494.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0631\u064a\u0627\u0646": {
+      "dist_metro_m": 2949.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629": {
+      "dist_metro_m": 869.2,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0642\u062f\u0633": {
+      "dist_metro_m": 1655.9,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0648\u0631\u0648\u062f": {
+      "dist_metro_m": 876.7,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u062c": {
+      "dist_metro_m": 1070.7,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 1
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f": {
+      "dist_metro_m": 946.8,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u062e": {
+      "dist_metro_m": 6112.6,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u062f\u064a\u0631\u0629": {
+      "dist_metro_m": 491.5,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 11
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0629": {
+      "dist_metro_m": 2506.2,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 7
+    },
+    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629": {
+      "dist_metro_m": 1466.3,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643": {
+      "dist_metro_m": 2627.6,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629": {
+      "dist_metro_m": 472.1,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 7
+    },
+    "\u0627\u0644\u0646\u062f\u0649": {
+      "dist_metro_m": 1333.4,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0646\u0647\u0636\u0629": {
+      "dist_metro_m": 2523.4,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0644\u0628\u0646": {
+      "dist_metro_m": 4810.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646": {
+      "dist_metro_m": 2373.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 4
+    },
+    "\u0645\u063a\u0631\u0632\u0627\u062a": {
+      "dist_metro_m": 9324.6,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0628\u0646\u0628\u0627\u0646": {
+      "dist_metro_m": 22769.9,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a": {
+      "dist_metro_m": 1270.2,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0646\u0641\u0644": {
+      "dist_metro_m": 1304.4,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0639\u0630\u0631": {
+      "dist_metro_m": 2522.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a": {
+      "dist_metro_m": 904.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u062c\u0631\u064a\u0631": {
+      "dist_metro_m": 1434.7,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 12
+    },
+    "\u0646\u0645\u0627\u0631": {
+      "dist_metro_m": 4275.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0646\u062f\u0648\u0629": {
+      "dist_metro_m": 4507.2,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0631\u0628\u0639": {
+      "dist_metro_m": 345.9,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 8
+    },
+    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621": {
+      "dist_metro_m": 1234.3,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629": {
+      "dist_metro_m": 3147.8,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0646\u062e\u064a\u0644": {
+      "dist_metro_m": 3419.9,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629": {
+      "dist_metro_m": 3111.8,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629": {
+      "dist_metro_m": 7990.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0639\u0643\u0627\u0638": {
+      "dist_metro_m": 8062.6,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629": {
+      "dist_metro_m": 1725.9,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649": {
+      "dist_metro_m": 2480.2,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647": {
+      "dist_metro_m": 1614.7,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u063a\u0631\u0646\u0627\u0637\u0629": {
+      "dist_metro_m": 1900.0,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631": {
+      "dist_metro_m": 11702.3,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0648\u0627\u062f\u064a": {
+      "dist_metro_m": 1352.2,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644": {
+      "dist_metro_m": 9513.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
+      "dist_metro_m": 686.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 8
+    },
+    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629": {
+      "dist_metro_m": 1849.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": {
+      "dist_metro_m": 1471.1,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u062d\u0627\u0626\u0631": {
+      "dist_metro_m": 18440.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621": {
+      "dist_metro_m": 2425.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0634\u0628\u0631\u0627": {
+      "dist_metro_m": 3860.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629": {
+      "dist_metro_m": 9408.1,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0642\u0631\u0637\u0628\u0629": {
+      "dist_metro_m": 3444.0,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 2
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a": {
+      "dist_metro_m": 2966.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a": {
+      "dist_metro_m": 599.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a": {
+      "dist_metro_m": 1296.5,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621": {
+      "dist_metro_m": 672.0,
+      "nearest_metro_line": 6,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u0629": {
+      "dist_metro_m": 7120.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0633\u0644\u0627\u0645": {
+      "dist_metro_m": 1707.7,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629": {
+      "dist_metro_m": 2624.3,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 2
+    },
+    "\u0633\u0644\u0637\u0627\u0646\u0629": {
+      "dist_metro_m": 1243.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 8
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637": {
+      "dist_metro_m": 1408.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 5
+    },
+    "\u0637\u064a\u0628\u0629": {
+      "dist_metro_m": 6856.8,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 2
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629": {
+      "dist_metro_m": 938.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632": {
+      "dist_metro_m": 588.9,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629": {
+      "dist_metro_m": 116.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0636\u0628\u0627\u0637": {
+      "dist_metro_m": 574.9,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0639\u0648\u062f": {
+      "dist_metro_m": 764.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": {
+      "dist_metro_m": 11301.1,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 2
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629": {
+      "dist_metro_m": 522.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629": {
+      "dist_metro_m": 1304.6,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642": {
+      "dist_metro_m": 2354.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621": {
+      "dist_metro_m": 1158.6,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 1
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629": {
+      "dist_metro_m": 627.0,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 8
+    },
+    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a": {
+      "dist_metro_m": 2932.4,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 0
+    },
+    "\u0639\u0631\u064a\u0636": {
+      "dist_metro_m": 9800.5,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0641\u0631\u0633\u0627\u0646": {
+      "dist_metro_m": 47074.5,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0628\u0631\u064a\u0629": {
+      "dist_metro_m": 12724.4,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0631\u0633\u0627\u0644\u0629": {
+      "dist_metro_m": 4337.3,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0639\u062a\u064a\u0642\u0629": {
+      "dist_metro_m": 2022.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 14
+    },
+    "\u0627\u0644\u0647\u062f\u0627": {
+      "dist_metro_m": 5327.7,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u062b\u0644\u064a\u0645": {
+      "dist_metro_m": 350.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 1
+    },
+    "\u0627\u0644\u0632\u0647\u0648\u0631": {
+      "dist_metro_m": 1178.3,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629": {
+      "dist_metro_m": 560.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a": {
+      "dist_metro_m": 2928.9,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 1
+    },
+    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a": {
+      "dist_metro_m": 649.7,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 8
+    },
+    "\u0627\u0644\u062e\u064a\u0631": {
+      "dist_metro_m": 7357.4,
+      "nearest_metro_line": 4,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0631\u0627\u064a\u0629": {
+      "dist_metro_m": 2423.0,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0634\u0631\u0642": {
+      "dist_metro_m": 31686.6,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0632\u0627\u0647\u0631": {
+      "dist_metro_m": 2066.1,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0639\u0644\u0627": {
+      "dist_metro_m": 45598.2,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629": {
+      "dist_metro_m": 563.8,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 3
+    },
+    "\u0627\u0644\u0645\u0631\u0642\u0628": {
+      "dist_metro_m": 223.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629": {
+      "dist_metro_m": 4163.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629": {
+      "dist_metro_m": 2739.2,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0634\u0639\u0644\u0629": {
+      "dist_metro_m": 3955.0,
+      "nearest_metro_line": 2,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0646\u062e\u0628\u0629": {
+      "dist_metro_m": 2767.3,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 2
+    },
+    "\u0627\u0644\u0639\u0645\u0644": {
+      "dist_metro_m": 431.0,
+      "nearest_metro_line": 5,
+      "bus_stops_500m": 6
+    },
+    "\u0627\u0644\u0634\u0641\u0627": {
+      "dist_metro_m": 6046.5,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 5
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0635\u0641\u0627": {
+      "dist_metro_m": 1059.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0639\u0644\u064a\u0634\u0629": {
+      "dist_metro_m": 1671.7,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)": {
+      "dist_metro_m": 1237.5,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 8
+    },
+    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629": {
+      "dist_metro_m": 3412.8,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 10
+    },
+    "\u0627\u0644\u0646\u0648\u0631": {
+      "dist_metro_m": 6072.9,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 0
+    },
+    "\u0627\u0644\u0633\u062d\u0627\u0628": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629": {
+      "dist_metro_m": 3301.9,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 7
+    },
+    "\u0627\u0644\u0648\u0633\u0627\u0645": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0648\u0634\u0627\u0645": {
+      "dist_metro_m": 2294.4,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 6
+    },
+    "\u0623\u062e\u0631\u0649": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0635\u0641\u0627\u0621": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0634\u0641\u0627\u0621": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0633\u062f\u0631\u0629": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0639\u0648\u062f\u0629 \u0634\u0631\u0642": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0627\u0644\u0631\u0627\u0628\u064a\u0629": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0638\u0647\u0631\u0647 \u0627\u0644\u0639\u0648\u062f\u0629 \u063a\u0631\u0628": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    },
+    "\u0623\u0645 \u0633\u0644\u064a\u0645": {
+      "dist_metro_m": 1670.0,
+      "nearest_metro_line": 3,
+      "bus_stops_500m": 4
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629": {
+      "dist_metro_m": 43.2,
+      "nearest_metro_line": 1,
+      "bus_stops_500m": 9
+    }
+  },
+  "segment_by_type": {
+    "apartment": {
+      "r2": 0.7762,
+      "medape": 16.82,
+      "n": 112
+    },
+    "residential_plot": {
+      "r2": 0.7821,
+      "medape": 19.15,
+      "n": 103
+    }
+  },
+  "district_type_lag_map": {
+    "\u0623\u062d\u062f|apt": {
+      "lag1": 3625.0,
+      "lag2": 3944.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0623\u062d\u062f|plot": {
+      "lag1": 2684.2,
+      "lag2": 1338.5,
+      "std1": 278.2,
+      "quarter": 20251
+    },
+    "\u0623\u062d\u062f|villa": {
+      "lag1": 3010.7,
+      "lag2": 2880.4,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0623\u062e\u0631\u0649|apt": {
+      "lag1": 3505.8,
+      "lag2": 3533.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0623\u062e\u0631\u0649|plot": {
+      "lag1": 1478.9,
+      "lag2": 1541.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0623\u062e\u0631\u0649|villa": {
+      "lag1": 2698.2,
+      "lag2": 2494.1,
+      "std1": 158.9,
+      "quarter": 20253
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|plot": {
+      "lag1": 7777.9,
+      "lag2": 5831.7,
+      "std1": 1445.0,
+      "quarter": 20251
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|villa": {
+      "lag1": 9097.2,
+      "lag2": 11689.9,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|bldg": {
+      "lag1": 6300.7,
+      "lag2": 6300.7,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+      "lag1": 5300.0,
+      "lag2": 4557.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0623\u0645 \u0633\u0644\u064a\u0645|apt": {
+      "lag1": 2105.3,
+      "lag2": 1782.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0623\u0645 \u0633\u0644\u064a\u0645|plot": {
+      "lag1": 2112.2,
+      "lag2": 1956.2,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|apt": {
+      "lag1": 3896.5,
+      "lag2": 4186.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|plot": {
+      "lag1": 3167.7,
+      "lag2": 1840.9,
+      "std1": 1150.5,
+      "quarter": 20251
+    },
+    "\u0625\u0634\u0628\u064a\u0644\u064a\u0629|villa": {
+      "lag1": 3513.7,
+      "lag2": 3465.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|apt": {
+      "lag1": 11036.4,
+      "lag2": 26785.7,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|plot": {
+      "lag1": 4414.8,
+      "lag2": 3513.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|villa": {
+      "lag1": 5496.3,
+      "lag2": 4871.1,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|apt": {
+      "lag1": 9517.9,
+      "lag2": 9325.0,
+      "std1": 91.4,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|plot": {
+      "lag1": 4284.7,
+      "lag2": 4687.5,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0627\u0644\u0625\u0632\u062f\u0647\u0627\u0631|villa": {
+      "lag1": 8377.3,
+      "lag2": 11080.5,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|apt": {
+      "lag1": 3946.5,
+      "lag2": 2979.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|plot": {
+      "lag1": 2446.9,
+      "lag2": 2496.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|villa": {
+      "lag1": 3381.8,
+      "lag2": 3264.8,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0628\u0631\u064a\u0629|plot": {
+      "lag1": 1539.1,
+      "lag2": 1069.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0628\u064a\u0627\u0646|apt": {
+      "lag1": 4712.7,
+      "lag2": 4290.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0628\u064a\u0627\u0646|plot": {
+      "lag1": 2000.0,
+      "lag2": 2200.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0628\u064a\u0627\u0646|villa": {
+      "lag1": 3400.6,
+      "lag2": 4845.7,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|apt": {
+      "lag1": 10496.7,
+      "lag2": 8405.2,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|plot": {
+      "lag1": 6400.0,
+      "lag2": 10649.3,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|villa": {
+      "lag1": 8422.8,
+      "lag2": 8997.9,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|apt": {
+      "lag1": 3474.5,
+      "lag2": 2811.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|plot": {
+      "lag1": 1077.8,
+      "lag2": 3850.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|villa": {
+      "lag1": 3769.8,
+      "lag2": 3160.7,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|apt": {
+      "lag1": 6651.8,
+      "lag2": 6651.8,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|plot": {
+      "lag1": 3770.7,
+      "lag2": 2971.1,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|villa": {
+      "lag1": 2999.5,
+      "lag2": 2652.5,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|apt": {
+      "lag1": 4111.6,
+      "lag2": 4263.1,
+      "std1": 120.5,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|plot": {
+      "lag1": 778.2,
+      "lag2": 1744.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|villa": {
+      "lag1": 2951.3,
+      "lag2": 3325.3,
+      "std1": 644.9,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062d\u0627\u0626\u0631|apt": {
+      "lag1": 603.2,
+      "lag2": 666.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062d\u0627\u0626\u0631|plot": {
+      "lag1": 834.8,
+      "lag2": 750.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062d\u0627\u0626\u0631|villa": {
+      "lag1": 1174.2,
+      "lag2": 1082.4,
+      "std1": 284.2,
+      "quarter": 20231
+    },
+    "\u0627\u0644\u062d\u0632\u0645|apt": {
+      "lag1": 2939.7,
+      "lag2": 3492.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062d\u0632\u0645|plot": {
+      "lag1": 3466.7,
+      "lag2": 2439.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062d\u0632\u0645|villa": {
+      "lag1": 3549.7,
+      "lag2": 3908.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|apt": {
+      "lag1": 4847.0,
+      "lag2": 5459.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|plot": {
+      "lag1": 5167.7,
+      "lag2": 5180.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|villa": {
+      "lag1": 6421.9,
+      "lag2": 7036.8,
+      "std1": 250.3,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|apt": {
+      "lag1": 2850.0,
+      "lag2": 2826.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|plot": {
+      "lag1": 1873.5,
+      "lag2": 1885.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|villa": {
+      "lag1": 3540.0,
+      "lag2": 3388.7,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|apt": {
+      "lag1": 10759.9,
+      "lag2": 10836.5,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|plot": {
+      "lag1": 8454.1,
+      "lag2": 12673.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|villa": {
+      "lag1": 9694.9,
+      "lag2": 7694.5,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u062e\u0644\u064a\u062c|apt": {
+      "lag1": 5552.5,
+      "lag2": 5820.4,
+      "std1": 671.9,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062e\u0644\u064a\u062c|plot": {
+      "lag1": 3680.4,
+      "lag2": 3629.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062e\u0644\u064a\u062c|villa": {
+      "lag1": 5266.1,
+      "lag2": 4347.0,
+      "std1": 1182.4,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062e\u064a\u0631|apt": {
+      "lag1": 1178.2,
+      "lag2": 1574.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062e\u064a\u0631|plot": {
+      "lag1": 1417.1,
+      "lag2": 1319.3,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062e\u064a\u0631|villa": {
+      "lag1": 2300.4,
+      "lag2": 2631.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|apt": {
+      "lag1": 2516.7,
+      "lag2": 3423.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|plot": {
+      "lag1": 1413.3,
+      "lag2": 2100.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|villa": {
+      "lag1": 3175.0,
+      "lag2": 2613.5,
+      "std1": 215.5,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|apt": {
+      "lag1": 4234.7,
+      "lag2": 3295.4,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|plot": {
+      "lag1": 1587.3,
+      "lag2": 2417.4,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|villa": {
+      "lag1": 3730.4,
+      "lag2": 4276.8,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u062f\u064a\u0631\u0629|apt": {
+      "lag1": 5734.5,
+      "lag2": 5831.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u062f\u064a\u0631\u0629|plot": {
+      "lag1": 7967.0,
+      "lag2": 800.3,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0631\u0627\u0626\u062f|apt": {
+      "lag1": 9933.3,
+      "lag2": 11273.1,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0627\u0626\u062f|plot": {
+      "lag1": 2108.0,
+      "lag2": 3481.6,
+      "std1": 284.2,
+      "quarter": 20242
+    },
+    "\u0627\u0644\u0631\u0627\u0626\u062f|villa": {
+      "lag1": 8778.7,
+      "lag2": 8778.7,
+      "std1": 284.2,
+      "quarter": 20214
+    },
+    "\u0627\u0644\u0631\u0627\u0628\u064a\u0629|plot": {
+      "lag1": 825.2,
+      "lag2": 825.2,
+      "std1": 42.0,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0627\u064a\u0629|plot": {
+      "lag1": 464.6,
+      "lag2": 551.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0631\u0628\u0648\u0629|apt": {
+      "lag1": 7276.1,
+      "lag2": 9231.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0631\u0628\u0648\u0629|plot": {
+      "lag1": 3885.9,
+      "lag2": 4126.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0631\u0628\u0648\u0629|villa": {
+      "lag1": 6137.3,
+      "lag2": 5747.2,
+      "std1": 262.9,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u0628\u064a\u0639|apt": {
+      "lag1": 7666.6,
+      "lag2": 6235.2,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0628\u064a\u0639|plot": {
+      "lag1": 4155.9,
+      "lag2": 4958.7,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0631\u0628\u064a\u0639|villa": {
+      "lag1": 6238.3,
+      "lag2": 7450.6,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|apt": {
+      "lag1": 10775.2,
+      "lag2": 7902.2,
+      "std1": 470.7,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|plot": {
+      "lag1": 5847.7,
+      "lag2": 5595.7,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|villa": {
+      "lag1": 10700.3,
+      "lag2": 11337.3,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0633\u0627\u0644\u0629|plot": {
+      "lag1": 292.6,
+      "lag2": 467.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|apt": {
+      "lag1": 9271.1,
+      "lag2": 3792.4,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|plot": {
+      "lag1": 3394.5,
+      "lag2": 4486.8,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|villa": {
+      "lag1": 6728.6,
+      "lag2": 7671.5,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0631\u0645\u0627\u0644|apt": {
+      "lag1": 5467.8,
+      "lag2": 5591.5,
+      "std1": 319.4,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0631\u0645\u0627\u0644|bldg": {
+      "lag1": 6933.2,
+      "lag2": 6933.2,
+      "std1": 284.2,
+      "quarter": 20214
+    },
+    "\u0627\u0644\u0631\u0645\u0627\u0644|plot": {
+      "lag1": 2698.0,
+      "lag2": 3573.0,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0631\u0645\u0627\u0644|villa": {
+      "lag1": 5002.8,
+      "lag2": 5242.8,
+      "std1": 245.0,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|apt": {
+      "lag1": 6962.5,
+      "lag2": 6388.1,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|plot": {
+      "lag1": 4290.9,
+      "lag2": 4025.8,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0631\u0648\u0627\u0628\u064a|villa": {
+      "lag1": 6448.6,
+      "lag2": 4319.5,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0631\u0648\u0636\u0629|apt": {
+      "lag1": 8191.8,
+      "lag2": 8070.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0631\u0648\u0636\u0629|plot": {
+      "lag1": 4141.7,
+      "lag2": 4777.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0631\u0648\u0636\u0629|villa": {
+      "lag1": 5317.9,
+      "lag2": 6235.9,
+      "std1": 757.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u064a\u0627\u0646|apt": {
+      "lag1": 8649.2,
+      "lag2": 8055.8,
+      "std1": 19.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u064a\u0627\u0646|plot": {
+      "lag1": 5714.9,
+      "lag2": 5826.5,
+      "std1": 417.4,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0631\u064a\u0627\u0646|villa": {
+      "lag1": 12366.5,
+      "lag2": 7557.7,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0632\u0627\u0647\u0631|plot": {
+      "lag1": 607.7,
+      "lag2": 727.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|apt": {
+      "lag1": 7233.3,
+      "lag2": 7233.3,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|plot": {
+      "lag1": 4769.6,
+      "lag2": 4940.3,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0629|apt": {
+      "lag1": 4929.0,
+      "lag2": 5174.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0629|plot": {
+      "lag1": 2391.7,
+      "lag2": 2097.5,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0632\u0647\u0631\u0629|villa": {
+      "lag1": 2520.2,
+      "lag2": 3536.9,
+      "std1": 210.7,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0632\u0647\u0648\u0631|plot": {
+      "lag1": 779.1,
+      "lag2": 620.9,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0633\u062d\u0627\u0628|plot": {
+      "lag1": 1519.5,
+      "lag2": 2336.1,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|apt": {
+      "lag1": 4678.0,
+      "lag2": 4686.1,
+      "std1": 306.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|plot": {
+      "lag1": 3711.1,
+      "lag2": 2834.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0633\u0639\u0627\u062f\u0629|villa": {
+      "lag1": 5593.3,
+      "lag2": 3298.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0633\u0644\u0627\u0645|apt": {
+      "lag1": 5084.4,
+      "lag2": 6379.0,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0633\u0644\u0627\u0645|plot": {
+      "lag1": 4080.0,
+      "lag2": 3998.6,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0633\u0644\u0627\u0645|villa": {
+      "lag1": 4355.3,
+      "lag2": 5033.1,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0633\u0644\u064a|apt": {
+      "lag1": 5131.5,
+      "lag2": 5196.7,
+      "std1": 92.7,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0633\u0644\u064a|plot": {
+      "lag1": 2681.7,
+      "lag2": 1861.0,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0633\u0644\u064a|villa": {
+      "lag1": 3303.6,
+      "lag2": 5799.0,
+      "std1": 46.4,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|apt": {
+      "lag1": 10376.5,
+      "lag2": 10230.3,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|plot": {
+      "lag1": 5833.3,
+      "lag2": 6000.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|villa": {
+      "lag1": 8170.6,
+      "lag2": 8711.0,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|apt": {
+      "lag1": 3889.9,
+      "lag2": 4373.2,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|plot": {
+      "lag1": 2247.6,
+      "lag2": 2316.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|villa": {
+      "lag1": 3797.4,
+      "lag2": 3280.0,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+      "lag1": 4517.6,
+      "lag2": 6232.1,
+      "std1": 492.8,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+      "lag1": 2603.1,
+      "lag2": 2562.4,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0633\u0648\u064a\u062f\u064a \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+      "lag1": 3932.1,
+      "lag2": 3243.9,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|apt": {
+      "lag1": 7957.4,
+      "lag2": 7874.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|plot": {
+      "lag1": 3799.3,
+      "lag2": 4628.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0634\u0639\u0644\u0629|plot": {
+      "lag1": 423.1,
+      "lag2": 553.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0634\u0641\u0627|apt": {
+      "lag1": 4899.5,
+      "lag2": 805.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0634\u0641\u0627|plot": {
+      "lag1": 1860.7,
+      "lag2": 2104.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0634\u0641\u0627|villa": {
+      "lag1": 3545.5,
+      "lag2": 3764.5,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0634\u0641\u0627\u0621|apt": {
+      "lag1": 3758.9,
+      "lag2": 3983.9,
+      "std1": 17.0,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0634\u0641\u0627\u0621|plot": {
+      "lag1": 1595.9,
+      "lag2": 1979.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0634\u0641\u0627\u0621|villa": {
+      "lag1": 2168.5,
+      "lag2": 2399.1,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|apt": {
+      "lag1": 3795.0,
+      "lag2": 1827.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|plot": {
+      "lag1": 1671.6,
+      "lag2": 1326.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|villa": {
+      "lag1": 4824.7,
+      "lag2": 4939.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|apt": {
+      "lag1": 5850.6,
+      "lag2": 8587.9,
+      "std1": 1543.7,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|plot": {
+      "lag1": 4447.3,
+      "lag2": 5672.1,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|villa": {
+      "lag1": 9048.1,
+      "lag2": 7648.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629|apt": {
+      "lag1": 1360.9,
+      "lag2": 2991.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629|plot": {
+      "lag1": 2540.0,
+      "lag2": 1469.9,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|apt": {
+      "lag1": 17235.0,
+      "lag2": 11866.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|plot": {
+      "lag1": 8095.6,
+      "lag2": 6500.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|villa": {
+      "lag1": 9690.2,
+      "lag2": 9632.7,
+      "std1": 318.3,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0635\u0641\u0627|apt": {
+      "lag1": 6811.8,
+      "lag2": 6258.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0635\u0641\u0627|plot": {
+      "lag1": 3000.0,
+      "lag2": 2925.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0635\u0641\u0627|villa": {
+      "lag1": 6320.5,
+      "lag2": 5412.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0635\u0641\u0627\u0621|apt": {
+      "lag1": 6203.0,
+      "lag2": 6026.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0635\u0641\u0627\u0621|plot": {
+      "lag1": 3609.7,
+      "lag2": 4721.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0635\u0641\u0627\u0621|villa": {
+      "lag1": 7086.0,
+      "lag2": 6987.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629|plot": {
+      "lag1": 2020.2,
+      "lag2": 4362.4,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0636\u0628\u0627\u0637|apt": {
+      "lag1": 6820.0,
+      "lag2": 6978.0,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0636\u0628\u0627\u0637|plot": {
+      "lag1": 6202.0,
+      "lag2": 5125.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0636\u0628\u0627\u0637|villa": {
+      "lag1": 5816.6,
+      "lag2": 4816.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0639\u0627\u0631\u0636|apt": {
+      "lag1": 5935.0,
+      "lag2": 7628.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0627\u0631\u0636|bldg": {
+      "lag1": 7264.8,
+      "lag2": 7264.8,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0627\u0644\u0639\u0627\u0631\u0636|plot": {
+      "lag1": 8112.4,
+      "lag2": 5900.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0639\u0627\u0631\u0636|villa": {
+      "lag1": 10422.2,
+      "lag2": 9213.3,
+      "std1": 2778.7,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|apt": {
+      "lag1": 5000.0,
+      "lag2": 1962.5,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|plot": {
+      "lag1": 2000.0,
+      "lag2": 2200.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|villa": {
+      "lag1": 4117.3,
+      "lag2": 4069.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637|plot": {
+      "lag1": 2712.5,
+      "lag2": 2855.0,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u0623\u0648\u0633\u0637|villa": {
+      "lag1": 3624.2,
+      "lag2": 2378.3,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+      "lag1": 4187.5,
+      "lag2": 4173.4,
+      "std1": 61.8,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+      "lag1": 2649.3,
+      "lag2": 2242.3,
+      "std1": 19.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621 \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+      "lag1": 2151.9,
+      "lag2": 2868.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|apt": {
+      "lag1": 3672.6,
+      "lag2": 3401.5,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|plot": {
+      "lag1": 2834.2,
+      "lag2": 2543.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|villa": {
+      "lag1": 2678.0,
+      "lag2": 2701.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0642\u064a\u0642|apt": {
+      "lag1": 10149.8,
+      "lag2": 11089.4,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0639\u0642\u064a\u0642|bldg": {
+      "lag1": 10511.6,
+      "lag2": 10511.6,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0639\u0642\u064a\u0642|plot": {
+      "lag1": 5004.7,
+      "lag2": 4767.8,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0639\u0642\u064a\u0642|villa": {
+      "lag1": 9737.8,
+      "lag2": 8514.5,
+      "std1": 311.0,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0639\u0644\u0627|plot": {
+      "lag1": 551.8,
+      "lag2": 629.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0644\u064a\u0627|apt": {
+      "lag1": 14253.8,
+      "lag2": 12830.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0644\u064a\u0627|plot": {
+      "lag1": 6437.5,
+      "lag2": 9627.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0644\u064a\u0627|villa": {
+      "lag1": 11568.8,
+      "lag2": 9077.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0645\u0644|bldg": {
+      "lag1": 2053.9,
+      "lag2": 2053.9,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u0639\u0645\u0644|plot": {
+      "lag1": 4925.2,
+      "lag2": 1100.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|apt": {
+      "lag1": 4230.3,
+      "lag2": 4281.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|plot": {
+      "lag1": 3333.0,
+      "lag2": 3221.4,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0639\u0648\u0627\u0644\u064a|villa": {
+      "lag1": 3909.6,
+      "lag2": 4377.7,
+      "std1": 775.5,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0639\u0648\u062f|apt": {
+      "lag1": 3033.0,
+      "lag2": 3096.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0639\u0648\u062f|plot": {
+      "lag1": 2474.7,
+      "lag2": 1820.2,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0639\u0648\u062f|villa": {
+      "lag1": 3925.1,
+      "lag2": 3794.4,
+      "std1": 863.0,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u063a\u062f\u064a\u0631|apt": {
+      "lag1": 17702.5,
+      "lag2": 16123.3,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u063a\u062f\u064a\u0631|plot": {
+      "lag1": 6080.6,
+      "lag2": 5143.1,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|apt": {
+      "lag1": 812.5,
+      "lag2": 1223.1,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|plot": {
+      "lag1": 660.0,
+      "lag2": 1286.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|villa": {
+      "lag1": 1550.0,
+      "lag2": 1520.0,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629|plot": {
+      "lag1": 2194.2,
+      "lag2": 1214.2,
+      "std1": 284.2,
+      "quarter": 20221
+    },
+    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|apt": {
+      "lag1": 7799.3,
+      "lag2": 8541.7,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|plot": {
+      "lag1": 3600.0,
+      "lag2": 3006.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|villa": {
+      "lag1": 4868.9,
+      "lag2": 7056.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0641\u0631\u0633\u0627\u0646|plot": {
+      "lag1": 470.1,
+      "lag2": 656.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0641\u0644\u0627\u062d|apt": {
+      "lag1": 6233.9,
+      "lag2": 10955.2,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0641\u0644\u0627\u062d|plot": {
+      "lag1": 2416.0,
+      "lag2": 5127.9,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0641\u0644\u0627\u062d|villa": {
+      "lag1": 11587.0,
+      "lag2": 5674.5,
+      "std1": 284.2,
+      "quarter": 20231
+    },
+    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|apt": {
+      "lag1": 5443.3,
+      "lag2": 4758.0,
+      "std1": 112.4,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|plot": {
+      "lag1": 2632.5,
+      "lag2": 2081.7,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0627\u0644\u0641\u064a\u062d\u0627\u0621|villa": {
+      "lag1": 4865.8,
+      "lag2": 4216.8,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|plot": {
+      "lag1": 979.6,
+      "lag2": 1937.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|apt": {
+      "lag1": 5691.7,
+      "lag2": 5614.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|plot": {
+      "lag1": 3231.8,
+      "lag2": 3448.4,
+      "std1": 620.0,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|villa": {
+      "lag1": 5755.9,
+      "lag2": 5871.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0642\u062f\u0633|apt": {
+      "lag1": 8266.2,
+      "lag2": 9282.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0642\u062f\u0633|plot": {
+      "lag1": 4447.8,
+      "lag2": 4306.7,
+      "std1": 284.2,
+      "quarter": 20242
+    },
+    "\u0627\u0644\u0642\u062f\u0633|villa": {
+      "lag1": 6454.4,
+      "lag2": 6409.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|apt": {
+      "lag1": 9096.6,
+      "lag2": 5203.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|plot": {
+      "lag1": 7633.3,
+      "lag2": 6665.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|villa": {
+      "lag1": 8950.0,
+      "lag2": 8261.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|apt": {
+      "lag1": 9497.4,
+      "lag2": 10163.7,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|plot": {
+      "lag1": 5492.3,
+      "lag2": 3930.2,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|villa": {
+      "lag1": 12373.7,
+      "lag2": 10371.3,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|villa": {
+      "lag1": 1348.0,
+      "lag2": 1149.3,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0645\u0631\u0628\u0639|apt": {
+      "lag1": 7100.0,
+      "lag2": 3897.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0628\u0639|plot": {
+      "lag1": 3822.0,
+      "lag2": 5000.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0628\u0639|villa": {
+      "lag1": 3377.3,
+      "lag2": 6198.2,
+      "std1": 284.2,
+      "quarter": 20223
+    },
+    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|apt": {
+      "lag1": 5062.2,
+      "lag2": 5229.5,
+      "std1": 903.3,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|plot": {
+      "lag1": 2233.7,
+      "lag2": 2852.4,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0631\u062c\u0627\u0646|villa": {
+      "lag1": 4760.8,
+      "lag2": 4760.8,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|apt": {
+      "lag1": 8844.8,
+      "lag2": 7727.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|plot": {
+      "lag1": 5117.1,
+      "lag2": 4463.9,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|villa": {
+      "lag1": 11566.5,
+      "lag2": 7843.7,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0631\u0642\u0628|apt": {
+      "lag1": 2347.9,
+      "lag2": 2533.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0631\u0642\u0628|plot": {
+      "lag1": 3472.9,
+      "lag2": 2955.3,
+      "std1": 825.7,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u0629|apt": {
+      "lag1": 3074.6,
+      "lag2": 3412.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u0629|bldg": {
+      "lag1": 2325.3,
+      "lag2": 2325.3,
+      "std1": 284.2,
+      "quarter": 20213
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u0629|plot": {
+      "lag1": 3636.4,
+      "lag2": 835.6,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u0629|villa": {
+      "lag1": 3317.3,
+      "lag2": 3550.6,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u062c|apt": {
+      "lag1": 11737.1,
+      "lag2": 9677.6,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u062c|plot": {
+      "lag1": 12454.5,
+      "lag2": 6578.6,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0631\u0648\u062c|villa": {
+      "lag1": 10497.4,
+      "lag2": 9448.8,
+      "std1": 752.8,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644|plot": {
+      "lag1": 1668.1,
+      "lag2": 1672.9,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0634\u0627\u0639\u0644|villa": {
+      "lag1": 1582.2,
+      "lag2": 1513.8,
+      "std1": 284.2,
+      "quarter": 20221
+    },
+    "\u0627\u0644\u0645\u0634\u0631\u0642|plot": {
+      "lag1": 415.7,
+      "lag2": 728.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|plot": {
+      "lag1": 1939.8,
+      "lag2": 885.7,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|villa": {
+      "lag1": 2193.8,
+      "lag2": 1000.0,
+      "std1": 284.2,
+      "quarter": 20222
+    },
+    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|plot": {
+      "lag1": 863.1,
+      "lag2": 920.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|villa": {
+      "lag1": 2484.7,
+      "lag2": 1913.8,
+      "std1": 0.4,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0645\u0635\u064a\u0641|apt": {
+      "lag1": 11297.5,
+      "lag2": 8196.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0635\u064a\u0641|plot": {
+      "lag1": 3362.5,
+      "lag2": 4677.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0635\u064a\u0641|villa": {
+      "lag1": 6834.0,
+      "lag2": 10234.6,
+      "std1": 326.9,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0639\u0630\u0631|apt": {
+      "lag1": 11604.2,
+      "lag2": 11499.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0639\u0630\u0631|plot": {
+      "lag1": 9055.3,
+      "lag2": 10000.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0639\u0630\u0631|villa": {
+      "lag1": 8929.2,
+      "lag2": 7367.0,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|apt": {
+      "lag1": 5061.3,
+      "lag2": 5273.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|plot": {
+      "lag1": 3600.0,
+      "lag2": 3556.9,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0645\u0639\u064a\u0632\u064a\u0644\u0629|villa": {
+      "lag1": 5067.5,
+      "lag2": 4340.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0644\u0632|apt": {
+      "lag1": 6654.4,
+      "lag2": 5925.9,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0645\u0644\u0632|plot": {
+      "lag1": 3800.0,
+      "lag2": 4537.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0644\u0632|villa": {
+      "lag1": 7092.8,
+      "lag2": 5548.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0644\u0642\u0627|apt": {
+      "lag1": 7307.1,
+      "lag2": 7921.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0644\u0642\u0627|plot": {
+      "lag1": 11500.0,
+      "lag2": 14543.1,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0644\u0642\u0627|villa": {
+      "lag1": 7105.0,
+      "lag2": 12259.4,
+      "std1": 4759.7,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|apt": {
+      "lag1": 10172.5,
+      "lag2": 9246.1,
+      "std1": 284.2,
+      "quarter": 20242
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|plot": {
+      "lag1": 7319.0,
+      "lag2": 6732.5,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0633\u0644\u0645\u0627\u0646|villa": {
+      "lag1": 5023.3,
+      "lag2": 5023.3,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632|plot": {
+      "lag1": 3651.5,
+      "lag2": 6368.5,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632|villa": {
+      "lag1": 4167.6,
+      "lag2": 4843.7,
+      "std1": 284.2,
+      "quarter": 20214
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|apt": {
+      "lag1": 3779.1,
+      "lag2": 3779.1,
+      "std1": 284.2,
+      "quarter": 20222
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|plot": {
+      "lag1": 5849.5,
+      "lag2": 5354.3,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|villa": {
+      "lag1": 9444.1,
+      "lag2": 9904.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|apt": {
+      "lag1": 10632.2,
+      "lag2": 10160.5,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|plot": {
+      "lag1": 6458.3,
+      "lag2": 3394.8,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|villa": {
+      "lag1": 6666.7,
+      "lag2": 7965.2,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|apt": {
+      "lag1": 9440.0,
+      "lag2": 8304.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|plot": {
+      "lag1": 4569.2,
+      "lag2": 3859.3,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|villa": {
+      "lag1": 3270.9,
+      "lag2": 4908.3,
+      "std1": 1106.3,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u062e|plot": {
+      "lag1": 1629.6,
+      "lag2": 1856.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u062e|villa": {
+      "lag1": 1409.7,
+      "lag2": 1443.2,
+      "std1": 284.2,
+      "quarter": 20231
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u0631|apt": {
+      "lag1": 6362.8,
+      "lag2": 6246.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u0631|plot": {
+      "lag1": 2604.2,
+      "lag2": 2970.3,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0645\u0646\u0627\u0631|villa": {
+      "lag1": 4448.6,
+      "lag2": 4726.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629|plot": {
+      "lag1": 1945.5,
+      "lag2": 2820.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629|villa": {
+      "lag1": 3207.5,
+      "lag2": 3787.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)|plot": {
+      "lag1": 2176.6,
+      "lag2": 2662.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 (\u062e\u0646\u0634\u0644\u064a\u0644\u0629)|villa": {
+      "lag1": 2730.4,
+      "lag2": 2730.4,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|apt": {
+      "lag1": 6033.7,
+      "lag2": 4699.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|bldg": {
+      "lag1": 12002.4,
+      "lag2": 12002.4,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|plot": {
+      "lag1": 4000.0,
+      "lag2": 4125.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|villa": {
+      "lag1": 6458.9,
+      "lag2": 5759.5,
+      "std1": 1278.3,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|apt": {
+      "lag1": 5333.2,
+      "lag2": 6749.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|plot": {
+      "lag1": 4500.0,
+      "lag2": 5666.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|villa": {
+      "lag1": 4310.3,
+      "lag2": 6175.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629|apt": {
+      "lag1": 6797.1,
+      "lag2": 6797.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629|plot": {
+      "lag1": 3397.2,
+      "lag2": 3397.2,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0627\u0644\u0646\u062e\u0628\u0629|plot": {
+      "lag1": 455.3,
+      "lag2": 578.3,
+      "std1": 47.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0646\u062e\u064a\u0644|apt": {
+      "lag1": 11888.6,
+      "lag2": 9272.2,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0646\u062e\u064a\u0644|plot": {
+      "lag1": 9299.1,
+      "lag2": 9374.5,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0646\u062e\u064a\u0644|villa": {
+      "lag1": 13135.2,
+      "lag2": 12414.8,
+      "std1": 284.2,
+      "quarter": 20242
+    },
+    "\u0627\u0644\u0646\u062f\u0648\u0629|apt": {
+      "lag1": 3976.2,
+      "lag2": 4180.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0646\u062f\u0648\u0629|plot": {
+      "lag1": 4182.1,
+      "lag2": 2856.4,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0646\u062f\u0649|apt": {
+      "lag1": 8405.4,
+      "lag2": 8226.2,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0646\u062f\u0649|plot": {
+      "lag1": 7600.0,
+      "lag2": 10675.5,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0646\u062f\u0649|villa": {
+      "lag1": 9097.6,
+      "lag2": 7512.9,
+      "std1": 988.7,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0646\u0631\u062c\u0633|apt": {
+      "lag1": 8542.8,
+      "lag2": 8898.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0646\u0631\u062c\u0633|plot": {
+      "lag1": 7850.0,
+      "lag2": 8010.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0646\u0631\u062c\u0633|villa": {
+      "lag1": 9747.1,
+      "lag2": 11782.3,
+      "std1": 161.0,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0632\u0647\u0629|apt": {
+      "lag1": 7752.9,
+      "lag2": 11247.9,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0646\u0632\u0647\u0629|plot": {
+      "lag1": 8000.0,
+      "lag2": 5782.4,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u0646\u0632\u0647\u0629|villa": {
+      "lag1": 8131.6,
+      "lag2": 8595.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|apt": {
+      "lag1": 5395.6,
+      "lag2": 4391.9,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|plot": {
+      "lag1": 2405.7,
+      "lag2": 2264.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u0634\u0631\u0642\u064a|villa": {
+      "lag1": 5305.6,
+      "lag2": 3263.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|apt": {
+      "lag1": 4893.9,
+      "lag2": 4743.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|plot": {
+      "lag1": 2219.2,
+      "lag2": 2362.2,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0633\u064a\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|villa": {
+      "lag1": 2835.5,
+      "lag2": 3531.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0638\u064a\u0645|apt": {
+      "lag1": 4389.5,
+      "lag2": 4843.5,
+      "std1": 562.9,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0646\u0638\u064a\u0645|bldg": {
+      "lag1": 2301.0,
+      "lag2": 2301.0,
+      "std1": 284.2,
+      "quarter": 20231
+    },
+    "\u0627\u0644\u0646\u0638\u064a\u0645|plot": {
+      "lag1": 1685.9,
+      "lag2": 1670.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0638\u064a\u0645|villa": {
+      "lag1": 2188.5,
+      "lag2": 2119.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0641\u0644|apt": {
+      "lag1": 11268.2,
+      "lag2": 10777.1,
+      "std1": 752.9,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0641\u0644|plot": {
+      "lag1": 2472.7,
+      "lag2": 5225.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0646\u0641\u0644|villa": {
+      "lag1": 7237.5,
+      "lag2": 8363.6,
+      "std1": 265.1,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0646\u0647\u0636\u0629|apt": {
+      "lag1": 5308.6,
+      "lag2": 5979.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0646\u0647\u0636\u0629|plot": {
+      "lag1": 3399.2,
+      "lag2": 5776.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0646\u0647\u0636\u0629|villa": {
+      "lag1": 2234.7,
+      "lag2": 3938.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0646\u0648\u0631|plot": {
+      "lag1": 1184.4,
+      "lag2": 1789.4,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u0647\u062f\u0627|plot": {
+      "lag1": 4922.9,
+      "lag2": 4714.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0647\u062f\u0627|villa": {
+      "lag1": 10855.2,
+      "lag2": 9865.9,
+      "std1": 706.8,
+      "quarter": 20251
+    },
+    "\u0627\u0644\u0648\u0627\u062f\u064a|apt": {
+      "lag1": 8712.5,
+      "lag2": 8669.3,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0648\u0627\u062f\u064a|plot": {
+      "lag1": 7133.5,
+      "lag2": 5082.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0648\u0627\u062f\u064a|villa": {
+      "lag1": 4567.0,
+      "lag2": 6206.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0648\u0631\u0648\u062f|apt": {
+      "lag1": 7183.4,
+      "lag2": 4945.5,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0627\u0644\u0648\u0631\u0648\u062f|plot": {
+      "lag1": 7197.6,
+      "lag2": 8538.5,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0627\u0644\u0648\u0631\u0648\u062f|villa": {
+      "lag1": 6940.6,
+      "lag2": 10005.4,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|apt": {
+      "lag1": 14798.5,
+      "lag2": 8291.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|plot": {
+      "lag1": 6433.0,
+      "lag2": 4967.2,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|villa": {
+      "lag1": 7733.3,
+      "lag2": 7733.3,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0627\u0644\u0648\u0633\u0627\u0645|plot": {
+      "lag1": 2000.0,
+      "lag2": 2198.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u0648\u0634\u0627\u0645|plot": {
+      "lag1": 3093.4,
+      "lag2": 3093.4,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|apt": {
+      "lag1": 7377.6,
+      "lag2": 7424.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|plot": {
+      "lag1": 4602.3,
+      "lag2": 5188.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|villa": {
+      "lag1": 5252.9,
+      "lag2": 8945.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|apt": {
+      "lag1": 5262.0,
+      "lag2": 5150.9,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|plot": {
+      "lag1": 7550.5,
+      "lag2": 4066.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|villa": {
+      "lag1": 5258.4,
+      "lag2": 5795.5,
+      "std1": 1514.5,
+      "quarter": 20253
+    },
+    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|apt": {
+      "lag1": 3333.3,
+      "lag2": 2000.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|plot": {
+      "lag1": 1992.0,
+      "lag2": 2128.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|villa": {
+      "lag1": 1716.7,
+      "lag2": 3435.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0628\u062f\u0631|apt": {
+      "lag1": 2879.2,
+      "lag2": 3394.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0628\u062f\u0631|plot": {
+      "lag1": 1548.8,
+      "lag2": 1499.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0628\u062f\u0631|villa": {
+      "lag1": 2840.0,
+      "lag2": 3110.6,
+      "std1": 241.2,
+      "quarter": 20253
+    },
+    "\u0628\u0646\u0628\u0627\u0646|apt": {
+      "lag1": 4267.4,
+      "lag2": 4267.4,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0628\u0646\u0628\u0627\u0646|plot": {
+      "lag1": 1030.0,
+      "lag2": 1410.3,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0628\u0646\u0628\u0627\u0646|villa": {
+      "lag1": 3005.1,
+      "lag2": 1900.1,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u062b\u0644\u064a\u0645|apt": {
+      "lag1": 2539.9,
+      "lag2": 2421.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u062b\u0644\u064a\u0645|plot": {
+      "lag1": 4345.5,
+      "lag2": 3403.8,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u062b\u0644\u064a\u0645|villa": {
+      "lag1": 2705.5,
+      "lag2": 2705.5,
+      "std1": 284.2,
+      "quarter": 20222
+    },
+    "\u062c\u0631\u064a\u0631|apt": {
+      "lag1": 4000.0,
+      "lag2": 7542.2,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u062c\u0631\u064a\u0631|plot": {
+      "lag1": 3300.0,
+      "lag2": 3617.7,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u062c\u0631\u064a\u0631|villa": {
+      "lag1": 4499.5,
+      "lag2": 3149.5,
+      "std1": 284.2,
+      "quarter": 20224
+    },
+    "\u062d\u0637\u064a\u0646|apt": {
+      "lag1": 13172.4,
+      "lag2": 8089.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u062d\u0637\u064a\u0646|bldg": {
+      "lag1": 6000.0,
+      "lag2": 6000.0,
+      "std1": 284.2,
+      "quarter": 20211
+    },
+    "\u062d\u0637\u064a\u0646|plot": {
+      "lag1": 10500.0,
+      "lag2": 8533.3,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u062d\u0637\u064a\u0646|villa": {
+      "lag1": 10320.9,
+      "lag2": 12696.0,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u062f\u064a\u0631\u0627\u0628|apt": {
+      "lag1": 3589.5,
+      "lag2": 3355.1,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u062f\u064a\u0631\u0627\u0628|plot": {
+      "lag1": 1370.0,
+      "lag2": 1350.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u062f\u064a\u0631\u0627\u0628|villa": {
+      "lag1": 1983.0,
+      "lag2": 1853.6,
+      "std1": 147.5,
+      "quarter": 20252
+    },
+    "\u0633\u062f\u0631\u0629|plot": {
+      "lag1": 8622.2,
+      "lag2": 6161.6,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0633\u062f\u0631\u0629|villa": {
+      "lag1": 5378.1,
+      "lag2": 4927.1,
+      "std1": 1153.1,
+      "quarter": 20253
+    },
+    "\u0633\u0644\u0637\u0627\u0646\u0629|apt": {
+      "lag1": 4603.6,
+      "lag2": 1578.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0633\u0644\u0637\u0627\u0646\u0629|plot": {
+      "lag1": 2232.6,
+      "lag2": 1908.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0633\u0644\u0637\u0627\u0646\u0629|villa": {
+      "lag1": 4499.1,
+      "lag2": 4086.6,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0634\u0628\u0631\u0627|apt": {
+      "lag1": 5167.4,
+      "lag2": 2649.6,
+      "std1": 327.4,
+      "quarter": 20251
+    },
+    "\u0634\u0628\u0631\u0627|bldg": {
+      "lag1": 4610.5,
+      "lag2": 4610.5,
+      "std1": 284.2,
+      "quarter": 20231
+    },
+    "\u0634\u0628\u0631\u0627|plot": {
+      "lag1": 3970.7,
+      "lag2": 2850.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0634\u0628\u0631\u0627|villa": {
+      "lag1": 3566.9,
+      "lag2": 3446.9,
+      "std1": 14.5,
+      "quarter": 20251
+    },
+    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|apt": {
+      "lag1": 3282.3,
+      "lag2": 3932.9,
+      "std1": 753.8,
+      "quarter": 20253
+    },
+    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|bldg": {
+      "lag1": 3701.7,
+      "lag2": 1264.3,
+      "std1": 284.2,
+      "quarter": 20233
+    },
+    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|plot": {
+      "lag1": 1195.8,
+      "lag2": 1328.7,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0636\u0627\u062d\u064a\u0629 \u0646\u0645\u0627\u0631|villa": {
+      "lag1": 3029.2,
+      "lag2": 2958.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0637\u0648\u064a\u0642|apt": {
+      "lag1": 4725.9,
+      "lag2": 3950.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0637\u0648\u064a\u0642|plot": {
+      "lag1": 2513.9,
+      "lag2": 2984.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0637\u0648\u064a\u0642|villa": {
+      "lag1": 3277.1,
+      "lag2": 3875.4,
+      "std1": 663.2,
+      "quarter": 20253
+    },
+    "\u0637\u064a\u0628\u0629|apt": {
+      "lag1": 3569.9,
+      "lag2": 3312.7,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0637\u064a\u0628\u0629|plot": {
+      "lag1": 1852.7,
+      "lag2": 1700.0,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0637\u064a\u0628\u0629|villa": {
+      "lag1": 2577.9,
+      "lag2": 2846.5,
+      "std1": 530.6,
+      "quarter": 20251
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|apt": {
+      "lag1": 4470.9,
+      "lag2": 4724.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|plot": {
+      "lag1": 2391.5,
+      "lag2": 2700.0,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0628\u062f\u064a\u0639\u0629|villa": {
+      "lag1": 3126.5,
+      "lag2": 3068.3,
+      "std1": 250.6,
+      "quarter": 20252
+    },
+    "\u0638\u0647\u0631\u0629 \u0627\u0644\u0639\u0648\u062f\u0629 \u0634\u0631\u0642|plot": {
+      "lag1": 5531.5,
+      "lag2": 5531.5,
+      "std1": 313.7,
+      "quarter": 20251
+    },
+    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|apt": {
+      "lag1": 5259.7,
+      "lag2": 5275.6,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|plot": {
+      "lag1": 3893.5,
+      "lag2": 3024.0,
+      "std1": 269.2,
+      "quarter": 20252
+    },
+    "\u0638\u0647\u0631\u0629 \u0644\u0628\u0646|villa": {
+      "lag1": 3238.8,
+      "lag2": 4435.9,
+      "std1": 1175.6,
+      "quarter": 20253
+    },
+    "\u0638\u0647\u0631\u0647 \u0627\u0644\u0639\u0648\u062f\u0629 \u063a\u0631\u0628|plot": {
+      "lag1": 4612.1,
+      "lag2": 4612.1,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0639\u062a\u064a\u0642\u0629|plot": {
+      "lag1": 1650.3,
+      "lag2": 1814.2,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0639\u062a\u064a\u0642\u0629|villa": {
+      "lag1": 4061.4,
+      "lag2": 3200.2,
+      "std1": 284.2,
+      "quarter": 20212
+    },
+    "\u0639\u0631\u0642\u0629|apt": {
+      "lag1": 8709.6,
+      "lag2": 9410.0,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u0639\u0631\u0642\u0629|plot": {
+      "lag1": 3250.0,
+      "lag2": 6450.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0639\u0631\u0642\u0629|villa": {
+      "lag1": 8000.0,
+      "lag2": 8646.1,
+      "std1": 284.2,
+      "quarter": 20252
+    },
+    "\u0639\u0631\u064a\u0636|apt": {
+      "lag1": 982.6,
+      "lag2": 977.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0639\u0631\u064a\u0636|plot": {
+      "lag1": 822.2,
+      "lag2": 777.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0639\u0631\u064a\u0636|villa": {
+      "lag1": 1595.7,
+      "lag2": 1412.0,
+      "std1": 61.8,
+      "quarter": 20252
+    },
+    "\u0639\u0643\u0627\u0638|apt": {
+      "lag1": 3143.5,
+      "lag2": 3140.1,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0639\u0643\u0627\u0638|plot": {
+      "lag1": 1800.0,
+      "lag2": 2099.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0639\u0643\u0627\u0638|villa": {
+      "lag1": 3389.0,
+      "lag2": 3222.9,
+      "std1": 221.4,
+      "quarter": 20253
+    },
+    "\u0639\u0644\u064a\u0634\u0629|villa": {
+      "lag1": 2237.4,
+      "lag2": 2237.4,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u063a\u0628\u064a\u0631\u0627|apt": {
+      "lag1": 3535.7,
+      "lag2": 2972.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u063a\u0628\u064a\u0631\u0627|plot": {
+      "lag1": 2374.2,
+      "lag2": 1000.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u063a\u0628\u064a\u0631\u0627|villa": {
+      "lag1": 1984.1,
+      "lag2": 2365.3,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u063a\u0631\u0646\u0627\u0637\u0629|apt": {
+      "lag1": 5168.2,
+      "lag2": 7188.8,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u063a\u0631\u0646\u0627\u0637\u0629|plot": {
+      "lag1": 6000.0,
+      "lag2": 5444.8,
+      "std1": 284.2,
+      "quarter": 20254
+    },
+    "\u063a\u0631\u0646\u0627\u0637\u0629|villa": {
+      "lag1": 6081.2,
+      "lag2": 9108.0,
+      "std1": 284.2,
+      "quarter": 20243
+    },
+    "\u0642\u0631\u0637\u0628\u0629|apt": {
+      "lag1": 7504.7,
+      "lag2": 4079.8,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0642\u0631\u0637\u0628\u0629|plot": {
+      "lag1": 3623.5,
+      "lag2": 5298.1,
+      "std1": 284.2,
+      "quarter": 20261
+    },
+    "\u0642\u0631\u0637\u0628\u0629|villa": {
+      "lag1": 4229.4,
+      "lag2": 7310.1,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0644\u0628\u0646|apt": {
+      "lag1": 3595.1,
+      "lag2": 3966.7,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0644\u0628\u0646|plot": {
+      "lag1": 3000.0,
+      "lag2": 2800.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0644\u0628\u0646|villa": {
+      "lag1": 5978.0,
+      "lag2": 5274.6,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|apt": {
+      "lag1": 2458.2,
+      "lag2": 3311.2,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|plot": {
+      "lag1": 2410.5,
+      "lag2": 2537.9,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|villa": {
+      "lag1": 2449.0,
+      "lag2": 2475.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0645\u063a\u0631\u0632\u0627\u062a|apt": {
+      "lag1": 10706.4,
+      "lag2": 11087.1,
+      "std1": 242.9,
+      "quarter": 20252
+    },
+    "\u0645\u063a\u0631\u0632\u0627\u062a|plot": {
+      "lag1": 5615.4,
+      "lag2": 5062.2,
+      "std1": 284.2,
+      "quarter": 20241
+    },
+    "\u0645\u063a\u0631\u0632\u0627\u062a|villa": {
+      "lag1": 9802.1,
+      "lag2": 1900.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629|apt": {
+      "lag1": 3134.4,
+      "lag2": 3469.4,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629|plot": {
+      "lag1": 2870.0,
+      "lag2": 3916.6,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629|villa": {
+      "lag1": 5102.1,
+      "lag2": 4464.9,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|plot": {
+      "lag1": 2347.7,
+      "lag2": 3307.8,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0645\u0646\u0641\u0648\u062d\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|villa": {
+      "lag1": 2826.9,
+      "lag2": 2473.7,
+      "std1": 284.2,
+      "quarter": 20232
+    },
+    "\u0646\u0645\u0627\u0631|apt": {
+      "lag1": 1533.3,
+      "lag2": 3225.5,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0646\u0645\u0627\u0631|bldg": {
+      "lag1": 5190.2,
+      "lag2": 5190.2,
+      "std1": 284.2,
+      "quarter": 20214
+    },
+    "\u0646\u0645\u0627\u0631|plot": {
+      "lag1": 1068.4,
+      "lag2": 1245.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "\u0646\u0645\u0627\u0631|villa": {
+      "lag1": 3939.1,
+      "lag2": 3944.0,
+      "std1": 284.2,
+      "quarter": 20244
+    },
+    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646|plot": {
+      "lag1": 2288.1,
+      "lag2": 4454.5,
+      "std1": 284.2,
+      "quarter": 20253
+    },
+    "\u0648\u0627\u062f\u064a \u0644\u0628\u0646|villa": {
+      "lag1": 3696.6,
+      "lag2": 3702.0,
+      "std1": 284.2,
+      "quarter": 20253
+    }
+  },
+  "city_type_lag_fallback": {
+    "apt": {
+      "lag1": 3795.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "bldg": {
+      "lag1": 8406.2,
+      "std1": 284.2,
+      "quarter": 20251
+    },
+    "plot": {
+      "lag1": 2870.0,
+      "std1": 284.2,
+      "quarter": 20262
+    },
+    "villa": {
+      "lag1": 4013.4,
+      "std1": 284.2,
+      "quarter": 20253
+    }
+  },
+  "district_lag1q_std_global": 284.19,
+  "serving_lags_asof_quarter": 20262
+}

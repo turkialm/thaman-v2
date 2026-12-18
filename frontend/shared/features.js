@@ -38,6 +38,8 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     // ── Location & neighbourhood price level ─────────────────────────────
     nta_bldg_encoded:         F("Neighbourhood × building type", "الحي × نوع المبنى", "map-pin", "market", "none"),
     nta_encoded:              F("Neighbourhood", "الحي", "map-pin", "market", "none"),
+    district_lat:             F("Location (north–south)", "الموقع (شمال–جنوب)", "map-pin", "market", "none"),
+    district_lon:             F("Location (east–west)", "الموقع (شرق–غرب)", "map-pin", "market", "none"),
     nta_median_psf:           F("Neighbourhood price per sq ft", "سعر القدم المربع في الحي", "wallet", "market", "none"),
     nta_bt_lag1q_mean_logp:   F("Neighbourhood prices last quarter", "أسعار الحي في الربع الماضي", "trending-up", "market", "none"),
     nta_bt_lag2q_mean_logp:   F("Recent neighbourhood prices", "الأسعار الحديثة في الحي", "trending-up", "market", "none"),

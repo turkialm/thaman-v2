@@ -33,12 +33,12 @@ def test_freshness_policy():
 
 def test_benchmark_matches_local_api(client):
     from accuracy_monitor import load_benchmark
-    bench = load_benchmark()   # Riyadh cases (Suhail deals) only where the local file exists
+    bench = load_benchmark()   # Riyadh cases: MOJ open-data deeds of 2026 Q2 (v17)
     small = {"nyc": bench["nyc"][:10], "riyadh": bench["riyadh"][:10], "nyc_units": bench["nyc_units"][::15]}
     cur = evaluate(lambda p, b: client.post(p, json=b).json(), small)
     # nyc_units fail unless priced by building comparables (catches a broken apartment path)
     assert cur["nyc"]["failed"] == 0 and cur["nyc_units"]["failed"] == 0
-    assert cur.get("riyadh", {"failed": 0})["failed"] == 0
+    assert len(bench["riyadh"]) == 150 and cur["riyadh"]["failed"] == 0
 
 
 def test_health_reports_freshness(client):
