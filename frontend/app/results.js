@@ -50,7 +50,7 @@ function nearbyRows(r, meta) {
   });
 }
 
-/** Render everything for prediction r. actions = { onCompare, onShare, onNearby }. */
+/** Render everything for prediction r. actions = { onCompare, onShare, onNearby, onFeedback }. */
 const explanation = (r, meta) => (r.shap.length && r.base_value != null ? shapChart(r, describer(meta))
   : r.explained === false ? h("div", { class: "th-shap-pending", "data-variable": "" }, skeleton()) : null);
 

@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 214 tests
+python -m pytest tests/ -v               # run all 222 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -25,12 +25,13 @@ api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /b
 models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v18, 117 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
+api/feedback.py      POST /api/feedback (visitor rating/comment + the estimate's inputs → owner's e-mail via SMTP; recipient and mail account only in Space secrets FEEDBACK_TO, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD; honeypot, min fill time, link limit, rate limits); GET /api/feedback/status (counts only). Form: frontend/app/feedback-form.js, "رأيك" button on the result card
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
 frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.js components,
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               214 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               222 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract, feedback
 ```
 
 ## Models
@@ -114,7 +115,7 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 214/214. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 222/222. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -173,6 +174,7 @@ tests/test_riyadh_serving_skew.py 3 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  4 — Riyadh MOJ cells reproduce the trainer rule; Riyadh refresh is open-data only; NYC rolling-sales parser; NYC refresh refuses while frozen
+tests/test_feedback.py           8 — feedback mail content, honeypot/timing, rate + link limits, no secrets = no mail, SMTP SSL/STARTTLS, no address in the feedback code
 tests/test_ledger_guards.py     34 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.

@@ -93,6 +93,8 @@
   color: var(--th-text);
   box-shadow: var(--th-shadow-3);
 }
+.th-modal[open] { display: flex; flex-direction: column; }   /* only the body scrolls; the action row stays visible */
+.th-modal__body { flex: 1 1 auto; min-block-size: 0; }
 .th-modal::backdrop { background: var(--th-backdrop); }
 .th-modal[open] { animation: th-modal-in var(--th-base) var(--th-ease-in); }
 @keyframes th-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
@@ -115,3 +117,8 @@
 .th-skel-field { block-size: 44px; }
 .th-skel-cta { block-size: 48px; }
 .th-skel-chip { inline-size: 180px; border-color: transparent; }
+
+/* Visitor feedback form (app/feedback-form.js) */
+.th-fb { min-inline-size: min(440px, 80vw); }
+.th-textarea { block-size: auto; min-block-size: 72px; padding-block: var(--th-s2); resize: vertical; line-height: var(--th-lh); font-family: inherit; }
+.th-fb-trap { position: absolute; inset-inline-start: -10000px; inline-size: 1px; block-size: 1px; opacity: 0; }
