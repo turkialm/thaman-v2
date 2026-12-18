@@ -1,0 +1,13 @@
+model               v16 raw  v16 served    NSa    NSb
+seg           n                                      
+all           1047    29.25       27.85  27.42  26.41
+apartment     577     27.07       26.09  27.40  26.51
+plot_or_villa 470     32.48       30.39  27.34  26.67
+q20262        1047    29.25       27.85  27.42  26.41
+model          v16 raw  v16 served  NSa  NSb
+seg                                         
+all                8.7         7.4  2.9  2.2
+apartment          1.5         5.7 -3.0 -3.0
+plot_or_villa     18.9         9.5  9.5  9.6
+q20262             8.7         7.4  2.9  2.2
+sd {'NSa': 0.34, 'NSb': 0.56}
