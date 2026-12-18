@@ -212,9 +212,11 @@ def test_L19_riyadh_learning_reports_use_point_in_time_scores():
     for f in ("backtest.py", "scoreboard.py", "drift_report.py"):
         src = (ROOT / "scripts/monitoring" / f).read_text(encoding="utf-8")
         assert "riyadh_deals_serving_preds" not in src, f
-    import pandas as pd
-    pit = pd.read_csv(ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv")
-    assert len(pit) == len(pd.read_csv(ROOT / "data/processed/riyadh_deals_serving_preds.csv"))
+    # the deal files hold individual Suhail deals: local and gitignored (Suhail's terms), absent in CI
+    pit_f, srv_f = ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv", ROOT / "data/processed/riyadh_deals_serving_preds.csv"
+    if pit_f.exists() and srv_f.exists():
+        import pandas as pd
+        assert len(pd.read_csv(pit_f)) == len(pd.read_csv(srv_f))
 
 
 def test_L20_walk_forward_is_strict_and_drift_alerts_on_error_not_mix():

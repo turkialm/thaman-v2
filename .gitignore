@@ -136,3 +136,8 @@ data/raw/dof_condo_units/
 # Not redistributed: Suhail deal data (terms forbid copying) and the SA_Aqar Kaggle set (no open licence)
 data/raw/SA_Aqar.csv
 data/raw/suhail_riyadh_tx_raw.csv
+# Individual Suhail deals (price per deal): Suhail's terms forbid redistributing its data. Local only.
+data/processed/riyadh_deals_serving_preds.csv
+data/processed/riyadh_deals_serving_preds_raw.csv
+data/processed/riyadh_deals_pit_preds_raw.csv
+data/processed/monitor_benchmark_riyadh.json

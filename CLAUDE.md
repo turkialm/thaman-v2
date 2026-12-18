@@ -52,6 +52,7 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 - 6-seed means vs v15 (NoHB): Gate 1 15.34 vs 15.25, Q2-2026 deeds 25.25 vs 25.02, Suhail 2026 18.43 vs 18.14, REGA villa check 17.20 vs 17.08: small loss, accepted for licensing.
 - Raw `SA_Aqar.csv` and `suhail_riyadh_tx_raw.csv` are no longer in git (gitignored; Suhail's terms forbid copying its data). Suhail deals still feed training and serving lags pending Suhail's reply to a permission request. Ranges refit (served coverage 84.4%).
 - Feature tables `features_riyadh*.csv` no longer carry the `aqar_*` columns.
+- Individual Suhail deal files (`riyadh_deals_serving_preds*.csv`, `riyadh_deals_pit_preds_raw.csv`) and the monitor's Riyadh cases (`monitor_benchmark_riyadh.json`) are local and gitignored (2026-12-18, wiped from git history); the tracked `monitor_benchmark.json` has `riyadh: []` and the monitor skips Riyadh without the local file.
 
 ### Riyadh Stack v15 (2026-12-17; replaced by v16)
 - v14 recipe (`EXP=leakfix,typedfill`, seed 42) on 122 features: all 27 for-sale listing features removed (the 4 `aqar_*` rental features from the public SA_Aqar dataset stay). Holdout 2026 (479 rows): R² 0.7522, MedAPE 15.34% (live v14 on the same rows 15.32).

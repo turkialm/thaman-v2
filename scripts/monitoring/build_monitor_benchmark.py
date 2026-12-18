@@ -92,9 +92,9 @@ def main():
     from fastapi.testclient import TestClient
     import api.main as M
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
-    from accuracy_monitor import evaluate
+    from accuracy_monitor import evaluate, load_benchmark, BENCH_RIYADH
     if a.rebaseline and OUT.exists():
-        doc = json.loads(OUT.read_text(encoding="utf-8"))
+        doc = load_benchmark()
         if "nyc_units" not in doc:
             doc["nyc_units"] = nyc_unit_cases()
         doc.setdefault("baseline_history", []).append({"until": date.today().isoformat(), "baseline": doc["baseline"]})
@@ -102,9 +102,18 @@ def main():
     else:
         doc = {"built": date.today().isoformat(), "nyc": nyc_cases(), "riyadh": riyadh_cases(), "nyc_units": nyc_unit_cases()}
     with TestClient(M.app) as c:
+        old = doc.get("baseline", {})
         doc["baseline"] = evaluate(lambda path, body: c.post(path, json=body).json(), doc)
+        if "riyadh" not in doc["baseline"] and "riyadh" in old:   # no local Riyadh cases: keep its baseline
+            doc["baseline"]["riyadh"] = old["riyadh"]
+    # Riyadh cases are individual Suhail deals: local, gitignored file only (Suhail's terms)
+    if doc.get("riyadh"):
+        BENCH_RIYADH.write_text(json.dumps({"built": doc["built"], "riyadh": doc["riyadh"]}, ensure_ascii=False, indent=1),
+                                encoding="utf-8")
+    n_riyadh = len(doc.get("riyadh", []))
+    doc["riyadh"] = []
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"wrote {OUT.name}: {len(doc['nyc'])} NYC + {len(doc['riyadh'])} Riyadh + {len(doc.get('nyc_units', []))} NYC apartment cases; "
+    print(f"wrote {OUT.name}: {len(doc['nyc'])} NYC + {n_riyadh} Riyadh (local file) + {len(doc.get('nyc_units', []))} NYC apartment cases; "
           f"baseline {doc['baseline']}")
 
 
