@@ -1,0 +1,13 @@
+v16        n=90 pred/actual 0.88 MedAPE 16.9 within25 58%
+NSa_s42    n=90 pred/actual 0.88 MedAPE 18.4 within25 53%
+NSa_s7     n=90 pred/actual 0.88 MedAPE 17.6 within25 57%
+NSa_s2026  n=90 pred/actual 0.89 MedAPE 18.5 within25 58%
+NSa_s1     n=90 pred/actual 0.87 MedAPE 17.9 within25 56%
+NSa_s2     n=90 pred/actual 0.89 MedAPE 17.6 within25 57%
+NSa_s3     n=90 pred/actual 0.88 MedAPE 18.0 within25 58%
+NSb_s42    n=90 pred/actual 0.89 MedAPE 16.8 within25 58%
+NSb_s7     n=90 pred/actual 0.88 MedAPE 18.5 within25 59%
+NSb_s2026  n=90 pred/actual 0.88 MedAPE 17.6 within25 58%
+NSb_s1     n=90 pred/actual 0.88 MedAPE 16.6 within25 60%
+NSb_s2     n=90 pred/actual 0.88 MedAPE 17.9 within25 58%
+NSb_s3     n=90 pred/actual 0.88 MedAPE 18.3 within25 58%
