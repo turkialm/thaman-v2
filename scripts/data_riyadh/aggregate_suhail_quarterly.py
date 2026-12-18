@@ -4,7 +4,7 @@ aggregate_suhail_quarterly.py
 Aggregates individual Suhail transaction records into district-quarter rows
 compatible with the Riyadh training data format (features_riyadh.csv).
 
-Input:  data/raw/suhail_riyadh_tx_raw.csv
+Input:  data/raw/suhail_riyadh_tx_combined.csv (gitignored; Suhail data is not redistributed)
 Output: data/raw/suhail_riyadh_quarterly.csv   — district × quarter aggregates
         data/raw/suhail_riyadh_q_summary.txt   — summary printout
 
@@ -24,7 +24,7 @@ import statistics
 
 BASE   = Path(__file__).resolve().parents[2]
 import os
-IN_TX  = Path(os.environ.get("SUHAIL_TX", BASE / "data" / "raw" / "suhail_riyadh_tx_raw.csv"))
+IN_TX  = Path(os.environ.get("SUHAIL_TX", BASE / "data" / "raw" / "suhail_riyadh_tx_combined.csv"))
 OUT_Q  = BASE / "data" / "raw" / "suhail_riyadh_quarterly.csv"
 OUT_SUM = BASE / "data" / "raw" / "suhail_riyadh_q_summary.txt"
 

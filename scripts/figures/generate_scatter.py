@@ -502,7 +502,7 @@ if os.path.exists(riy_csv) and os.path.exists(rstack_path):
     _hold_r["district_lag1q_std_psqm"]  = _v11_vals[2].astype(np.float32)
 
     # log_suhail_n_trans: lag-1q individual transaction count from suhail raw
-    _suhail_all = os.path.join(BASE, "data", "raw", "suhail_riyadh_tx_raw.csv")
+    _suhail_all = os.path.join(BASE, "data", "raw", "suhail_riyadh_tx_combined.csv")  # gitignored
     if os.path.exists(_suhail_all):
         import polars as _pl3
         _stx = (

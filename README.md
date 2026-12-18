@@ -77,20 +77,20 @@ Live, out of time (sales the model never saw, through the real API, after market
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v15 (122 features · 7,773 district-quarter records · 2018–2026)
+### Riyadh — Stack v16 (118 features · 7,773 district-quarter records · 2018–2026)
 
 | Metric | Value |
 |---|---|
 | OOF R² (5-fold CV) | 0.92 |
-| OOF MedAPE | 8.7% |
-| Holdout R² (all of 2026, unseen) | 0.75 |
-| Holdout MedAPE | 15.3% |
+| OOF MedAPE | 8.8% |
+| Holdout R² (all of 2026, unseen) | 0.76 |
+| Holdout MedAPE | 15.4% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Holdout MedAPE by type: Apartment 13.7% · Residential Plot 17.1% · Building 13.5% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
+Holdout MedAPE by type: Apartment 14.0% · Residential Plot 16.8% · Building 13.0% (no 2026 villa deals). Trained on 7,294 records through 2025, tested on 479 from 2026.
 
-No for-sale listing data: prices learned from recorded deals; rents come from a public rental dataset. The previous model, v14, scored R² 0.77, MedAPE 14.7% on a larger 2026 test set (978 records from the full Suhail scrape); v15 matches it on the same 479 rows (15.34% vs 15.32%). Price ranges cover 84.5% of later individual deals.
+No listing data: prices learned from recorded deals only (v16 dropped the last 4 features built from scraped rental listings). v15 on the same 479 rows: 15.34%. Price ranges cover 84.4% of later individual deals.
 
 Key features: type-stratified district lag prices, Suhail transaction density, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
 
@@ -182,7 +182,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v15 stacks, pulled from the HF model repo at build
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v16 stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)
@@ -195,7 +195,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   └── sw.js             # Service worker
 ├── training/
 │   ├── train_nyc_stack.py        # NYC stack
-│   ├── train_riyadh_stack.py     # Riyadh stack (v15 recipe; EXP flags for experiments)
+│   ├── train_riyadh_stack.py     # Riyadh stack (v16 recipe; EXP flags for experiments)
 │   └── archive/                  # Earlier Riyadh recipes (v12, v13)
 ├── scripts/
 │   ├── data_nyc/ data_riyadh/    # Fetch + build data (Suhail scraper, PLUTO, condo fix ...)
@@ -246,7 +246,7 @@ Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pi
 
 ## License
 
-Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, Kaggle/Aqar, OpenStreetMap, Overture Maps); the MIT license does not cover them.
+Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, OpenStreetMap, Overture Maps); raw Suhail deals are not redistributed here; the MIT license does not cover them.
 
 ---
 
