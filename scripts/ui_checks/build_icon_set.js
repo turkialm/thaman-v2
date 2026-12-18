@@ -11,7 +11,7 @@ const NAMES = [
   "circle-alert", "triangle-alert", "x", "download", "share-2", "git-compare-arrows", "plus", "minus",
   "locate-fixed", "layers", "info", "building", "house", "land-plot", "clock", "trending-up",
   "users", "waves", "bike", "store", "briefcase", "factory", "car", "check", "loader-circle",
-  "layers-2", "flame", "bar-chart-3", "file-text", "languages", "external-link", "sparkles",
+  "layers-2", "flame", "bar-chart-3", "file-text", "languages", "external-link", "sparkles", "message-square",
 ];
 const pascal = (n) => n.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("");
 const toSvg = (node) => node.map(([tag, attrs]) =>

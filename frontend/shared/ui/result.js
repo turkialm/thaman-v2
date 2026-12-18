@@ -57,7 +57,7 @@ function metric(label, value, mod = "") {   // mod "text": a word, not a number;
     h("span", { class: `th-metric__value${mod ? ` th-metric__value--${mod}` : ""}`, "data-variable": "" }, value));
 }
 
-/** r = normalized prediction (see shared/api.js). actions = { onCompare, onShare } */
+/** r = normalized prediction (see shared/api.js). actions = { onCompare, onShare, onFeedback } */
 export function resultCard(r, actions = {}) {
   const L = lang(), conf = confidence(r), price = priceBlock(r);
   const card = h("section", { class: "th-card th-result", "aria-labelledby": "th-result-ov" },
@@ -76,7 +76,8 @@ export function resultCard(r, actions = {}) {
         : h("bdi", {}, `±${num(r.medape, L, 2)}%`), r.medape == null ? "text" : "")),
     h("div", { class: "th-result__actions" },
       button(t("result.compare"), { variant: "ghost", icon: "git-compare-arrows", onclick: actions.onCompare }),
-      h("button", { type: "button", class: "th-btn th-btn--ghost th-btn--icon", "aria-label": t("result.share"), title: t("result.share"), onclick: actions.onShare }, icon("share-2"))),
+      h("button", { type: "button", class: "th-btn th-btn--ghost th-btn--icon", "aria-label": t("result.share"), title: t("result.share"), onclick: actions.onShare }, icon("share-2")),
+      actions.onFeedback && button(t("fb.open"), { variant: "ghost", icon: "message-square", onclick: actions.onFeedback })),
     h("p", { class: "th-result__note" }, t("result.medapeNote")),
     ...(r.medape == null ? [h("p", { class: "th-result__note", id: "th-medape-why" }, t("result.medapeNoneWhy"))] : []));
   card.animate = price.run;

@@ -2865,6 +2865,11 @@ def get_nyc_heatmap():
     )
 
 
+# ── Visitor feedback → owner's e-mail (secrets only; before /api/{city}/... so it is matched first) ──
+from api.feedback import router as feedback_router  # noqa: E402
+
+app.include_router(feedback_router)
+
 # ── v2 unified API: /api/{city}/meta and /api/{city}/predict ─────────────────
 from api.unified import build_router  # noqa: E402  (needs the handlers defined above)
 
