@@ -161,8 +161,8 @@ Refresh done: Riyadh lags now {y} Q{q}. Deploy checklist (not done automatically
   2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/riyadh_district_type_quarter_medians_serving.csv \\
              data/processed/conformal_riyadh.json \\
              data/processed/riyadh_market.json \\
-             data/raw/suhail_riyadh_quarterly.csv data/processed/monitor_benchmark.json && git commit
-     (never add the riyadh_deals_*.csv files or monitor_benchmark_riyadh.json: individual Suhail deals, local only)
+             data/processed/monitor_benchmark.json && git commit
+     (never add the riyadh_deals_*.csv, monitor_benchmark_riyadh.json or data/raw/suhail_riyadh_quarterly.csv: Suhail data, local only)
   3. push HF + origin; check /health data_freshness.riyadh_district_type_lags shows {y} Q{q}""")
 
 

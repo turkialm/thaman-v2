@@ -113,7 +113,7 @@ Then run `python scripts/deploy/hub_manifest.py` (test L27 hashes every local hu
 A new data file the API reads must go in one of those two places, or the live Space
 silently degrades. Map-layer stats are precomputed:
 - `data/processed/nta_layer_stats.json` ← `python scripts/data_nyc/build_nta_layer_stats.py`
-- `data/raw/suhail_riyadh_quarterly.csv` ← `python scripts/data_riyadh/aggregate_suhail_quarterly.py`
+- `data/raw/suhail_riyadh_quarterly.csv` ← `python scripts/data_riyadh/aggregate_suhail_quarterly.py` (local only since 2026-12-18, gitignored: Suhail data; the Riyadh transactions heatmap is off on the Space)
 - `data/processed/riyadh_market.json` (district trends + GASTAT REPI, `/riyadh/district-trend`, `/riyadh/market-index`) ← `python scripts/data_riyadh/build_riyadh_market_json.py`
 - `data/processed/riyadh_district_polygons.geojson` overlay props (rent, price-to-rent, growth_5y) ← `python scripts/data_riyadh/enrich_district_polygons_market.py`
 - `data/processed/scatter_riyadh.json` ← `python scripts/figures/scatter_riyadh_from_holdout.py`

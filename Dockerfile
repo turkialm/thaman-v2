@@ -59,9 +59,7 @@ COPY data/processed/district_centroids.csv        data/processed/district_centro
 COPY data/processed/scatter_nyc.json              data/processed/scatter_nyc.json
 COPY data/processed/scatter_riyadh.json           data/processed/scatter_riyadh.json
 COPY data/processed/asking_price_spreads_nyc.json data/processed/asking_price_spreads_nyc.json
-COPY data/raw/weerate_riyadh_jun2026.json         data/raw/weerate_riyadh_jun2026.json
 COPY data/processed/nta_layer_stats.json         data/processed/nta_layer_stats.json
-COPY data/raw/suhail_riyadh_quarterly.csv        data/raw/suhail_riyadh_quarterly.csv
 COPY data/processed/coverage_outline_nyc.geojson data/processed/coverage_outline_nyc.geojson
 COPY data/processed/coverage_outline_riyadh.geojson data/processed/coverage_outline_riyadh.geojson
 
