@@ -126,6 +126,9 @@
 }
 .th-metric__value--sm { font-size: var(--th-fs-body); line-height: var(--th-lh-tight); }
 .th-metric__unit { font-size: var(--th-fs-xs); font-weight: 500; color: var(--th-text-muted); }
+/* "Not measured" (villas): hover/focus shows why; the note under the card says it too */
+.th-metric__why { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.th-metric__why .th-icon { vertical-align: -2px; color: var(--th-text-muted); }
 @media (max-width: 400px) {
   .th-metric__value { font-size: 16px; line-height: 24px; }
 }

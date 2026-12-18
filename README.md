@@ -39,11 +39,13 @@ license: mit
 
 <!-- Absolute GitHub LFS links: the Hugging Face Space does not store these PNGs, so relative paths show broken there. -->
 
-| NYC — map and property form | Riyadh — estimate with calibrated range and drivers |
+| NYC — map and property form | Riyadh — villa estimate, Arabic interface |
 |---|---|
-| ![NYC map](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/nyc_map.png) | ![Riyadh estimate](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/riyadh_estimate.png) |
+| ![NYC map](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/nyc_map.png) | ![Riyadh villa estimate in Arabic](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/riyadh_villa_ar.png) |
+| **Riyadh — residential plot, English interface** | |
+| ![Riyadh plot estimate in English](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/riyadh_plot_en.png) | |
 
-Captured from the live Space on 2026-12-16 (Riyadh: Al-Wurud villa example, Stack v14).
+Captured from the live Space (Riyadh Stack v16): NYC on 2026-12-16; Riyadh on 2026-12-18. Villa: Al-Wurud, 300 m², SAR 2,399,400 (7,998 SAR/m²); its typical error reads "not measured" because the 2026 test deals had no villas, and the card says why. Plot: Al-Hamra, 600 m², SAR 3,103,800 (5,173 SAR/m², typical error ±25.8%).
 
 ## Pages
 
@@ -51,7 +53,7 @@ Captured from the live Space on 2026-12-16 (Riyadh: Al-Wurud villa example, Stac
 |---|---|
 | `/` | Landing page |
 | `/ui` | Interactive map app |
-| `/ui/charts.html` | Analytics dashboard — model history, borough/district breakdown, weerate Jun 2026 |
+| `/ui/charts.html` | Analytics dashboard — live accuracy, model history, borough/district breakdown |
 | `/ui/batch.html` | Batch CSV valuation — NYC or Riyadh, download results |
 | `/ui/embed.html` | Lightweight embeddable widget |
 | `/docs` | Swagger API docs |
@@ -119,7 +121,7 @@ Key features: type-stratified district lag prices, Suhail transaction density, R
 | `POST` | `/predict/riyadh` | Riyadh single estimate (SAR/m²) |
 | `POST` | `/batch` | NYC batch — up to 50 properties |
 | `POST` | `/batch/riyadh` | Riyadh batch — up to 50 properties |
-| `GET` | `/riyadh/stats` | Riyadh analytics + weerate Jun 2026 benchmarks |
+| `GET` | `/riyadh/stats` | Riyadh analytics |
 | `GET` | `/metrics` | Live model metrics |
 | `GET` | `/scatter?city=nyc\|riyadh` | Predicted-vs-actual scatter data |
 | `GET` | `/api/{city}/meta` | City config for the UI (types, fields, overlays) |
