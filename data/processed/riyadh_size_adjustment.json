@@ -4,17 +4,17 @@
   "check": {
     "fit_before": "2026-04-01",
     "test_deals": 1047,
-    "medape_before": 26.53,
-    "medape_after": 24.64,
-    "bias_after_pct": 2.7,
+    "medape_before": 22.95,
+    "medape_after": 22.2,
+    "bias_after_pct": 1.1,
     "by_type": {
       "apartment": [
-        26.2,
-        24.6
+        26.3,
+        22.9
       ],
       "residential_plot": [
-        26.9,
-        25.4
+        20.8,
+        21.6
       ]
     }
   },
@@ -22,15 +22,15 @@
     "apartment": {
       "log_a0": 4.9337,
       "a0_sqm": 138.9,
-      "slope": -0.395,
-      "intercept": 0.0678,
+      "slope": -0.3828,
+      "intercept": 0.0162,
       "n": 1528
     },
     "residential_plot": {
       "log_a0": 5.9915,
       "a0_sqm": 400.0,
-      "slope": -0.1665,
-      "intercept": -0.0608,
+      "slope": -0.1811,
+      "intercept": 0.0359,
       "n": 1373
     }
   }

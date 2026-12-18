@@ -22,7 +22,7 @@ open http://localhost:8000/ui             # open UI (ES modules need the server)
 
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
-models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v17, 117 features)
+models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v18, 117 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
@@ -47,7 +47,12 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Riyadh Stack v17 (branch riyadh-v17-nosuhail, 2026-12-18; open data only, NO Suhail anywhere; not deployed)
+### Riyadh Stack v18 (deployed 2026-12-18; open data only)
+- v17 recipe + `EXP=reifix,typedtmpl`, seed 42, CUTOFF 20261, 117 features. Fixes the data plan audit's train/serve mismatches (2026-12-17, findings 3-5): the app served REI (`rei_residential_qtr_idx`, `rei_apt_idx`, `rei_yoy_change`, `rei_qoq_change`) as each district's all-history median and `district_type_encoded` as the district's all-type median (plots +48%). Training now uses clean GASTAT Index rows, point in time (latest published quarter strictly before the sale), and gap-fill rows get their own type's encoding; serving reads the same tables from `riyadh_meta.json` (`rei_clean`, `district_type_encoded_map`, `serve_typed_encoding`) in `RiyadhSpatialLookup.apply_training_consistent` (api/spatial.py). The served REI uses the latest GASTAT quarter before today (2025 Q3), so point-in-time deed scores of 2025 Q3 see that quarter's index (G2 raw 23.12 vs 23.01 per-deed).
+- Holdout (same 215 MOJ 2026 rows): R² 0.7752, MedAPE 15.61% (v17 0.7914 / 17.51%; apt 15.16, plot 16.39). 6-seed means vs v17 (`research_notes/v17_fixes_2026-12/RESULTS.md`, branch riyadh-v17-fixes): G1 15.70 vs 17.95, G2 PIT 22.29 vs 25.35, Q2-2026 deeds 22.26 vs 24.93, REGA villas 15.33 vs 17.60, better on every seed. Through the app (seed 42): Q2-2026 served 22.20 (v17 24.64), raw 22.95; villas 15.63 (v17 16.82); ranges ±57% median, Q2 coverage 84.4%; monitor Riyadh 18.72 (v17 baseline 20.5), re-baselined.
+- T1 apartment size table not adopted (helps v17, not v18). RCRC features kept (without them: G1 +0.7 pt, others flat).
+
+### Riyadh Stack v17 (2026-12-18; open data only, NO Suhail anywhere; live until v18)
 - Suhail's terms forbid using its data without written consent → removed from training, serving, fits, monitor, scripts and tests. Recipe `EXP=leakfix,typedfill,mojext`, seed 42, CUTOFF 20261: REGA district×type indicators 2018–2025 Q3 + MOJ open-deed cells (area rule: < 250 m² apartment, else plot) 2025 Q4; holdout = MOJ cells 2026 Q1–Q2 (215 rows). 117 features (`log_suhail_n_trans` gone). Holdout R² 0.7914, MedAPE 17.51% (v16 same rows 0.7995 / 21.28%; 6-seed mean 17.95). OOF 0.9206 / 8.88%.
 - Deeds: `data/processed/riyadh_moj_deeds.csv` ← `scripts/data_riyadh/clean_moj_deeds.py` (MOJ open data, tracked; Riyadh city ends 2026 Q2: deeds moved to the Real Estate Registry, so lags cannot move past 2026 Q2 without a new open typed source → /health alerts from 2027 Q1).
 - Serving cells `riyadh_district_type_quarter_medians.csv` = the trainer's rows (`refresh_riyadh_serving_lags.py --cells-from <run>/df.pkl`); lag map rebuilt from scratch (430 cells; no `_serving.csv`, no carried-over cells), std1 = trainer rule (fill 284.2). Villas/buildings have no MOJ type → their cells end 2025 Q3 or earlier → always `RIYADH_STALE_DISTRICT`.
@@ -89,7 +94,7 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 | File | Purpose |
 |---|---|
 | `models/thaman_stack.pkl` | NYC v22 trained stack (134 features) |
-| `models/riyadh_stack.pkl` | Riyadh v17 trained stack (117 features, open data only) |
+| `models/riyadh_stack.pkl` | Riyadh v18 trained stack (117 features, open data only) |
 | `models/meta.json` | NYC feature names, NTA encodings, BBL lookup, income lookup |
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |

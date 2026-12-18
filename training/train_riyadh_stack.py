@@ -471,6 +471,32 @@ if "ebshrink" in EXP:
             return (n * row[col] + EB_K * m_ct) / (n + EB_K)
         df[col] = df.apply(_shr, axis=1)
 
+if "reifix" in EXP:
+    # Audit 2026-12-17 (data plan, finding 5): the table's REI columns mix GASTAT Index, QoQ and YoY rows (the
+    # feature step never filters Measure == "Index"), so they jump between quarters. Rebuilt from the GASTAT file,
+    # Index rows only, point in time: a sale in quarter q gets the latest published quarter BEFORE q; yoy / qoq are
+    # computed on that quarter; NaN (-> 0 below) where no earlier quarter exists. Serving uses the same rule.
+    _r = pd.read_csv(_REI_SECTOR_PATH, sep=";")
+    _r = _r[(_r.Periodicity == "Quarterly") & (_r.Measure == "Index")
+            & _r.Sector.isin(["Residential: Total", "Residential: Apartment"])]
+    _r = (_r.assign(q=_r.Year.astype(int) * 10 + _r.Quarter.str[1].astype(int))
+            .pivot_table(index="q", columns="Sector", values="value").sort_index())
+    _tot, _apt = _r["Residential: Total"], _r["Residential: Apartment"]
+    _qs = _tot.index.to_numpy()
+
+    def _rei_at(q):
+        k = np.searchsorted(_qs, q, side="left") - 1          # strictly before q
+        if k < 0:
+            return (np.nan,) * 4
+        t = _tot.iloc[k]
+        return (t, _apt.iloc[k], t / _tot.iloc[k - 4] - 1 if k >= 4 else np.nan,
+                t / _tot.iloc[k - 1] - 1 if k >= 1 else np.nan)
+    _rv = {q: _rei_at(int(q)) for q in df["quarter_id"].unique()}
+    for _j, _c in enumerate(["rei_residential_qtr_idx", "rei_apt_idx", "rei_yoy_change", "rei_qoq_change"]):
+        df[_c] = df["quarter_id"].map(lambda q, j=_j: _rv[q][j])
+    print(f"  reifix: REI rebuilt (Index rows, lag 1), source {_qs.min()}-{_qs.max()}; "
+          f"holdout uses {_qs[np.searchsorted(_qs, df.quarter_id.max(), side='left') - 1]}")
+
 if "typedfill" in EXP:
     # a missing district × type lag falls back to the same type's city lag, not to the
     # district's all-type median (plots and apartments differ several-fold in SAR/m²)
@@ -532,6 +558,22 @@ if VARIANT == "B":   # v13b: candidate new district-level features
 
 # Only keep columns that exist
 feat_cols = [f for f in FEATURES if f in df.columns]
+# Licence check (2026-12-18): what Riyadh loses without the RCRC open-data files (metro stations/lines, bus stops,
+# traffic intersections, commercial services, air-quality stations, entertainment venues) and the connectivity
+# score built from them. The airport and other hubs are fixed coordinates, not RCRC files; OSM POIs stay.
+_RCRC = {"metro_stations_1km", "nearest_metro_line_num", "nearest_metro_type_cd", "dist_metro_line1_m",
+         "dist_bus_m", "log_dist_bus_m", "brt_stops_500m",
+         "dist_major_intersection_m", "log_dist_intersection_m", "intersections_1km", "intersections_500m",
+         "commercial_count_1km", "commercial_density_score", "district_commercial_count", "district_commercial_mix",
+         "hypermarket_count_1km", "supermarket_count_1km", "bank_count_1km", "restaurant_count_1km",
+         "hotel_count_1km", "gas_station_count_1km",
+         "no2_nearest_mean", "so2_nearest_mean", "pm10_nearest_mean", "o3_nearest_mean", "dist_air_station_m",
+         "air_quality_score",
+         "dist_metro_m", "log_dist_metro_m", "metro_500m", "metro_1km", "nearest_metro_line", "bus_stops_500m",
+         "dist_entertain_m", "log_dist_entertain_m", "entertain_count_500m", "riyadh_connectivity_score"}
+if "norcrc" in EXP:
+    feat_cols = [f for f in feat_cols if f not in _RCRC]
+    print(f"  norcrc: {len(feat_cols)} features (RCRC-derived dropped)")
 missing = set(FEATURES) - set(feat_cols)
 if missing:
     print(f"  WARNING: {len(missing)} feature(s) not in CSV: {sorted(missing)}")
@@ -762,7 +804,7 @@ meta_dict.update({
     "holdout_mae_sar_sqm": round(hold_mae, 2),
     "oof_r2": round(oof_meta_r2, 4),
     "oof_medape_pct": round(oof_meta_medape, 2),
-    "model_version": "riyadh_v14",
+    "model_version": os.environ.get("MODEL_VERSION", "riyadh_v14"),
     "n_folds": N_FOLDS,
     "train_rows": len(work),
     "holdout_rows": len(hold),
@@ -773,6 +815,22 @@ meta_dict.update({
     "y_unit": "SAR/sqm",
     "segment_by_type": _seg_by_type,
 })
+
+# v18 serving fixes (audit 2026-12-17, findings 3-5): serve what training had.
+# district_type_encoded: one value per district x type (the feature table's value; gap-fill rows copied from
+# another type are outvoted); the app used to serve the district's median over all types.
+_t_enc = np.select([df.is_apartment == 1, df.is_villa == 1, df.is_residential_plot == 1], ["apt", "villa", "plot"], "bldg")
+meta_dict["district_type_encoded_map"] = {
+    f"{d}|{t}": round(float(v), 6) for (d, t), v in
+    df.assign(_t=_t_enc).groupby(["district_ar", "_t"]).district_type_encoded.agg(lambda x: x.round(6).mode().iloc[0]).items()
+    if pd.notna(v)}
+meta_dict["serve_typed_encoding"] = "typedtmpl" in EXP
+if "reifix" in EXP:
+    # clean GASTAT Index series; serving takes the latest published quarter strictly before the request's quarter
+    meta_dict["rei_clean"] = {"quarters": [int(q) for q in _qs], "total": [float(x) for x in _tot],
+                              "apartment": [float(x) for x in _apt]}
+else:
+    meta_dict.pop("rei_clean", None)
 
 # Save rei_type_idx lookup for inference (most recent quarter per type)
 try:

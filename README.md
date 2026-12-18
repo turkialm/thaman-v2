@@ -79,21 +79,21 @@ Live, out of time (sales the model never saw, through the real API, after market
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v17 (117 features · open data only · 2018–2026)
+### Riyadh — Stack v18 (117 features · open data only · 2018–2026)
 
 | Metric | Value |
 |---|---|
 | OOF R² (5-fold CV) | 0.92 |
-| OOF MedAPE | 8.9% |
-| Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.79 |
-| Holdout MedAPE | 17.5% |
-| Individual MOJ deeds, 2026 Q2 (point in time, as served) | 24.6% |
+| OOF MedAPE | 8.7% |
+| Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.78 |
+| Holdout MedAPE | 15.6% |
+| Individual MOJ deeds, 2026 Q2 (point in time, as served) | 22.2% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Holdout MedAPE by type: Apartment 16.8% · Residential Plot 19.2% (MOJ deeds carry no villa or building type). Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. v16 on the same 215 rows: 21.3%.
+Holdout MedAPE by type: Apartment 15.2% · Residential Plot 16.4% (MOJ deeds carry no villa or building type). Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. v16 on the same 215 rows: 21.3%.
 
-Open data only (v17, 2026-12-18): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.4% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
+v18 (2026-12-18) serves the price index and the district × type encoding exactly as the model was trained on them (point-in-time GASTAT index; one encoding per district and type instead of an all-type median). Open data only (since v17): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.6% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
 
 Key features: type-stratified district lag prices, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
 
@@ -185,7 +185,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v17 stacks, pulled from the HF model repo at build
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v18 stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)

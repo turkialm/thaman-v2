@@ -927,6 +927,38 @@ class RiyadhSpatialLookup:
             self._district_strtree = _STRtree(self._district_polys)
         print(f"  District polygons: {len(self._district_polys)} matched to model districts")
 
+    # v18 (audit 2026-12-17, findings 3-4): two inputs used to be served differently from training.
+    _REI_COLS = ("rei_residential_qtr_idx", "rei_apt_idx", "rei_yoy_change", "rei_qoq_change")
+    _TYPE_KEY = {"شقة": "apt", "فيلا": "villa", "قطعة أرض-سكنى": "plot", "عمارة": "bldg",
+                 "apartment": "apt", "villa": "villa", "residential_plot": "plot", "building": "bldg"}
+
+    @staticmethod
+    def rei_point_in_time(rei: dict, qid: int) -> dict:
+        """GASTAT residential price index as the trainer's EXP=reifix gives it: the latest published quarter
+        strictly before quarter `qid` (Index rows; yoy / qoq on that quarter; 0 where undefined, as fillna(0))."""
+        qs = rei["quarters"]
+        k = int(np.searchsorted(qs, qid, side="left")) - 1
+        if k < 0:
+            return dict.fromkeys(RiyadhSpatialLookup._REI_COLS, 0.0)
+        tot, apt = rei["total"], rei["apartment"]
+        return {"rei_residential_qtr_idx": float(tot[k]), "rei_apt_idx": float(apt[k]),
+                "rei_yoy_change": float(tot[k] / tot[k - 4] - 1) if k >= 4 else 0.0,
+                "rei_qoq_change": float(tot[k] / tot[k - 1] - 1) if k >= 1 else 0.0}
+
+    def apply_training_consistent(self, feats: dict, meta: dict, district: str | None, property_type: str,
+                                  qid: int) -> dict:
+        """Overwrite the two audited inputs with what training had (only when the model's meta carries the tables):
+          * REI: the point-in-time GASTAT index (meta rei_clean) instead of the district's all-history median;
+          * district_type_encoded: the district x type value (meta district_type_encoded_map) instead of the
+            district's median over all types (plots were served about +48% too high)."""
+        if meta.get("rei_clean"):
+            feats.update(self.rei_point_in_time(meta["rei_clean"], qid))
+        if meta.get("serve_typed_encoding") and district:
+            v = meta.get("district_type_encoded_map", {}).get(f"{district}|{self._TYPE_KEY.get(property_type, 'apt')}")
+            if v is not None:
+                feats["district_type_encoded"] = float(v)
+        return feats
+
     def district_index(self, lat: float, lon: float) -> int:
         """Row of _district_feat_df for (lat, lon): containing polygon, else nearest centroid."""
         if self._district_strtree is not None:
