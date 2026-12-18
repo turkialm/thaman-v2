@@ -1426,7 +1426,7 @@ def api_info(request: Request):
             "POST /batch":         "NYC batch predictions (up to 50)",
             "POST /batch/riyadh":  "Riyadh batch predictions (up to 50)",
             "GET  /ui":            "Interactive map (browser)",
-            "GET  /riyadh/stats":  "Riyadh market analytics + weerate benchmarks",
+            "GET  /riyadh/stats":  "Riyadh market analytics",
         },
         "docs": f"{base}/docs",
         "ui":   f"{base}/ui",
@@ -2158,26 +2158,7 @@ def _build_riyadh_stats() -> dict:
         for r in dg.iter_rows(named=True)
     ]
 
-    # !! weerate June 2026 market benchmarks — multi-source validation
-    weerate_path = os.path.join(BASE, "data", "raw", "weerate_riyadh_jun2026.json")
-    market_benchmarks: dict = {}
-    if os.path.exists(weerate_path):
-        try:
-            with open(weerate_path, encoding="utf-8") as _wf:
-                _wr = json.load(_wf)
-            market_benchmarks = {
-                "as_of":               _wr.get("period"),
-                "multi_source_psqm":   _wr.get("multi_source_psqm", {}),
-                "growth_trends":       _wr.get("growth_trends_by_quarter", {}),
-                "price_by_bedrooms":   _wr.get("price_by_bedrooms_sar_m", {}),
-                "district_prices":     _wr.get("apartment_prices_by_district", {}),
-                "market_phase":        _wr.get("market_overview", {}).get("market_phase"),
-                "transaction_vol_chg": _wr.get("market_overview", {}).get("transaction_volume_change_pct"),
-                "rental_demand_apt":   _wr.get("market_overview", {}).get("rental_demand_apt_change_pct"),
-                "source": "weerate · Knight Frank · Cavendish Maxwell · GASTAT · JLL",
-            }
-        except Exception:
-            pass
+    market_benchmarks: dict = {}   # weerate benchmarks removed 2026-12-18 (compiled partly from Bayut listings)
 
     return {"overview": overview, "price_by_year": price_by_year,
             "price_by_type": price_by_type, "top_districts": top_districts,
@@ -2919,7 +2900,8 @@ def district_layer(request: Request):
 @app.get("/layers/riyadh-heatmap", tags=["Riyadh"])
 def get_riyadh_heatmap():
     """
-    Return Suhail MOJ transaction heatmap data for Riyadh.
+    Riyadh transaction heatmap. Off on the Space since 2026-12-18: its input (data/raw/suhail_riyadh_quarterly.csv,
+    Suhail deals) is local only, so this returns an empty list there.
     District-level aggregated deed counts + median price/sqm for the last 4 quarters.
     Used for the transaction activity bubble overlay on the Riyadh map.
     """

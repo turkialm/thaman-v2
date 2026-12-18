@@ -133,7 +133,7 @@ export function layersMenu(ly, meta, onChange) {
   const group = (g) => meta.overlays.filter((o) => o.group === g).map((o) => opt(o.id, t(`overlays.${o.id}`), "map-pin", ly.overlay === o.id, "menuitemradio"));
   return [opt("none", t("map.layerNone"), "x", ly.overlay === "none", "menuitemradio"),
     h("p", { class: "th-layers__title" }, t("map.groups.price")), group("price"),
-    h("p", { class: "th-layers__title" }, t("map.groups.activity")),
+    meta.activity.length ? h("p", { class: "th-layers__title" }, t("map.groups.activity")) : null,
     meta.activity.map((a) => opt(`act:${a.id}`, t(`activity.${a.id}`), a.kind === "heatmap" ? "flame" : "map-pin", ly.active.has(a.id), "menuitemcheckbox")),
     h("p", { class: "th-layers__title" }, t("map.groups.area")), group("area")];
 }

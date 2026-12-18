@@ -110,7 +110,7 @@ CITY_META = {
             ("rent", "rent_apartment_psqm", "price", "money", False), ("price_to_rent", "price_to_rent", "price", "years", False),
             ("growth_5y", "growth_5y", "price", "percent", False),
         ],
-        "activity": [{"id": "transactions", "kind": "heatmap", "url": "/layers/riyadh-heatmap"}],
+        "activity": [],   # transactions heatmap removed 2026-12-18: it was built from Suhail deals (terms forbid redistribution)
         "market": {"district_trend": "/riyadh/district-trend"},
         "batch": {"endpoint": "/batch/riyadh",
                   "response": {"value": "predicted_total_sar", "low": "confidence_low_sar", "high": "confidence_high_sar", "place": "district_ar"},
