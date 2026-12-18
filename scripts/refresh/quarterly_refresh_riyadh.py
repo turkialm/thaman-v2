@@ -112,9 +112,10 @@ def step_medians(hist, today, out_path=None, extra=None, also=None):
 
 def monitor_now():
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
-    bench = json.loads((ROOT / "data/processed/monitor_benchmark.json").read_text(encoding="utf-8"))
+    from accuracy_monitor import load_benchmark
+    bench = load_benchmark()
     code = ("import json,sys; sys.path.insert(0,'scripts/monitoring'); from fastapi.testclient import TestClient; import api.main as M;"
-            "from accuracy_monitor import evaluate; b=json.load(open('data/processed/monitor_benchmark.json',encoding='utf-8'));"
+            "from accuracy_monitor import evaluate, load_benchmark; b=load_benchmark();"
             "c=TestClient(M.app); c.__enter__(); print('RESULT'+json.dumps(evaluate(lambda p,x: c.post(p,json=x).json(), b)))")
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return json.loads(out.split("RESULT", 1)[1].strip().splitlines()[0]), bench["baseline"]
@@ -159,9 +160,9 @@ Refresh done: Riyadh lags now {y} Q{q}. Deploy checklist (not done automatically
      then set HUB_REVISION in download_models.py to the new hub commit sha (the image bakes that revision)\n     and run scripts/deploy/hub_manifest.py (test L27: local files == hub)
   2. git add data/processed/riyadh_district_type_quarter_medians.csv data/processed/riyadh_district_type_quarter_medians_serving.csv \\
              data/processed/conformal_riyadh.json \\
-             data/processed/riyadh_deals_serving_preds.csv data/processed/riyadh_deals_pit_preds_raw.csv \\
              data/processed/riyadh_market.json \\
              data/raw/suhail_riyadh_quarterly.csv data/processed/monitor_benchmark.json && git commit
+     (never add the riyadh_deals_*.csv files or monitor_benchmark_riyadh.json: individual Suhail deals, local only)
   3. push HF + origin; check /health data_freshness.riyadh_district_type_lags shows {y} Q{q}""")
 
 
