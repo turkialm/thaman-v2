@@ -71,13 +71,14 @@ export function resultCard(r, actions = {}) {
         metric(t("result.pricePerUnit", { unit: unitLabel(r.area_unit, L) }), moneyNode(r.price_per_unit, r.currency, L)),
         metric(t("result.area"), h("bdi", {}, num(r.area, L), " ", h("span", { class: "th-metric__unit" }, unitLabel(r.area_unit, L))))]),
       metric(t("result.medape"), r.medape == null
-        ? h("span", { title: t("result.medapeNoneWhy") }, t("result.medapeNone"))   // villas: no 2026 holdout deals
+        ? h("span", { class: "th-metric__why", title: t("result.medapeNoneWhy"), tabindex: "0", "aria-describedby": "th-medape-why" },
+            t("result.medapeNone"), "\u00a0", icon("info", { size: 16 }))   // villas: no 2026 holdout deals; the note below says why
         : h("bdi", {}, `±${num(r.medape, L, 2)}%`), r.medape == null ? "text" : "")),
     h("div", { class: "th-result__actions" },
       button(t("result.compare"), { variant: "ghost", icon: "git-compare-arrows", onclick: actions.onCompare }),
       h("button", { type: "button", class: "th-btn th-btn--ghost th-btn--icon", "aria-label": t("result.share"), title: t("result.share"), onclick: actions.onShare }, icon("share-2"))),
     h("p", { class: "th-result__note" }, t("result.medapeNote")),
-    ...(r.medape == null ? [h("p", { class: "th-result__note" }, t("result.medapeNoneWhy"))] : []));
+    ...(r.medape == null ? [h("p", { class: "th-result__note", id: "th-medape-why" }, t("result.medapeNoneWhy"))] : []));
   card.animate = price.run;
   return card;
 }
