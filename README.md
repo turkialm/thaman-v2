@@ -227,8 +227,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 
 ### Riyadh
 - **Transactions** — MOJ deed transfers 2018–2025 (training) + Suhail / Real Estate Registry, 118,154 transactions Jun 2025–Dec 2026 (serving prices)
-- **Metro** — Riyadh Metro (94 stations, 6 lines)
-- **Market Benchmarks** — weerate Jun 2026 (Knight Frank · Cavendish Maxwell · GASTAT · JLL)
+- **Metro, bus, air quality, commercial services, entertainment** — [Royal Commission for Riyadh City (RCRC) open data portal](https://opendata.rcrc.gov.sa), Saudi Open Data License (Riyadh Metro: 94 stations, 6 lines; 3,010 bus stops; 17 air-quality stations)
 - **POIs** — OSM (mosques, malls, schools, hospitals, parks)
 - **Price Index** — REGA REI (by type) and GASTAT Real Estate Price Index
 
@@ -246,7 +245,7 @@ Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pi
 
 ## License
 
-Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, OpenStreetMap, Overture Maps); raw Suhail deals are not redistributed here; the MIT license does not cover them.
+Code: [MIT](LICENSE). Data files keep their sources' terms (NYC Open Data, Suhail, REGA, GASTAT, RCRC open data under the Saudi Open Data License, OpenStreetMap, Overture Maps); raw Suhail deals are not redistributed here; the MIT license does not cover them.
 
 ---
 
