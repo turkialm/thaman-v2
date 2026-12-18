@@ -102,7 +102,7 @@ def nyc() -> dict:
 
 
 def riyadh() -> dict:
-    d = pd.read_csv(ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv", parse_dates=["date"])
+    d = backtest.read_pit()                                  # MOJ open deeds, point in time
     d["log_psqm"], d["log_area"], d["type_cat"] = np.log(d.psqm), np.log(d.area), d.ptype
     top = d.district_ar.value_counts().index[:30]
     d["district_cat"] = d.district_ar.where(d.district_ar.isin(top), "other")
@@ -110,7 +110,7 @@ def riyadh() -> dict:
     ref, cur = d[(d.date >= "2025-07-01") & (d.date < "2026-01-01")], d[d.date >= "2026-01-01"]
     cols = {"price_sqm": "log_psqm", "size": "log_area", "type": "type_cat", "district": "district_cat"}
     served = backtest.riyadh()["quarterly"]
-    return {"reference": f"{len(ref)} deals in 2025 H2", **drift(ref, cur, "month", cols, served)}
+    return {"reference": f"{len(ref)} MOJ deeds in 2025 H2", **drift(ref, cur, "month", cols, served)}
 
 
 def show(title, r):

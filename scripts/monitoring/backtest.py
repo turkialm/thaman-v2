@@ -120,12 +120,18 @@ def nyc(months=None) -> dict:
 
 
 # ── Riyadh deals ──────────────────────────────────────────────────────────
-RIYADH_PIT = ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv"
+RIYADH_PIT = ROOT / "data/processed/riyadh_moj_pit_preds_raw.csv"   # MOJ open deeds (v17; v16 used Suhail deals)
+
+
+def read_pit(path=RIYADH_PIT):
+    """Point-in-time MOJ deed scores (score_riyadh_deals_pit.py), deeds the app places in their own district."""
+    d = pd.read_csv(path, parse_dates=["date"], encoding="utf-8-sig")
+    return d[d.district_ok].reset_index(drop=True)
 
 
 def riyadh_data(path=RIYADH_PIT):
     from fit_conformal_riyadh import market_deals          # bulk batches once + IAAO trim (L-23)
-    p = market_deals(pd.read_csv(path, parse_dates=["date"]))
+    p = market_deals(read_pit(path))
     p["age"] = p.date.dt.year * 12 + p.date.dt.month
     return p
 
@@ -134,7 +140,7 @@ def riyadh(months=None, path=RIYADH_PIT) -> dict:
     import fit_riyadh_size_adjustment as A
     from fit_conformal_riyadh import fit_ranges
     p = riyadh_data(path)
-    raw = pd.read_csv(path, parse_dates=["date"])           # the served size fit uses all deals (bulk included)
+    raw = read_pit(path)                                     # the served size fit uses all deals (bulk included)
     months = months or list(pd.period_range("2026-01", p.date.max(), freq="M"))
 
     def prep(d, par):

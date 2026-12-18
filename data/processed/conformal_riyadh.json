@@ -2,7 +2,8 @@
   "alpha": 0.2,
   "level": 0.8,
   "method": "mondrian split conformal, recency-weighted",
-  "score": "|log y - log yhat| on individual deals (IAAO 1.5xIQR non-market trim)",
+  "score": "|log y - log yhat| on individual MOJ deeds (IAAO 1.5xIQR non-market trim)",
+  "source": "MOJ open data sale deeds (open.data.gov.sa)",
   "groups": "property type | predicted-price tier",
   "group_sep": "|",
   "tiers": [
@@ -23,50 +24,43 @@
     ]
   ],
   "rho_per_month": 0.85,
-  "alpha_by_type": {
-    "residential_plot": 0.15,
-    "apartment": 0.25
-  },
-  "calibration_rows": 4797,
+  "alpha_by_type": {},
+  "calibration_rows": 2654,
   "calibration_period": [
-    "2025-07-01",
-    "2026-12-05"
+    "2026-01-01",
+    "2026-06-17"
   ],
-  "deal_medape_pct": 21.88,
+  "deal_medape_pct": 23.11,
   "temporal_check": {
-    "calibrate_before": "2026-06-13",
-    "test_rows": 2218,
+    "calibrate_before": "2026-04-01",
+    "test_rows": 956,
     "global": {
-      "coverage": 0.8323,
-      "median_half_width_pct": 65.1
+      "coverage": 0.8305,
+      "median_half_width_pct": 68.1
     },
     "mondrian_type_tier": {
-      "coverage": 0.8372,
-      "median_half_width_pct": 72.9
+      "coverage": 0.84,
+      "median_half_width_pct": 68.8
     },
     "mondrian_type_tier_recency": {
-      "coverage": 0.8251,
-      "median_half_width_pct": 70.3
+      "coverage": 0.8421,
+      "median_half_width_pct": 68.5
     },
     "served: recency + plot level": {
-      "coverage": 0.8445,
-      "median_half_width_pct": 75.2
+      "coverage": 0.8421,
+      "median_half_width_pct": 68.5
     }
   },
   "quantiles": {
-    "__all__": 0.46097,
-    "apartment|3k-6k": 0.2965,
-    "apartment|gt6k": 0.3583,
-    "apartment|lt3k": 0.36788,
-    "building|3k-6k": 0.47205,
-    "building|gt6k": 0.57281,
-    "building|lt3k": 0.44107,
-    "residential_plot|3k-6k": 0.42252,
-    "residential_plot|gt6k": 0.48837,
-    "residential_plot|lt3k": 0.66816,
-    "apartment": 0.32056,
-    "building": 0.50299,
-    "residential_plot": 0.53526
+    "__all__": 0.50099,
+    "apartment|3k-6k": 0.42133,
+    "apartment|gt6k": 0.32541,
+    "apartment|lt3k": 0.72048,
+    "residential_plot|3k-6k": 0.44085,
+    "residential_plot|gt6k": 0.64347,
+    "residential_plot|lt3k": 0.49677,
+    "apartment": 0.50242,
+    "residential_plot": 0.50026
   },
   "fitted": "2026-12-18"
 }

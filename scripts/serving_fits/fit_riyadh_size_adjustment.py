@@ -3,27 +3,21 @@ fit_riyadh_size_adjustment.py
 =============================
 Post-model size adjustment for Riyadh (the model itself is unchanged).
 
-v14 learns district x type x quarter MEDIAN prices, so it has no notion of a single property's size,
-but per-m2 prices fall with size: on 5,500 Suhail deals scored through serving, small apartments
-(< 88 m2) sold at 1.42x the prediction and large plots (> 550 m2) at 0.81x. Per type:
+The model learns district x type x quarter prices (REGA averages, MOJ cell medians), so it has no notion
+of a single property's size, but per-m2 prices fall with size. Per type:
 
     psqm = model psqm * exp(b_t * clip(log(area / a0_t), -1.5, 1.5) + c_t)     (Huber fit)
 
-Out of time on identical deals (fit before / test after; 3 splits): MedAPE 24.7 -> 20.6% (Apr),
-25.3 -> 20.4% (Jul), 25.8 -> 22.1% (Sep), bias ~0. Slope-only left +6-7% bias. Villas: no deals,
-left unadjusted (REGA Q1 2026 city check is +1% without it).
+v17 (2026-12-18): fitted on MOJ open deeds only (the v14-v16 fit used Suhail deals, whose terms forbid
+using its data). Deeds = data/processed/riyadh_moj_pit_preds_raw.csv (score_riyadh_deals_pit.py:
+point-in-time RAW scores, no adjustment), district_ok, 2026 Q1 on (the quarters v17 never trained on).
+MOJ has no type: < 250 m2 deeds are apartments, the rest residential plots (villas mixed in), so the plot
+fit also prices villa-sized deeds. Villas and buildings: no typed deeds, left unadjusted.
+Check: fit on deeds before --split (2026 Q1), test on later ones (2026 Q2).
 
-Buildings (25% MedAPE, the worst type) checked 2026-12-09: after this adjustment they are unbiased by
-size band, district price tier and quarter (actual/pred 0.96-1.10); the error is dispersion. A separate
-slope above 800 m2 and a district-tier term both missed the bar (>= 2 points on all 3 splits): building
-MedAPE 25.7/25.1/25.0 -> hinge 25.6/25.2/25.0, tier 25.8/24.7/25.2. Not adopted. The missing signal is
-the building itself (age, floors, finish), which the deal data does not carry.
-
-Input: data/processed/riyadh_deals_serving_preds_raw.csv (deals scored BEFORE this adjustment existed;
-fit_conformal_riyadh.py now writes adjusted predictions, so never refit on those).
 Output: data/processed/riyadh_size_adjustment.json
 
-  python scripts/serving_fits/fit_riyadh_size_adjustment.py [--split 2026-07-01]
+  python scripts/serving_fits/fit_riyadh_size_adjustment.py [--split 2026-04-01]
 """
 import argparse
 import json
@@ -35,7 +29,8 @@ import pandas as pd
 from sklearn.linear_model import HuberRegressor
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "data/processed/riyadh_deals_serving_preds_raw.csv"
+RAW = ROOT / "data/processed/riyadh_moj_pit_preds_raw.csv"
+FIT_FROM = 20261          # first quarter v17 never trained on (score_riyadh_deals_pit.OUT_OF_TIME_FROM)
 OUT = ROOT / "data/processed/riyadh_size_adjustment.json"
 CLIP = 1.5
 
@@ -59,11 +54,16 @@ def apply(df, par):
     return df.pred_psqm * f
 
 
+def load():
+    d = pd.read_csv(RAW, parse_dates=["date"], encoding="utf-8-sig")
+    return d[d.district_ok & (d.q >= FIT_FROM)].reset_index(drop=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="2026-07-01")
+    ap.add_argument("--split", default="2026-04-01")
     a = ap.parse_args()
-    d = pd.read_csv(RAW, parse_dates=["date"])
+    d = load()
     cal, test = d[d.date < a.split], d[d.date >= a.split]
     adj = apply(test, fit(cal))
     ape0, ape1 = np.abs(test.pred_psqm / test.psqm - 1), np.abs(adj / test.psqm - 1)

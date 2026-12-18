@@ -63,7 +63,9 @@ _RYD_GOLDEN = [
     {
         "desc": "Apartment Al-Olaya district (120m²)",
         "req":  {"latitude": 24.6913, "longitude": 46.6843, "property_type": "apartment", "area_sqm": 120},
-        "min_total": 300_000,   "max_total": 1_500_000,
+        # max 1.5M -> 2.0M (2026-12-18, v17): MOJ open deeds put Al-Olaya apartments at 14,254 SAR/m2 in 2026 Q2
+        # (12,831 in Q1), i.e. 1.7M for 120 m2; v17 prices 12,723 SAR/m2
+        "min_total": 300_000,   "max_total": 2_000_000,
     },
     {
         "desc": "Residential plot Shifa (500m²)",

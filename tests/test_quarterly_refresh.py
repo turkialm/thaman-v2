@@ -1,39 +1,40 @@
-"""scripts/refresh/quarterly_refresh_riyadh.py: the Suhail -> district x type x quarter medians step must
-reproduce the trainer's rows exactly (otherwise refreshed lags drift from the feature definition)."""
-import datetime as dt
-import shutil
+"""Riyadh serving cells and refresh (v17, open data only) + the NYC rolling-sales refresh parser."""
 import sys
 from pathlib import Path
 
+import numpy as np
+import pytest  # noqa: F401  (used by the NYC refresh test below)
 import pandas as pd
-import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "refresh"))
-import quarterly_refresh_riyadh as Q  # noqa: E402
-
-SRC = Q.CANON if Q.CANON.exists() else Q.SEED
+PROC = ROOT / "data/processed"
 
 
-@pytest.mark.skipif(not SRC.exists(), reason="Suhail deal history not present (local data only)")
-def test_medians_step_reproduces_trainer_rows(tmp_path, monkeypatch):
-    work = tmp_path / "medians.csv"
-    shutil.copy(Q.MEDIANS, work)
-    monkeypatch.setattr(Q, "MEDIANS", work)
-    pd.read_csv(work, encoding="utf-8-sig").assign(y_true_psqm=1.0).to_csv(work, index=False, encoding="utf-8-sig")
-    Q.step_medians(pd.read_csv(SRC, dtype=str), dt.date(2026, 12, 9))
-    got = pd.read_csv(work, encoding="utf-8-sig")
-    want = pd.read_csv(Q.MEDIANS.__class__(ROOT / "data/processed/riyadh_district_type_quarter_medians.csv"), encoding="utf-8-sig")
-    k = ["district_ar", "quarter_id", "is_apartment", "is_villa", "is_residential_plot", "is_building"]
-    m = want[want.quarter_id >= Q.FIRST_SUHAIL_Q].merge(got, on=k, suffixes=("", "_got"))
-    assert len(m) == (want.quarter_id >= Q.FIRST_SUHAIL_Q).sum()
-    assert (m.y_true_psqm - m.y_true_psqm_got).abs().max() < 1e-6
-    assert (m.deed_counts == m.deed_counts_got).all()
+def test_moj_cells_in_serving_table_reproduce_the_trainer_rule():
+    """The 2025 Q4 - 2026 Q2 rows of the serving cell table are the trainer's MOJ cells (train_riyadh_stack.py
+    EXP=mojext): per district x quarter x area-rule type, median SAR/m2 of the open deeds, >= 3 deeds, 500-50k."""
+    deeds = pd.read_csv(PROC / "riyadh_moj_deeds.csv", encoding="utf-8-sig")
+    deeds = deeds[deeds.q >= 20254].drop_duplicates("deal_ref")
+    deeds["is_apartment"] = (deeds.type == "apartment").astype(int)
+    want = (deeds.groupby(["district_ar", "q", "is_apartment"]).psqm.agg(["median", "size"]).reset_index()
+            .rename(columns={"q": "quarter_id"}))
+    want = want[(want["size"] >= 3) & want["median"].between(500, 50_000)]
+    got = pd.read_csv(PROC / "riyadh_district_type_quarter_medians.csv", encoding="utf-8-sig")
+    got = got[got.quarter_id >= 20254]
+    assert len(got) and set(got.is_villa) == {0} and set(got.is_building) == {0}     # MOJ has no villa/building type
+    m = got.merge(want, on=["district_ar", "quarter_id", "is_apartment"], how="left", validate="1:1")
+    assert m["median"].notna().all(), "a serving cell with no MOJ deed cell behind it"
+    assert np.allclose(m.y_true_psqm, m["median"]) and (m.deed_counts == m["size"]).all()
 
 
-def test_quarter_gate():
-    assert Q.quarter_ok(20264, dt.date(2026, 11, 15))       # Q4 started Oct 1 -> 45 days by Nov 15
-    assert not Q.quarter_ok(20271, dt.date(2027, 1, 20))
+def test_riyadh_refresh_uses_open_data_only():
+    """No Suhail step (its terms forbid using its data): the refresh rebuilds the serving fits from MOJ / REGA files."""
+    src = (ROOT / "scripts/refresh/quarterly_refresh_riyadh.py").read_text(encoding="utf-8")
+    code = src.split('"""', 2)[2].lower()
+    assert "suhail" not in code and "fetch" not in code
+    for step in ("clean_moj_deeds.py", "score_riyadh_deals_pit.py", "fit_riyadh_size_adjustment.py",
+                 "fit_conformal_riyadh.py", "fit_riyadh_district_medape.py"):
+        assert step in src
 
 
 def test_nyc_refresh_clean_parses_rolling_sales():
@@ -51,16 +52,6 @@ def test_nyc_refresh_clean_parses_rolling_sales():
     assert d.building_class_at_time_of_sale.iloc[0] == "R4" and "easement" in d
     assert str(d.sale_date.iloc[0].date()) == "2026-11-03"
     assert set(Q.KEY) <= set(d.columns)
-
-
-def test_refresh_reports_missing_cell_apartment_count():
-    """The apartment nearest-district decision waits on >= 50 no-cell deals: the refresh must report the count,
-    from a repo script (the A/B lived only in a scratch folder before 2026-12-13)."""
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    s = (root / "scripts/experiments/riyadh_missing_cell_fallbacks.py").read_text()
-    assert "def count_missing" in s and "APT_BAR = 50" in s
-    assert '"scripts/experiments/riyadh_missing_cell_fallbacks.py", "--count"' in (root / "scripts/refresh/quarterly_refresh_riyadh.py").read_text()
 
 
 def test_nyc_refresh_refuses_while_frozen(monkeypatch):

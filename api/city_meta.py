@@ -90,9 +90,11 @@ CITY_META = {
         "regions": [],
         "choropleth": "/layers/district",
         "geocoder": {"suffix": ", Riyadh, Saudi Arabia", "countrycodes": "sa", "viewbox": "46.30,24.35,47.20,25.10"},
-        "property_types": [  # ids are the trained segment_by_type categories
+        # ids are the trained segment_by_type categories. Building is not offered since v17 (2026-12-18):
+        # without Suhail there are 13 building rows in training and no open typed building deeds to measure it.
+        "property_types": [
             {"id": "apartment", "icon": "building-2"}, {"id": "villa", "icon": "house"},
-            {"id": "residential_plot", "icon": "land-plot"}, {"id": "building", "icon": "building"},
+            {"id": "residential_plot", "icon": "land-plot"},
         ],
         "fields": [{"id": "area", "kind": "number", "unit": "area", "min": 20, "max": 20000, "required": True, "placeholder": 300}],
         "more_fields": [{"id": "year", "kind": "number", "min": 2018, "max": 2030, "int": True, "placeholder": 2026}],
@@ -110,15 +112,15 @@ CITY_META = {
             ("rent", "rent_apartment_psqm", "price", "money", False), ("price_to_rent", "price_to_rent", "price", "years", False),
             ("growth_5y", "growth_5y", "price", "percent", False),
         ],
-        "activity": [],   # transactions heatmap removed 2026-12-18: it was built from Suhail deals (terms forbid redistribution)
+        "activity": [],   # transactions heatmap removed 2026-12-18: it was built from Suhail deals (terms forbid using its data)
         "market": {"district_trend": "/riyadh/district-trend"},
         "batch": {"endpoint": "/batch/riyadh",
                   "response": {"value": "predicted_total_sar", "low": "confidence_low_sar", "high": "confidence_high_sar", "place": "district_ar"},
                   "required": ["latitude", "longitude", "property_type", "area_sqm"],
                   "optional": ["year", "quarter"], "text": ["property_type"], "int": ["year", "quarter"],
-                  "type_values": ["شقة", "فيلا", "قطعة أرض-سكنى", "عمارة"],
+                  "type_values": ["شقة", "فيلا", "قطعة أرض-سكنى"],
                   "example": [[24.7500, 46.6800, "شقة", 150], [24.8000, 46.7200, "فيلا", 400], [24.6900, 46.7100, "شقة", 120],
-                              [24.7200, 46.6500, "قطعة أرض-سكنى", 600], [24.7800, 46.7500, "عمارة", 800]]},
+                              [24.7200, 46.6500, "قطعة أرض-سكنى", 600], [24.7800, 46.7500, "قطعة أرض-سكنى", 800]]},
         "meta_file": "riyadh_meta.json",
     },
 }
@@ -134,7 +136,7 @@ def _model_stats(city: str) -> dict:
                 # bldgclass_classes is empty in meta.json; the trained target encoding
                 # (one mean per building class seen in training) is the real category list
                 "categories": set(m.get("bldgclass_means", {}))}
-    return {"name": "Stack v12", "r2": m.get("holdout_r2"), "medape": m.get("holdout_medape_pct"),
+    return {"name": "Stack v17", "r2": m.get("holdout_r2"), "medape": m.get("holdout_medape_pct"),
             "features": len(m.get("feature_names", [])),
             # segment_by_type = holdout metrics per type; v14's 2026 holdout had no villa deals, but the
             # model has the is_villa flag (trained on 2018-25 villas; REGA Q1 2026 check 4,508 vs 4,460 SAR/m2)

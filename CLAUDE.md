@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 217 tests
+python -m pytest tests/ -v               # run all 214 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -22,7 +22,7 @@ open http://localhost:8000/ui             # open UI (ES modules need the server)
 
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
-models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v16, 118 features)
+models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v17, 117 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               217 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               214 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -47,7 +47,14 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Riyadh Stack v16 (2026-12-18; no listing data at all)
+### Riyadh Stack v17 (branch riyadh-v17-nosuhail, 2026-12-18; open data only, NO Suhail anywhere; not deployed)
+- Suhail's terms forbid using its data without written consent → removed from training, serving, fits, monitor, scripts and tests. Recipe `EXP=leakfix,typedfill,mojext`, seed 42, CUTOFF 20261: REGA district×type indicators 2018–2025 Q3 + MOJ open-deed cells (area rule: < 250 m² apartment, else plot) 2025 Q4; holdout = MOJ cells 2026 Q1–Q2 (215 rows). 117 features (`log_suhail_n_trans` gone). Holdout R² 0.7914, MedAPE 17.51% (v16 same rows 0.7995 / 21.28%; 6-seed mean 17.95). OOF 0.9206 / 8.88%.
+- Deeds: `data/processed/riyadh_moj_deeds.csv` ← `scripts/data_riyadh/clean_moj_deeds.py` (MOJ open data, tracked; Riyadh city ends 2026 Q2: deeds moved to the Real Estate Registry, so lags cannot move past 2026 Q2 without a new open typed source → /health alerts from 2027 Q1).
+- Serving cells `riyadh_district_type_quarter_medians.csv` = the trainer's rows (`refresh_riyadh_serving_lags.py --cells-from <run>/df.pkl`); lag map rebuilt from scratch (430 cells; no `_serving.csv`, no carried-over cells), std1 = trainer rule (fill 284.2). Villas/buildings have no MOJ type → their cells end 2025 Q3 or earlier → always `RIYADH_STALE_DISTRICT`.
+- Point-in-time deed scores `riyadh_moj_pit_preds_raw.csv` ← `score_riyadh_deals_pit.py` (lag map + stack district lookup rebuilt before each quarter, district_ok only). Size adjustment, ranges (80% for every type; no tuned per-type alpha), stale factors (apt 1.30, plot 1.50, villa/bldg 1.30) and `district_medape` (`fit_riyadh_district_medape.py`, 46 districts ≥ 20 deeds) fitted on 2026 deeds only (2025 cells are in training).
+- Checks (MedAPE %, v16 → v17): Gate 2 PIT 8,147 deeds 25.77 → 25.48 served (25.21 raw; NSb 6-seed 25.00); Q2-2026 1,047 deeds 27.85 → 24.64 served with size fit on Q1 only (26.53 raw; 6-seed 26.41); REGA villas 16.9 → 15.4 (6-seed 17.6); Q2 range coverage 84.2% (fit on Q1). Buildings removed from the UI (13 training rows, nothing open to check). Transactions heatmap endpoint returns empty.
+
+### Riyadh Stack v16 (2026-12-18; no listing data at all; live until v17 deploys)
 - v15 recipe without the 4 `aqar_*` features (SA_Aqar: Kaggle copy of scraped Aqar listings, "Data files © Original Authors", no open licence): 118 features. Holdout 2026 (479 rows): R² 0.7561, MedAPE 15.42% (live v15 on the same rows 0.7522 / 15.34). OOF R² 0.9238, MedAPE 8.77%.
 - 6-seed means vs v15 (NoHB): Gate 1 15.34 vs 15.25, Q2-2026 deeds 25.25 vs 25.02, Suhail 2026 18.43 vs 18.14, REGA villa check 17.20 vs 17.08: small loss, accepted for licensing.
 - Raw `SA_Aqar.csv` and `suhail_riyadh_tx_raw.csv` are no longer in git (gitignored; Suhail's terms forbid copying its data). Suhail deals still feed training and serving lags pending Suhail's reply to a permission request. Ranges refit (served coverage 84.4%).
@@ -82,7 +89,7 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 | File | Purpose |
 |---|---|
 | `models/thaman_stack.pkl` | NYC v22 trained stack (134 features) |
-| `models/riyadh_stack.pkl` | Riyadh v16 trained stack (118 features) |
+| `models/riyadh_stack.pkl` | Riyadh v17 trained stack (117 features, open data only) |
 | `models/meta.json` | NYC feature names, NTA encodings, BBL lookup, income lookup |
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |
@@ -102,7 +109,7 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 217/217. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 214/214. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -113,7 +120,7 @@ Then run `python scripts/deploy/hub_manifest.py` (test L27 hashes every local hu
 A new data file the API reads must go in one of those two places, or the live Space
 silently degrades. Map-layer stats are precomputed:
 - `data/processed/nta_layer_stats.json` ← `python scripts/data_nyc/build_nta_layer_stats.py`
-- `data/raw/suhail_riyadh_quarterly.csv` ← `python scripts/data_riyadh/aggregate_suhail_quarterly.py` (local only since 2026-12-18, gitignored: Suhail data; the Riyadh transactions heatmap is off on the Space)
+- Riyadh transactions heatmap: retired with the Suhail data (v17); `/layers/riyadh-heatmap` returns an empty layer.
 - `data/processed/riyadh_market.json` (district trends + GASTAT REPI, `/riyadh/district-trend`, `/riyadh/market-index`) ← `python scripts/data_riyadh/build_riyadh_market_json.py`
 - `data/processed/riyadh_district_polygons.geojson` overlay props (rent, price-to-rent, growth_5y) ← `python scripts/data_riyadh/enrich_district_polygons_market.py`
 - `data/processed/scatter_riyadh.json` ← `python scripts/figures/scatter_riyadh_from_holdout.py`
@@ -122,8 +129,8 @@ silently degrades. Map-layer stats are precomputed:
 - Weekly monitor: `python scripts/monitoring/accuracy_monitor.py` (live by default; exit 1 on alert) scores `data/processed/monitor_benchmark.json` (← `scripts/monitoring/build_monitor_benchmark.py`, 150 NYC + 150 Riyadh unseen sales at their real sizes + 150 NYC co-op/condo apartments, which fail unless priced by building comparables) and reads `/health` `data_freshness`. Rebuild the benchmark baseline after any intended accuracy change. Its apartment cases sit inside the comps table's history, so judge comps-table changes on point-in-time splits, not on it (L-39).
 - **(FROZEN 2026-12-16 — do not run) Quarterly NYC refresh: `python scripts/refresh/quarterly_refresh_nyc.py --unfreeze`** — Socrata rolling sales after the last sale → PLUTO 26v3 location + NTA → append to `data/raw/sales_geocoded.csv` (hub) → condo fix → apartment comparables → raw scores of the last 12 months (never before 2026-02-01, v22's train end) → calibration refit → NYC ranges → tests → monitor before/after + re-baseline → deploy checklist. No-op without new sales. `--skip-fetch` refits on the current file. `/health` `data_freshness.nyc_sales` = latest sale the calibration was fitted on (alerts > 2 quarters); the quarterly cloud reminder (Feb/May/Aug/Nov 15) covers both cities.
 - Refresh dry run 2026-12-10 (`--skip-fetch`, both cities, outputs snapshotted and restored): 178/178 tests each, monitor unchanged, calibration ±0.0001, NYC ranges ±0.0013, Riyadh ranges within 5 pts (re-scored deals); Socrata (sales to 2026-10-31; `ease_ment` no longer returned, harmless) and Suhail APIs answer in the expected shape.
-- **Quarterly Riyadh refresh (no retrain): `python scripts/refresh/quarterly_refresh_riyadh.py`** — scrape Suhail → merge into `data/raw/suhail_riyadh_tx_combined.csv` (gitignored history; the API serves only ~12 months) → district×type×quarter medians with the trainer's exact rule → serving lags → deals/market JSON/map layer → ranges → tests → monitor before/after + re-baseline → prints the deploy checklist (hub `riyadh_meta.json` + git files). No-op on unchanged data. Cloud reminder routine fires Feb/May/Aug/Nov 15 when lags are ≥ 1 quarter behind.
-- Riyadh serving lags (`district_type_lag_map` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/serving_fits/refresh_riyadh_serving_lags.py` (reads `riyadh_district_type_quarter_medians_serving.csv` when present: trainer medians + Suhail relabels, "شقة سكني" → apartment, residential buildings ≥ 10 deeds → villa cells; L-29. The trainer table is never changed by serving fixes) after every retrain (v13 shipped v12-era values; test enforces freshness). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub).
+- **Quarterly Riyadh refresh (no retrain, open data only, v17): `python scripts/refresh/quarterly_refresh_riyadh.py`** — no network step: MOJ deed cleaner → deals/market JSON/district features/map layer → point-in-time deed scores → size adjustment → ranges → district error → backtest/drift → tests → monitor before/after + re-baseline → deploy checklist. New open typed cells (REGA district indicators, registry) reach serving only through a retrain + `refresh_riyadh_serving_lags.py --cells-from`.
+- Riyadh serving lags (`district_type_lag_map`, `city_type_lag_fallback`, `district_lag1q_std_global` in `models/riyadh_meta.json`, the #1 feature) ← `python scripts/serving_fits/refresh_riyadh_serving_lags.py --cells-from models/candidates/<run>/df.pkl` after every retrain (trainer DUMP_DF=1). Riyadh serving reads district features from `features_riyadh_v2.csv` (hub).
 - Defense-deck screenshots `final/*.png` + `final/captions.json` ← `python scripts/ui_checks/capture_deck_screens.py` (then `python ../reports/build_pptx_v7.py`)
 
 ## Inference Pipeline (NYC)
@@ -160,12 +167,12 @@ tests/test_accuracy_monitor.py   5 — monitor alert rules, benchmark, /health f
 tests/test_riyadh_serving_skew.py 3 — Riyadh train/serve parity, polygon district, lag freshness
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
-tests/test_quarterly_refresh.py  5 — Riyadh medians reproduce the trainer rows; NYC rolling-sales parser; NYC refresh refuses while frozen
-tests/test_ledger_guards.py     36 — one guard per docs/LEARNING_LEDGER.md entry
+tests/test_quarterly_refresh.py  4 — Riyadh MOJ cells reproduce the trainer rule; Riyadh refresh is open-data only; NYC rolling-sales parser; NYC refresh refuses while frozen
+tests/test_ledger_guards.py     34 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
 ## Data Sources
 - NYC: Citywide Rolling Calendar Sales, PLUTO, ACS Census (income), NYC Open Data (311/NYPD/Parks/Schools), Overture Maps POIs, LIRR/Metro-North stations, MTA subway, Citi Bike, NYC coastline
-- Riyadh UI offers villa (no 2026 villa deals for a holdout metric; trained type, REGA check 4,508 vs 4,460 SAR/m²): `city_meta` keeps types with a model `is_<type>` flag.
-- Riyadh: MOJ deals 2020–2025 + Suhail transactions (118,154 tx Jun 2025–Dec 2026 after the L-33 ID-range fix; the trainer's snapshot still has the old 57,145 unless EXP=fullscrape), REGA sales/rent indicators, GASTAT REPI, OSM POIs, Riyadh Metro (94 stations). New-data log: data/new_data_2026-12-09/NEW_DATA.md
+- Riyadh UI offers apartment, villa, plot (v17: building dropped from `city_meta` property_types; the API still accepts it). Villa: no typed deeds for a holdout metric; REGA 2025 villa check 15.4%.
+- Riyadh (v17): REGA sales/rent indicators, MOJ sale deeds 2020–2026 Q2 (open.data.gov.sa), GASTAT REPI, OSM POIs, RCRC open data (Riyadh Metro 94 stations, buses). No Suhail (v16 and earlier used it). New-data log: data/new_data_2026-12-09/NEW_DATA.md

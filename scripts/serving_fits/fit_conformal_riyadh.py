@@ -5,34 +5,20 @@ Fits the Riyadh prediction range (models/conformal.py) on *individual* deals, ru
 serving pipeline (POST /predict/riyadh), and writes data/processed/conformal_riyadh.json.
 
 A user's property is one deal, not a district median, so the range is calibrated on deal-level
-residuals. Source: Suhail residential transactions (Riyadh city, Jul 2025 onward; v13 trained on
-≤2024), each placed at its district's polygon point. SHAP is stubbed (price unaffected).
+residuals. v17 (2026-12-18): source = MOJ open deeds only (the v13-v16 tables used Suhail deals, whose terms
+forbid using its data): data/processed/riyadh_moj_pit_preds_raw.csv (score_riyadh_deals_pit.py, point-in-time
+raw scores, each deed at its district's point, district_ok only) x the served size adjustment, 2026 Q1 on
+(quarters v17 never trained on). MOJ has no type: < 250 m2 = apartment, else residential plot (villas
+mixed in). Villas and buildings have no typed deeds: their groups fall back to all deeds (__all__).
 
-Non-market deeds (family transfers, partial shares) are trimmed IAAO-style (Standard on Ratio
-Studies: 1.5×IQR Tukey fences) on log(deal / its own district×type×half-year median), cells with
-≥5 deals; about 8% of deals. The range therefore describes arm's-length market sales.
+Bulk batches are already one deal (clean_moj_deeds.py, L-23); non-market deeds are trimmed IAAO-style
+(1.5xIQR Tukey fences on log(deal / its district x type x half-year median), cells >= 5 deals).
+Groups: property type x predicted-price tier (known at serving time), recency-weighted (rho per month).
+Honest check: calibrate on deeds before --split (2026 Q1), test on later ones (2026 Q2). The production
+table is then fitted on all of them. The v16 per-type alphas (plots 85%, apartments 75%) were tuned on
+Suhail deals; v17 starts at --alpha for every type (recheck once more open deeds exist).
 
-Groups: property type × predicted-price tier (known at serving time).
-Checked 2026-12-09 (bar: >= 5 points narrower at ~80% coverage, Apr/Jul splits): type|size band
-+-64/72%, type|tier|size +-55/60% (vs current +-57/60%), type only +-59/73% -> current kept. Stronger
-recency (rho 0.7/0.5) loses coverage. Per type, plots are under-covered (72%) and apartments over (90%):
-plot errors jumped in 2026 Q4 (median |log err| 0.15 -> 0.21) while apartment errors fell -- market
-drift that older deals can't anticipate; the quarterly refresh (fresh district lags) is the fix.
-Q4 2026 plots, decomposed: no bias (-1.3%), scatter up (0.147 -> 0.228) from a few big districts
-(Al-Janadriyah -21%, 81 deals; Taybah +23%). District x type residual offsets (last 12 months, shrunk
-n/(n+k)) made ALL types worse (20.7 -> 22.0% etc.). Plots only, k=10: 15.7->15.5, 18.3->17.4,
-22.2->21.5% on the Apr/Jul/Sep splits -- small, k picked on these splits, and the input preds carry a
-size fit that saw the test period -> not adopted; recheck on post-refresh data (Feb 2027).
-2026-12-11 (ledger L-23): calibrated on POINT-IN-TIME scores (score_riyadh_deals_pit.py; today's lag
-map made past deals look easier, rule 1) with the served size adjustment applied, and bulk sales
-collapsed to one deal (same date, district, type and SAR/m²: 77% of 2025 Q4 plot deals were
-subdivision batches, e.g. 127 identical deeds in Al-Farouq on one day, which made plots look
-predictable). Plot coverage on later distinct deals, 3 splits: 66 -> 72 (point in time) -> 78% (bulk
-collapsed); all deals 78 -> 82%. Still open: lt3k tier ~72%, apartments ~89%.
-Honest check: calibrate on deals before --split, test on later deals. The production table is then
-fitted on all deals (newest data matters most under drift; recency weights).
-
-  python scripts/serving_fits/fit_conformal_riyadh.py [--n-per-type 2500] [--alpha 0.2] [--rho 0.85] [--reuse]
+  python scripts/serving_fits/fit_conformal_riyadh.py [--alpha 0.2] [--rho 0.85] [--rescore]
 """
 import argparse
 import json
@@ -47,14 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from models.conformal import fit_mondrian  # noqa: E402
 
-SUHAIL = ROOT / "data/raw/suhail_riyadh_tx_combined.csv"          # canonical, kept by quarterly_refresh_riyadh.py
-if not SUHAIL.exists():
-    SUHAIL = ROOT / "data/new_data_2026-12-09/riyadh/suhail_riyadh_tx_combined_2025-06_2026-12.csv"
-POLYS = ROOT / "data/processed/riyadh_district_polygons.geojson"
-PREDS = ROOT / "data/processed/riyadh_deals_serving_preds.csv"
 OUT = ROOT / "data/processed/conformal_riyadh.json"
-TYPE_MAP = {"قطعة أرض": "residential_plot", "أرض فضاء": "residential_plot", "شقة": "apartment",
-            "شقة سكني": "apartment", "مبنى سكني": "building", "فيلا": "villa"}
 TIERS = [(0, 3000, "lt3k"), (3000, 6000, "3k-6k"), (6000, None, "gt6k")]
 
 
@@ -63,12 +42,7 @@ def tier(psqm):
 
 
 BULK_KEY = ["date", "district_ar", "ptype", "psqm"]
-# Plots are calibrated at a higher nominal level: their errors keep widening (2025 Q4 -> 2026 Q4), so an
-# 80% table built on the past covered ~75% of later plot deals; 85% nominal covers 83% (3 splits,
-# ledger L-23). Apartments the other way: their errors keep shrinking, so an 80% table covered ~89% of
-# later apartment deals; 75% nominal covers 83% (81.9 / 85.1 / 81.2, 69-238 test deals per split;
-# stronger recency did not help: 86-88%; ledger L-24). Buildings stay at --alpha.
-ALPHA_BY_TYPE = {"residential_plot": 0.15, "apartment": 0.25}
+ALPHA_BY_TYPE: dict = {}
 
 
 def fit_ranges(score, group, age, alpha=0.2, rho=0.85):
@@ -92,60 +66,18 @@ def market_deals(p: pd.DataFrame) -> pd.DataFrame:
     return p[~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))].copy()
 
 
-SAMPLE_KEY = ["date", "tx_number", "parcel_no", "district_ar", "property_type", "price_sar", "psqm"]
-
-
-def draw_sample(s, n_per_type):
-    """Seeded per-type deal sample that does not depend on the file's row order (L-25: the refresh
-    re-sorts the history, and tied dates came back in a different order, so the same seed drew other deals)."""
-    s = s.sort_values(SAMPLE_KEY, kind="stable").reset_index(drop=True)
-    return pd.concat([g.sample(min(len(g), n_per_type), random_state=42) for _, g in s.groupby("ptype")])
-
-
-def run_predictions(n_per_type):
-    from fastapi.testclient import TestClient
-    from shapely.geometry import shape
-    import api.main as M
-    from api.riyadh_market import norm_district
-
-    cent = {norm_district(f["properties"]["name_ar"]): shape(f["geometry"]).representative_point()
-            for f in json.loads(POLYS.read_text(encoding="utf-8"))["features"]}
-    s = pd.read_csv(SUHAIL, low_memory=False)
-    s["area"] = s.price_sar / s.psqm
-    s["ptype"] = s.property_type.map(TYPE_MAP)
-    s["dk"] = s.district_ar.map(norm_district)
-    s = s[(s.province_name == "الرياض") & (s.land_use == "سكني") & (s.date >= "2025-07-01") & s.ptype.notna()
-          & s.dk.isin(cent) & s.psqm.between(300, 60_000) & (s.area > 50)]
-    s = draw_sample(s, n_per_type)
-    with TestClient(M.app) as c:
-        class _NoShap:
-            def explain_row(self, x):
-                return np.zeros(x.shape[1]), 0.0
-        M._scorer._riyadh_shap_explainer = _NoShap()
-        preds = [c.post("/predict/riyadh", json={"latitude": cent[r.dk].y, "longitude": cent[r.dk].x,
-                                                 "property_type": r.ptype, "area_sqm": float(r.area)}).json()
-                 .get("predicted_price_sqm") for r in s.itertuples()]
-    s["pred_psqm"] = preds
-    out = s[["date", "district_ar", "ptype", "area", "psqm", "pred_psqm"]].dropna()
-    out.to_csv(PREDS, index=False)
-    return out
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n-per-type", type=int, default=2500)
     ap.add_argument("--alpha", type=float, default=0.2)
     ap.add_argument("--rho", type=float, default=0.85)
-    ap.add_argument("--split", default="2026-07-01")
-    ap.add_argument("--reuse", action="store_true")
+    ap.add_argument("--split", default="2026-04-01")
+    ap.add_argument("--rescore", action="store_true", help="re-run score_riyadh_deals_pit.py first")
     a = ap.parse_args()
     import fit_riyadh_size_adjustment as A
     import score_riyadh_deals_pit as PIT
-    if not (a.reuse and PREDS.exists()):
-        run_predictions(a.n_per_type)                      # redraws the deal sample (served scores)
-    if not (a.reuse and PIT.OUT.exists()):
-        PIT.main()                                         # point-in-time raw scores of the same deals
-    p = pd.read_csv(PIT.OUT, parse_dates=["date"])
+    if a.rescore or not PIT.OUT.exists():
+        PIT.main()                                         # point-in-time raw scores of the MOJ deeds
+    p = A.load()                                           # district_ok, 2026 Q1 on
     size = json.loads((ROOT / "data/processed/riyadh_size_adjustment.json").read_text(encoding="utf-8"))["types"]
     p["pred_psqm"] = A.apply(p, size)                      # as served: raw score × size adjustment
     n0 = len(p)
@@ -176,7 +108,7 @@ def main():
 
     table = fit_ranges(p.score, p.group, p.age, a.alpha, a.rho)
     doc = {"alpha": a.alpha, "level": 1 - a.alpha, "method": "mondrian split conformal, recency-weighted",
-           "score": "|log y - log yhat| on individual deals (IAAO 1.5xIQR non-market trim)", "groups": "property type | predicted-price tier",
+           "score": "|log y - log yhat| on individual MOJ deeds (IAAO 1.5xIQR non-market trim)", "source": "MOJ open data sale deeds (open.data.gov.sa)", "groups": "property type | predicted-price tier",
            "group_sep": "|", "tiers": [list(t) for t in TIERS], "rho_per_month": a.rho,
            "alpha_by_type": ALPHA_BY_TYPE,
            "calibration_rows": int(len(p)), "calibration_period": [str(p.date.min().date()), str(p.date.max().date())],

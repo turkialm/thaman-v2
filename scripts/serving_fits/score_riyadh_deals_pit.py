@@ -1,20 +1,25 @@
 """
-Point-in-time scores of the Riyadh deals (ledger L-19).
+Point-in-time scores of the Riyadh MOJ open deeds (ledger L-19), through the real app.
 
     python scripts/serving_fits/score_riyadh_deals_pit.py
 
-The deal scores the serving fits were judged on come from today's API, whose district×type lag map (the #1
-feature: last quarter's district median) is as of the newest quarter, so a deal from 2026 Q2 was priced
-with medians of 2026 Q2-Q4, which include the deal itself. Here every deal is re-scored with the lag map
-rebuilt from quarters strictly before its own (refresh_riyadh_serving_lags.build(asof=previous quarter)),
-v12-era cells (no quarter) kept, size adjustment off (raw model). Deals = the current sample in
-riyadh_deals_serving_preds.csv (redrawn by fit_conformal_riyadh.py at every refresh); pred_psqm =
-point-in-time raw score. Used by fit_conformal_riyadh.py (which runs it) and
-scripts/monitoring/{backtest,scoreboard,drift_report}.py. ~2 min.
+Deeds: data/processed/riyadh_moj_deeds.csv (scripts/data_riyadh/clean_moj_deeds.py; MOJ open data,
+2025 Q3 -> 2026 Q2). MOJ has no property type since 2023: < 250 m2 is scored as an apartment, the rest as a
+residential plot (plots and villas mixed). Each deed is placed at its district's point (polygon or centroid)
+and kept only when the app resolves that point to the deed's district (district_ok).
 
-Output: data/processed/riyadh_deals_pit_preds_raw.csv
+Today's lag maps include the deed's own quarter (the newest cells are built from these very deeds), so
+every quarter is re-scored with the serving lag map AND the stack's district lag lookup rebuilt from rows
+strictly before it (refresh_riyadh_serving_lags.build(asof=previous quarter), the trainer's lookup rule),
+size adjustment off (raw model). SHAP is stubbed (price unaffected). ~3 min.
+
+Caveat: the shipped model (v17) trained on cells up to 2025 Q4, which include 2025 Q3 (REGA) and 2025 Q4
+(MOJ) cells built from these deeds; only 2026 Q1-Q2 deeds are fully out of time. The serving fits
+(size adjustment, ranges, district error table) therefore use 2026 deeds only (OUT_OF_TIME_FROM).
+
+Output: data/processed/riyadh_moj_pit_preds_raw.csv
+  deal_ref, date, q, district_ar, ptype, area, psqm, bulk_n, district_ok, pred_psqm, warnings
 """
-import json
 import sys
 from pathlib import Path
 
@@ -24,58 +29,84 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
-DEALS = ROOT / "data/processed/riyadh_deals_serving_preds.csv"
-OUT = ROOT / "data/processed/riyadh_deals_pit_preds_raw.csv"
-POLYS = ROOT / "data/processed/riyadh_district_polygons.geojson"
+DEEDS = ROOT / "data/processed/riyadh_moj_deeds.csv"
+OUT = ROOT / "data/processed/riyadh_moj_pit_preds_raw.csv"
+PTYPE = {"apartment": "apartment", "plot_or_villa": "residential_plot"}
+OUT_OF_TIME_FROM = 20261          # first quarter the shipped model never trained on
 
 
 def prev_quarter(q: int) -> int:
     return q - 1 if q % 10 > 1 else (q // 10 - 1) * 10 + 4
 
 
+def district_lookup(rows: pd.DataFrame, asof: int):
+    """The trainer's 'district lag lookup' (stack pickle) from rows with quarter_id <= asof."""
+    d = rows[rows.quarter_id <= asof]
+    dq = d.groupby(["district_ar", "quarter_id"]).y_true_psqm.median().rename("m").reset_index().sort_values("quarter_id")
+    lkp = {}
+    for dist, g in dq.groupby("district_ar"):
+        if len(g) >= 2:
+            l1, l2 = float(g.m.iloc[-1]), float(g.m.iloc[-2])
+            lkp[dist] = {"lag1": l1, "lag2": l2, "momentum": l1 - l2}
+    city = dq.groupby("quarter_id").m.median()
+    return lkp, float(city.iloc[-1]), float(city.iloc[-2])
+
+
+def load_deeds() -> pd.DataFrame:
+    d = pd.read_csv(DEEDS, parse_dates=["date"], encoding="utf-8-sig")
+    d["ptype"] = d.type.map(PTYPE)
+    return d.rename(columns={"area_sqm": "area"}).reset_index(drop=True)
+
+
 def main():
     from fastapi.testclient import TestClient
-    from shapely.geometry import shape
 
     import api.main as M
     import refresh_riyadh_serving_lags as L
     from api.riyadh_market import norm_district
 
-    deals = pd.read_csv(DEALS, parse_dates=["date"])[["date", "district_ar", "ptype", "area", "psqm"]]
-    cent = {norm_district(f["properties"]["name_ar"]): shape(f["geometry"]).representative_point()
-            for f in json.loads(POLYS.read_text(encoding="utf-8"))["features"]}
-    deals["q"] = deals.date.dt.year * 10 + deals.date.dt.quarter
+    d = load_deeds()
+    rows = pd.read_csv(L.SRC, encoding="utf-8-sig")
     with TestClient(M.app) as c:
         class _NoShap:
             def explain_row(self, x):
                 return np.zeros(x.shape[1]), 0.0
-        M._scorer._riyadh_shap_explainer = _NoShap()
-        meta = M._scorer._riyadh_meta
-        cur, cur_fb = dict(meta["district_type_lag_map"]), dict(meta["city_type_lag_fallback"])
+        S, sp = M._scorer, M._riyadh_spatial
+        S._riyadh_shap_explainer = _NoShap()
+        api_d = [sp._district_names[sp.district_index(r.lat, r.lon)] for r in d.itertuples()]
+        d["district_ok"] = [norm_district(a) == r.dk for a, r in zip(api_d, d.itertuples())]
+        meta, stack = S._riyadh_meta, S._riyadh_stack
+        cur, cur_fb = meta["district_type_lag_map"], meta["city_type_lag_fallback"]
         M._riyadh_size_log("apartment", 100.0)
         par, M._RIYADH_SIZE["par"] = M._RIYADH_SIZE["par"], {}          # raw model: no size adjustment
-
-        def post(r):
-            pt = cent[norm_district(r.district_ar)]
-            return c.post("/predict/riyadh", json={"latitude": pt.y, "longitude": pt.x, "property_type": r.ptype,
-                                                   "area_sqm": float(r.area)}).json().get("predicted_price_sqm")
-        out = []
+        preds, warns = np.full(len(d), np.nan), [""] * len(d)
         try:
-            for q, g in deals.groupby("q"):
-                lm, fb, last = L.build(asof=prev_quarter(q))
-                assert last < q, "lag map must end before the deals' quarter"
-                meta["district_type_lag_map"] = {**{k: v for k, v in cur.items() if v.get("quarter") is None}, **lm}
-                meta["city_type_lag_fallback"] = fb
-                g = g.copy()
-                g["pred_psqm"] = [post(r) for r in g.itertuples()]
-                out.append(g)
-                print(f"  {q}: {len(g)} deals, lags as of {last}")
+            for q, g in d.groupby("q"):
+                asof = prev_quarter(q)
+                lm, fb, last = L.build(asof=asof)
+                assert last < q, "lag map must end before the deeds' quarter"
+                meta["district_type_lag_map"], meta["city_type_lag_fallback"] = lm, fb
+                lkp, c1, c2 = district_lookup(rows, asof)
+                S._riyadh_stack = {**stack, "district_lag_map": lkp, "city_lag1_median": c1, "city_lag2_median": c2}
+                M._ratio_cache.clear()
+                for i, r in zip(g.index, g.itertuples()):
+                    j = c.post("/predict/riyadh", json={"latitude": r.lat, "longitude": r.lon, "property_type": r.ptype,
+                                                        "area_sqm": float(r.area)}).json()
+                    preds[i] = j.get("predicted_price_sqm", np.nan)
+                    warns[i] = ";".join(j.get("valuation_warnings") or [])
+                print(f"  {q}: {len(g)} deeds, lags as of {last}", flush=True)
         finally:
-            meta["district_type_lag_map"], meta["city_type_lag_fallback"], M._RIYADH_SIZE["par"] = cur, cur_fb, par
-    res = pd.concat(out).drop(columns="q").dropna(subset=["pred_psqm"])
-    res["pred_psqm"] = res.pred_psqm.round().astype(int)
-    res.to_csv(OUT, index=False)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(res)} deals)")
+            meta["district_type_lag_map"], meta["city_type_lag_fallback"] = cur, cur_fb
+            S._riyadh_stack, M._RIYADH_SIZE["par"] = stack, par
+            M._ratio_cache.clear()
+    d["pred_psqm"], d["warnings"] = preds, warns
+    out = d[["deal_ref", "date", "q", "district_ar", "ptype", "area", "psqm", "bulk_n", "district_ok", "pred_psqm",
+             "warnings"]].dropna(subset=["pred_psqm"])
+    out.to_csv(OUT, index=False, encoding="utf-8-sig")
+    ok = out[out.district_ok]
+    ape = (ok.pred_psqm / ok.psqm - 1).abs()
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(out)} deeds, {len(ok)} district_ok) | raw MedAPE by quarter "
+          + str(ape.groupby(ok.q).median().mul(100).round(2).to_dict()))
 
 
 if __name__ == "__main__":

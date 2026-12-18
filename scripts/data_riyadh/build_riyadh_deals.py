@@ -3,9 +3,9 @@ build_riyadh_deals.py
 =====================
 One clean table of Riyadh-city sale deeds, 2020 → latest:
 
-  MOJ open data (open.data.gov.sa, quarterly, 2020 Q1 → 2025 Q1 for Riyadh city;
-  after that Riyadh deeds moved to the Real Estate Registry and vanish from MOJ)
-  + Suhail (api2.suhail.ai, Jun 2025 → latest, has property types).
+  MOJ open data only (open.data.gov.sa, Saudi open data licence; quarterly, 2020 Q1 → 2026 Q2 for
+  Riyadh city, thinning out after 2025 Q1 as Riyadh deeds moved to the Real Estate Registry).
+  Suhail deals were dropped 2026-12-18: Suhail's terms forbid using its data without written consent.
 
 Output: data/processed/riyadh_deals_2020_2026.csv
   source, deal_id, date, year, quarter, district_raw, district_key, district_ar,
@@ -35,7 +35,7 @@ TYPE_AR = [  # (substring, type) — first match wins
 ]
 
 
-# spelling variants seen in MOJ/Suhail → name used by our district lists
+# spelling variants seen in MOJ → name used by our district lists
 ALIASES = {"الملك عبد الله": "الملك عبدالله", "الملك عبد العزيز": "الملك عبدالعزيز",
            "الملك عبد الرحمن": "الملك عبدالرحمن", "اشبيليا": "إشبيلية", "غبيراء": "غبيرة"}
 
@@ -90,24 +90,8 @@ def load_moj() -> pd.DataFrame:
     return m
 
 
-def load_suhail() -> pd.DataFrame:
-    canon = BASE / "data" / "raw" / "suhail_riyadh_tx_combined.csv"     # kept by quarterly_refresh_riyadh.py
-    s = pd.read_csv(canon if canon.exists() else NEW / "riyadh" / "suhail_riyadh_tx_combined_2025-06_2026-12.csv", dtype=str)
-    s = s[s["province_name"].str.strip() == "الرياض"]
-    lu = s["land_use"].fillna("")
-    return pd.DataFrame({
-        "source": "suhail", "deal_id": s["tx_number"] + "_" + s["parcel_no"].fillna(""),
-        "date": pd.to_datetime(s["date"], errors="coerce"), "district_raw": s["district_ar"],
-        "class": lu.map(lambda v: "commercial" if "تجار" in v and "سكن" not in v else
-                        ("residential" if "سكن" in v else ("agricultural" if "زراع" in v else "other"))),
-        "property_type": s["property_type"].map(ptype), "n_props": "1",
-        "price_sar": s["price_sar"],
-        # Suhail leaves totalArea empty but gives priceOfMeter → area = price / (SAR/m²)
-        "area_sqm": num(s["area_sqm"]).fillna(num(s["price_sar"]) / num(s["psqm"]))})
-
-
 def main():
-    d = pd.concat([load_moj(), load_suhail()], ignore_index=True)
+    d = load_moj()
     for c in ("price_sar", "area_sqm", "n_props"):
         d[c] = num(d[c])
     d = d.dropna(subset=["date", "price_sar", "area_sqm"])

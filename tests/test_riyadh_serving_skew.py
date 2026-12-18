@@ -8,8 +8,8 @@ import pytest
 import api.main as M
 
 ROOT = Path(__file__).resolve().parent.parent
-# Constant in training too, so 0 at serving matches what the model learned.
-INTENTIONAL = {"log_suhail_n_trans"}       # Suhail starts Jun 2025, training rows end 2024 → always 0
+# Features knowingly not supplied at serving (none since v17 dropped log_suhail_n_trans with the Suhail data).
+INTENTIONAL: set = set()
 
 
 @pytest.fixture(scope="module")

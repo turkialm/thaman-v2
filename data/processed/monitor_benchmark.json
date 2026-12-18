@@ -2102,7 +2102,1658 @@
    "group": "borough 5"
   }
  ],
- "riyadh": [],
+ "riyadh": [
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 229.4
+   },
+   "true": 3204.289824744965,
+   "group": "apartment",
+   "deal_ref": "36892232"
+  },
+  {
+   "body": {
+    "latitude": 24.63378435,
+    "longitude": 46.69838979548379,
+    "property_type": "apartment",
+    "area_sqm": 78.8
+   },
+   "true": 1297.6253968253968,
+   "group": "apartment",
+   "deal_ref": "36666982"
+  },
+  {
+   "body": {
+    "latitude": 24.90982775,
+    "longitude": 46.63243051537853,
+    "property_type": "apartment",
+    "area_sqm": 152.8
+   },
+   "true": 8832.766291546715,
+   "group": "apartment",
+   "deal_ref": "36384473"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 97.0
+   },
+   "true": 4382.346875644463,
+   "group": "apartment",
+   "deal_ref": "36588658"
+  },
+  {
+   "body": {
+    "latitude": 24.877041241666664,
+    "longitude": 46.86080373666666,
+    "property_type": "apartment",
+    "area_sqm": 187.7
+   },
+   "true": 2663.3995632024717,
+   "group": "apartment",
+   "deal_ref": "36161653"
+  },
+  {
+   "body": {
+    "latitude": 24.5982626,
+    "longitude": 46.71690622030432,
+    "property_type": "apartment",
+    "area_sqm": 200.0
+   },
+   "true": 2550.0,
+   "group": "apartment",
+   "deal_ref": "36530084"
+  },
+  {
+   "body": {
+    "latitude": 24.630375,
+    "longitude": 46.73611289503725,
+    "property_type": "apartment",
+    "area_sqm": 115.3
+   },
+   "true": 867.6036786395974,
+   "group": "apartment",
+   "deal_ref": "36006520"
+  },
+  {
+   "body": {
+    "latitude": 24.562191,
+    "longitude": 46.69448907127552,
+    "property_type": "apartment",
+    "area_sqm": 99.3
+   },
+   "true": 9030.788599053278,
+   "group": "apartment",
+   "deal_ref": "36640970"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 208.8
+   },
+   "true": 4549.590536851683,
+   "group": "apartment",
+   "deal_ref": "36426664"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 191.0
+   },
+   "true": 3403.319545525944,
+   "group": "apartment",
+   "deal_ref": "36411719"
+  },
+  {
+   "body": {
+    "latitude": 24.86356345,
+    "longitude": 46.97460794740327,
+    "property_type": "apartment",
+    "area_sqm": 121.1
+   },
+   "true": 2890.6508093822267,
+   "group": "apartment",
+   "deal_ref": "36619332"
+  },
+  {
+   "body": {
+    "latitude": 24.80100305,
+    "longitude": 46.600724624434626,
+    "property_type": "apartment",
+    "area_sqm": 151.0
+   },
+   "true": 7216.631355932203,
+   "group": "apartment",
+   "deal_ref": "36007361"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 192.2
+   },
+   "true": 2263.267429760666,
+   "group": "apartment",
+   "deal_ref": "36954240"
+  },
+  {
+   "body": {
+    "latitude": 24.860604799999997,
+    "longitude": 46.81561169523573,
+    "property_type": "apartment",
+    "area_sqm": 208.0
+   },
+   "true": 4038.073262186328,
+   "group": "apartment",
+   "deal_ref": "36509402"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 160.4
+   },
+   "true": 4052.874423244794,
+   "group": "apartment",
+   "deal_ref": "36244264"
+  },
+  {
+   "body": {
+    "latitude": 24.80100305,
+    "longitude": 46.600724624434626,
+    "property_type": "apartment",
+    "area_sqm": 135.2
+   },
+   "true": 7397.544015386891,
+   "group": "apartment",
+   "deal_ref": "36666653"
+  },
+  {
+   "body": {
+    "latitude": 24.6922287,
+    "longitude": 46.68658438799375,
+    "property_type": "apartment",
+    "area_sqm": 84.0
+   },
+   "true": 19352.149577229964,
+   "group": "apartment",
+   "deal_ref": "36654886"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "apartment",
+    "area_sqm": 128.4
+   },
+   "true": 3072.1305092664697,
+   "group": "apartment",
+   "deal_ref": "36060284"
+  },
+  {
+   "body": {
+    "latitude": 24.61730975,
+    "longitude": 46.73243201842564,
+    "property_type": "apartment",
+    "area_sqm": 147.8
+   },
+   "true": 3787.622590463307,
+   "group": "apartment",
+   "deal_ref": "36661918"
+  },
+  {
+   "body": {
+    "latitude": 24.72596445,
+    "longitude": 46.79680001677734,
+    "property_type": "apartment",
+    "area_sqm": 135.7
+   },
+   "true": 5709.865173506226,
+   "group": "apartment",
+   "deal_ref": "36049007"
+  },
+  {
+   "body": {
+    "latitude": 24.479534986666664,
+    "longitude": 46.80438855333333,
+    "property_type": "apartment",
+    "area_sqm": 160.0
+   },
+   "true": 812.5,
+   "group": "apartment",
+   "deal_ref": "36609127"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "apartment",
+    "area_sqm": 131.9
+   },
+   "true": 4549.590536851683,
+   "group": "apartment",
+   "deal_ref": "36583304"
+  },
+  {
+   "body": {
+    "latitude": 24.6351928,
+    "longitude": 46.72130983731272,
+    "property_type": "apartment",
+    "area_sqm": 111.5
+   },
+   "true": 1345.6535390688075,
+   "group": "apartment",
+   "deal_ref": "36585730"
+  },
+  {
+   "body": {
+    "latitude": 24.6961372,
+    "longitude": 46.792366867665834,
+    "property_type": "apartment",
+    "area_sqm": 98.8
+   },
+   "true": 7970.647773279353,
+   "group": "apartment",
+   "deal_ref": "36028790"
+  },
+  {
+   "body": {
+    "latitude": 24.82227935,
+    "longitude": 46.64003277811649,
+    "property_type": "apartment",
+    "area_sqm": 191.0
+   },
+   "true": 5760.36866359447,
+   "group": "apartment",
+   "deal_ref": "36653563"
+  },
+  {
+   "body": {
+    "latitude": 24.81944365,
+    "longitude": 46.82371593105677,
+    "property_type": "apartment",
+    "area_sqm": 171.5
+   },
+   "true": 4704.595824098915,
+   "group": "apartment",
+   "deal_ref": "36447005"
+  },
+  {
+   "body": {
+    "latitude": 24.6263574,
+    "longitude": 46.72744105982541,
+    "property_type": "apartment",
+    "area_sqm": 75.0
+   },
+   "true": 2000.0,
+   "group": "apartment",
+   "deal_ref": "36676849"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 121.9
+   },
+   "true": 2050.8613617719443,
+   "group": "apartment",
+   "deal_ref": "36436864"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "apartment",
+    "area_sqm": 247.5
+   },
+   "true": 1350.0,
+   "group": "apartment",
+   "deal_ref": "36103497"
+  },
+  {
+   "body": {
+    "latitude": 24.61730975,
+    "longitude": 46.73243201842564,
+    "property_type": "apartment",
+    "area_sqm": 113.0
+   },
+   "true": 2787.6106194690265,
+   "group": "apartment",
+   "deal_ref": "36658571"
+  },
+  {
+   "body": {
+    "latitude": 24.860604799999997,
+    "longitude": 46.81561169523573,
+    "property_type": "apartment",
+    "area_sqm": 110.2
+   },
+   "true": 3628.44702467344,
+   "group": "apartment",
+   "deal_ref": "36361560"
+  },
+  {
+   "body": {
+    "latitude": 24.6961372,
+    "longitude": 46.792366867665834,
+    "property_type": "apartment",
+    "area_sqm": 97.7
+   },
+   "true": 8062.039312039312,
+   "group": "apartment",
+   "deal_ref": "36761762"
+  },
+  {
+   "body": {
+    "latitude": 24.63050705,
+    "longitude": 46.71079184994106,
+    "property_type": "apartment",
+    "area_sqm": 138.2
+   },
+   "true": 5209.463859344475,
+   "group": "apartment",
+   "deal_ref": "36119660"
+  },
+  {
+   "body": {
+    "latitude": 24.6233407,
+    "longitude": 46.75423065899626,
+    "property_type": "apartment",
+    "area_sqm": 115.8
+   },
+   "true": 2417.9620034542313,
+   "group": "apartment",
+   "deal_ref": "36504096"
+  },
+  {
+   "body": {
+    "latitude": 24.7968893,
+    "longitude": 46.64012086414345,
+    "property_type": "apartment",
+    "area_sqm": 81.2
+   },
+   "true": 17235.011695186506,
+   "group": "apartment",
+   "deal_ref": "36729181"
+  },
+  {
+   "body": {
+    "latitude": 24.74904215,
+    "longitude": 46.68980643377195,
+    "property_type": "apartment",
+    "area_sqm": 138.1
+   },
+   "true": 14118.158123370982,
+   "group": "apartment",
+   "deal_ref": "36653912"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 164.4
+   },
+   "true": 1909.6271969835188,
+   "group": "apartment",
+   "deal_ref": "36202389"
+  },
+  {
+   "body": {
+    "latitude": 24.60141175,
+    "longitude": 46.70784550430038,
+    "property_type": "apartment",
+    "area_sqm": 104.8
+   },
+   "true": 1431.570910479099,
+   "group": "apartment",
+   "deal_ref": "36653188"
+  },
+  {
+   "body": {
+    "latitude": 24.72421265,
+    "longitude": 46.67863601640312,
+    "property_type": "apartment",
+    "area_sqm": 160.7
+   },
+   "true": 13064.576334453152,
+   "group": "apartment",
+   "deal_ref": "36711186"
+  },
+  {
+   "body": {
+    "latitude": 24.7610877,
+    "longitude": 46.60213261784853,
+    "property_type": "apartment",
+    "area_sqm": 148.3
+   },
+   "true": 16755.444676690717,
+   "group": "apartment",
+   "deal_ref": "36357755"
+  },
+  {
+   "body": {
+    "latitude": 24.6263574,
+    "longitude": 46.72744105982541,
+    "property_type": "apartment",
+    "area_sqm": 232.9
+   },
+   "true": 3435.0981149899094,
+   "group": "apartment",
+   "deal_ref": "36256007"
+  },
+  {
+   "body": {
+    "latitude": 24.873560478157888,
+    "longitude": 46.61219401473683,
+    "property_type": "apartment",
+    "area_sqm": 244.7
+   },
+   "true": 4903.362889715197,
+   "group": "apartment",
+   "deal_ref": "36885351"
+  },
+  {
+   "body": {
+    "latitude": 24.79192897719164,
+    "longitude": 46.744344127176866,
+    "property_type": "apartment",
+    "area_sqm": 156.7
+   },
+   "true": 4901.722927700848,
+   "group": "apartment",
+   "deal_ref": "36730218"
+  },
+  {
+   "body": {
+    "latitude": 24.5320205,
+    "longitude": 46.707893225651816,
+    "property_type": "apartment",
+    "area_sqm": 71.0
+   },
+   "true": 3521.12676056338,
+   "group": "apartment",
+   "deal_ref": "36332742"
+  },
+  {
+   "body": {
+    "latitude": 24.5320205,
+    "longitude": 46.707893225651816,
+    "property_type": "apartment",
+    "area_sqm": 135.5
+   },
+   "true": 2952.6832509042592,
+   "group": "apartment",
+   "deal_ref": "36550616"
+  },
+  {
+   "body": {
+    "latitude": 24.793131230000004,
+    "longitude": 46.877594210909095,
+    "property_type": "apartment",
+    "area_sqm": 171.7
+   },
+   "true": 3204.194581998252,
+   "group": "apartment",
+   "deal_ref": "35979557"
+  },
+  {
+   "body": {
+    "latitude": 24.5697633,
+    "longitude": 46.54046499781295,
+    "property_type": "apartment",
+    "area_sqm": 188.9
+   },
+   "true": 4648.207951717932,
+   "group": "apartment",
+   "deal_ref": "36276376"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "apartment",
+    "area_sqm": 170.8
+   },
+   "true": 1815.094560571462,
+   "group": "apartment",
+   "deal_ref": "36461897"
+  },
+  {
+   "body": {
+    "latitude": 24.6922287,
+    "longitude": 46.68658438799375,
+    "property_type": "apartment",
+    "area_sqm": 139.6
+   },
+   "true": 11674.545194098266,
+   "group": "apartment",
+   "deal_ref": "36637081"
+  },
+  {
+   "body": {
+    "latitude": 24.48707375,
+    "longitude": 46.63250861771324,
+    "property_type": "apartment",
+    "area_sqm": 104.8
+   },
+   "true": 3054.0179423554114,
+   "group": "apartment",
+   "deal_ref": "36549542"
+  },
+  {
+   "body": {
+    "latitude": 24.48707375,
+    "longitude": 46.63250861771324,
+    "property_type": "apartment",
+    "area_sqm": 240.0
+   },
+   "true": 3625.0,
+   "group": "apartment",
+   "deal_ref": "36427057"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 233.1
+   },
+   "true": 2145.002145002145,
+   "group": "apartment",
+   "deal_ref": "36133996"
+  },
+  {
+   "body": {
+    "latitude": 24.709581,
+    "longitude": 46.77762906853468,
+    "property_type": "apartment",
+    "area_sqm": 184.3
+   },
+   "true": 8844.275637547476,
+   "group": "apartment",
+   "deal_ref": "36601612"
+  },
+  {
+   "body": {
+    "latitude": 24.86356345,
+    "longitude": 46.97460794740327,
+    "property_type": "apartment",
+    "area_sqm": 83.2
+   },
+   "true": 3843.843843843844,
+   "group": "apartment",
+   "deal_ref": "36071276"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 139.3
+   },
+   "true": 2152.8525296017224,
+   "group": "apartment",
+   "deal_ref": "36884803"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "apartment",
+    "area_sqm": 196.1
+   },
+   "true": 2549.4595145829085,
+   "group": "apartment",
+   "deal_ref": "36913842"
+  },
+  {
+   "body": {
+    "latitude": 24.61730975,
+    "longitude": 46.73243201842564,
+    "property_type": "apartment",
+    "area_sqm": 147.0
+   },
+   "true": 4081.6326530612246,
+   "group": "apartment",
+   "deal_ref": "36868359"
+  },
+  {
+   "body": {
+    "latitude": 24.5133879,
+    "longitude": 46.66612701922911,
+    "property_type": "apartment",
+    "area_sqm": 172.5
+   },
+   "true": 3884.057971014493,
+   "group": "apartment",
+   "deal_ref": "36536285"
+  },
+  {
+   "body": {
+    "latitude": 24.678908050145104,
+    "longitude": 46.713370092892305,
+    "property_type": "apartment",
+    "area_sqm": 126.7
+   },
+   "true": 14212.396367943147,
+   "group": "apartment",
+   "deal_ref": "36762301"
+  },
+  {
+   "body": {
+    "latitude": 24.630375,
+    "longitude": 46.73611289503725,
+    "property_type": "apartment",
+    "area_sqm": 227.8
+   },
+   "true": 1317.0603213627185,
+   "group": "apartment",
+   "deal_ref": "36394702"
+  },
+  {
+   "body": {
+    "latitude": 24.623689149999997,
+    "longitude": 46.700565646319745,
+    "property_type": "apartment",
+    "area_sqm": 42.1
+   },
+   "true": 3795.0142450142457,
+   "group": "apartment",
+   "deal_ref": "36828460"
+  },
+  {
+   "body": {
+    "latitude": 24.72421265,
+    "longitude": 46.67863601640312,
+    "property_type": "apartment",
+    "area_sqm": 79.3
+   },
+   "true": 15760.938091035176,
+   "group": "apartment",
+   "deal_ref": "36222716"
+  },
+  {
+   "body": {
+    "latitude": 24.83296428615385,
+    "longitude": 46.59394553192307,
+    "property_type": "apartment",
+    "area_sqm": 151.9
+   },
+   "true": 4800.158029893988,
+   "group": "apartment",
+   "deal_ref": "36198403"
+  },
+  {
+   "body": {
+    "latitude": 24.5320205,
+    "longitude": 46.707893225651816,
+    "property_type": "apartment",
+    "area_sqm": 210.4
+   },
+   "true": 2851.7110266159693,
+   "group": "apartment",
+   "deal_ref": "36966440"
+  },
+  {
+   "body": {
+    "latitude": 24.5320205,
+    "longitude": 46.707893225651816,
+    "property_type": "apartment",
+    "area_sqm": 176.2
+   },
+   "true": 2184.3971631205673,
+   "group": "apartment",
+   "deal_ref": "36060975"
+  },
+  {
+   "body": {
+    "latitude": 24.61730975,
+    "longitude": 46.73243201842564,
+    "property_type": "apartment",
+    "area_sqm": 87.1
+   },
+   "true": 5855.338691159587,
+   "group": "apartment",
+   "deal_ref": "35979899"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "apartment",
+    "area_sqm": 153.9
+   },
+   "true": 1624.4314489928524,
+   "group": "apartment",
+   "deal_ref": "36461449"
+  },
+  {
+   "body": {
+    "latitude": 24.860604799999997,
+    "longitude": 46.81561169523573,
+    "property_type": "apartment",
+    "area_sqm": 109.9
+   },
+   "true": 4988.166757691608,
+   "group": "apartment",
+   "deal_ref": "36658550"
+  },
+  {
+   "body": {
+    "latitude": 24.57872175,
+    "longitude": 46.67339359638446,
+    "property_type": "apartment",
+    "area_sqm": 122.5
+   },
+   "true": 3876.9180541952337,
+   "group": "apartment",
+   "deal_ref": "36650681"
+  },
+  {
+   "body": {
+    "latitude": 24.860604799999997,
+    "longitude": 46.81561169523573,
+    "property_type": "apartment",
+    "area_sqm": 180.2
+   },
+   "true": 4162.966252220249,
+   "group": "apartment",
+   "deal_ref": "35985608"
+  },
+  {
+   "body": {
+    "latitude": 24.7799259,
+    "longitude": 46.626795041322026,
+    "property_type": "apartment",
+    "area_sqm": 223.0
+   },
+   "true": 10986.547085201792,
+   "group": "apartment",
+   "deal_ref": "36575181"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 151.2
+   },
+   "true": 1653.657891255457,
+   "group": "apartment",
+   "deal_ref": "36284435"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "apartment",
+    "area_sqm": 136.9
+   },
+   "true": 4490.690032858708,
+   "group": "apartment",
+   "deal_ref": "36070934"
+  },
+  {
+   "body": {
+    "latitude": 24.860604799999997,
+    "longitude": 46.81561169523573,
+    "property_type": "apartment",
+    "area_sqm": 97.5
+   },
+   "true": 6156.37184485943,
+   "group": "apartment",
+   "deal_ref": "36269955"
+  },
+  {
+   "body": {
+    "latitude": 24.61730975,
+    "longitude": 46.73243201842564,
+    "property_type": "apartment",
+    "area_sqm": 97.6
+   },
+   "true": 3790.9836065573777,
+   "group": "apartment",
+   "deal_ref": "36266396"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1280.0,
+   "group": "residential_plot",
+   "deal_ref": "36530712"
+  },
+  {
+   "body": {
+    "latitude": 24.7944568,
+    "longitude": 46.79412919008769,
+    "property_type": "residential_plot",
+    "area_sqm": 816.0
+   },
+   "true": 4100.0,
+   "group": "residential_plot",
+   "deal_ref": "36407569"
+  },
+  {
+   "body": {
+    "latitude": 24.6961372,
+    "longitude": 46.792366867665834,
+    "property_type": "residential_plot",
+    "area_sqm": 866.8
+   },
+   "true": 4153.207198892478,
+   "group": "residential_plot",
+   "deal_ref": "36417758"
+  },
+  {
+   "body": {
+    "latitude": 24.68175485,
+    "longitude": 46.72201436776628,
+    "property_type": "residential_plot",
+    "area_sqm": 330.0
+   },
+   "true": 4900.0,
+   "group": "residential_plot",
+   "deal_ref": "36082650"
+  },
+  {
+   "body": {
+    "latitude": 24.6479972,
+    "longitude": 46.5035601934395,
+    "property_type": "residential_plot",
+    "area_sqm": 416.7
+   },
+   "true": 5399.438458400326,
+   "group": "residential_plot",
+   "deal_ref": "36479149"
+  },
+  {
+   "body": {
+    "latitude": 24.75951135066667,
+    "longitude": 46.813074155,
+    "property_type": "residential_plot",
+    "area_sqm": 332.2
+   },
+   "true": 3612.281757977122,
+   "group": "residential_plot",
+   "deal_ref": "36503221"
+  },
+  {
+   "body": {
+    "latitude": 24.6961372,
+    "longitude": 46.792366867665834,
+    "property_type": "residential_plot",
+    "area_sqm": 750.0
+   },
+   "true": 4900.0,
+   "group": "residential_plot",
+   "deal_ref": "36881585"
+  },
+  {
+   "body": {
+    "latitude": 24.6818234,
+    "longitude": 46.81149556241621,
+    "property_type": "residential_plot",
+    "area_sqm": 345.0
+   },
+   "true": 5652.173913043478,
+   "group": "residential_plot",
+   "deal_ref": "36893658"
+  },
+  {
+   "body": {
+    "latitude": 24.86356345,
+    "longitude": 46.97460794740327,
+    "property_type": "residential_plot",
+    "area_sqm": 294.0
+   },
+   "true": 1400.0,
+   "group": "residential_plot",
+   "deal_ref": "36511213"
+  },
+  {
+   "body": {
+    "latitude": 24.4947687275,
+    "longitude": 46.627295445,
+    "property_type": "residential_plot",
+    "area_sqm": 250.0
+   },
+   "true": 1911.108,
+   "group": "residential_plot",
+   "deal_ref": "35979543"
+  },
+  {
+   "body": {
+    "latitude": 24.62572255,
+    "longitude": 46.65663275173523,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 2225.0,
+   "group": "residential_plot",
+   "deal_ref": "36511912"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 2250.0
+   },
+   "true": 555.5555555555555,
+   "group": "residential_plot",
+   "deal_ref": "36580594"
+  },
+  {
+   "body": {
+    "latitude": 24.5697633,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 2250.0,
+   "group": "residential_plot",
+   "deal_ref": "36311605"
+  },
+  {
+   "body": {
+    "latitude": 24.68719245,
+    "longitude": 46.72880597830574,
+    "property_type": "residential_plot",
+    "area_sqm": 2500.0
+   },
+   "true": 3800.0,
+   "group": "residential_plot",
+   "deal_ref": "36959911"
+  },
+  {
+   "body": {
+    "latitude": 24.63466585,
+    "longitude": 46.781591594777254,
+    "property_type": "residential_plot",
+    "area_sqm": 1080.0
+   },
+   "true": 740.7407407407408,
+   "group": "residential_plot",
+   "deal_ref": "36452999"
+  },
+  {
+   "body": {
+    "latitude": 24.62572255,
+    "longitude": 46.65663275173523,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 2250.0,
+   "group": "residential_plot",
+   "deal_ref": "36383839"
+  },
+  {
+   "body": {
+    "latitude": 24.68719245,
+    "longitude": 46.72880597830574,
+    "property_type": "residential_plot",
+    "area_sqm": 556.6
+   },
+   "true": 2964.1606036108865,
+   "group": "residential_plot",
+   "deal_ref": "36754531"
+  },
+  {
+   "body": {
+    "latitude": 24.877041241666664,
+    "longitude": 46.86080373666666,
+    "property_type": "residential_plot",
+    "area_sqm": 432.0
+   },
+   "true": 2300.0,
+   "group": "residential_plot",
+   "deal_ref": "36519481"
+  },
+  {
+   "body": {
+    "latitude": 24.7968893,
+    "longitude": 46.64012086414345,
+    "property_type": "residential_plot",
+    "area_sqm": 364.0
+   },
+   "true": 8095.582417582417,
+   "group": "residential_plot",
+   "deal_ref": "36701963"
+  },
+  {
+   "body": {
+    "latitude": 24.697606000909097,
+    "longitude": 46.701951201818176,
+    "property_type": "residential_plot",
+    "area_sqm": 540.0
+   },
+   "true": 3703.703703703704,
+   "group": "residential_plot",
+   "deal_ref": "36973066"
+  },
+  {
+   "body": {
+    "latitude": 24.62572255,
+    "longitude": 46.65663275173523,
+    "property_type": "residential_plot",
+    "area_sqm": 420.0
+   },
+   "true": 1781.2071428571428,
+   "group": "residential_plot",
+   "deal_ref": "36390910"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 750.0
+   },
+   "true": 1333.3333333333333,
+   "group": "residential_plot",
+   "deal_ref": "36804949"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 302.1
+   },
+   "true": 1638.5845277897315,
+   "group": "residential_plot",
+   "deal_ref": "36579273"
+  },
+  {
+   "body": {
+    "latitude": 24.4947687275,
+    "longitude": 46.627295445,
+    "property_type": "residential_plot",
+    "area_sqm": 250.0
+   },
+   "true": 1870.0,
+   "group": "residential_plot",
+   "deal_ref": "35979764"
+  },
+  {
+   "body": {
+    "latitude": 24.4947687275,
+    "longitude": 46.627295445,
+    "property_type": "residential_plot",
+    "area_sqm": 600.0
+   },
+   "true": 1370.0,
+   "group": "residential_plot",
+   "deal_ref": "36306183"
+  },
+  {
+   "body": {
+    "latitude": 24.75951135066667,
+    "longitude": 46.813074155,
+    "property_type": "residential_plot",
+    "area_sqm": 312.0
+   },
+   "true": 3186.1794871794873,
+   "group": "residential_plot",
+   "deal_ref": "36398378"
+  },
+  {
+   "body": {
+    "latitude": 24.62572255,
+    "longitude": 46.65663275173523,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 2000.0,
+   "group": "residential_plot",
+   "deal_ref": "36587534"
+  },
+  {
+   "body": {
+    "latitude": 24.5697633,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 1750.0,
+   "group": "residential_plot",
+   "deal_ref": "36579784"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 281.0
+   },
+   "true": 1317.8308365654914,
+   "group": "residential_plot",
+   "deal_ref": "36359299"
+  },
+  {
+   "body": {
+    "latitude": 24.562191,
+    "longitude": 46.69448907127552,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1618.592,
+   "group": "residential_plot",
+   "deal_ref": "36040063"
+  },
+  {
+   "body": {
+    "latitude": 24.57872175,
+    "longitude": 46.67339359638446,
+    "property_type": "residential_plot",
+    "area_sqm": 396.0
+   },
+   "true": 3459.59595959596,
+   "group": "residential_plot",
+   "deal_ref": "36806771"
+  },
+  {
+   "body": {
+    "latitude": 24.6479972,
+    "longitude": 46.5035601934395,
+    "property_type": "residential_plot",
+    "area_sqm": 450.0
+   },
+   "true": 2622.222222222222,
+   "group": "residential_plot",
+   "deal_ref": "36560330"
+  },
+  {
+   "body": {
+    "latitude": 24.5644943,
+    "longitude": 46.789976048136765,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1760.0,
+   "group": "residential_plot",
+   "deal_ref": "36582827"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1066.6666666666667,
+   "group": "residential_plot",
+   "deal_ref": "36609519"
+  },
+  {
+   "body": {
+    "latitude": 24.5133879,
+    "longitude": 46.66612701922911,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 3333.240743312686,
+   "group": "residential_plot",
+   "deal_ref": "36198659"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 432.0
+   },
+   "true": 1388.888888888889,
+   "group": "residential_plot",
+   "deal_ref": "36975435"
+  },
+  {
+   "body": {
+    "latitude": 24.562191,
+    "longitude": 46.69448907127552,
+    "property_type": "residential_plot",
+    "area_sqm": 437.5
+   },
+   "true": 2102.8571428571427,
+   "group": "residential_plot",
+   "deal_ref": "36124645"
+  },
+  {
+   "body": {
+    "latitude": 24.7968893,
+    "longitude": 46.64012086414345,
+    "property_type": "residential_plot",
+    "area_sqm": 351.0
+   },
+   "true": 4472.934472934473,
+   "group": "residential_plot",
+   "deal_ref": "36531590"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 750.0
+   },
+   "true": 1066.6666666666667,
+   "group": "residential_plot",
+   "deal_ref": "36635979"
+  },
+  {
+   "body": {
+    "latitude": 24.86356345,
+    "longitude": 46.97460794740327,
+    "property_type": "residential_plot",
+    "area_sqm": 300.0
+   },
+   "true": 1430.0,
+   "group": "residential_plot",
+   "deal_ref": "36167346"
+  },
+  {
+   "body": {
+    "latitude": 24.666846669585667,
+    "longitude": 46.766530333756585,
+    "property_type": "residential_plot",
+    "area_sqm": 306.2
+   },
+   "true": 3088.99918367347,
+   "group": "residential_plot",
+   "deal_ref": "36463080"
+  },
+  {
+   "body": {
+    "latitude": 24.494673766,
+    "longitude": 46.938330539999995,
+    "property_type": "residential_plot",
+    "area_sqm": 599.9
+   },
+   "true": 920.153358893149,
+   "group": "residential_plot",
+   "deal_ref": "36078591"
+  },
+  {
+   "body": {
+    "latitude": 24.60818335,
+    "longitude": 46.7455112829316,
+    "property_type": "residential_plot",
+    "area_sqm": 717.0
+   },
+   "true": 2092.0210317847727,
+   "group": "residential_plot",
+   "deal_ref": "36967534"
+  },
+  {
+   "body": {
+    "latitude": 24.494673766,
+    "longitude": 46.938330539999995,
+    "property_type": "residential_plot",
+    "area_sqm": 599.9
+   },
+   "true": 833.472245374229,
+   "group": "residential_plot",
+   "deal_ref": "36397583"
+  },
+  {
+   "body": {
+    "latitude": 24.6165924,
+    "longitude": 46.68108982024934,
+    "property_type": "residential_plot",
+    "area_sqm": 896.0
+   },
+   "true": 2176.339285714286,
+   "group": "residential_plot",
+   "deal_ref": "36568745"
+  },
+  {
+   "body": {
+    "latitude": 24.59264856233262,
+    "longitude": 46.671218496313315,
+    "property_type": "residential_plot",
+    "area_sqm": 312.5
+   },
+   "true": 2400.0,
+   "group": "residential_plot",
+   "deal_ref": "36911589"
+  },
+  {
+   "body": {
+    "latitude": 24.59264856233262,
+    "longitude": 46.671218496313315,
+    "property_type": "residential_plot",
+    "area_sqm": 500.0
+   },
+   "true": 2000.0,
+   "group": "residential_plot",
+   "deal_ref": "36256511"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 371.9
+   },
+   "true": 1613.4670718261757,
+   "group": "residential_plot",
+   "deal_ref": "36536728"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 252.0
+   },
+   "true": 1408.7301587301588,
+   "group": "residential_plot",
+   "deal_ref": "36615869"
+  },
+  {
+   "body": {
+    "latitude": 24.876036148000004,
+    "longitude": 46.725184008,
+    "property_type": "residential_plot",
+    "area_sqm": 291.6
+   },
+   "true": 2663.809360534888,
+   "group": "residential_plot",
+   "deal_ref": "36575432"
+  },
+  {
+   "body": {
+    "latitude": 24.6641208,
+    "longitude": 46.733881391433826,
+    "property_type": "residential_plot",
+    "area_sqm": 400.0
+   },
+   "true": 3125.0,
+   "group": "residential_plot",
+   "deal_ref": "36159156"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 390.0
+   },
+   "true": 1314.1025641025642,
+   "group": "residential_plot",
+   "deal_ref": "36273443"
+  },
+  {
+   "body": {
+    "latitude": 24.7610877,
+    "longitude": 46.60213261784853,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 8666.666666666666,
+   "group": "residential_plot",
+   "deal_ref": "36255399"
+  },
+  {
+   "body": {
+    "latitude": 24.6165924,
+    "longitude": 46.68108982024934,
+    "property_type": "residential_plot",
+    "area_sqm": 460.0
+   },
+   "true": 2717.391304347826,
+   "group": "residential_plot",
+   "deal_ref": "36290668"
+  },
+  {
+   "body": {
+    "latitude": 24.5697633,
+    "longitude": 46.54046499781295,
+    "property_type": "residential_plot",
+    "area_sqm": 432.0
+   },
+   "true": 1802.4537037037037,
+   "group": "residential_plot",
+   "deal_ref": "36755374"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 375.0
+   },
+   "true": 1640.0,
+   "group": "residential_plot",
+   "deal_ref": "36168396"
+  },
+  {
+   "body": {
+    "latitude": 24.5388997,
+    "longitude": 46.642247995886834,
+    "property_type": "residential_plot",
+    "area_sqm": 1000.0
+   },
+   "true": 2000.0,
+   "group": "residential_plot",
+   "deal_ref": "36412076"
+  },
+  {
+   "body": {
+    "latitude": 24.5320205,
+    "longitude": 46.707893225651816,
+    "property_type": "residential_plot",
+    "area_sqm": 600.0
+   },
+   "true": 1000.0,
+   "group": "residential_plot",
+   "deal_ref": "36588763"
+  },
+  {
+   "body": {
+    "latitude": 24.873560478157888,
+    "longitude": 46.61219401473683,
+    "property_type": "residential_plot",
+    "area_sqm": 300.0
+   },
+   "true": 8333.333333333334,
+   "group": "residential_plot",
+   "deal_ref": "36889447"
+  },
+  {
+   "body": {
+    "latitude": 24.5133879,
+    "longitude": 46.66612701922911,
+    "property_type": "residential_plot",
+    "area_sqm": 299.2
+   },
+   "true": 1336.6750208855472,
+   "group": "residential_plot",
+   "deal_ref": "36217463"
+  },
+  {
+   "body": {
+    "latitude": 24.866885,
+    "longitude": 46.90387930056498,
+    "property_type": "residential_plot",
+    "area_sqm": 257.2
+   },
+   "true": 2799.5956139668715,
+   "group": "residential_plot",
+   "deal_ref": "36579486"
+  },
+  {
+   "body": {
+    "latitude": 24.661655550491577,
+    "longitude": 46.83331341296364,
+    "property_type": "residential_plot",
+    "area_sqm": 800.0
+   },
+   "true": 1000.0,
+   "group": "residential_plot",
+   "deal_ref": "36490437"
+  },
+  {
+   "body": {
+    "latitude": 24.6479972,
+    "longitude": 46.5035601934395,
+    "property_type": "residential_plot",
+    "area_sqm": 450.0
+   },
+   "true": 4000.0,
+   "group": "residential_plot",
+   "deal_ref": "36738136"
+  },
+  {
+   "body": {
+    "latitude": 25.00256539,
+    "longitude": 47.20537115,
+    "property_type": "residential_plot",
+    "area_sqm": 437.5
+   },
+   "true": 400.0,
+   "group": "residential_plot",
+   "deal_ref": "36676984"
+  },
+  {
+   "body": {
+    "latitude": 24.586421042987567,
+    "longitude": 46.775557741549555,
+    "property_type": "residential_plot",
+    "area_sqm": 1500.0
+   },
+   "true": 1650.0,
+   "group": "residential_plot",
+   "deal_ref": "36947704"
+  },
+  {
+   "body": {
+    "latitude": 24.661655550491577,
+    "longitude": 46.83331341296364,
+    "property_type": "residential_plot",
+    "area_sqm": 1925.0
+   },
+   "true": 1400.0,
+   "group": "residential_plot",
+   "deal_ref": "36924140"
+  },
+  {
+   "body": {
+    "latitude": 24.4947687275,
+    "longitude": 46.627295445,
+    "property_type": "residential_plot",
+    "area_sqm": 250.0
+   },
+   "true": 1664.0,
+   "group": "residential_plot",
+   "deal_ref": "35979767"
+  },
+  {
+   "body": {
+    "latitude": 24.7766808,
+    "longitude": 46.79975714652191,
+    "property_type": "residential_plot",
+    "area_sqm": 346.0
+   },
+   "true": 2456.6473988439307,
+   "group": "residential_plot",
+   "deal_ref": "36749661"
+  },
+  {
+   "body": {
+    "latitude": 24.5688656,
+    "longitude": 46.67601390635493,
+    "property_type": "residential_plot",
+    "area_sqm": 463.0
+   },
+   "true": 1079.913606911447,
+   "group": "residential_plot",
+   "deal_ref": "36419428"
+  },
+  {
+   "body": {
+    "latitude": 24.877041241666664,
+    "longitude": 46.86080373666666,
+    "property_type": "residential_plot",
+    "area_sqm": 360.0
+   },
+   "true": 2849.8416666666667,
+   "group": "residential_plot",
+   "deal_ref": "36378499"
+  },
+  {
+   "body": {
+    "latitude": 24.6654622,
+    "longitude": 46.67569620319219,
+    "property_type": "residential_plot",
+    "area_sqm": 330.0
+   },
+   "true": 16136.363636363636,
+   "group": "residential_plot",
+   "deal_ref": "36506253"
+  },
+  {
+   "body": {
+    "latitude": 24.59913975,
+    "longitude": 46.72838253383712,
+    "property_type": "residential_plot",
+    "area_sqm": 434.8
+   },
+   "true": 2869.9933298065644,
+   "group": "residential_plot",
+   "deal_ref": "36728493"
+  },
+  {
+   "body": {
+    "latitude": 24.6641208,
+    "longitude": 46.733881391433826,
+    "property_type": "residential_plot",
+    "area_sqm": 625.0
+   },
+   "true": 3800.0,
+   "group": "residential_plot",
+   "deal_ref": "36397672"
+  },
+  {
+   "body": {
+    "latitude": 24.69778315,
+    "longitude": 46.83882593393126,
+    "property_type": "residential_plot",
+    "area_sqm": 260.0
+   },
+   "true": 4038.4615384615386,
+   "group": "residential_plot",
+   "deal_ref": "36860519"
+  },
+  {
+   "body": {
+    "latitude": 24.86,
+    "longitude": 46.78,
+    "property_type": "residential_plot",
+    "area_sqm": 437.5
+   },
+   "true": 1371.428571428571,
+   "group": "residential_plot",
+   "deal_ref": "36452841"
+  }
+ ],
  "baseline": {
   "nyc": {
    "n": 150,
@@ -2114,9 +3765,9 @@
   "riyadh": {
    "n": 150,
    "failed": 0,
-   "medape_pct": 17.42,
-   "bias_pct": 1.1,
-   "coverage_pct": 78.7
+   "medape_pct": 20.5,
+   "bias_pct": 7.0,
+   "coverage_pct": 88.0
   },
   "nyc_units": {
    "n": 150,
