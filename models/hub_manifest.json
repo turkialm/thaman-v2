@@ -1,11 +1,11 @@
 {
- "hub_revision": "0400f321745acb292ee54d843a98070ec53ef6e6",
+ "hub_revision": "1359da02a72ebbfc5072c4a65acb8be6d9c89b66",
  "files": {
   "models/thaman_stack.pkl": {
    "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
   },
   "models/riyadh_stack.pkl": {
-   "sha256": "cf227621ad623eee41a7aa2b46b232f154dcf808c649eedf1484898a8c52ffbd"
+   "sha256": "c70d5d89d07676ff012e76ce67e9d6dbc6e3608b723ac4380fd7e6749ad11045"
   },
   "models/xgboost_model.json": {
    "sha256": "ab5f9f598d063381a658b4d9e41eb5aa174d1779c08b21f35e656f347bad71b5"
@@ -17,7 +17,7 @@
    "size": 3389294
   },
   "models/riyadh_meta.json": {
-   "size": 94905
+   "size": 99686
   },
   "data/raw/nyc_coastline_pts.npy": {
    "sha256": "8ab40e322a19460f29caf7eaa977c235529b142ae012cee62ec36dac9ac93b2c"
