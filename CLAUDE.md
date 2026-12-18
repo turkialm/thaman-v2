@@ -22,7 +22,7 @@ open http://localhost:8000/ui             # open UI (ES modules need the server)
 
 ```
 api/main.py          FastAPI v2 — /predict (NYC), /predict/riyadh, /nearby, /batch, /health
-models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v15, 122 features)
+models/scorer.py     ThamanScorer — loads NYC stack (v22, 134 features) + Riyadh stack (v16, 118 features)
 api/spatial.py       SpatialLookup — NTA, subway, parks, waterfront, commuter rail, income, etc.
 api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}/predict (v2 UI)
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
@@ -47,7 +47,13 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Riyadh Stack v15 (2026-12-17; no for-sale listing data)
+### Riyadh Stack v16 (2026-12-18; no listing data at all)
+- v15 recipe without the 4 `aqar_*` features (SA_Aqar: Kaggle copy of scraped Aqar listings, "Data files © Original Authors", no open licence): 118 features. Holdout 2026 (479 rows): R² 0.7561, MedAPE 15.42% (live v15 on the same rows 0.7522 / 15.34). OOF R² 0.9238, MedAPE 8.77%.
+- 6-seed means vs v15 (NoHB): Gate 1 15.34 vs 15.25, Q2-2026 deeds 25.25 vs 25.02, Suhail 2026 18.43 vs 18.14, REGA villa check 17.20 vs 17.08: small loss, accepted for licensing.
+- Raw `SA_Aqar.csv` and `suhail_riyadh_tx_raw.csv` are no longer in git (gitignored; Suhail's terms forbid copying its data). Suhail deals still feed training and serving lags pending Suhail's reply to a permission request. Ranges refit (served coverage 84.4%).
+- Feature tables `features_riyadh*.csv` no longer carry the `aqar_*` columns.
+
+### Riyadh Stack v15 (2026-12-17; replaced by v16)
 - v14 recipe (`EXP=leakfix,typedfill`, seed 42) on 122 features: all 27 for-sale listing features removed (the 4 `aqar_*` rental features from the public SA_Aqar dataset stay). Holdout 2026 (479 rows): R² 0.7522, MedAPE 15.34% (live v14 on the same rows 15.32).
 - 6-seed means vs v14: Q2-2026 deeds 25.20 vs 24.96 (apartments 18.62 vs 17.84, villas 32.73 vs 31.23, plots 30.22 vs 29.64), Suhail 2026 17.12 vs 17.63, REGA villa check 17.08 vs 16.3. Ranges refit: served coverage 84.5% after 2026-06-13.
 - Serving needs the hub upload of `riyadh_stack.pkl`, `riyadh_meta.json`, `features_riyadh_v2.csv`, `features_riyadh.csv`, then `HUB_REVISION` + `hub_manifest.py` (L27 fails until then). Size adjustment still the v14 fit.
@@ -75,7 +81,7 @@ tests/               217 tests across 19 files — api, scorer, parity, SHAP, re
 | File | Purpose |
 |---|---|
 | `models/thaman_stack.pkl` | NYC v22 trained stack (134 features) |
-| `models/riyadh_stack.pkl` | Riyadh v15 trained stack (122 features) |
+| `models/riyadh_stack.pkl` | Riyadh v16 trained stack (118 features) |
 | `models/meta.json` | NYC feature names, NTA encodings, BBL lookup, income lookup |
 | `models/riyadh_meta.json` | Riyadh feature names, district encodings, metro lookup |
 | `api/main.py` | FastAPI endpoints — feature engineering at inference time |

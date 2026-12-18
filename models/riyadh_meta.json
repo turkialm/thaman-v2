@@ -120,10 +120,6 @@
     "log_dist_entertain_m",
     "entertain_count_500m",
     "riyadh_connectivity_score",
-    "aqar_median_size_sqm",
-    "aqar_median_bedrooms",
-    "aqar_median_property_age",
-    "aqar_rent_per_sqm",
     "dist_pharmacy_m",
     "log_dist_pharmacy_m",
     "pharmacy_count_500m",
@@ -156,22 +152,22 @@
     "district_lag1q_std_psqm",
     "log_suhail_n_trans"
   ],
-  "n_features": 122,
-  "holdout_r2": 0.7522,
-  "holdout_medape_pct": 15.34,
-  "holdout_mae_sar_sqm": 1131.69,
+  "n_features": 118,
+  "holdout_r2": 0.7561,
+  "holdout_medape_pct": 15.42,
+  "holdout_mae_sar_sqm": 1120.47,
   "oof_r2": 0.9238,
-  "oof_medape_pct": 8.7,
-  "model_version": "riyadh_v15",
+  "oof_medape_pct": 8.77,
+  "model_version": "riyadh_v16",
   "n_folds": 5,
   "train_rows": 7294,
   "holdout_rows": 479,
   "meta_coefficients": [
-    0.3359601101705534,
-    0.21809132620323127,
-    0.45593866788295506
+    0.34813060623780456,
+    0.2361830557439797,
+    0.42496992893034247
   ],
-  "meta_intercept": -0.07594358141179214,
+  "meta_intercept": -0.07014914313232445,
   "target": "log1p(sale_price_sar_sqm)",
   "y_unit": "SAR/sqm",
   "v2_improvements": [
@@ -1218,18 +1214,18 @@
   },
   "segment_by_type": {
     "apartment": {
-      "r2": 0.5902,
-      "medape": 13.65,
+      "r2": 0.5937,
+      "medape": 13.96,
       "n": 104
     },
     "residential_plot": {
-      "r2": 0.8144,
-      "medape": 17.07,
+      "r2": 0.8167,
+      "medape": 16.76,
       "n": 169
     },
     "building": {
-      "r2": 0.6254,
-      "medape": 13.54,
+      "r2": 0.6331,
+      "medape": 12.98,
       "n": 206
     }
   },

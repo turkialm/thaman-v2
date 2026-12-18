@@ -1670,7 +1670,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 15.34).toFixed(2) + '%', sub: 'Holdout 2026 Q1–Q4 · v15' },
+      { label: 'Model MedAPE', value: (ov.model_medape || 15.42).toFixed(2) + '%', sub: 'Holdout 2026 Q1–Q4 · v16' },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -2124,6 +2124,7 @@ const RIYADH_VERSIONS = [
   { ver: 'v13',         desc: 'New data to Dec 2026 · 2025–26 holdout (v12 same rows: 0.7875 / 15.90%)', r2: 0.8142, medape: 14.01, feats: 149 },
   { ver: 'v14',         desc: 'Trained through 2025 · 2026-only holdout, harder (v13 same rows: 0.6942 / 18.09%)', r2: 0.7462, medape: 15.45, feats: 149 },
   { ver: 'v15',         desc: '27 for-sale listing features removed (v14 same rows: 0.7601 / 15.32%)', r2: 0.7522, medape: 15.34, feats: 122 },
+  { ver: 'v16',         desc: '4 SA_Aqar rental features removed (v15 same rows: 0.7522 / 15.34%)', r2: 0.7561, medape: 15.42, feats: 118 },
 ];
 
 function renderVersionTable(data, tbodyId) {

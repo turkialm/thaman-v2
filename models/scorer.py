@@ -513,10 +513,6 @@ class ThamanScorer:
         "dist_entertain_m":             "Distance to entertainment",
         "log_dist_entertain_m":         "Distance to entertainment (log)",
         "entertain_count_500m":         "Entertainment venues (500 m)",
-        "aqar_median_size_sqm":         "Median rental unit size",
-        "aqar_median_bedrooms":         "Median rental bedrooms",
-        "aqar_median_property_age":     "Median rental property age",
-        "aqar_rent_per_sqm":            "Median rent per sqm",
         # v2 features
         "district_enc_oof":             "District price (historical avg)",
         "district_apt_enc_oof":         "District apartment price (historical)",

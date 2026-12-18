@@ -2,7 +2,7 @@
 THAMAN Riyadh Model — Stack Training v2
 ========================================
 Trains on recorded deals (MOJ deeds, Suhail / Real Estate Registry), REGA and GASTAT indices, open map
-features and public rental statistics (SA_Aqar); no for-sale listing data.
+features; no listing data (no for-sale listings, no SA_Aqar rental listings).
 
 Run:  python training/train_riyadh_stack.py
 """
@@ -119,11 +119,6 @@ FEATURES = [
     "dist_entertain_m", "log_dist_entertain_m", "entertain_count_500m",
     # Connectivity
     "riyadh_connectivity_score",
-    # Structural (SA_Aqar rental listings — district-level medians)
-    "aqar_median_size_sqm",
-    "aqar_median_bedrooms",
-    "aqar_median_property_age",
-    "aqar_rent_per_sqm",
     # New QoL POIs (OSM, May 2026)
     "dist_pharmacy_m", "log_dist_pharmacy_m", "pharmacy_count_500m",
     "dist_gym_m", "log_dist_gym_m", "gym_count_500m",
