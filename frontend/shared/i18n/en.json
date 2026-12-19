@@ -87,7 +87,8 @@
       "UNIT_COMPS_BUILDING": "Apartment estimate from {n} recent sale(s) in this building ({addr}), adjusted to today's market. Unit sizes aren't recorded in NYC sales, so the floor area you entered isn't used — larger or higher-floor units sell above this.",
       "UNIT_COMPS_AREA": "No recent sales in this building: estimate is the typical co-op/condo apartment price in this neighbourhood. The floor area you entered isn't used, so treat this as a rough guide.",
       "RIYADH_STALE_DISTRICT": "Recent sales for this property type in this district aren't in the open registry data yet (latest: {q}), so this estimate uses older prices and the range is wider. Check with a local broker.",
-      "RIYADH_NO_DISTRICT_TYPE": "No sales of this property type are recorded in this district, so the estimate uses the Riyadh-wide price for the type and the range is wider. Prices here can differ a lot from the city average: check with a local broker."
+      "RIYADH_NO_DISTRICT_TYPE": "No sales of this property type are recorded in this district, so the estimate uses the Riyadh-wide price for the type and the range is wider. Prices here can differ a lot from the city average: check with a local broker.",
+      "JEDDAH_STALE_DISTRICT": "Few recent sales of this property type are recorded in this district (latest quarter with enough deeds: {q}), so this estimate leans on older and city-wide prices. Check with a local broker."
     }
   },
   "shap": {
@@ -147,7 +148,8 @@
   "footer": {
     "disclaimer": "Automated estimate — not a formal appraisal.",
     "created_by": "Created by",
-    "riyadh_sources": "Riyadh metro, bus, air-quality, commercial-services and entertainment data: Royal Commission for Riyadh City open data portal, under the Saudi Open Data License."
+    "riyadh_sources": "Riyadh metro, bus, air-quality, commercial-services and entertainment data: Royal Commission for Riyadh City open data portal, under the Saudi Open Data License.",
+    "jeddah_sources": "Jeddah: Ministry of Justice open sale deeds and REGA indicators (Saudi Open Data License); district boundaries © OpenStreetMap contributors (ODbL)."
   },
   "city": {
     "switcher": "City"
@@ -278,7 +280,10 @@
     "air_no2": "NO₂ level",
     "rent": "Apartment rent per m² / year",
     "price_to_rent": "Price-to-rent (years)",
-    "growth_5y": "Price change 2020→2025"
+    "growth_5y": "Price change 2020→2025",
+    "jed_apt_price": "Apartment deed price per m² (last 4 quarters)",
+    "jed_plot_price": "Plot deed price per m² (last 4 quarters)",
+    "jed_deeds": "Sale deeds in the last 4 quarters"
   },
   "activity": {
     "sales_activity": "Sales activity",
@@ -291,7 +296,10 @@
     "nyc3": "Hillcrest, Queens",
     "ruh1": "Al Wurud",
     "ruh2": "Al Dubbat",
-    "ruh3": "Al Shuhada"
+    "ruh3": "Al Shuhada",
+    "jed1": "Al Salamah",
+    "jed2": "Obhur Al Shamaliyah",
+    "jed3": "Al Aziziyah"
   },
   "fieldLabels": {
     "land": "Land area",

@@ -47,6 +47,12 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
+### Jeddah Stack v1 (2026-12-19, local branch jeddah-launch-2026-12; NOT deployed)
+- Open data only: MOJ deeds, REGA, OSM polygons. 15 features ("typed" recipe of the Jeddah prototype v10). Apartment and plot only.
+- `training/train_jeddah_stack.py check|fit` (JEDDAH_PROTO = prototype dir). Serving: `models/jeddah.py` (JeddahModel); unified `/api/jeddah/*`, `/layers/jeddah-district`, `/batch/jeddah`.
+- 6-seed served-style MedAPE: 2026 Q2–Q3 14.04% (apt 12.53, plot 16.76); 2026 Q1 13.15%. Range coverage 81.4%.
+- Notes: `research_notes/jeddah_launch_2026-12/README.md`. Tests: `tests/test_jeddah.py` (13, skipped without the pkl, which goes on the hub at deploy).
+
 ### Riyadh Stack v18 (deployed 2026-12-18; open data only)
 - v17 recipe + `EXP=reifix,typedtmpl`, seed 42, CUTOFF 20261, 117 features. Fixes the data plan audit's train/serve mismatches (2026-12-17, findings 3-5): the app served REI (`rei_residential_qtr_idx`, `rei_apt_idx`, `rei_yoy_change`, `rei_qoq_change`) as each district's all-history median and `district_type_encoded` as the district's all-type median (plots +48%). Training now uses clean GASTAT Index rows, point in time (latest published quarter strictly before the sale), and gap-fill rows get their own type's encoding; serving reads the same tables from `riyadh_meta.json` (`rei_clean`, `district_type_encoded_map`, `serve_typed_encoding`) in `RiyadhSpatialLookup.apply_training_consistent` (api/spatial.py). The served REI uses the latest GASTAT quarter before today (2025 Q3), so point-in-time deed scores of 2025 Q3 see that quarter's index (G2 raw 23.12 vs 23.01 per-deed).
 - Holdout (same 215 MOJ 2026 rows): R² 0.7752, MedAPE 15.61% (v17 0.7914 / 17.51%; apt 15.16, plot 16.39). 6-seed means vs v17 (`research_notes/v17_fixes_2026-12/RESULTS.md`, branch riyadh-v17-fixes): G1 15.70 vs 17.95, G2 PIT 22.29 vs 25.35, Q2-2026 deeds 22.26 vs 24.93, REGA villas 15.33 vs 17.60, better on every seed. Through the app (seed 42): Q2-2026 served 22.20 (v17 24.64), raw 22.95; villas 15.63 (v17 16.82); ranges ±57% median, Q2 coverage 84.4%; monitor Riyadh 18.72 (v17 baseline 20.5), re-baselined.

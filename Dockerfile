@@ -22,6 +22,8 @@ COPY api/             api/
 COPY models/scorer.py models/scorer.py
 COPY models/stack_shap.py models/stack_shap.py
 COPY models/conformal.py models/conformal.py
+COPY models/jeddah.py   models/jeddah.py
+COPY models/jeddah_meta.json models/jeddah_meta.json
 COPY frontend/        frontend/
 COPY app.py           app.py
 
@@ -62,6 +64,8 @@ COPY data/processed/asking_price_spreads_nyc.json data/processed/asking_price_sp
 COPY data/processed/nta_layer_stats.json         data/processed/nta_layer_stats.json
 COPY data/processed/coverage_outline_nyc.geojson data/processed/coverage_outline_nyc.geojson
 COPY data/processed/coverage_outline_riyadh.geojson data/processed/coverage_outline_riyadh.geojson
+COPY data/processed/coverage_outline_jeddah.geojson data/processed/coverage_outline_jeddah.geojson
+COPY data/processed/jeddah_districts.geojson     data/processed/jeddah_districts.geojson
 
 # Create model dirs so download_models.py can write into them at runtime
 RUN mkdir -p models data/raw data/processed

@@ -123,6 +123,37 @@ CITY_META = {
                               [24.7200, 46.6500, "قطعة أرض-سكنى", 600], [24.7800, 46.7500, "قطعة أرض-سكنى", 800]]},
         "meta_file": "riyadh_meta.json",
     },
+    # Jeddah Stack v1 (2026-12-19, local launch build): MOJ deeds + REGA + OSM district polygons. MOJ files carry no
+    # type outside 2023 Q1, so villas are filed with plots: only apartment and plot are offered.
+    "jeddah": {
+        "currency": "SAR", "area_unit": "m2", "currency_svg_sign": True,
+        "coverage": {"bbox": [[21.20, 38.95], [22.02, 39.42]], "polygons": "/layers/jeddah-district",
+                     "outline": "/api/jeddah/outline", "outline_file": "data/processed/coverage_outline_jeddah.geojson"},
+        "regions": [],
+        "choropleth": "/layers/jeddah-district",
+        "geocoder": {"suffix": ", Jeddah, Saudi Arabia", "countrycodes": "sa", "viewbox": "38.95,21.20,39.42,22.02"},
+        "property_types": [{"id": "apartment", "icon": "building-2"}, {"id": "residential_plot", "icon": "land-plot"}],
+        "fields": [{"id": "area", "kind": "number", "unit": "area", "min": 40, "max": 20000, "required": True, "placeholder": 180}],
+        "more_fields": [],
+        "examples": [
+            {"id": "jed1", "lat": 21.5890, "lon": 39.1440, "type": "apartment", "values": {"area": 180}},
+            {"id": "jed2", "lat": 21.7600, "lon": 39.1300, "type": "residential_plot", "values": {"area": 600}},
+            {"id": "jed3", "lat": 21.5500, "lon": 39.1800, "type": "apartment", "values": {"area": 140}},
+        ],
+        "overlays": [("jed_apt_price", "apt_price_sqm", "price", "money", False),
+                     ("jed_plot_price", "plot_price_sqm", "price", "money", False),
+                     ("jed_deeds", "deeds_1y", "area", "count", False)],
+        "activity": [],
+        "market": {},
+        "batch": {"endpoint": "/batch/jeddah",
+                  "response": {"value": "predicted_total_sar", "low": "confidence_low_sar", "high": "confidence_high_sar", "place": "district_ar"},
+                  "required": ["latitude", "longitude", "property_type", "area_sqm"],
+                  "optional": [], "text": ["property_type"], "int": [],
+                  "type_values": ["apartment", "residential_plot"],
+                  "example": [[21.5890, 39.1440, "apartment", 180], [21.7600, 39.1300, "residential_plot", 600],
+                              [21.5500, 39.1800, "apartment", 140]]},
+        "meta_file": "jeddah_meta.json",
+    },
 }
 CITIES = tuple(CITY_META)
 
@@ -136,6 +167,10 @@ def _model_stats(city: str) -> dict:
                 # bldgclass_classes is empty in meta.json; the trained target encoding
                 # (one mean per building class seen in training) is the real category list
                 "categories": set(m.get("bldgclass_means", {}))}
+    if city == "jeddah":
+        return {"name": "Jeddah Stack v1", "r2": None, "medape": m.get("holdout_medape_pct"),
+                "features": len(m.get("feature_names", [])),
+                "categories": {"residential_plot" if t == "plot" else t for t in m.get("segment_by_type", {})}}
     return {"name": "Stack v18", "r2": m.get("holdout_r2"), "medape": m.get("holdout_medape_pct"),
             "features": len(m.get("feature_names", [])),
             # segment_by_type = holdout metrics per type; v14's 2026 holdout had no villa deals, but the
@@ -147,6 +182,8 @@ def city_meta(city: str) -> dict:
     """Public meta for one city. Property types not in the trained model are dropped."""
     if city not in CITY_META:
         raise HTTPException(status_code=404, detail=f"Unknown city '{city}'")
+    if not (ROOT / "models" / CITY_META[city]["meta_file"]).exists():
+        raise HTTPException(status_code=503, detail=f"Model for '{city}' not loaded")
     c, stats = CITY_META[city], _model_stats(city)
     cats = stats.pop("categories")
     out = {k: v for k, v in c.items() if k not in ("meta_file", "overlays")}

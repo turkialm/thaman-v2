@@ -321,6 +321,19 @@ def _startup_nta_geojson():
     except Exception as e:
         print(f"  NTA layer: build failed — {e}")
 
+_jeddah = None   # Jeddah Stack v1 (models/jeddah.py); None when its files are absent
+
+
+def _startup_jeddah():
+    global _jeddah
+    try:
+        from models.jeddah import JeddahModel
+        _jeddah = JeddahModel()
+        print(f"  Jeddah model: {_jeddah.version} ({len(_jeddah.props)} districts, data to {_jeddah.tables['data_quarter']})")
+    except FileNotFoundError as e:
+        print(f"  Jeddah model: not available — {e}")
+
+
 def _startup_riyadh_stats():
     global _riyadh_stats_cache
     try:
@@ -581,6 +594,7 @@ async def lifespan(app: FastAPI):
         asyncio.to_thread(_startup_riyadh_stats),
         asyncio.to_thread(_startup_spread_tables),
         asyncio.to_thread(_startup_nyc_heatmap),
+        asyncio.to_thread(_startup_jeddah),
     )
 
     # Wave 2: tasks that depend on Wave 1 results
@@ -1383,6 +1397,7 @@ def health():
         "model_version":     model_version,
         "last_trained_date": last_trained,
         "integrity":         _integrity,
+        "jeddah_loaded":     _jeddah is not None,
         "data_freshness":    _data_freshness(),
         "libs":              _LIBS,
         "timestamp":         datetime.datetime.now().isoformat(),
@@ -2868,7 +2883,47 @@ def get_nyc_heatmap():
 # ── v2 unified API: /api/{city}/meta and /api/{city}/predict ─────────────────
 from api.unified import build_router  # noqa: E402  (needs the handlers defined above)
 
-app.include_router(build_router(predict, predict_riyadh))
+app.include_router(build_router(predict, predict_riyadh, lambda: _jeddah))
+
+
+@app.get("/layers/jeddah-district", tags=["Jeddah"])
+def jeddah_district_layer():
+    """Jeddah OSM district polygons (ODbL) with median deed SAR/m2 per type over the last 4 quarters (MOJ)."""
+    f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data/processed/jeddah_districts.geojson")
+    if not os.path.exists(f):
+        raise HTTPException(status_code=503, detail="Jeddah district layer not available")
+    return FileResponse(f, media_type="application/json", headers={"Cache-Control": "public, max-age=3600"})
+
+
+from pydantic import BaseModel  # noqa: E402
+
+
+class JeddahBatchRow(BaseModel):
+    latitude: float
+    longitude: float
+    property_type: str
+    area_sqm: float
+
+
+@app.post("/batch/jeddah", tags=["Jeddah"])
+def predict_batch_jeddah(requests: list[JeddahBatchRow]):
+    """Up to 50 Jeddah properties (apartment | residential_plot), same pipeline as /api/jeddah/predict."""
+    from api.unified import UnifiedRequest, predict_jeddah
+    if _jeddah is None:
+        raise HTTPException(status_code=503, detail="Jeddah model not loaded")
+    if len(requests) > 50:
+        raise HTTPException(status_code=400, detail="Batch size limit is 50 properties.")
+    results = []
+    for i, r in enumerate(requests):
+        try:
+            p = predict_jeddah(_jeddah, UnifiedRequest(latitude=r.latitude, longitude=r.longitude, property_type=r.property_type,
+                                                       values={"area": r.area_sqm}), explain=False)
+            results.append({"index": i, **{k: p[k] for k in ("predicted_price_sqm", "predicted_total_sar", "confidence_low_sar",
+                                                               "confidence_high_sar", "district_ar", "area_sqm")},
+                            "property_type": r.property_type})
+        except HTTPException as e:
+            results.append({"index": i, "error": str(e.detail)})
+    return {"count": len(results), "results": results}
 
 from api.riyadh_market import router as riyadh_market_router  # noqa: E402
 

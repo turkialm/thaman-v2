@@ -7,6 +7,8 @@ export const CITIES = {
   riyadh: { name: { en: "Riyadh", ar: "الرياض" }, switch: "Riyadh · الرياض", center: [24.7136, 46.6753], zoom: 11,
             bounds: [[24.35, 46.35], [25.15, 47.10]], currency: "SAR", unit: "m2", api: "/api/riyadh",
             legacyTypes: { "شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building" } },  // old ?rtype= share links
+  jeddah: { name: { en: "Jeddah", ar: "جدة" }, switch: "Jeddah · جدة", center: [21.5433, 39.1728], zoom: 11,
+            bounds: [[21.20, 38.95], [22.02, 39.42]], currency: "SAR", unit: "m2", api: "/api/jeddah" },
 };
 for (const [id, c] of Object.entries(CITIES)) c.id = id;
 export const DEFAULT_CITY = "nyc";

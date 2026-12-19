@@ -1,0 +1,3195 @@
+{
+ "model_version": "jeddah_v1",
+ "feature_names": [
+  "is_apt",
+  "p_apt",
+  "log_area",
+  "rel_area",
+  "lat",
+  "lon",
+  "dist_balad_km",
+  "lag1",
+  "lag1_n",
+  "lag4",
+  "lag4_n",
+  "lag_age",
+  "city_lag1",
+  "rel_lag4_city",
+  "month"
+ ],
+ "labeller_features": [
+  "log_area",
+  "rel_area",
+  "area_int",
+  "area_r5",
+  "area_r25",
+  "area_r100",
+  "frac2",
+  "log_n_dq",
+  "lat",
+  "lon",
+  "share_apt_prior"
+ ],
+ "trained_through_quarter": 20263,
+ "train_rows": 89823,
+ "oof_medape_pct": 15.25,
+ "holdout": "2026 Q2-Q3 MOJ deeds (split C: model trained through 2026 Q1), 6-seed mean, served-style",
+ "holdout_medape_pct": 14.04,
+ "holdout_medape_training_style_pct": 13.96,
+ "holdout_n": 7101,
+ "segment_by_type": {
+  "apartment": {
+   "medape_served": 12.53,
+   "medape_training": 12.36
+  },
+  "plot": {
+   "medape_served": 16.76,
+   "medape_training": 16.71
+  }
+ },
+ "ranges": {
+  "apartment|fresh": {
+   "lo": -0.2507071230847234,
+   "hi": 0.2597847853924304,
+   "n": 3997
+  },
+  "apartment|thin": {
+   "lo": -0.5551050248764601,
+   "hi": 0.5047669611827753,
+   "n": 53
+  },
+  "plot|fresh": {
+   "lo": -0.3965170596777285,
+   "hi": 0.37591554483790823,
+   "n": 2951
+  },
+  "plot|thin": {
+   "lo": -0.5358236701866671,
+   "hi": 0.6109355929440299,
+   "n": 100
+  }
+ },
+ "range_coverage_Q3_fit_on_Q2": {
+  "apartment|fresh": {
+   "n": 1791,
+   "coverage": 81.2
+  },
+  "apartment|thin": {
+   "n": 16,
+   "coverage": 87.5
+  },
+  "plot|fresh": {
+   "n": 1228,
+   "coverage": 81.8
+  },
+  "plot|thin": {
+   "n": 47,
+   "coverage": 76.6
+  },
+  "all": {
+   "n": 3082,
+   "coverage": 81.4
+  }
+ },
+ "interval_level": 0.8,
+ "labeller": {
+  "labeller_2023Q1_true_type": {
+   "base": {
+    "march_2023_acc": 0.9731,
+    "district_holdout_acc": 0.9754,
+    "district_holdout_apt_precision": 0.9836,
+    "district_holdout_apt_recall": 0.9643
+   },
+   "with_rega_prior": {
+    "march_2023_acc": 0.9731,
+    "district_holdout_acc": 0.9776,
+    "district_holdout_apt_precision": 0.9834,
+    "district_holdout_apt_recall": 0.9691
+   }
+  },
+  "labeller_vs_rega_district_share_2024_2025": {
+   "base": {
+    "cells": 461,
+    "weighted_mae_pts": 12.9,
+    "city_share_ours_vs_rega": [
+     0.573,
+     0.479
+    ]
+   },
+   "with_rega_prior": {
+    "cells": 461,
+    "weighted_mae_pts": 10.73,
+    "city_share_ours_vs_rega": [
+     0.554,
+     0.479
+    ]
+   }
+  },
+  "labeller_used": "with_rega_prior"
+ },
+ "tables": {
+  "data_quarter": 20263,
+  "serve_quarter": 20264,
+  "city_lag1": {
+   "apartment": 8.290202504373166,
+   "plot": 7.706262975199909
+  },
+  "districts": {
+   "ابحر الجنوبيه": {
+    "lat": 21.73575095,
+    "lon": 39.134266944967656,
+    "ref_log_area": 6.07475114702089,
+    "n_last": 36,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 9.48723182266876,
+      "lag1_n": 8,
+      "lag4": 9.487290590946738,
+      "lag4_n": 41,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.612503371220562,
+      "lag1_n": 28,
+      "lag4": 8.61731408493,
+      "lag4_n": 100,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "ابحر الشماليه": {
+    "lat": 21.7461421,
+    "lon": 39.100424934574704,
+    "ref_log_area": 5.903505992547501,
+    "n_last": 40,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.746159472199221,
+      "lag1_n": 1,
+      "lag4": 8.463999265349537,
+      "lag4_n": 5,
+      "lag_age": 13,
+      "last_q": 20233
+     },
+     "plot": {
+      "lag1": 8.251490025683232,
+      "lag1_n": 39,
+      "lag4": 8.294049640102028,
+      "lag4_n": 177,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الاجاويد": {
+    "lat": 21.400610999999998,
+    "lon": 39.30743175383806,
+    "ref_log_area": 6.170602159760585,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.872819230150226,
+      "lag1_n": 2,
+      "lag4": 7.857053928306588,
+      "lag4_n": 21,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "الاجواد": {
+    "lat": 21.602824,
+    "lon": 39.25804694754348,
+    "ref_log_area": 5.451484937648524,
+    "n_last": 8,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.128335002293085,
+      "lag1_n": 4,
+      "lag4": 7.984390834846878,
+      "lag4_n": 23,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.93481714582991,
+      "lag1_n": 4,
+      "lag4": 7.9724660159745655,
+      "lag4_n": 37,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الامواج": {
+    "lat": 21.7484535,
+    "lon": 39.074302807419215,
+    "ref_log_area": 5.821565510312585,
+    "n_last": 11,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.133832456689586,
+      "lag1_n": 11,
+      "lag4": 8.101677747454572,
+      "lag4_n": 40,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الامير عبدالمجيد": {
+    "lat": 21.423526000000003,
+    "lon": 39.27445258007918,
+    "ref_log_area": 4.950956058594655,
+    "n_last": 29,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.11317056462563,
+      "lag1_n": 29,
+      "lag4": 8.05005825627498,
+      "lag4_n": 123,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.138830110314828,
+      "lag4_n": 8,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "الامير فواز الجنوبي": {
+    "lat": 21.4310295,
+    "lon": 39.29689585995992,
+    "ref_log_area": 5.6933953250479625,
+    "n_last": 6,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.898461722664697,
+      "lag1_n": 3,
+      "lag4": 7.898461722664697,
+      "lag4_n": 5,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.166300757347263,
+      "lag1_n": 3,
+      "lag4": 7.152877737015122,
+      "lag4_n": 21,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الامير فواز الجنوبي|الامير فواز الشمالي": {
+    "lat": 21.432918,
+    "lon": 39.30095615944512,
+    "ref_log_area": 6.802394763324311,
+    "n_last": 6,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.409159358847388,
+      "lag1_n": 6,
+      "lag4": 7.418580902748128,
+      "lag4_n": 23,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الامير فواز الشمالي": {
+    "lat": 21.4348065,
+    "lon": 39.305016458930325,
+    "ref_log_area": 6.802394763324311,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.572323252622108,
+      "lag4_n": 2,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الاندلس": {
+    "lat": 21.53264145,
+    "lon": 39.12882589850505,
+    "ref_log_area": 6.437751649736401,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.68609172787805,
+      "lag1_n": 3,
+      "lag4": 8.517193191416238,
+      "lag4_n": 25,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "البحيرات": {
+    "lat": 21.833204600000002,
+    "lon": 39.04552040326854,
+    "ref_log_area": 6.802394763324311,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.706262975199909,
+      "lag1_n": 1,
+      "lag4": 7.476849810872103,
+      "lag4_n": 39,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "البساتين": {
+    "lat": 21.686716349999998,
+    "lon": 39.11623854141232,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 13,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 7,
+      "last_q": 20251
+     },
+     "plot": {
+      "lag1": 8.794824928014517,
+      "lag1_n": 13,
+      "lag4": 8.615842272486077,
+      "lag4_n": 59,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "البغداديه الشرقيه": {
+    "lat": 21.49752235,
+    "lon": 39.19106345838164,
+    "ref_log_area": 6.710827569798821,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.357445956660822,
+      "lag1_n": 3,
+      "lag4": 8.545369662804177,
+      "lag4_n": 5,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "البغداديه الشرقيه|البغداديه الغربيه": {
+    "lat": 21.498026125000003,
+    "lon": 39.18399440505442,
+    "ref_log_area": 6.484354287304865,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.397091246127449,
+      "lag4_n": 1,
+      "lag_age": 7,
+      "last_q": 20251
+     },
+     "plot": {
+      "lag1": 8.358218137507182,
+      "lag1_n": 2,
+      "lag4": 8.761656110451327,
+      "lag4_n": 6,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "البغداديه الغربيه": {
+    "lat": 21.4985299,
+    "lon": 39.176925351727206,
+    "ref_log_area": 5.2552010754744085,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.409486592755282,
+      "lag1_n": 1,
+      "lag4": 8.34759351028958,
+      "lag4_n": 22,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.521387159001485,
+      "lag4_n": 3,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "البلد": {
+    "lat": 21.4845277,
+    "lon": 39.18925685073191,
+    "ref_log_area": 6.184322099321651,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 26,
+      "last_q": 20202
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.739195662972033,
+      "lag4_n": 4,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "البوادي": {
+    "lat": 21.59915935,
+    "lon": 39.16580611861594,
+    "ref_log_area": 6.226400888694318,
+    "n_last": 28,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.203026712309322,
+      "lag1_n": 9,
+      "lag4": 8.231691874728046,
+      "lag4_n": 51,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.61672278676327,
+      "lag1_n": 19,
+      "lag4": 8.600080851222005,
+      "lag4_n": 115,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "التعاون": {
+    "lat": 21.3467335,
+    "lon": 39.26996367802627,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.974509660457192,
+      "lag4_n": 4,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "الثغر": {
+    "lat": 21.48025415,
+    "lon": 39.22919170364533,
+    "ref_log_area": 6.00270117903397,
+    "n_last": 7,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.109280937563039,
+      "lag1_n": 3,
+      "lag4": 8.322544468710754,
+      "lag4_n": 4,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.921559148152399,
+      "lag1_n": 4,
+      "lag4": 8.164053902309814,
+      "lag4_n": 21,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الجامعه": {
+    "lat": 21.47399175,
+    "lon": 39.250121072177265,
+    "ref_log_area": 4.908762073116673,
+    "n_last": 18,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.085507494542313,
+      "lag1_n": 18,
+      "lag4": 8.09235550941284,
+      "lag4_n": 66,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.294049640102028,
+      "lag4_n": 3,
+      "lag_age": 11,
+      "last_q": 20241
+     }
+    }
+   },
+   "الجزيره": {
+    "lat": 21.979976999999998,
+    "lon": 39.03079713847086,
+    "ref_log_area": 5.754158681981268,
+    "n_last": 11,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.712446526661371,
+      "lag1_n": 11,
+      "lag4": 6.6926438993651916,
+      "lag4_n": 120,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الجوهره": {
+    "lat": 21.427666000000002,
+    "lon": 39.24672192860886,
+    "ref_log_area": 6.9280479822498995,
+    "n_last": 5,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.020756305102346,
+      "lag1_n": 5,
+      "lag4": 7.64669561862205,
+      "lag4_n": 8,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الحمدانيه": {
+    "lat": 21.75658985,
+    "lon": 39.193836637676654,
+    "ref_log_area": 5.886104031450156,
+    "n_last": 14,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.006717628914542,
+      "lag1_n": 3,
+      "lag4": 8.10514976794795,
+      "lag4_n": 37,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.909562938379055,
+      "lag1_n": 11,
+      "lag4": 8.094650124601197,
+      "lag4_n": 100,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الحمراء": {
+    "lat": 21.525299250000003,
+    "lon": 39.160255856372245,
+    "ref_log_area": 4.546905277856116,
+    "n_last": 56,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.805735849119065,
+      "lag1_n": 45,
+      "lag4": 8.796011299227072,
+      "lag4_n": 149,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.311245831040942,
+      "lag1_n": 11,
+      "lag4": 8.579373973568252,
+      "lag4_n": 46,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الخالديه": {
+    "lat": 21.56024615,
+    "lon": 39.13423613691495,
+    "ref_log_area": 6.119856456537065,
+    "n_last": 6,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 10.074592254124918,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.846816005858368,
+      "lag1_n": 6,
+      "lag4": 8.804875263868018,
+      "lag4_n": 30,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الخليج": {
+    "lat": 21.879099500000002,
+    "lon": 39.04386049137665,
+    "ref_log_area": 6.455821173044338,
+    "n_last": 4,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.732089670007687,
+      "lag1_n": 4,
+      "lag4": 6.725433722188183,
+      "lag4_n": 12,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الخمره": {
+    "lat": 21.3467335,
+    "lon": 39.24641937381688,
+    "ref_log_area": 5.991464547107982,
+    "n_last": 10,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.074433654812537,
+      "lag1_n": 10,
+      "lag4": 7.843358201624676,
+      "lag4_n": 46,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الدره": {
+    "lat": 21.955875499999998,
+    "lon": 39.02949187618256,
+    "ref_log_area": 5.943320937381906,
+    "n_last": 10,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.717874564041681,
+      "lag1_n": 10,
+      "lag4": 6.726545451040873,
+      "lag4_n": 92,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الربوه": {
+    "lat": 21.593728849999998,
+    "lon": 39.1841067328415,
+    "ref_log_area": 5.1070357883825706,
+    "n_last": 57,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.25252389327353,
+      "lag1_n": 43,
+      "lag4": 8.244384511322878,
+      "lag4_n": 261,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.431068103388494,
+      "lag1_n": 14,
+      "lag4": 8.403864506109235,
+      "lag4_n": 73,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الرحاب": {
+    "lat": 21.550328399999998,
+    "lon": 39.225098396932694,
+    "ref_log_area": 5.119130890249554,
+    "n_last": 45,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.270630351496862,
+      "lag1_n": 40,
+      "lag4": 8.22705451951024,
+      "lag4_n": 192,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.301771686195938,
+      "lag1_n": 5,
+      "lag4": 8.358014175036393,
+      "lag4_n": 24,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الرحمانيه": {
+    "lat": 21.789742,
+    "lon": 39.2178433432652,
+    "ref_log_area": 5.7120812774708964,
+    "n_last": 40,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.070397180428133,
+      "lag1_n": 4,
+      "lag4": 8.123765921254002,
+      "lag4_n": 38,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.518416000312412,
+      "lag1_n": 36,
+      "lag4": 7.71024702831021,
+      "lag4_n": 229,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الرغامه": {
+    "lat": 21.501831,
+    "lon": 39.29328878003486,
+    "ref_log_area": 5.11625577595994,
+    "n_last": 17,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.994204271448946,
+      "lag1_n": 12,
+      "lag4": 8.043719090314493,
+      "lag4_n": 96,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.811623490857735,
+      "lag1_n": 5,
+      "lag4": 7.843660862508577,
+      "lag4_n": 38,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الروابي": {
+    "lat": 21.46937055,
+    "lon": 39.26814620471789,
+    "ref_log_area": 5.107021934136626,
+    "n_last": 14,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.925936685174754,
+      "lag1_n": 14,
+      "lag4": 8.096439900419202,
+      "lag4_n": 70,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.9934672446778805,
+      "lag4_n": 4,
+      "lag_age": 6,
+      "last_q": 20252
+     }
+    }
+   },
+   "الروضه": {
+    "lat": 21.56795705,
+    "lon": 39.15636813183181,
+    "ref_log_area": 4.871219958312758,
+    "n_last": 197,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.71592559853472,
+      "lag1_n": 172,
+      "lag4": 8.63005086576753,
+      "lag4_n": 466,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.943239007224422,
+      "lag1_n": 25,
+      "lag4": 8.897094243718184,
+      "lag4_n": 78,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الرويس": {
+    "lat": 21.5126172,
+    "lon": 39.171306521761885,
+    "ref_log_area": 5.212323653381061,
+    "n_last": 7,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.426798654881246,
+      "lag1_n": 3,
+      "lag4": 8.580714988957023,
+      "lag4_n": 44,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.645236549059511,
+      "lag1_n": 4,
+      "lag4": 8.430251261282429,
+      "lag4_n": 17,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الرياض": {
+    "lat": 21.859465999999998,
+    "lon": 39.18407380905512,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 75,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.278818960372969,
+      "lag4_n": 3,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": 7.076654491119398,
+      "lag1_n": 75,
+      "lag4": 7.129297548929373,
+      "lag4_n": 435,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الزمرد": {
+    "lat": 21.7950357,
+    "lon": 39.05730944820358,
+    "ref_log_area": 6.4347230682097125,
+    "n_last": 13,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.5627422722059485,
+      "lag1_n": 13,
+      "lag4": 7.5627422722059485,
+      "lag4_n": 95,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الزهراء": {
+    "lat": 21.59110895,
+    "lon": 39.13395933244411,
+    "ref_log_area": 4.96661344836571,
+    "n_last": 88,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.59549259505631,
+      "lag1_n": 84,
+      "lag4": 8.593810400266747,
+      "lag4_n": 305,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.910922121431831,
+      "lag1_n": 4,
+      "lag4": 8.779557455883728,
+      "lag4_n": 43,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الزهور": {
+    "lat": 21.895315,
+    "lon": 39.102816322869955,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 7,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 6.961260393871758,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.88981757829547,
+      "lag1_n": 7,
+      "lag4": 6.838762407495186,
+      "lag4_n": 15,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الساحل": {
+    "lat": 21.2997464,
+    "lon": 39.12849835423559,
+    "ref_log_area": 6.396929655216146,
+    "n_last": 8,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.597467035119582,
+      "lag1_n": 8,
+      "lag4": 6.684611727667927,
+      "lag4_n": 55,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "السامر": {
+    "lat": 21.5793525,
+    "lon": 39.24778033635948,
+    "ref_log_area": 5.821565510312585,
+    "n_last": 13,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.916502592343358,
+      "lag1_n": 4,
+      "lag4": 8.090908769297783,
+      "lag4_n": 16,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.060434788920523,
+      "lag1_n": 9,
+      "lag4": 8.012990181025256,
+      "lag4_n": 44,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "السبيل": {
+    "lat": 21.48010005,
+    "lon": 39.20140124663644,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 21,
+      "last_q": 20213
+     }
+    }
+   },
+   "السروات": {
+    "lat": 21.3531615,
+    "lon": 39.21247735635838,
+    "ref_log_area": 7.43251636965225,
+    "n_last": 4,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.438358474992786,
+      "lag1_n": 4,
+      "lag4": 7.393144737561249,
+      "lag4_n": 22,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "السروريه": {
+    "lat": 21.3938535,
+    "lon": 39.21421437380179,
+    "ref_log_area": 6.437751649736401,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.141580678643208,
+      "lag1_n": 3,
+      "lag4": 7.192613060672156,
+      "lag4_n": 21,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "السلامه": {
+    "lat": 21.59326255,
+    "lon": 39.1526102307404,
+    "ref_log_area": 4.867149761087499,
+    "n_last": 187,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.553937933595266,
+      "lag1_n": 174,
+      "lag4": 8.519933819355,
+      "lag4_n": 612,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.841692940701297,
+      "lag1_n": 13,
+      "lag4": 8.85366542803745,
+      "lag4_n": 79,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "السليمانيه": {
+    "lat": 21.50601965,
+    "lon": 39.24846099650988,
+    "ref_log_area": 4.85600672231905,
+    "n_last": 10,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.249132511135853,
+      "lag1_n": 10,
+      "lag4": 8.17067088183564,
+      "lag4_n": 26,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.421883011611913,
+      "lag4_n": 13,
+      "lag_age": 3,
+      "last_q": 20261
+     }
+    }
+   },
+   "السنابل": {
+    "lat": 21.39257,
+    "lon": 39.27683648717269,
+    "ref_log_area": 6.797751043572768,
+    "n_last": 4,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.601254307447929,
+      "lag1_n": 4,
+      "lag4": 7.945935216553352,
+      "lag4_n": 38,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الشاطي": {
+    "lat": 21.6047176,
+    "lon": 39.114018265462384,
+    "ref_log_area": 6.436150368369428,
+    "n_last": 15,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.90509346834493,
+      "lag1_n": 1,
+      "lag4": 8.88500133475526,
+      "lag4_n": 32,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": 8.831682214325712,
+      "lag1_n": 14,
+      "lag4": 8.827348119720076,
+      "lag4_n": 62,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الشراع": {
+    "lat": 21.7648322,
+    "lon": 39.09495738350546,
+    "ref_log_area": 5.848742258352187,
+    "n_last": 18,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.518861117159606,
+      "lag4_n": 2,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.150213735867283,
+      "lag1_n": 18,
+      "lag4": 8.335705315370861,
+      "lag4_n": 91,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الشرفيه": {
+    "lat": 21.51824945,
+    "lon": 39.18708255855627,
+    "ref_log_area": 6.214608098422191,
+    "n_last": 14,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.8302339478785,
+      "lag1_n": 3,
+      "lag4": 8.245987013250973,
+      "lag4_n": 19,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.358014740770884,
+      "lag1_n": 11,
+      "lag4": 8.34283980427146,
+      "lag4_n": 35,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الشرقيه": {
+    "lat": 21.923834,
+    "lon": 39.14806114525547,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 6,
+      "last_q": 20252
+     }
+    }
+   },
+   "الشروق": {
+    "lat": 21.5610215,
+    "lon": 39.28065509462874,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الشويضي": {
+    "lat": 21.919791500000002,
+    "lon": 39.08359088843467,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 7,
+      "last_q": 20251
+     }
+    }
+   },
+   "الصالحيه": {
+    "lat": 21.76295525,
+    "lon": 39.22449002386158,
+    "ref_log_area": 6.396929655216146,
+    "n_last": 34,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.25854652976651,
+      "lag4_n": 4,
+      "lag_age": 5,
+      "last_q": 20253
+     },
+     "plot": {
+      "lag1": 7.4835317150351,
+      "lag1_n": 34,
+      "lag4": 7.66522767009864,
+      "lag4_n": 169,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الصفاء": {
+    "lat": 21.5846731,
+    "lon": 39.21261571275952,
+    "ref_log_area": 5.030862475172134,
+    "n_last": 196,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.223096951182013,
+      "lag1_n": 175,
+      "lag4": 8.203758622862042,
+      "lag4_n": 803,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.508609447724846,
+      "lag1_n": 21,
+      "lag4": 8.448200319929287,
+      "lag4_n": 137,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الصفوه": {
+    "lat": 21.88425,
+    "lon": 39.21898352801774,
+    "ref_log_area": 6.396929655216146,
+    "n_last": 33,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.715380261339564,
+      "lag1_n": 33,
+      "lag4": 6.725433722188183,
+      "lag4_n": 188,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الصواري": {
+    "lat": 21.7885529,
+    "lon": 39.10252840574027,
+    "ref_log_area": 6.364716332851494,
+    "n_last": 107,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.125046520315987,
+      "lag1_n": 30,
+      "lag4": 8.20669206981424,
+      "lag4_n": 131,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.560080465021827,
+      "lag1_n": 77,
+      "lag4": 7.600902459542082,
+      "lag4_n": 157,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الضاحيه": {
+    "lat": 21.307956,
+    "lon": 39.21192055687595,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "العبير": {
+    "lat": 21.9502835,
+    "lon": 39.06212710249521,
+    "ref_log_area": 6.081076705797669,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.830565640291007,
+      "lag1_n": 3,
+      "lag4": 6.889130165752409,
+      "lag4_n": 28,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "العدل": {
+    "lat": 21.44427665,
+    "lon": 39.29756081570038,
+    "ref_log_area": 6.264078072349644,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.965481575177904,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.841141693230432,
+      "lag1_n": 2,
+      "lag4": 7.6111979562866745,
+      "lag4_n": 10,
+      "lag_age": 3,
+      "last_q": 20261
+     }
+    }
+   },
+   "العزيزيه": {
+    "lat": 21.552363800000002,
+    "lon": 39.194443533850944,
+    "ref_log_area": 5.421552180882665,
+    "n_last": 22,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.265504962184119,
+      "lag1_n": 12,
+      "lag4": 8.186930671429337,
+      "lag4_n": 101,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.458644648335689,
+      "lag1_n": 10,
+      "lag4": 8.448200319929287,
+      "lag4_n": 49,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "العشيريه": {
+    "lat": 21.902866000000003,
+    "lon": 39.139762312738966,
+    "ref_log_area": 6.438870397206498,
+    "n_last": 4,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.646131207099863,
+      "lag1_n": 4,
+      "lag4": 6.749379081884981,
+      "lag4_n": 8,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "العقيق": {
+    "lat": 21.942463500000002,
+    "lon": 39.08654506798557,
+    "ref_log_area": 5.736572297479192,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 6.710636256224946,
+      "lag4_n": 2,
+      "lag_age": 6,
+      "last_q": 20252
+     }
+    }
+   },
+   "العماريه": {
+    "lat": 21.49052325,
+    "lon": 39.193787412733386,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الغدير": {
+    "lat": 21.9262825,
+    "lon": 39.0496060581622,
+    "ref_log_area": 6.09059019400604,
+    "n_last": 14,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.943547912220531,
+      "lag1_n": 14,
+      "lag4": 6.907755278982137,
+      "lag4_n": 80,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الغربيه": {
+    "lat": 21.912255000000002,
+    "lon": 39.11016392112826,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الفاروق": {
+    "lat": 21.4513511,
+    "lon": 39.268070592886474,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الفردوس": {
+    "lat": 21.7827153,
+    "lon": 39.11832489036123,
+    "ref_log_area": 6.851190218471039,
+    "n_last": 6,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 8,
+      "last_q": 20244
+     },
+     "plot": {
+      "lag1": 8.342834513294164,
+      "lag1_n": 6,
+      "lag4": 8.318742252692399,
+      "lag4_n": 34,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفرقان": {
+    "lat": 21.9778345,
+    "lon": 39.10037262293689,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 24,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.569943966886862,
+      "lag1_n": 24,
+      "lag4": 6.5594485847139214,
+      "lag4_n": 134,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفضل": {
+    "lat": 21.4324195,
+    "lon": 39.32822183636259,
+    "ref_log_area": 9.767667829393593,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.039387865375583,
+      "lag1_n": 1,
+      "lag4": 6.039387865375583,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الفضيله": {
+    "lat": 21.312358,
+    "lon": 39.27898627969462,
+    "ref_log_area": 5.991464547107982,
+    "n_last": 17,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.911763727271369,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.3777589082278725,
+      "lag1_n": 17,
+      "lag4": 7.393263094763838,
+      "lag4_n": 81,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفلاح": {
+    "lat": 21.782391099999998,
+    "lon": 39.18609035552174,
+    "ref_log_area": 6.429719478039138,
+    "n_last": 23,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.073508268367938,
+      "lag4_n": 12,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": 7.442297429365444,
+      "lag1_n": 23,
+      "lag4": 7.960189821476806,
+      "lag4_n": 121,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفنار": {
+    "lat": 21.82461485,
+    "lon": 39.069117819573975,
+    "ref_log_area": 5.991464547107982,
+    "n_last": 7,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.406746445101125,
+      "lag1_n": 7,
+      "lag4": 7.409319179849228,
+      "lag4_n": 98,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفيحاء": {
+    "lat": 21.496282049999998,
+    "lon": 39.21696559313606,
+    "ref_log_area": 4.854041432806893,
+    "n_last": 118,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.306535472769013,
+      "lag1_n": 108,
+      "lag4": 8.254569085450598,
+      "lag4_n": 459,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.361416094037718,
+      "lag1_n": 10,
+      "lag4": 8.499553511450761,
+      "lag4_n": 42,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الفيصليه": {
+    "lat": 21.56708905,
+    "lon": 39.18548214202595,
+    "ref_log_area": 4.834985329330957,
+    "n_last": 80,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.260068382633797,
+      "lag1_n": 62,
+      "lag4": 8.236433993392666,
+      "lag4_n": 192,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.394495149456386,
+      "lag1_n": 18,
+      "lag4": 8.44196977017865,
+      "lag4_n": 93,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "القريات": {
+    "lat": 21.4664955,
+    "lon": 39.196521695257616,
+    "ref_log_area": 4.941642422609304,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.083318286259008,
+      "lag4_n": 7,
+      "lag_age": 3,
+      "last_q": 20261
+     }
+    }
+   },
+   "القرينيه": {
+    "lat": 21.3066265,
+    "lon": 39.24674082301179,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 45,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 5,
+      "last_q": 20253
+     },
+     "plot": {
+      "lag1": 7.313220387090301,
+      "lag1_n": 45,
+      "lag4": 7.31630205362771,
+      "lag4_n": 245,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الكوثر": {
+    "lat": 21.723174999999998,
+    "lon": 39.20763326648442,
+    "ref_log_area": 5.950642552587727,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.334871634622283,
+      "lag1_n": 1,
+      "lag4": 7.828456962389984,
+      "lag4_n": 10,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "اللولو": {
+    "lat": 21.76706035,
+    "lon": 39.06312514801518,
+    "ref_log_area": 5.991464547107982,
+    "n_last": 9,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.033533235723016,
+      "lag1_n": 9,
+      "lag4": 7.919356190660617,
+      "lag4_n": 58,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المحجر": {
+    "lat": 21.42865545,
+    "lon": 39.20259402706766,
+    "ref_log_area": 6.214608098422191,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.101677747454572,
+      "lag4_n": 3,
+      "lag_age": 12,
+      "last_q": 20234
+     }
+    }
+   },
+   "المحمديه": {
+    "lat": 21.652148150000002,
+    "lon": 39.12482353535289,
+    "ref_log_area": 6.143499020221879,
+    "n_last": 22,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.492430062685566,
+      "lag1_n": 1,
+      "lag4": 8.750765939107339,
+      "lag4_n": 8,
+      "lag_age": 3,
+      "last_q": 20261
+     },
+     "plot": {
+      "lag1": 8.543835122362658,
+      "lag1_n": 21,
+      "lag4": 8.648221453822641,
+      "lag4_n": 75,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المرجان": {
+    "lat": 21.6848313,
+    "lon": 39.10200457858153,
+    "ref_log_area": 6.299978129139696,
+    "n_last": 11,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.970032824766484,
+      "lag4_n": 4,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": 8.764053269347762,
+      "lag1_n": 11,
+      "lag4": 8.587982974153173,
+      "lag4_n": 50,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المرسلات": {
+    "lat": 21.408966,
+    "lon": 39.39956675560812,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "المروه": {
+    "lat": 21.613936000000002,
+    "lon": 39.203332586254504,
+    "ref_log_area": 5.133973242984735,
+    "n_last": 112,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.134363290000653,
+      "lag1_n": 101,
+      "lag4": 8.165713927282194,
+      "lag4_n": 594,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.411832675758411,
+      "lag1_n": 11,
+      "lag4": 8.420200925428928,
+      "lag4_n": 43,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المسره": {
+    "lat": 21.263828500000002,
+    "lon": 39.24755837720515,
+    "ref_log_area": 6.802339206225488,
+    "n_last": 66,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.101608668777274,
+      "lag1_n": 66,
+      "lag4": 6.145615226935241,
+      "lag4_n": 249,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المنار": {
+    "lat": 21.602968750000002,
+    "lon": 39.23558746070353,
+    "ref_log_area": 4.858682301798876,
+    "n_last": 74,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.206215703475152,
+      "lag1_n": 70,
+      "lag4": 8.19924812782606,
+      "lag4_n": 532,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.30354615214145,
+      "lag1_n": 4,
+      "lag4": 8.26579345505337,
+      "lag4_n": 29,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المنارات": {
+    "lat": 21.8317915,
+    "lon": 39.098619464397316,
+    "ref_log_area": 6.802394763324311,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 7,
+      "last_q": 20251
+     },
+     "plot": {
+      "lag1": 7.259975872571489,
+      "lag1_n": 3,
+      "lag4": 7.738488095322328,
+      "lag4_n": 69,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "المنتزه": {
+    "lat": 21.597326,
+    "lon": 39.28181643418933,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "المنتزهات": {
+    "lat": 21.4663985,
+    "lon": 39.29165321070349,
+    "ref_log_area": 5.802812998119156,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 23,
+      "last_q": 20211
+     },
+     "plot": {
+      "lag1": 7.691113935717657,
+      "lag1_n": 1,
+      "lag4": 7.433272451491117,
+      "lag4_n": 15,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "النجمه": {
+    "lat": 21.892680249999998,
+    "lon": 39.06865779003499,
+    "ref_log_area": 6.1092475827643655,
+    "n_last": 26,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.86229290490538,
+      "lag1_n": 26,
+      "lag4": 6.972293800119708,
+      "lag4_n": 115,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "النخيل": {
+    "lat": 21.52908885,
+    "lon": 39.2634058599774,
+    "ref_log_area": 4.980107355727298,
+    "n_last": 6,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.02572220542108,
+      "lag1_n": 5,
+      "lag4": 8.080380617958944,
+      "lag4_n": 21,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.058353622716698,
+      "lag1_n": 1,
+      "lag4": 8.076236088931122,
+      "lag4_n": 9,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "النزله الشرقيه": {
+    "lat": 21.47110635,
+    "lon": 39.2230160365927,
+    "ref_log_area": 5.325397370951779,
+    "n_last": 5,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.245859846366738,
+      "lag1_n": 4,
+      "lag4": 8.103424175972687,
+      "lag4_n": 12,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.29041987205145,
+      "lag1_n": 1,
+      "lag4": 8.275190186812818,
+      "lag4_n": 12,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "النزله اليمانيه": {
+    "lat": 21.47034505,
+    "lon": 39.209640067857144,
+    "ref_log_area": 6.6283720093450516,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.642115750495146,
+      "lag4_n": 2,
+      "lag_age": 20,
+      "last_q": 20214
+     },
+     "plot": {
+      "lag1": 7.549609165154532,
+      "lag1_n": 1,
+      "lag4": 8.230503737516502,
+      "lag4_n": 6,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "النزهه": {
+    "lat": 21.6276254,
+    "lon": 39.1683207388365,
+    "ref_log_area": 4.886347896130445,
+    "n_last": 180,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.199855234056946,
+      "lag1_n": 161,
+      "lag4": 8.216891087608355,
+      "lag4_n": 625,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.545364068382934,
+      "lag1_n": 19,
+      "lag4": 8.448200319929287,
+      "lag4_n": 69,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "النسيم": {
+    "lat": 21.520595,
+    "lon": 39.229560568921386,
+    "ref_log_area": 5.094118231234765,
+    "n_last": 23,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.190865403866797,
+      "lag1_n": 21,
+      "lag4": 8.208553696516061,
+      "lag4_n": 71,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.151734642466574,
+      "lag1_n": 2,
+      "lag4": 8.622553707074063,
+      "lag4_n": 17,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "النعيم": {
+    "lat": 21.6276254,
+    "lon": 39.144356288616294,
+    "ref_log_area": 4.870606649492553,
+    "n_last": 62,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.40719448294456,
+      "lag1_n": 56,
+      "lag4": 8.38274622622054,
+      "lag4_n": 168,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.513743580186102,
+      "lag1_n": 6,
+      "lag4": 8.612503371220562,
+      "lag4_n": 69,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "النهضه": {
+    "lat": 21.61883975,
+    "lon": 39.12750705070263,
+    "ref_log_area": 4.875426304616494,
+    "n_last": 81,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.716143604298015,
+      "lag1_n": 72,
+      "lag4": 8.69673799471605,
+      "lag4_n": 329,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.433811582477187,
+      "lag1_n": 9,
+      "lag4": 8.476371196895983,
+      "lag4_n": 52,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "النور": {
+    "lat": 21.864214099999998,
+    "lon": 39.06536554967678,
+    "ref_log_area": 5.744604469176457,
+    "n_last": 9,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.24422751560335,
+      "lag1_n": 9,
+      "lag4": 7.346821206368829,
+      "lag4_n": 50,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الهدا": {
+    "lat": 21.371533499999998,
+    "lon": 39.303923968577976,
+    "ref_log_area": 6.437751649736401,
+    "n_last": 3,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.586717824550126,
+      "lag1_n": 3,
+      "lag4": 7.5678626054638825,
+      "lag4_n": 25,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الهزاعيه": {
+    "lat": 21.872508500000002,
+    "lon": 39.14160856436594,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الهنداويه": {
+    "lat": 21.4734725,
+    "lon": 39.18765310444887,
+    "ref_log_area": 7.3777589082278725,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.922658299524402,
+      "lag4_n": 3,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الواحه": {
+    "lat": 21.5555648,
+    "lon": 39.244499005507606,
+    "ref_log_area": 4.876112934435574,
+    "n_last": 92,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.135402346667549,
+      "lag1_n": 91,
+      "lag4": 8.115303183149113,
+      "lag4_n": 596,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.293249959931464,
+      "lag1_n": 1,
+      "lag4": 8.202131859289443,
+      "lag4_n": 16,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "الوادي": {
+    "lat": 21.303054500000002,
+    "lon": 39.17240257496789,
+    "ref_log_area": 7.789454566086673,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.025538314638521,
+      "lag1_n": 1,
+      "lag4": 7.025538314638521,
+      "lag4_n": 9,
+      "lag_age": 3,
+      "last_q": 20261
+     }
+    }
+   },
+   "الورود": {
+    "lat": 21.517650600000003,
+    "lon": 39.20364513699928,
+    "ref_log_area": 5.451770467331935,
+    "n_last": 18,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.416266403261437,
+      "lag1_n": 11,
+      "lag4": 8.316104629232365,
+      "lag4_n": 112,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.764053269347762,
+      "lag1_n": 7,
+      "lag4": 8.756210091886738,
+      "lag4_n": 19,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "الوزيريه": {
+    "lat": 21.44359455,
+    "lon": 39.234613232097246,
+    "ref_log_area": 6.4457198193855785,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.06293791913864,
+      "lag4_n": 1,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "الوسام": {
+    "lat": 21.840065,
+    "lon": 39.148770477906226,
+    "ref_log_area": 6.498483346810893,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 7.625297541626798,
+      "lag1_n": 2,
+      "lag4": 7.649603278167564,
+      "lag4_n": 7,
+      "lag_age": 4,
+      "last_q": 20254
+     }
+    }
+   },
+   "الياقوت": {
+    "lat": 21.78256695,
+    "lon": 39.08014243154696,
+    "ref_log_area": 6.620073206530356,
+    "n_last": 83,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": 13,
+      "last_q": 20233
+     },
+     "plot": {
+      "lag1": 8.011355109161286,
+      "lag1_n": 83,
+      "lag4": 7.8632667240095735,
+      "lag4_n": 600,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "اليسر": {
+    "lat": 21.97878,
+    "lon": 39.06827490374638,
+    "ref_log_area": 6.269483530401752,
+    "n_last": 4,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.625077562369444,
+      "lag1_n": 4,
+      "lag4": 6.651821904844937,
+      "lag4_n": 47,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "ام السلم": {
+    "lat": 21.452503999999998,
+    "lon": 39.34262495516499,
+    "ref_log_area": 5.38909437061662,
+    "n_last": 24,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.94358184014758,
+      "lag1_n": 13,
+      "lag4": 7.9218426125805586,
+      "lag4_n": 89,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 6.940545101805128,
+      "lag1_n": 11,
+      "lag4": 7.000914205557304,
+      "lag4_n": 24,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "ام حبلين الشرقيه|ام حبلين الغربيه": {
+    "lat": 21.727811250000002,
+    "lon": 39.25274149934566,
+    "ref_log_area": 4.972267423237282,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.001229750014407,
+      "lag1_n": 2,
+      "lag4": 8.00935416595546,
+      "lag4_n": 21,
+      "lag_age": 2,
+      "last_q": 20262
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.101677747454572,
+      "lag4_n": 1,
+      "lag_age": 17,
+      "last_q": 20223
+     }
+    }
+   },
+   "ام حبلين الغربيه": {
+    "lat": 21.7151645,
+    "lon": 39.239556173241525,
+    "ref_log_area": 5.201090350786933,
+    "n_last": 17,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.123890637100773,
+      "lag1_n": 17,
+      "lag4": 8.070571981181924,
+      "lag4_n": 42,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.755053139369341,
+      "lag4_n": 1,
+      "lag_age": 12,
+      "last_q": 20234
+     }
+    }
+   },
+   "بترومين": {
+    "lat": 21.44495115,
+    "lon": 39.18686045428579,
+    "ref_log_area": 5.5031468921586315,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 7.746890957909413,
+      "lag4_n": 2,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "بريمان": {
+    "lat": 21.648166500000002,
+    "lon": 39.243146269847685,
+    "ref_log_area": 5.60311463485544,
+    "n_last": 9,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.888215369373539,
+      "lag1_n": 3,
+      "lag4": 7.556619321030393,
+      "lag4_n": 4,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 6.7616955180594704,
+      "lag1_n": 6,
+      "lag4": 7.0244099192580505,
+      "lag4_n": 19,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "بلده ذهبان": {
+    "lat": 21.936412,
+    "lon": 39.11556468599909,
+    "ref_log_area": 6.523222583941125,
+    "n_last": 66,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 6.795238611584145,
+      "lag4_n": 1,
+      "lag_age": 7,
+      "last_q": 20251
+     },
+     "plot": {
+      "lag1": 6.68917096556677,
+      "lag1_n": 66,
+      "lag4": 6.6926438993651916,
+      "lag4_n": 358,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "بني مالك": {
+    "lat": 21.53360575,
+    "lon": 39.22085839252138,
+    "ref_log_area": 5.227680286948596,
+    "n_last": 29,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.191335866561051,
+      "lag1_n": 22,
+      "lag4": 8.145027218962788,
+      "lag4_n": 78,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.962515685121398,
+      "lag1_n": 7,
+      "lag4": 8.13883526343669,
+      "lag4_n": 13,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "طيبه": {
+    "lat": 21.8053765,
+    "lon": 39.136118268134254,
+    "ref_log_area": 6.272698975566897,
+    "n_last": 34,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": 8.253468905451825,
+      "lag4_n": 2,
+      "lag_age": 7,
+      "last_q": 20251
+     },
+     "plot": {
+      "lag1": 7.481456505400908,
+      "lag1_n": 34,
+      "lag4": 7.663031337461678,
+      "lag4_n": 164,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "غليل": {
+    "lat": 21.45262805,
+    "lon": 39.205616363504504,
+    "ref_log_area": 5.6642608709859745,
+    "n_last": 2,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 8.117645312131575,
+      "lag1_n": 2,
+      "lag4": 8.008177290411853,
+      "lag4_n": 24,
+      "lag_age": 2,
+      "last_q": 20262
+     }
+    }
+   },
+   "قاعده الملك فيصل البحريه": {
+    "lat": 21.3703546,
+    "lon": 39.18432005546243,
+    "ref_log_area": 5.3884779462559935,
+    "n_last": 0,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     }
+    }
+   },
+   "قباء": {
+    "lat": 21.8317915,
+    "lon": 39.12840625388643,
+    "ref_log_area": 7.090076835776092,
+    "n_last": 1,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": null,
+      "lag1_n": null,
+      "lag4": null,
+      "lag4_n": 0,
+      "lag_age": null,
+      "last_q": null
+     },
+     "plot": {
+      "lag1": 6.987797986655673,
+      "lag1_n": 1,
+      "lag4": 7.313220387090301,
+      "lag4_n": 13,
+      "lag_age": 3,
+      "last_q": 20261
+     }
+    }
+   },
+   "مداين الفهد": {
+    "lat": 21.46201355,
+    "lon": 39.24000130421982,
+    "ref_log_area": 4.9183006828934595,
+    "n_last": 13,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.928195726303619,
+      "lag1_n": 12,
+      "lag4": 7.978880886956599,
+      "lag4_n": 58,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.262105419252853,
+      "lag1_n": 1,
+      "lag4": 8.160751689956495,
+      "lag4_n": 5,
+      "lag_age": 5,
+      "last_q": 20253
+     }
+    }
+   },
+   "مريخ": {
+    "lat": 21.5353225,
+    "lon": 39.29797641974731,
+    "ref_log_area": 5.129780364724699,
+    "n_last": 62,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 7.9120267273666975,
+      "lag1_n": 50,
+      "lag4": 7.955198673093482,
+      "lag4_n": 405,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 7.824046010856292,
+      "lag1_n": 12,
+      "lag4": 8.013012220856515,
+      "lag4_n": 188,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   },
+   "مشرفه": {
+    "lat": 21.539174199999998,
+    "lon": 39.19730725206385,
+    "ref_log_area": 5.020583106671453,
+    "n_last": 26,
+    "share_apt_prior": null,
+    "types": {
+     "apartment": {
+      "lag1": 8.236513705913586,
+      "lag1_n": 20,
+      "lag4": 8.232575510913646,
+      "lag4_n": 175,
+      "lag_age": 1,
+      "last_q": 20263
+     },
+     "plot": {
+      "lag1": 8.168392425961574,
+      "lag1_n": 6,
+      "lag4": 8.294049640102028,
+      "lag4_n": 65,
+      "lag_age": 1,
+      "last_q": 20263
+     }
+    }
+   }
+  }
+ },
+ "sources": [
+  "MOJ open sale deeds 2020 Q1-2026 Q3 (open.data.gov.sa, KSA Open Data License)",
+  "REGA sales indicators (KSA Open Data License)",
+  "OpenStreetMap district polygons (ODbL)"
+ ]
+}

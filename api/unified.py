@@ -95,7 +95,29 @@ def _shape(city: str, raw: dict, req: UnifiedRequest) -> dict:
     }
 
 
-def build_router(predict_nyc, predict_riyadh) -> APIRouter:
+JEDDAH_TYPES = {"apartment": "apartment", "residential_plot": "plot"}
+
+
+def predict_jeddah(model, req: UnifiedRequest, explain: bool = True) -> dict:
+    """Jeddah Stack v1 (models/jeddah.py). 503 if not loaded, 422 for a bad type/area or a point outside coverage."""
+    if model is None:
+        raise HTTPException(status_code=503, detail="Jeddah model not loaded")
+    try:
+        typ, area = JEDDAH_TYPES.get(req.property_type), _num(req.values, "area")
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="area must be a number") from None
+    field = CITY_META["jeddah"]["fields"][0]
+    if typ is None:
+        raise HTTPException(status_code=422, detail=f"property_type must be one of {sorted(JEDDAH_TYPES)}")
+    if area is None or not field["min"] <= area <= field["max"]:
+        raise HTTPException(status_code=422, detail=f"area must be between {field['min']} and {field['max']} m2")
+    try:
+        return model.predict(req.latitude, req.longitude, typ, area, explain=explain)
+    except LookupError:
+        raise HTTPException(status_code=422, detail="Location is outside Jeddah coverage") from None
+
+
+def build_router(predict_nyc, predict_riyadh, get_jeddah=lambda: None) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["Unified (v2)"])
 
     @router.get("/{city}/meta")
@@ -115,6 +137,8 @@ def build_router(predict_nyc, predict_riyadh) -> APIRouter:
         """explain=false: price first (NYC explanation starts in the background; ask again with explain=true)."""
         if city not in CITIES:
             raise HTTPException(status_code=404, detail=f"Unknown city '{city}'")
+        if city == "jeddah":
+            return _shape(city, predict_jeddah(get_jeddah(), req, explain), req)
         try:
             inner = _nyc_request(req) if city == "nyc" else _riyadh_request(req)
         except ValidationError as e:
