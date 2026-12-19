@@ -80,3 +80,14 @@ def test_price_first_then_explanation_is_identical(client):
     assert first["prediction"] == full["prediction"] and (first["low"], first["high"]) == (full["low"], full["high"])
     total = math.log(full["base_value"]) + sum(s["contribution"] for s in full["shap"])
     assert abs(math.exp(total) - full["prediction"]) / full["prediction"] < 0.01
+
+
+def test_nyc_example_regions_match_the_nta_polygons(client):
+    """The UI prices /meta examples without reading the polygons (main.js setLocation known=...), so each NYC
+    example's region must be the borough of the NTA polygon it sits in."""
+    import shapely
+    nta = client.get("/layers/nta").json()["features"]
+    for e in client.get("/api/nyc/meta").json()["examples"]:
+        pt = shapely.Point(e["lon"], e["lat"])
+        hit = [f["properties"]["borocode"] for f in nta if shapely.geometry.shape(f["geometry"]).contains(pt)]
+        assert hit and str(hit[0]) == e["region"], (e["id"], hit, e["region"])
