@@ -1,11 +1,14 @@
 {
- "hub_revision": "4781fdd7ba4c248556ea7520fc8819609431688c",
+ "hub_revision": "4f8976b20339742af770f75ec7e3a0be90b2a3ca",
  "files": {
   "models/thaman_stack.pkl": {
    "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
   },
   "models/riyadh_stack.pkl": {
    "sha256": "94ac71aefe5d47eb7b719d0a1ef081f08929ae3118a363e7e3dfbc19cd31e010"
+  },
+  "models/jeddah_stack.pkl": {
+   "sha256": "19d03a118e8e551256a4e24c66284d96fc8f9a43119a9a77966cfb911c29eaef"
   },
   "models/xgboost_model.json": {
    "sha256": "ab5f9f598d063381a658b4d9e41eb5aa174d1779c08b21f35e656f347bad71b5"

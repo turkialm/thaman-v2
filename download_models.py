@@ -11,11 +11,12 @@ import os
 from pathlib import Path
 
 REPO_ID = "Turki-Almurahhem/thaman-models"
-HUB_REVISION = "4781fdd7ba4c248556ea7520fc8819609431688c"
+HUB_REVISION = "4f8976b20339742af770f75ec7e3a0be90b2a3ca"
 
 FILES = [
     "models/thaman_stack.pkl",
     "models/riyadh_stack.pkl",
+    "models/jeddah_stack.pkl",   # Jeddah Stack v1 (models/jeddah.py)
     "models/xgboost_model.json",
     "models/luxury_model.json",
     "models/meta.json",
