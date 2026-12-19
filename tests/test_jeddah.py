@@ -93,3 +93,18 @@ def test_serving_tables_are_point_in_time():
     for dd in t["districts"].values():
         for ty in dd["types"].values():
             assert ty["last_q"] is None or ty["last_q"] <= t["data_quarter"]
+
+
+def test_health_reports_jeddah_freshness(client):
+    f = client.get("/health").json()["data_freshness"]["jeddah_district_type_lags"]
+    assert f["alert_if_stale"] and f["latest"] == f"{META['tables']['data_quarter'] // 10} Q{META['tables']['data_quarter'] % 10}"
+
+
+def test_examples_are_inside_coverage(client):
+    """The UI skips the polygon check for /meta examples (main.js setLocation known=...): they must be covered."""
+    for city in ("jeddah", "riyadh", "nyc"):
+        for e in client.get(f"/api/{city}/meta").json()["examples"]:
+            body = {"latitude": e["lat"], "longitude": e["lon"], "property_type": e["type"], "values": e["values"]}
+            if e.get("region"):
+                body["region"] = e["region"]
+            assert client.post(f"/api/{city}/predict?explain=false", json=body).status_code == 200, (city, e["id"])

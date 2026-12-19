@@ -58,18 +58,20 @@ function toggleTheme() {
 
 /* ── Location ──────────────────────────────────────────────────────── */
 const areaName = (p) => p && (p.ntaname || (lang() === "ar" ? p.name_ar || p.name_en : p.name_en || p.name_ar));
-async function setLocation(lat, lon, { fly = true, zoom = 15, drag = false } = {}) {
+async function setLocation(lat, lon, { fly = true, zoom = 15, drag = false, known = null } = {}) {
   const onDrag = (a, b) => setLocation(a, b, { fly: false, drag: true });
   // Pin first: the coverage check can wait for the area polygons on a slow first load (~0.5 s live; ledger L-21)
   M.placeMarker(m, lat, lon, onDrag, t("form.location"));
-  const cov = await M.covers(m, S.meta, lat, lon);
+  // Example points are inside coverage by construction (/meta; the API still answers 422 outside), so they skip the
+  // polygon download: before it a first click waited 1.5-4.8 s live, after it 0.2 s (2026-12-19)
+  const cov = known ? { ok: true, props: null, ...known } : await M.covers(m, S.meta, lat, lon);
   if (!cov.ok) {   // trap 7: never call the API for out-of-coverage points
     toast(t("error.outside", { city: S.city.name[lang()] || S.city.name.en }), { kind: "warning" });
     if (S.loc) M.placeMarker(m, S.loc.lat, S.loc.lon); else M.removeMarker(m);
     return false;
   }
   predictCh.abort();   // trap 6: location changed
-  S.loc = { lat, lon, region: cov.region, label: areaName(cov.props) || `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: S.city.name[lang()] || S.city.name.en };
+  S.loc = { lat, lon, region: cov.region, label: cov.label || areaName(cov.props) || `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sub: S.city.name[lang()] || S.city.name.en };
   M.placeMarker(m, lat, lon, onDrag, t("form.location"));
   if (fly) M.flyTo(m, [lat, lon], Math.max(m.map.getZoom(), zoom));
   replace($("#intro"));
@@ -151,7 +153,7 @@ function renderIntro() {
   replace($("#intro"), emptyState(S.meta.examples.map((e) => ({ label: t(`examples.${e.id}`), onClick: async () => {
     Object.assign(S, { type: e.type, values: { ...e.values } });
     showLoading($("#results"));   // feedback now, before the coverage check (ledger L-21)
-    if (await setLocation(e.lat, e.lon)) estimate(); else replace($("#results"));
+    if (await setLocation(e.lat, e.lon, { known: { region: e.region ?? null, label: t(`examples.${e.id}`) } })) estimate(); else replace($("#results"));
   } }))));
 }
 async function setLang(l) {

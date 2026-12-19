@@ -54,9 +54,9 @@ CITY_META = {
             {"id": "prior", "kind": "number", "unit": "currency", "min": 0, "max": 500000000},
         ],
         "examples": [
-            {"id": "nyc1", "lat": 40.6892, "lon": -73.9442, "type": "A1", "values": {"area": 1800, "age": 55}},
-            {"id": "nyc2", "lat": 40.7589, "lon": -73.9851, "type": "D4", "values": {"area": 950, "age": 40, "floors": 12}},
-            {"id": "nyc3", "lat": 40.7282, "lon": -73.7949, "type": "A1", "values": {"area": 1600, "age": 70}},
+            {"id": "nyc1", "lat": 40.6892, "lon": -73.9442, "region": "3", "type": "A1", "values": {"area": 1800, "age": 55}},
+            {"id": "nyc2", "lat": 40.7589, "lon": -73.9851, "region": "1", "type": "D4", "values": {"area": 950, "age": 40, "floors": 12}},
+            {"id": "nyc3", "lat": 40.7282, "lon": -73.7949, "region": "4", "type": "A1", "values": {"area": 1600, "age": 70}},
         ],
         "overlays": [
             ("psf", "price_psf", "price", "money", False), ("hotness", "price_appreciation", "price", "percent", False),

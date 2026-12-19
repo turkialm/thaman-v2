@@ -1443,6 +1443,11 @@ def _data_freshness() -> dict:
             y, qq = int(rq) // 10, int(rq) % 10
             out["riyadh_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
                                                 "alert_if_stale": True}
+    if _jeddah is not None:   # Jeddah Stack v1: district x type lags end at the last MOJ quarter in training
+        jq = int(_jeddah.tables["data_quarter"])
+        y, qq = jq // 10, jq % 10
+        out["jeddah_district_type_lags"] = {"latest": f"{y} Q{qq}", "quarters_stale": cur - (y * 4 + qq - 1),
+                                            "alert_if_stale": True}
     # NYC market layer (apartment comparables, calibration): latest sale it was fitted on.
     # NYC is fully frozen since 2026-12-16 (project focus is Saudi cities; NYC training data archived
     # to the private backup), so this is informational only and never alerts.
