@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 214 tests
+python -m pytest tests/ -v               # run all 231 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               214 tests across 19 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               231 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -47,15 +47,16 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 - Key features: NTA encoding, subway proximity, school scores, park distance, waterfront, BBL history, income, flood zone, landmarks, NTA×bldgtype temporal lags
 - Spatial 10-fold GroupKFold CV by NTA
 
-### Jeddah Stack v1 (2026-12-19, local branch jeddah-launch-2026-12; NOT deployed)
+### Jeddah Stack v1 (deployed 2026-12-19)
 - Open data only: MOJ deeds, REGA, OSM polygons. 15 features ("typed" recipe of the Jeddah prototype v10). Apartment and plot only.
 - `training/train_jeddah_stack.py check|fit` (JEDDAH_PROTO = prototype dir). Serving: `models/jeddah.py` (JeddahModel); unified `/api/jeddah/*`, `/layers/jeddah-district`, `/batch/jeddah`.
 - 6-seed served-style MedAPE: 2026 Q2–Q3 14.04% (apt 12.53, plot 16.76); 2026 Q1 13.15%. Range coverage 81.4%.
-- Notes: `research_notes/jeddah_launch_2026-12/README.md`. Tests: `tests/test_jeddah.py` (13, skipped without the pkl, which goes on the hub at deploy).
+- Notes: `research_notes/jeddah_launch_2026-12/README.md`. Tests: `tests/test_jeddah.py` (15, skipped without the pkl; deployed 2026-12-19, hub 4f8976b2).
 
 ### Riyadh Stack v18 (deployed 2026-12-18; open data only)
 - v17 recipe + `EXP=reifix,typedtmpl`, seed 42, CUTOFF 20261, 117 features. Fixes the data plan audit's train/serve mismatches (2026-12-17, findings 3-5): the app served REI (`rei_residential_qtr_idx`, `rei_apt_idx`, `rei_yoy_change`, `rei_qoq_change`) as each district's all-history median and `district_type_encoded` as the district's all-type median (plots +48%). Training now uses clean GASTAT Index rows, point in time (latest published quarter strictly before the sale), and gap-fill rows get their own type's encoding; serving reads the same tables from `riyadh_meta.json` (`rei_clean`, `district_type_encoded_map`, `serve_typed_encoding`) in `RiyadhSpatialLookup.apply_training_consistent` (api/spatial.py). The served REI uses the latest GASTAT quarter before today (2025 Q3), so point-in-time deed scores of 2025 Q3 see that quarter's index (G2 raw 23.12 vs 23.01 per-deed).
 - Holdout (same 215 MOJ 2026 rows): R² 0.7752, MedAPE 15.61% (v17 0.7914 / 17.51%; apt 15.16, plot 16.39). 6-seed means vs v17 (`research_notes/v17_fixes_2026-12/RESULTS.md`, branch riyadh-v17-fixes): G1 15.70 vs 17.95, G2 PIT 22.29 vs 25.35, Q2-2026 deeds 22.26 vs 24.93, REGA villas 15.33 vs 17.60, better on every seed. Through the app (seed 42): Q2-2026 served 22.20 (v17 24.64), raw 22.95; villas 15.63 (v17 16.82); ranges ±57% median, Q2 coverage 84.4%; monitor Riyadh 18.72 (v17 baseline 20.5), re-baselined.
+- GASTAT index roll-forward (2026-12-19, L-42): the served Riyadh price moves by the GASTAT Riyadh-region index from the lag map's quarter (2026 Q2) to the latest quarter published before today (`_riyadh_index_log`, `data/processed/riyadh_index_rollforward.json` ← `scripts/serving_fits/build_riyadh_index_rollforward.py`, run in the quarterly refresh). 3 seeds, 2026 deeds, lags 3 quarters behind: 26.94 → 26.60%. Do NOT extend `rei_clean` past the lags (fresh REI + stale lags: 26.94 → 27.90%). Factor 0.9998 on 2026-12-19.
 - T1 apartment size table not adopted (helps v17, not v18). RCRC features kept (without them: G1 +0.7 pt, others flat).
 
 ### Riyadh Stack v17 (2026-12-18; open data only, NO Suhail anywhere; live until v18)
@@ -120,7 +121,7 @@ tests/               214 tests across 19 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 214/214. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 231/231. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -171,7 +172,7 @@ tests/test_golden.py            11 — known price ranges (broad ±40%)
 tests/test_distribution.py      10 — grid median, borough ordering, Riyadh range
 tests/test_load.py               8 — concurrent load
 tests/test_conformal.py          7 — calibrated ranges
-tests/test_unified_api.py        8 — v2 unified endpoints, Riyadh villa offered, price-first explain=false
+tests/test_unified_api.py       12 — v2 unified endpoints, Riyadh villa offered, price-first explain=false, NYC example boroughs
 tests/test_stack_shap.py         6 — exact stack SHAP additivity
 tests/test_regression.py         6 — pinned outputs (±5%)
 tests/test_accuracy_monitor.py   5 — monitor alert rules, benchmark, /health freshness
@@ -179,7 +180,8 @@ tests/test_riyadh_serving_skew.py 3 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  4 — Riyadh MOJ cells reproduce the trainer rule; Riyadh refresh is open-data only; NYC rolling-sales parser; NYC refresh refuses while frozen
-tests/test_ledger_guards.py     34 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
+tests/test_ledger_guards.py     35 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
+tests/test_jeddah.py            15 — Jeddah Stack v1: endpoints, exact SHAP, coverage, batch, pins, freshness, examples in coverage
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 
