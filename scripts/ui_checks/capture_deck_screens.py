@@ -8,7 +8,7 @@ values shown, so slide titles can never drift from the pictures.
 
 Defaults: base = live HF Space, out = final/ (the folder reports/build_pptx_v7.py reads).
 Writes 01-main-ui.png, 02-nyc-prediction.png, 03-riyadh-prediction.png,
-04-shap-waterfall.png, 06-swagger-api-docs.png and captions.json.
+04-shap-waterfall.png, 06-swagger-api-docs.png, 07-jeddah-prediction.png and captions.json.
 Viewport 1600x900 at 2x DPR → 3200x1800, same aspect as the deck frames.
 """
 import argparse
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VIEW = {"width": 1600, "height": 900}
 
 # example index in api/city_meta.py "examples" → which demo property each shot uses
-NYC_EXAMPLE, RIYADH_EXAMPLE = 1, 0          # nyc2 = Midtown elevator condo, ruh1 = Al Wurud villa
+NYC_EXAMPLE, RIYADH_EXAMPLE, JEDDAH_EXAMPLE = 0, 0, 0   # nyc1 = Bed-Stuy house (nyc2, a condo, is priced by building comparables: no SHAP drivers), ruh1 = Al Wurud villa, jed1 = Al Salamah apartment
 
 
 def open_city(pg, base, city):
@@ -91,6 +91,11 @@ def main():
         r = predict_example(pg, RIYADH_EXAMPLE)
         pg.screenshot(path=out / "03-riyadh-prediction.png")
         cap["riyadh"] = {k: r.get(k) for k in KEYS}
+
+        open_city(pg, a.base, "jeddah")
+        r = predict_example(pg, JEDDAH_EXAMPLE)
+        pg.screenshot(path=out / "07-jeddah-prediction.png")
+        cap["jeddah"] = {k: r.get(k) for k in KEYS}
 
         pg.goto(f"{a.base}/docs", wait_until="networkidle", timeout=120_000)
         pg.wait_for_selector(".opblock", timeout=60_000)
