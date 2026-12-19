@@ -478,3 +478,23 @@ def test_L39_condo_units_keyed_by_condominium_number():
     import json
     doc = json.loads((ROOT / "data/processed/nyc_unit_comps.json").read_text(encoding="utf-8"))
     assert sum(1 for b in doc["buildings"] if str(b[0]).startswith("C")) > 1000
+
+
+def test_L42_rei_not_newer_than_lags_and_index_rollforward_rule(monkeypatch):
+    """L-42: the REI feature must not be refreshed past the lag map (fresh REI + stale lags scored worse); the price is
+    rolled forward by the GASTAT Riyadh index from the lag quarter to the latest quarter published before today."""
+    import json
+    import numpy as np
+    meta = json.loads((ROOT / "models/riyadh_meta.json").read_text(encoding="utf-8"))
+    assert max(meta["rei_clean"]["quarters"]) <= meta["serving_lags_asof_quarter"]
+    import api.main as M
+
+    class _S:
+        _riyadh_meta = {"serving_lags_asof_quarter": 20262}
+    monkeypatch.setattr(M, "_scorer", _S())
+    monkeypatch.setitem(M._RIYADH_INDEX, "series", {20261: 90.0, 20262: 100.0, 20263: 110.0, 20264: 120.0})
+    assert M._riyadh_index_log(20263) == 0.0                       # nothing newer than the lags published yet
+    assert np.isclose(M._riyadh_index_log(20264), np.log(1.10))    # latest strictly before today's quarter
+    assert np.isclose(M._riyadh_index_log(20271), np.log(1.20))
+    doc = json.loads((ROOT / "data/processed/riyadh_index_rollforward.json").read_text(encoding="utf-8"))
+    assert str(meta["serving_lags_asof_quarter"]) in doc["riyadh_region"]

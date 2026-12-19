@@ -11,6 +11,7 @@ const F = (en, ar, icon, group, format) => ({ en, ar, icon, group, format });
     area_sqm:                 F("Area", "المساحة", "maximize", "property", "area"),
     size_adjustment:          F("Size vs typical for this type", "الحجم مقارنة بالمعتاد لهذا النوع", "maximize", "property", "area"),
     market_calibration:       F("Market adjustment (recent sales)", "تعديل السوق (مبيعات حديثة)", "trending-up", "market", "none"),
+    riyadh_index_rollforward: F("Riyadh price index since the latest open deeds", "مؤشر أسعار الرياض منذ آخر صكوك مفتوحة", "trending-up", "market", "none"),
     other_factors:            F("All other factors", "جميع العوامل الأخرى", "layers", "market", "none"),
     // Jeddah Stack v1 drivers (stack SHAP summed per group, models/jeddah.py)
     jeddah_type:              F("Property type", "نوع العقار", "building", "property", "none"),

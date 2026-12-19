@@ -17,6 +17,7 @@ What this script redoes from the files on disk (no network):
   1. deeds   clean_moj_deeds.py -> data/processed/riyadh_moj_deeds.csv (add a batch there for a new MOJ quarter)
   2. market  build_riyadh_deals.py -> district x quarter table -> riyadh_market.json -> district features -> map layer
   3. fits    point-in-time deed scores -> size adjustment -> ranges -> district typical error
+             -> GASTAT Riyadh index roll-forward (drop the newest REPI_YYYY_Qn.xlsx into .../gastat_rei first)
   4. check   backtest, drift report, pytest, monitor before vs after; then re-baseline it (cases unchanged)
   5. prints  the deploy checklist (does not deploy)
 
@@ -65,6 +66,7 @@ def main():
     run("scripts/serving_fits/fit_riyadh_size_adjustment.py")
     run("scripts/serving_fits/fit_conformal_riyadh.py")
     run("scripts/serving_fits/fit_riyadh_district_medape.py")
+    run("scripts/serving_fits/build_riyadh_index_rollforward.py")
     run("scripts/monitoring/backtest.py")
     subprocess.run([sys.executable, "scripts/monitoring/drift_report.py"], cwd=ROOT)   # exit 1 = drift alert: read it
     if not a.no_tests:
@@ -85,7 +87,8 @@ Refresh done. Deploy checklist (not done automatically):
   2. git add data/processed/riyadh_moj_deeds.csv data/processed/riyadh_moj_pit_preds_raw.csv \\
              data/processed/riyadh_size_adjustment.json data/processed/conformal_riyadh.json \\
              data/processed/riyadh_market.json data/processed/riyadh_district_quarter.csv \\
-             data/processed/riyadh_district_polygons.geojson data/processed/monitor_benchmark.json && git commit
+             data/processed/riyadh_district_polygons.geojson data/processed/riyadh_index_rollforward.json \\
+             data/processed/monitor_benchmark.json && git commit
   3. push HF + origin; check /health""")
 
 

@@ -384,3 +384,11 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Lesson: a licence problem lives in every artefact fitted on the data, not only in the raw file. List the derived tables and parameters, not just the inputs.
 - Guardrail: `test_riyadh_refresh_uses_open_data_only` and `test_moj_cells_in_serving_table_reproduce_the_trainer_rule` (tests/test_quarterly_refresh.py).
 - Applies elsewhere?: any scraped source (listings were removed in v15/v16 for the same reason); record each source's licence in the README before using it.
+
+### L-42: a fresh price index next to stale lags made Riyadh worse
+- Date / phase: 2026-12-19, Riyadh v18 serving (research_notes/riyadh_repi_2026-12)
+- What happened: Riyadh's open deed lags end 2026 Q2 (MOJ moved Riyadh to the Real Estate Registry), but GASTAT keeps publishing its price index. The obvious quarterly step is to extend the REI feature (`rei_clean`) to the newest GASTAT quarter. A point-in-time simulation on the 2,901 unseen 2026 MOJ deeds (3 seeds of the v18 recipe; lags 2–3 quarters behind) says that makes prices worse: 25.77 → 26.32% at 2 quarters, 26.94 → 27.90% at 3. The model never saw a fresh index beside old lags.
+- Fix: keep `rei_clean` as trained. Move the served price by the GASTAT Riyadh-region index instead, from the lag map's quarter to the latest published quarter before today (`_riyadh_index_log`, table `data/processed/riyadh_index_rollforward.json` ← `scripts/serving_fits/build_riyadh_index_rollforward.py`, run by the quarterly refresh). Results: 25.77 → 25.67% at 2 quarters, 26.94 → 26.60% at 3, better on every seed. Bias at 3 quarters: +5.1% → +3.9%. National type series: no consistent gain.
+- Limits: it recovers about 1/8 of the aging cost, and the index barely moved in the test window. On 2026-12-19 the factor is 0.9998 (2026 Q3 vs Q2).
+- Guardrail: `test_L42_rei_not_newer_than_lags_and_index_rollforward_rule`.
+- Applies elsewhere?: freshen inputs together, or test each one alone point in time. Jeddah's lags end 2026 Q3 too.

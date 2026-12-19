@@ -2292,6 +2292,19 @@ def predict_riyadh(req: RiyadhPredictRequest):
             "description": "Property size vs typical (per-m² price falls with size)",
             "contribution": round(psqm * float(req.area_sqm) - _raw_total)}],
             key=lambda d: -abs(float(d.get("impact", 0))))
+    # GASTAT Riyadh index roll-forward (research_notes/riyadh_repi_2026-12): the open deed lags end at the lag map's
+    # quarter; the price moves with the Riyadh-region index from there to the latest published quarter before today.
+    _idx_log = _riyadh_index_log(now.year * 10 + (now.month - 1) // 3 + 1)
+    if _idx_log:
+        _pre_total = psqm * float(req.area_sqm)
+        psqm = int(round(psqm * float(np.exp(_idx_log))))
+        if abs(_idx_log) >= 0.001:
+            _riy_drivers = sorted(_riy_drivers + [{
+                "feature": "riyadh_index_rollforward", "value": round(float(np.exp(_idx_log)), 4), "impact": round(_idx_log, 6),
+                "direction": "positive" if _idx_log > 0 else "negative",
+                "description": "GASTAT Riyadh price index since the last open deeds",
+                "contribution": round(psqm * float(req.area_sqm) - _pre_total)}],
+                key=lambda d: -abs(float(d.get("impact", 0))))
     total = int(round(psqm * req.area_sqm))
 
     # District-adaptive confidence: look up per-district holdout MedAPE
@@ -2424,6 +2437,25 @@ def _riyadh_size_log(ptype: str, area: float) -> float:
         return 0.0
     x = float(np.clip(np.log(area) - p["log_a0"], -_RIYADH_SIZE["clip"], _RIYADH_SIZE["clip"]))
     return p["slope"] * x + p["intercept"]
+
+
+_RIYADH_INDEX: dict = {}
+
+
+def _riyadh_index_log(today_qid: int) -> float:
+    """log(index(latest published quarter before today) / index(lag map's last quarter)), GASTAT Riyadh region
+    (data/processed/riyadh_index_rollforward.json <- scripts/serving_fits/build_riyadh_index_rollforward.py).
+    0 without a table, or when no quarter newer than the lags has been published."""
+    if "series" not in _RIYADH_INDEX:
+        path = os.path.join(BASE, "data", "processed", "riyadh_index_rollforward.json")
+        doc = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        _RIYADH_INDEX["series"] = {int(q): float(v) for q, v in doc.get("riyadh_region", {}).items()}
+    ser = _RIYADH_INDEX["series"]
+    lag_q = (_scorer._riyadh_meta or {}).get("serving_lags_asof_quarter") if _scorer else None
+    pub = max((q for q in ser if q < today_qid), default=None)
+    if not ser or lag_q is None or pub is None or pub <= int(lag_q) or int(lag_q) not in ser:
+        return 0.0
+    return float(np.log(ser[pub] / ser[int(lag_q)]))
 
 
 _RIYADH_LABEL_BY_TIER = {"residential_plot"}
