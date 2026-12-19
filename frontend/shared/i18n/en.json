@@ -347,27 +347,5 @@
     "value": "Estimated value",
     "low": "Low",
     "high": "High"
-  },
-  "fb": {
-    "open": "Feedback",
-    "title": "Feedback on this estimate",
-    "intro": "Help us improve estimates in {city}. The property you valued (city, district, type, area, value) is sent with it.",
-    "question": "How does the price look?",
-    "rating": {
-      "accurate": "About right",
-      "too_high": "Too high",
-      "too_low": "Too low",
-      "other": "Something else"
-    },
-    "comment": "Your comment (optional)",
-    "commentHint": "e.g. similar apartments in this district sell for about…",
-    "contact": "Contact (optional)",
-    "contactHint": "Email or phone",
-    "contactHelp": "Only used to reply to you.",
-    "send": "Send",
-    "pickRating": "Pick a rating.",
-    "thanks": "Thanks, we got your feedback.",
-    "failed": "Could not send, please try later.",
-    "tooMany": "You sent several messages; try again shortly."
   }
 }

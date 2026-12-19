@@ -8,7 +8,6 @@ import { search, bindSlashShortcut } from "../shared/ui/search.js";
 import { topbar, initTheme, setTheme } from "../shared/ui/topbar.js";
 import { CITIES, DEFAULT_CITY, cityIds, getCity } from "../shared/cities.js";
 import { getMeta, predict, geocode, latest } from "./api.js";
-import { openFeedback } from "./feedback-form.js";
 import * as M from "./map.js";
 import * as LY from "./layers.js";
 import { renderForm, renderLocation } from "./form.js";
@@ -119,9 +118,6 @@ function showResults() {
     onCompare: () => addToCompare({ place: S.loc.label, type: S.type, area: S.last.area, unit: S.meta.area_unit,
       ppu: S.last.price_per_unit, prediction: S.last.prediction, currency: S.last.currency }),
     onNearby: (row, r) => ringNearby(row, r),
-    onFeedback: () => openFeedback({ city: S.city.id, district: S.loc.label, property_type: S.type, area: S.last.area,
-      area_unit: S.meta.area_unit, prediction: S.last.prediction, currency: S.last.currency, model: S.last.model,
-      lat: S.loc.lat, lon: S.loc.lon }, S.city.name[lang()] || S.city.name.en),
   });
 }
 function ringNearby(row) {
