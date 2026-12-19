@@ -247,7 +247,8 @@ def district_layer(d, tables):
     win = sorted(d.quarter_id.unique())
     win = win[win.index(last) - 3: win.index(last) + 1]
     w = d[d.quarter_id.isin(win)]
-    psqm = w.groupby(["district", "type"]).psqm.median()
+    g4 = w.groupby(["district", "type"]).psqm
+    psqm = g4.median()[g4.size() >= 10]          # map shows a type's median only with >= 10 deeds in 4 quarters
     n4 = w.groupby("district").size()
     deeds_n = d.groupby("district").size()
     owner = {}

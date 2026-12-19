@@ -48,16 +48,17 @@ export async function setOverlay(ly, meta, id) {
   if (id === "none") { ly.legendEl.hidden = true; return; }
   const o = meta.overlays.find((x) => x.id === id), { gj } = await loadAreas(ly.m, meta, meta.choropleth);
   if (ly.overlay !== id) return;
-  const values = gj.features.map((f) => +f.properties[o.key]).filter(Number.isFinite), br = breaks(values);
+  const val = (v) => (v == null || v === "" ? NaN : +v);   // null = no data, not 0
+  const values = gj.features.map((f) => val(f.properties[o.key])).filter(Number.isFinite), br = breaks(values);
   const red = css("--th-neg"), border = css("--th-map-border");
   ly.choropleth = L.geoJSON(gj, { renderer: ly.m.canvas,
     style: (f) => {
-      const fill = rampColor(+f.properties[o.key], br, o.invert);
+      const v = val(f.properties[o.key]), fill = Number.isFinite(v) ? rampColor(v, br, o.invert) : null;
       return fill ? { color: border, weight: 1, fillColor: fill, fillOpacity: 0.55 }
         : { color: red, weight: 1.5, dashArray: "4 4", opacity: 0.8, fillColor: red, fillOpacity: 0.08 };   // no data
     },
     onEachFeature: (f, lyr) => lyr.bindTooltip(h("div", {}, h("div", { class: "th-popup__title" }, h("bdi", {}, areaName(f.properties))),
-      h("div", { class: "th-popup__meta" }, `${t(`overlays.${o.id}`)}: `, h("bdi", {}, fmt(o, +f.properties[o.key], meta)))),
+      h("div", { class: "th-popup__meta" }, `${t(`overlays.${o.id}`)}: `, h("bdi", {}, fmt(o, val(f.properties[o.key]), meta)))),
       { sticky: true, direction: "top", className: "th-tooltip" }),
   }).addTo(ly.m.map);
   ly.m.marker?.setZIndexOffset(1000);
