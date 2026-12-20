@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 231 tests
+python -m pytest tests/ -v               # run all 232 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               231 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               232 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -121,7 +121,7 @@ tests/               231 tests across 20 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 231/231. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 232/232. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -162,7 +162,7 @@ POST /predict → feature_vector() → SpatialLookup enrichment → ThamanScorer
 
 ## Tests
 ```
-tests/test_api.py               31 — endpoints, validation, QC block, luxury flag
+tests/test_api.py               32 — endpoints, validation, QC block, luxury flag, security headers
 tests/test_scorer.py            15 — feature names, predict, SHAP, confidence
 tests/test_shap.py              14 — SHAP drivers structure, sensitivity, Riyadh
 tests/test_feature_parity.py    14 — feature counts, NTA lookup, v11/v12/v22 features

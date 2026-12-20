@@ -37,6 +37,17 @@ def test_root_serves_ui(client):
     assert response.status_code == 200
 
 
+def test_security_headers_on_ui_api_and_errors(client):
+    """Every response carries the browser security headers; framing is limited by CSP, not X-Frame-Options (HF embeds the app)."""
+    for r in (client.get("/ui/"), client.get("/health"), client.get("/no-such-path")):
+        assert r.headers["x-content-type-options"] == "nosniff"
+        assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+        assert "geolocation=(self)" in r.headers["permissions-policy"]
+        assert "frame-ancestors 'self' https://huggingface.co" in r.headers["content-security-policy"]
+        assert "object-src 'none'" in r.headers["content-security-policy"]
+        assert "x-frame-options" not in r.headers
+
+
 def test_api_info(client):
     """GET /api returns version and endpoint list."""
     response = client.get("/api")

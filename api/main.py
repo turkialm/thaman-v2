@@ -637,6 +637,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Browser security headers on every response. No X-Frame-Options: the HF Space page embeds the app
+# in an iframe, so framing is limited with CSP frame-ancestors instead. No script-src policy yet
+# (index.html / charts.html carry inline scripts); object-src/base-uri close the cheap injection paths.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
+    "Strict-Transport-Security": "max-age=31536000",
+    "Content-Security-Policy": ("frame-ancestors 'self' https://huggingface.co https://*.huggingface.co; "
+                                "object-src 'none'; base-uri 'self'"),
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    return response
+
 
 @app.exception_handler(404)
 async def not_found_handler(request: Request, exc):
