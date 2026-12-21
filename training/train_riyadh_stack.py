@@ -497,6 +497,52 @@ if "reifix" in EXP:
     print(f"  reifix: REI rebuilt (Index rows, lag 1), source {_qs.min()}-{_qs.max()}; "
           f"holdout uses {_qs[np.searchsorted(_qs, df.quarter_id.max(), side='left') - 1]}")
 
+if "timeadj" in EXP:
+    # Time-adjusted district price (research_notes/retrain_2026-12, scripts 01-04): the last observed
+    # same-type price of the district from MOJ open deeds / REGA indicators (v17: no Suhail), moved forward
+    # to the previous quarter by a type x area price index. Every value uses quarters BEFORE the row's quarter.
+    # villa and bldg share the "built" evidence (REGA only), so a frozen villa lag still gets a current price.
+    import re as _re
+    def _tk(s):
+        s = _re.sub(r"^\s*حي\s*/?\s*", "", str(s or "").strip())
+        s = _re.sub("[إأآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه").replace("ـ", "")
+        s = _re.sub(r"[\u064B-\u0652]", "", s)
+        return _re.sub(r"\s+", " ", s).strip()
+    _ta = pd.read_csv(os.environ["TIMEADJ_CSV"], encoding="utf-8-sig")
+    _TA_COLS = ["ta_timeadj_psqm", "ta_stale", "ta_log_ratio", "ta_stale_x_ratio", "ta_mom", "ta_yoy", "ta_last_n"]
+    _ta = _ta.drop_duplicates(["district_key", "ptype", "quarter_id"]).set_index(["district_key", "ptype", "quarter_id"])
+    _key = pd.MultiIndex.from_arrays([df["district_ar"].map(_tk), df["_ptype"], df["quarter_id"].astype(int)])
+    for _c in _TA_COLS:
+        df[_c] = _ta[_c].reindex(_key).to_numpy()
+    df["log_ta_timeadj_psqm"] = np.log(df["ta_timeadj_psqm"])
+    FEATURES += ["log_ta_timeadj_psqm", "ta_stale", "ta_log_ratio", "ta_stale_x_ratio", "ta_mom", "ta_yoy", "ta_last_n"]
+    print(f"  timeadj fill rate: {df['ta_timeadj_psqm'].notna().mean() * 100:.1f}% "
+          f"(train {df.loc[df.quarter_id < _CUT, 'ta_timeadj_psqm'].notna().mean() * 100:.1f}%, "
+          f"holdout {df.loc[df.quarter_id >= _CUT, 'ta_timeadj_psqm'].notna().mean() * 100:.1f}%)")
+    if "timeadjstale3" in EXP:
+        # the district x type lag takes the time-adjusted price only where the district's own last same-type
+        # cell is >= 3 quarters before the row (or there is none); serving applies the same rule to the
+        # served lag map's cell quarter (research_notes/retrain_2026-12/scripts/08_score_pit_timeadj.py)
+        _qi = lambda q: (int(q) // 10) * 4 + int(q) % 10  # noqa: E731
+        _cells_q = {}
+        for (_d, _t, _q) in _dtq_dict:
+            _cells_q.setdefault((_d, _t), []).append(_qi(_q))
+        _cells_q = {k: np.sort(v) for k, v in _cells_q.items()}
+        def _lag_age(row):
+            a = _cells_q.get((row["district_ar"], row["_ptype"]))
+            if a is None:
+                return 99
+            i = np.searchsorted(a, _qi(row["quarter_id"])) - 1
+            return 99 if i < 0 else _qi(row["quarter_id"]) - int(a[i])
+        _age = df.apply(_lag_age, axis=1)
+        _m = (_age >= 3) & df["ta_timeadj_psqm"].notna()
+        df.loc[_m, "district_type_lag1q_psqm"] = df.loc[_m, "ta_timeadj_psqm"]
+        print(f"  timeadjstale3: lag replaced on {_m.mean() * 100:.1f}% of rows "
+              f"(train {_m[df.quarter_id < _CUT].mean() * 100:.1f}%, holdout {_m[df.quarter_id >= _CUT].mean() * 100:.1f}%)")
+    if "timeadjfill" in EXP:
+        # a missing district x type lag takes the time-adjusted price before any city-level fallback
+        df["district_type_lag1q_psqm"] = df["district_type_lag1q_psqm"].fillna(df["ta_timeadj_psqm"])
+
 if "typedfill" in EXP:
     # a missing district × type lag falls back to the same type's city lag, not to the
     # district's all-type median (plots and apartments differ several-fold in SAR/m²)

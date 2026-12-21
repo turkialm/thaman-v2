@@ -1,0 +1,9 @@
+  quarter 20234:   227 rows compared, max difference 1.64e-11  OK
+  quarter 20244:   502 rows compared, max difference 1.82e-11  OK
+  quarter 20252:   592 rows compared, max difference 1.82e-11  OK
+  quarter 20254:   598 rows compared, max difference 2.55e-11  OK
+  quarter 20261:   598 rows compared, max difference 2.55e-11  OK
+  quarter 20262:   599 rows compared, max difference 2.55e-11  OK
+  quarter 20263:   600 rows compared, max difference 3.27e-11  OK
+  quarter 20264:   600 rows compared, max difference 5.82e-11  OK
+RESULT: no leakage

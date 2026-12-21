@@ -1,0 +1,75 @@
+============================================================
+THAMAN API — Starting up (v2) — parallel load
+============================================================
+[SpatialLookup] Loading spatial reference data...
+[RiyadhSpatialLookup] Loading Riyadh spatial data...
+  NYC spreads: 5 boroughs loaded
+  Metro: 94 stations | Line1: 25
+  NTA layer: GeoJSON built (430 KB)
+  Bus: 3010 stops | BRT: 104
+  Intersections: 631
+  Commercial hypermarket: 43
+  Commercial supermarket: 467
+  Commercial bank: 93
+  Commercial restaurant: 123
+  Commercial hotel: 264
+  Commercial gas_station: 1125
+  Commercial commercial_complex: 176
+  POI mosque: 2113
+  POI mall: 449
+  POI school: 469
+  POI hospital: 177
+  POI park: 809
+  NTA stats: 210 NTAs | global medians computed
+  POI entertain: 72
+  Subway: 496 stations | express: 307
+  Bus stops: 9747
+  Air quality: 9 stations | ['NO2', 'SO2', 'PM10', 'O3']
+  Schools: 427 HS | 423 elementary
+  Parks: 2058 total | large≥10ac: 210 | flagship≥100ac: 69
+  Airbnb: 36261 listings
+  Citi Bike: 2409 stations
+  Commuter rail: 47 stations (LIRR/Metro-North/SIR)
+  Waterfront: 27116 coastline points
+  Bike lanes: 44934 sampled vertices
+  POI cafe: 5,878
+  POI restaurant: 43,997
+  POI gym: 4,542
+  POI grocery: 6,826
+  POI bar: 5,076
+  POI pharmacy: 2,989
+  POI atm: 3,358
+  POI urgent_care: 10,596
+  POI cinema: 409
+  POI library: 928
+  POI childcare: 1,090
+  POI beauty: 16,819
+  POI hotel: 2,017
+  Mortgage rate (latest): 6.0%
+[SpatialLookup] All data loaded. Ready.
+  Riyadh stats: cached (6,910 rows)
+  District polygons: 109 matched to model districts
+  District stats: 163 districts | predict features: 112 | centroid-corrected: 13
+[RiyadhSpatialLookup] Ready.
+  Nearby index: 185,092 sales loaded
+  [scorer] Stack loaded: XGB-A + XGB-B + LGB + CAT + Ridge/LGB-meta (v22)
+  NYC heatmap: 193 NTAs | ['Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026']
+  Jeddah model: jeddah_v1 (99 districts, data to 20263)
+  [scorer] Luxury model loaded (blend ≥ $2M)
+  [scorer] Riyadh stack loaded — 117 features
+  MTA station index: 496 complexes loaded
+  v11 fallbacks: 5 ZIP cols, 2 NTA cols
+  Riyadh district layer: 202 KB built
+  Sales tiles: 59 tiles pre-baked
+  Integrity check: OK (27 hub files present, POI + district stats loaded)
+============================================================
+THAMAN API — Ready at http://localhost:8000
+Docs:        http://localhost:8000/docs
+============================================================
+candidate repi_v18_s7: baseline (117 features)
+  20253: 3914 deeds
+  20254: 2873 deeds
+  20261: 2000 deeds
+  20262: 1150 deeds
+THAMAN API — Shutting down
+wrote base_s7.csv: stale3 fills 0 | raw MedAPE by quarter {20253: 21.38, 20254: 24.64, 20261: 24.31, 20262: 23.49}

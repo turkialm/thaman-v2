@@ -1,0 +1,22 @@
+
+[MOJ 2023 Q3 (held out), apartment vs not] n=9,010 accuracy=0.971
+                pred_apartment  pred_not_apt
+true_apartment            2007           187
+true_not_apt                71          6745
+  v17 area rule (< 250 m2) on the same deeds: accuracy 0.927
+  confident (p>=0.6): keeps 100%, accuracy 0.973
+  confident (p>=0.7): keeps 99%, accuracy 0.975
+  confident (p>=0.8): keeps 99%, accuracy 0.976
+
+[Share check] MOJ predicted (expected counts) vs REGA deed counts, Riyadh city, 2024Q1-2025Q1
+           moj_expected  moj_hard   rega
+apartment         0.177     0.176  0.192
+built             0.000       NaN  0.225
+plot              0.823     0.824  0.583
+  (MOJ has no built class: its plot share holds plots + villas, REGA splits them)
+  district apartment share: corr=0.92  mean abs gap=0.069  (n=120 districts)
+
+saved 275,084 typed deals → research_notes/retrain_2026-12/work_v18/deals_typed.csv.gz
+type_final  apartment   plot
+source                      
+moj             0.154  0.846
