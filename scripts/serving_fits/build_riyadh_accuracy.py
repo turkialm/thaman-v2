@@ -8,7 +8,8 @@ What each Riyadh accuracy figure measures, in one tracked file the API reads (da
   for districts without their own deed figure (district_medape, >= 20 deeds), instead of the cell holdout.
 - holdout_cells: the trainer's time holdout (models/riyadh_meta.json). One row = district x type x quarter median
   of >= 3 deeds, so it is lower than a single deed's error.
-- cv_unseen_district: cross-validation with in-fold district stats (L-43, EXP=cvfix), the 3-seed mean of
+- cv_unseen_district: cross-validation with in-fold district stats (L-43, EXP=cvfix): the district's own earlier prices
+  (lags) stay, so it measures a district with known price history (key name kept for the API). The 3-seed mean of
   models/candidates/cvfix_v18_s*/riyadh_meta.json `cv_honest`. Kept from the previous file when the candidates
   are not on this machine.
 - cv_leaky: the OOF the live meta still carries (district stats computed on all rows); never quote as accuracy.
@@ -52,12 +53,12 @@ def main():
 
     cv = old.get("cv_unseen_district")
     runs = [ROOT / f"models/candidates/cvfix_v18_s{s}/riyadh_meta.json" for s in CV_SEEDS]
-    if all(r.exists() for r in runs):
+    if cv is None and all(r.exists() for r in runs):   # keep an existing figure (the hybrid's comes from 17_cv_hybrid.py)
         h = [json.loads(r.read_text(encoding="utf-8"))["cv_honest"] for r in runs]
         cv = {"r2": round(float(np.mean([x["oof_r2"] for x in h])), 4),
               "medape_pct": round(float(np.mean([x["oof_medape_pct"] for x in h])), 2),
               "seeds": {str(s): x["oof_medape_pct"] for s, x in zip(CV_SEEDS, h)},
-              "what": "5-fold GroupKFold by district, district stats from the training folds only (a never-seen district; L-43)"}
+              "what": "5-fold GroupKFold by district, district stats from the training folds only (district price history kept; L-43)"}
 
     out = {
         "model_version": meta.get("model_version"),
@@ -67,6 +68,7 @@ def main():
                           "n": meta.get("holdout_rows"),
                           "what": "MOJ 2026 Q1–Q2 district × type × quarter cells (median of >= 3 deeds each)"},
         "cv_unseen_district": cv,
+        "cv_no_history": old.get("cv_no_history"),   # EXP=cvfixlag (lags hidden too), written by hand from APT_CHECK.md
         "cv_leaky": {"r2": meta.get("oof_r2"), "medape_pct": meta.get("oof_medape_pct"),
                      "what": "district stats computed on all rows before CV (leaky; not an accuracy figure)"},
     }

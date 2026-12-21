@@ -1529,10 +1529,12 @@ def model_metrics():
             "hold_r2":     round(float(rm.get("holdout_r2",       0.8003)), 4),
             "hold_medape": round(float(rm.get("holdout_medape_pct", 15.56)), 2),
             "hold_mae":    round(float(rm.get("holdout_mae_sar_sqm",   980)), 1),
-            # CV with in-fold district stats (a never-seen district, L-43); the meta's OOF is leaky
+            # CV with in-fold district stats (L-43; the district's earlier prices stay); the meta's OOF is leaky
             "oof_r2":      _racc_cv.get("r2"),
             "oof_medape":  _racc_cv.get("medape_pct"),
-            "oof_method":  "unseen district, in-fold district stats (L-43)",
+            "oof_method":  "district with known price history, in-fold district stats (L-43)",
+            "cv_no_history_r2":     (_racc.get("cv_no_history") or {}).get("r2"),
+            "cv_no_history_medape": (_racc.get("cv_no_history") or {}).get("medape_pct"),
             "hold_unit":   "district × type × quarter cells (median of >= 3 deeds)",
             "deed_medape": _racc_deeds.get("medape_pct"),
             "deed_n":      _racc_deeds.get("n"),
@@ -2088,6 +2090,7 @@ def _build_riyadh_stats() -> dict:
         "oof_r2":       (_riyadh_accuracy().get("cv_unseen_district") or {}).get("r2"),          # L-43: not the leaky meta OOF
         "oof_medape":   (_riyadh_accuracy().get("cv_unseen_district") or {}).get("medape_pct"),
         "deed_medape":  (_riyadh_accuracy().get("deeds") or {}).get("medape_pct"),
+        "cv_no_history_medape": (_riyadh_accuracy().get("cv_no_history") or {}).get("medape_pct"),
     })
 
     # Price by year
@@ -2508,7 +2511,7 @@ _RIYADH_ACCURACY: dict = {}
 
 def _riyadh_accuracy() -> dict:
     """What each Riyadh accuracy figure measures (data/processed/riyadh_accuracy.json ←
-    scripts/serving_fits/build_riyadh_accuracy.py): single deeds, holdout cells, unseen-district CV (L-43)."""
+    scripts/serving_fits/build_riyadh_accuracy.py): single deeds, holdout cells, CV with and without the district's price history (L-43)."""
     if "doc" not in _RIYADH_ACCURACY:
         path = os.path.join(BASE, "data", "processed", "riyadh_accuracy.json")
         _RIYADH_ACCURACY["doc"] = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}

@@ -48,8 +48,9 @@ def main():
         "seeds": {str(s): float(res.loc[s, "hybrid_medape"]) for s in SEEDS},
         "by_type": {"apartment": round(float(res.hybrid_apt_medape.mean()), 2), "residential_plot": round(float(res.hybrid_plot_medape.mean()), 2)},
         "v18": {"r2": round(float(res.v18_r2.mean()), 4), "medape_pct": round(float(res.v18_medape.mean()), 2)},
-        "what": "hybrid: plots from the plots model, other rows from v18; 5-fold GroupKFold by district, district stats "
-                "from the training folds only (a never-seen district; L-43); 3-seed mean"}
+        "what": "hybrid: plots from the plots model, other rows from v18; 5-fold GroupKFold by district, district "
+                "target stats from the training folds only; the district's own earlier prices (lags) stay, so this is a "
+                "district with known price history (L-43); 3-seed mean"}
     acc_p.write_text(json.dumps(acc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

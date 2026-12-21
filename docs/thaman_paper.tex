@@ -149,7 +149,7 @@ covering metro and bus transit, commercial density, air quality
 schools, hospitals, parks and entertainment venues, macroeconomic indices (REI
 quarterly index, Saudi average salary), district price aggregates, and rental
 market signals (SA\_Aqar), the Riyadh stack achieves OOF $R^2 = 0.9328$ /
-MedAPE~$= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ for a never-seen district, L-43) and holdout $R^2 = 0.8142$ / MedAPE~$= 14.01\%$ on a 2025
+MedAPE~$= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ when the district's earlier prices are known, and $R^2 = 0.36$ / MedAPE $= 31.1\%$ for a district with no price history, L-43) and holdout $R^2 = 0.8142$ / MedAPE~$= 14.01\%$ on a 2025
 Q1--2026 Q4 out-of-sample test set of 1,980 district-quarter observations.
 
 \medskip\noindent
@@ -662,7 +662,8 @@ collapsed from 0.645 to 0.571. Fix: global encodings computed once from the
 full training set, used consistently in OOF, final training, and inference.
 The cost is an optimistic OOF: each held-out district carries its own price mean.
 The honest figure is computed separately with in-fold encodings and is not fed to
-the meta-learner (v18 recipe: $R^2$ 0.92 $\to$ 0.60, MedAPE 8.75\% $\to$ 17.6\%;
+the meta-learner (v18 recipe: $R^2$ 0.92 $\to$ 0.60, MedAPE 8.75\% $\to$ 17.6\% while the district's earlier prices stay in its
+lags, 31.1\% ($R^2$ 0.36) for a district with no price history;
 feeding it to the meta-learner reproduces the v7a collapse); the holdout remains
 the accuracy figure.
 
@@ -961,7 +962,8 @@ Target: $\log_1p(\text{SAR/m}^2)$.
     Evaluation & $R^2$ & MedAPE \\
     \midrule
     OOF (5-fold spatial GroupKFold, leaky) & 0.9328 & 8.40\% \\
-    OOF in-fold encodings (v18 recipe, unseen district) & 0.60 & 17.6\% \\
+    OOF in-fold encodings (v18, district price history known) & 0.60 & 17.6\% \\
+    OOF in-fold, no district price history (v18) & 0.36 & 31.1\% \\
     Holdout (Q1 2025--Q4 2026, $n=1{,}980$) & 0.8142 & 14.01\% \\
     \bottomrule
   \end{tabular}
@@ -970,7 +972,7 @@ Target: $\log_1p(\text{SAR/m}^2)$.
 
 The OOF-to-holdout gap ($R^2$: 0.93 $\to$ 0.81; MedAPE: 8\% $\to$ 14\%)
 is attributable mainly to (o) a target-encoding leak in the OOF (district encodings
-computed on all training rows; in-fold, the OOF MedAPE is 17.6\%), and to (a) temporal distribution shift (holdout is Q1 2025--Q4 2026,
+computed on all training rows; in-fold, the OOF MedAPE is 17.6\%, or 31.1\% for a district with no price history), and to (a) temporal distribution shift (holdout is Q1 2025--Q4 2026,
 post-Metro opening); (b) OOF temporal overlap (same calendar quarter appears
 across GroupKFold folds inflating OOF); (c) small dataset (5,793 training rows
 across 163 districts).
@@ -1186,7 +1188,7 @@ The key technical contributions are:
 A parallel Riyadh extension demonstrates cross-market generalisability of the
 stacking architecture. Trained on 7,773 Saudi Open Data district-quarter
 observations (2018--2025) across 149 features, the Riyadh stack achieves OOF
-$R^2 = 0.9328$ / MedAPE $= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ for a never-seen district, L-43) and holdout $R^2 = 0.8142$ / MedAPE
+$R^2 = 0.9328$ / MedAPE $= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ when the district's earlier prices are known, and $R^2 = 0.36$ / MedAPE $= 31.1\%$ for a district with no price history, L-43) and holdout $R^2 = 0.8142$ / MedAPE
 $= 14.01\%$ on a fully out-of-sample 2025 Q1--2026 Q4 horizon (1,980 rows). The identical
 pipeline---GroupKFold CV, Ridge meta-learner, KD-tree spatial lookups, FastAPI
 inference endpoint---required no architectural changes to operate on a

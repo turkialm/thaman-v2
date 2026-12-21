@@ -140,8 +140,9 @@
 \begin{shortanswer}
 Mostly a measurement leak: the district target encodings were computed on all
 training rows, so each held-out district carried its own price mean. Computed
-inside the folds (as an unseen district), the current v18 recipe scores OOF
-$R^2=0.60$ / MedAPE $=17.6\%$; for known districts the temporal holdout is the
+inside the folds, the current v18 recipe scores OOF $R^2=0.60$ / MedAPE
+$=17.6\%$ for a district whose earlier prices are known (its lags stay), and
+a district with no price history of its own: $R^2=0.36$ / MedAPE $31.1\%$; for known districts the temporal holdout is the
 number to cite (v18: MedAPE $15.6\%$).
 \end{shortanswer}
 
@@ -158,7 +159,9 @@ number to cite (v18: MedAPE $15.6\%$).
         held-out district carried its own price mean (correlation 0.95).
         Corrected in December 2026 (L-43): with in-fold encodings the v18
         recipe's OOF drops from $R^2=0.92$ / MedAPE $8.75\%$ to $R^2=0.60$ /
-        MedAPE $17.63\%$ (3 seeds); the model itself is unchanged.
+        MedAPE $17.63\%$ (3 seeds) with the district's own earlier prices kept, and
+        to $R^2=0.36$ / MedAPE $31.1\%$ with them hidden too (a district with no
+        price history); the model itself is unchanged.
   \item The holdout period is 2025 Q1--2026 Q4 --- entirely new market conditions
         including post-2024 macro shifts (REI index, salary data).
   \item A gap of $\approx 12\,R^2$ points ($0.93 \to 0.81$) is expected and
@@ -208,7 +211,7 @@ standard range, especially for district aggregates without parcel-level data.
   \item Given the data constraint, 14.01\% on 2025 holdout (new macro period)
         is competitive. The OOF MedAPE of 8.40\% is inflated by the district
         target-encoding leak (honest in-fold OOF on the current recipe:
-        17.6\%) and is not an accuracy figure.
+        17.6\% with the district's price history, 31.1\% without) and is not an accuracy figure.
   \item By property type: apartment MedAPE = 10.78\%, villa = 11.61\%.
         Residential plot has highest error (17.54\%) because land prices are
         most location-sensitive and plot-level features (shape, road frontage)
@@ -577,7 +580,8 @@ encodings computed on all training rows), plus temporal distribution shift.
 \begin{detail}
 Four factors: (0) the district target encodings were computed on all training
 rows, so each held-out district carried its own price mean; computed inside the
-folds, the v18 recipe's OOF is MedAPE $17.6\%$, not $8.75\%$ (L-43). (1) Holdout covers 2025 Q1--2026 Q4 --- entirely future quarters.
+folds, the v18 recipe's OOF is MedAPE $17.6\%$ (district price history kept;
+$31.1\%$ without it), not $8.75\%$ (L-43). (1) Holdout covers 2025 Q1--2026 Q4 --- entirely future quarters.
 (2) GroupKFold by district means the same calendar quarter appears across all
 folds, so the meta-learner sees some temporal structure during CV. (3) 5,793
 training rows across 163 districts gives sparse per-district coverage. The

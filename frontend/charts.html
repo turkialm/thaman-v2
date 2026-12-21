@@ -555,8 +555,8 @@
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.4%</div>
-        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, unseen district</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">hybrid, 5-fold GroupKFold, district stats in-fold · R² 0.61 · 3 seeds (v18 17.6%)</div>
+        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, district price history known</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold, district stats in-fold · R² 0.61 · no price history: 30.6% (R² 0.38) · v18 17.6% / 31.1%</div>
       </div>
     </div>
 
@@ -590,7 +590,7 @@
       </div>
       <div class="chart-card" style="padding:16px">
         <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Cross-validation vs Holdout — Stack v18 (+ plots model)</h2>
-        <div class="chart-sub">CV with in-fold district stats (an unseen district; the earlier 8.7% OOF leaked each district's own price, L-43) vs holdout district cells</div>
+        <div class="chart-sub">CV with in-fold district stats: district with known price history vs none (the earlier 8.7% OOF leaked each district's own price, L-43) vs holdout district cells</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhOofHoldoutChart"></canvas></div>
       </div>
     </div>
@@ -1745,17 +1745,25 @@ async function loadRiyadhCharts() {
       }
     });
 
-    // CV (unseen district, L-43) vs holdout cells vs single deeds (Stack v18) — dual y-axis: MedAPE left, R² right
+    // CV (known / no district price history, L-43) vs holdout cells vs single deeds (Stack v18) — dual y-axis: MedAPE left, R² right
     new Chart(document.getElementById('riyadhOofHoldoutChart'), {
       type: 'bar',
       data: {
         labels: ['MedAPE (%)', 'R² Score'],
         datasets: [
           {
-            label: 'CV, unseen district',
+            label: 'CV, known district history',
             data: [17.42, null],
             backgroundColor: TH('teal', .18),
             borderColor: TH('teal'),
+            borderWidth: 2, borderRadius: 6,
+            yAxisID: 'yL',
+          },
+          {
+            label: 'CV, no district history',
+            data: [30.56, null],
+            backgroundColor: TH('border', .25),
+            borderColor: TH('text-muted'),
             borderWidth: 2, borderRadius: 6,
             yAxisID: 'yL',
           },
@@ -1768,7 +1776,7 @@ async function loadRiyadhCharts() {
             yAxisID: 'yL',
           },
           {
-            label: 'CV R², unseen district',
+            label: 'CV R², known district history',
             data: [null, 0.6098],
             backgroundColor: TH('primary', .18),
             borderColor: TH('primary'),
@@ -1801,13 +1809,13 @@ async function loadRiyadhCharts() {
         },
         scales: {
           yL: {
-            position: 'left', min: 0, max: 30,
+            position: 'left', min: 0, max: 35,
             title: { display: true, text: 'MedAPE (%)', color: TH('text-muted'), font: { size: 10 } },
             ticks: { callback: v => v + '%' },
             grid: { color: TH('border', .05) },
           },
           yR: {
-            position: 'right', min: 0.5, max: 1.0,
+            position: 'right', min: 0.3, max: 1.0,
             title: { display: true, text: 'R²', color: TH('text-muted'), font: { size: 10 } },
             ticks: { callback: v => v.toFixed(2) },
             grid: { display: false },

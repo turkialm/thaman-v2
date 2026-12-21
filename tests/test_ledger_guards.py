@@ -509,10 +509,10 @@ def test_L43_riyadh_cv_reports_honest_oof():
         assert f'"{c}"' in src.split("_CV_TARGET_AGG")[1].split("def _cv_unseen")[0]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     riyadh = readme.split("### Riyadh")[1].split("###")[0]
-    assert "OOF MedAPE | 8.7%" not in riyadh and "district never seen" in riyadh
+    assert "OOF MedAPE | 8.7%" not in riyadh and "no price history" in riyadh
 
 
-def test_L43_site_shows_deed_error_and_unseen_district_cv(client):
+def test_L43_site_shows_deed_error_and_both_cv_figures(client):
     """L-43 on the site: /metrics and /riyadh/stats must not serve the leaky OOF (8.7%), and the result card's typical
     error for a district without its own deed figure is a single deed's error (~23%), not the 15.6% of district
     cells (riyadh_accuracy.json ← build_riyadh_accuracy.py)."""
@@ -524,6 +524,8 @@ def test_L43_site_shows_deed_error_and_unseen_district_cv(client):
     riy = client.get("/metrics").json()["riyadh"]
     assert riy["oof_medape"] == acc["cv_unseen_district"]["medape_pct"] > 15
     assert riy["oof_medape"] != meta["oof_medape_pct"] and riy["deed_medape"] == acc["deeds"]["medape_pct"]
+    # the in-fold CV keeps the district's own earlier prices; the no-history figure is served next to it
+    assert riy["cv_no_history_medape"] == acc["cv_no_history"]["medape_pct"] > riy["oof_medape"]
     assert client.get("/riyadh/stats").json()["overview"]["oof_medape"] == riy["oof_medape"]
     r = client.post("/predict/riyadh", json={"latitude": 24.7931, "longitude": 46.8776,      # Al-Nadwa: < 20 2026 deeds
                                               "property_type": "apartment", "area_sqm": 150}).json()

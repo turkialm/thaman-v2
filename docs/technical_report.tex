@@ -744,7 +744,8 @@ benefiting small datasets.
     Evaluation & $R^2$ & MedAPE \\
     \midrule
     OOF (5-fold spatial GroupKFold, leaky*) & 0.9328 &  8.40\% \\
-    OOF in-fold encodings (v18 recipe, unseen district) & 0.60 & 17.6\% \\
+    OOF in-fold encodings (v18, district price history known) & 0.60 & 17.6\% \\
+    OOF in-fold, no district price history (v18) & 0.36 & 31.1\% \\
     Holdout (2025 Q1--2026 Q4, $n=1{,}980$)   & 0.8142 & 14.01\% \\
     \bottomrule
   \end{tabular}
@@ -772,7 +773,8 @@ OOF MedAPE: 8.40\% vs. Holdout MedAPE: 14.01\% (gap = 5.6\,pp). Four factors:
 \begin{enumerate}
   \item \textbf{Target-encoding leak}: the district encodings were computed on all
         training rows, so each held-out district carried its own price mean. With
-        in-fold encodings the v18 recipe's OOF is MedAPE 17.6\% ($R^2$ 0.60), not
+        in-fold encodings the v18 recipe's OOF is MedAPE 17.6\% ($R^2$ 0.60) for a
+        district whose earlier prices are known (31.1\%, $R^2$ 0.36, with none), not
         8.75\% (L-43, December 2026).
   \item \textbf{Temporal shift}: holdout is Q1 2025--Q4 2026 (post-Metro, new market
         conditions).
@@ -888,7 +890,7 @@ with $\alpha = 1.0$. For NYC: \texttt{positive=True} (blending, not arbitrage).
   Infrastructure    & MTA subway, bus, bike   & Metro (6 lines), bus, traffic \\
   QoL signals       & Crime, noise, HPD, 311  & Air quality, mosques, malls \\
   Macro signals     & Mortgage rates          & REI index, salary data \\
-  OOF MedAPE        & ---                     & 8.40\% (leaky; in-fold v18: 17.6\%) \\
+  OOF MedAPE        & ---                     & 8.40\% (leaky; in-fold v18: 17.6\% / 31.1\% no history) \\
   Holdout MedAPE    & 20.32\%                 & 14.01\% \\
   Holdout $R^2$     & 0.6495                  & 0.8142 \\
   Holdout MAE       & \$1,047,004 USD         & 960 SAR/m$^2$ \\
@@ -958,7 +960,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
   \item[Limitation 2 --- OOF Leak and Temporal Overlap (Riyadh)] The OOF MedAPE of 8.40\%
         is optimistic relative to the true out-of-time holdout (14.01\%) because
         the district target encodings were computed on all training rows (each
-        held-out district carried its own price; in-fold v18 recipe: 17.6\%) and
+        held-out district carried its own price; in-fold v18 recipe: 17.6\% with the district's price history, 31.1\% without) and
         the same calendar quarter appears across all GroupKFold folds.
 
   \item[Limitation 3 --- NYC Luxury Cap Sensitivity] Properties above \$10M
