@@ -25,6 +25,7 @@ import time
 import asyncio
 import datetime
 import hashlib
+import re
 
 import joblib
 import numpy as np
@@ -2295,6 +2296,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         feat_dict["district_type_lag1q_psqm"] = float(_dt_entry.get("lag1", _fb_city["lag1"]))
         feat_dict["district_type_lag2q_psqm"] = float(_dt_entry.get("lag2", _fb_city["lag1"]))
         feat_dict["district_lag1q_std_psqm"]  = float(_dt_entry.get("std1", _fb_city.get("std1", _global_std)))
+        if _pt_short == "plot" and getattr(_scorer, "_riyadh_stack_plots", None) is not None:
+            feat_dict.update(_riyadh_timeadj_plot(_district_ar, _dtlag_map))
 
     # Predict (SAR/sqm, log-space)
     try:
@@ -2468,6 +2471,36 @@ def _riyadh_size_log(ptype: str, area: float) -> float:
         return 0.0
     x = float(np.clip(np.log(area) - p["log_a0"], -_RIYADH_SIZE["clip"], _RIYADH_SIZE["clip"]))
     return p["slope"] * x + p["intercept"]
+
+
+_RIYADH_TA: dict = {}
+
+
+def _ta_key(s) -> str:
+    """District key of the time-adjusted table (= training/train_riyadh_stack.py `_tk`)."""
+    s = re.sub(r"^\s*حي\s*/?\s*", "", str(s or "").strip())
+    s = re.sub("[إأآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه").replace("ـ", "")
+    s = re.sub(r"[\u064B-\u0652]", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _riyadh_timeadj_plot(district: str, lag_map: dict) -> dict:
+    """Time-adjusted district plot price for the plots model (data/processed/riyadh_timeadj_plots.json ←
+    build_riyadh_timeadj_plots.py; leakage-checked, values of quarter q use quarters before q). Reads the quarter after
+    the lag map's latest cell quarter, the pairing the model was scored on point in time; a district without a row
+    gets the features missing (0), as in training."""
+    if "doc" not in _RIYADH_TA:
+        path = os.path.join(BASE, "data", "processed", "riyadh_timeadj_plots.json")
+        _RIYADH_TA["doc"] = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    doc = _RIYADH_TA["doc"]
+    cols = doc.get("columns", [])
+    latest = max((v.get("quarter") or 0 for v in lag_map.values()), default=0)
+    q = latest + 1 if latest % 10 < 4 else (latest // 10 + 1) * 10 + 1
+    row = (doc.get("quarters", {}).get(str(q)) or {}).get(_ta_key(district)) if latest else None
+    out = {c: (0.0 if row is None or row[i] is None else float(row[i])) for i, c in enumerate(cols)}
+    tp = out.get("ta_timeadj_psqm", 0.0)
+    out["log_ta_timeadj_psqm"] = float(np.log(tp)) if tp > 0 else 0.0
+    return out
 
 
 _RIYADH_ACCURACY: dict = {}

@@ -2,15 +2,15 @@
  "model_version": "riyadh_v18",
  "built": "2026-12-21",
  "deeds": {
-  "medape_pct": 23.09,
+  "medape_pct": 22.33,
   "n": 2901,
   "by_type": {
    "apartment": {
-    "medape_pct": 24.64,
+    "medape_pct": 24.63,
     "n": 1528
    },
    "residential_plot": {
-    "medape_pct": 22.42,
+    "medape_pct": 20.67,
     "n": 1373
    }
   },
@@ -18,8 +18,8 @@
   "what": "single MOJ open deeds the model never trained on, served price (point in time, size-adjusted)"
  },
  "holdout_cells": {
-  "r2": 0.7752,
-  "medape_pct": 15.61,
+  "r2": 0.7858,
+  "medape_pct": 14.94,
   "n": 215,
   "what": "MOJ 2026 Q1–Q2 district × type × quarter cells (median of >= 3 deeds each)"
  },

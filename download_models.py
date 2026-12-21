@@ -21,6 +21,7 @@ FILES = [
     "models/luxury_model.json",
     "models/meta.json",
     "models/riyadh_meta.json",
+    "models/riyadh_stack_plots.pkl",        # hybrid: Riyadh plots model (v18 + time-adjusted price)
     "data/raw/nyc_coastline_pts.npy",
     "data/raw/nyc_bike_lanes.geojson",
     "data/processed/features.csv",   # NYC sales index for nearby lookup (84MB)

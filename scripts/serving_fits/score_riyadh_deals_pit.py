@@ -73,6 +73,7 @@ def main():
                 return np.zeros(x.shape[1]), 0.0
         S, sp = M._scorer, M._riyadh_spatial
         S._riyadh_shap_explainer = _NoShap()
+        S._riyadh_plots_shap_explainer = _NoShap()          # hybrid plots stack (riyadh_stack_plots.pkl)
         api_d = [sp._district_names[sp.district_index(r.lat, r.lon)] for r in d.itertuples()]
         d["district_ok"] = [norm_district(a) == r.dk for a, r in zip(api_d, d.itertuples())]
         meta, stack = S._riyadh_meta, S._riyadh_stack

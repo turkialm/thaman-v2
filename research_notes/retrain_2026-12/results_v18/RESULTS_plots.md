@@ -36,3 +36,17 @@ Type routing (plots priced by the plots-ta model, apartments by v18; apartments 
 Verdict: plots pass; apartments do not strictly pass ("must not get worse") on served deeds. Two ways forward, both
 need the user's decision: adopt as is (apartments +0.27 on served deeds, −0.28/−0.53 on Q1/G1), or serve plots from
 this model and apartments from v18 (two stacks). Nothing deployed.
+
+## Hybrid prepared (2026-12-21, branch riyadh-hybrid-plots)
+
+The user chose the hybrid. Serving seed 42: the project's serving seed (live v18 = seed 42), fixed before these
+results; its plot gains (G1 −1.65, deeds −1.73, Q2 −2.44) sit inside the 3-seed range, not the best draw (seed 2026
+on G1). Through the app (`score_riyadh_deals_pit.py`, lag map rebuilt before each quarter): apartments identical to
+v18 served today on all 4,601 district_ok deeds; plots equal the offline P_s42 scores (max 3.4e-4, the GASTAT
+roll-forward that 08 turns off). Serving fits refit on the hybrid scores: size adjustment (Q2 fit on Q1: 23.08 → 21.08;
+apartments 26.3 → 22.9, plots 20.3 → 19.1), ranges (Q2 coverage 84.1%, median ±55.1%), district error table (46 districts).
+
+| Riyadh, seed 42 | v18 | hybrid |
+|---|---|---|
+| Holdout cells, 215 (all / apt / plot) | 15.61 / 15.16 / 16.39 (R² 0.7752) | 14.94 / 15.16 / 14.75 (R² 0.7858) |
+| Single deeds 2026 Q1–Q2, served (all / apt / plot) | 23.09 / 24.64 / 22.42 | 22.33 / 24.63 / 20.67 |

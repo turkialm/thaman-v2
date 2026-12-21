@@ -45,3 +45,30 @@ def test_serving_lags_are_from_the_latest_holdout_quarter():
     import pandas as pd
     latest = int(pd.read_csv(ROOT / "data/processed/riyadh_district_type_quarter_medians.csv", encoding="utf-8-sig").quarter_id.max())
     assert meta.get("serving_lags_asof_quarter") == latest, "run scripts/serving_fits/refresh_riyadh_serving_lags.py"
+
+
+def test_riyadh_hybrid_plots_model(client):
+    """Hybrid (2026-12-21): residential plots are priced by the plots model (v18 + time-adjusted district price),
+    every other type by the v18 stack. The plots model reads the time-adjusted row of the quarter after the lag map's
+    latest cell quarter (the point-in-time pairing it was scored on), never a later, extrapolated quarter."""
+    import json as _json
+    from pathlib import Path as _P
+
+    import api.main as M
+    S = M._scorer
+    if S._riyadh_stack_plots is None:
+        pytest.skip("no plots model (models/riyadh_stack_plots.pkl)")
+    pm = S._riyadh_meta["plots_model"]
+    assert len(pm["feature_names"]) == len(S._riyadh_meta["feature_names"]) + 7
+    base = {f: 0.0 for f in pm["feature_names"]}
+    assert S.predict_riyadh(**{**base, "is_residential_plot": 1})["submodel"] == pm["version"]
+    assert S.predict_riyadh(**{**base, "is_apartment": 1})["submodel"] is None
+    lag_map = S._riyadh_meta["district_type_lag_map"]
+    latest = max(v.get("quarter") or 0 for v in lag_map.values())
+    nxt = latest + 1 if latest % 10 < 4 else (latest // 10 + 1) * 10 + 1
+    doc = _json.loads((_P(__file__).resolve().parents[1] / "data/processed/riyadh_timeadj_plots.json").read_text(encoding="utf-8"))
+    key, row = next(iter(doc["quarters"][str(nxt)].items()))
+    district = next(k.split("|")[0] for k in lag_map if M._ta_key(k.split("|")[0]) == key)
+    got = M._riyadh_timeadj_plot(district, lag_map)
+    assert [got[c] for c in doc["columns"]] == [0.0 if v is None else v for v in row]
+    assert M._riyadh_timeadj_plot("no such district", lag_map)["ta_timeadj_psqm"] == 0.0

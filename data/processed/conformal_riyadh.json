@@ -30,37 +30,37 @@
     "2026-01-01",
     "2026-06-17"
   ],
-  "deal_medape_pct": 20.75,
+  "deal_medape_pct": 20.19,
   "temporal_check": {
     "calibrate_before": "2026-04-01",
     "test_rows": 956,
     "global": {
-      "coverage": 0.8483,
-      "median_half_width_pct": 65.3
+      "coverage": 0.8316,
+      "median_half_width_pct": 63.6
     },
     "mondrian_type_tier": {
-      "coverage": 0.8441,
-      "median_half_width_pct": 57.9
+      "coverage": 0.8421,
+      "median_half_width_pct": 56.3
     },
     "mondrian_type_tier_recency": {
-      "coverage": 0.8441,
-      "median_half_width_pct": 57.3
+      "coverage": 0.841,
+      "median_half_width_pct": 55.1
     },
     "served: recency + plot level": {
-      "coverage": 0.8441,
-      "median_half_width_pct": 57.3
+      "coverage": 0.841,
+      "median_half_width_pct": 55.1
     }
   },
   "quantiles": {
-    "__all__": 0.46731,
-    "apartment|3k-6k": 0.48315,
-    "apartment|gt6k": 0.32116,
-    "apartment|lt3k": 0.7221,
-    "residential_plot|3k-6k": 0.42174,
-    "residential_plot|gt6k": 0.65843,
-    "residential_plot|lt3k": 0.40789,
-    "apartment": 0.50968,
-    "residential_plot": 0.42174
+    "__all__": 0.46812,
+    "apartment|3k-6k": 0.4832,
+    "apartment|gt6k": 0.32127,
+    "apartment|lt3k": 0.72224,
+    "residential_plot|3k-6k": 0.42379,
+    "residential_plot|gt6k": 0.67885,
+    "residential_plot|lt3k": 0.4156,
+    "apartment": 0.50959,
+    "residential_plot": 0.42904
   },
-  "fitted": "2026-12-18"
+  "fitted": "2026-12-21"
 }

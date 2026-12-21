@@ -88,6 +88,7 @@ models/thaman_stack.pkl
 models/xgboost_model.json
 models/luxury_model.json
 models/riyadh_stack.pkl
+models/riyadh_stack_plots.pkl
 models/meta.json
 models/riyadh_meta.json
 data/processed/features.csv

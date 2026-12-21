@@ -532,31 +532,31 @@
     <div id="riyadhKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
 
     <!-- Model Performance KPI cards (Stack v18; data/processed/riyadh_accuracy.json, L-43) -->
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v18</div>
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v18 · plots + time-adjusted price</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">23.1%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">22.3%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Single-deed MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">2,901 MOJ deeds 2026 Q1–Q2 never trained on · as served</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">2,901 MOJ deeds 2026 Q1–Q2 never trained on · as served (v18 23.1%)</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.61%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">14.94%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE (district cells)</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">215 district × type × quarter medians, MOJ 2026 Q1–Q2 · not one property</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">215 district × type × quarter medians, MOJ 2026 Q1–Q2 · not one property (v18 15.61%)</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7752</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7858</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R² (district cells)</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 1,044 SAR/m² · same 215 cells</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 1,033 SAR/m² · same 215 cells (v18 0.7752)</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.6%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, unseen district</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold, district stats in-fold · R² 0.60 · 3 seeds</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">v18 recipe, 5-fold GroupKFold, district stats in-fold · R² 0.60 · 3 seeds</div>
       </div>
     </div>
 
@@ -585,11 +585,11 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
       <div class="chart-card" style="padding:16px">
         <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">MedAPE by Property Type</h2>
-        <div class="chart-sub">Stack v18 · district cells (holdout) vs single deeds, MOJ 2026 · lower = better · no 2026 villa or building deeds</div>
+        <div class="chart-sub">Stack v18, plots + time-adjusted price · district cells (holdout) vs single deeds, MOJ 2026 · lower = better · no 2026 villa or building deeds</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhMedapeTypeChart"></canvas></div>
       </div>
       <div class="chart-card" style="padding:16px">
-        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Cross-validation vs Holdout — Stack v18</h2>
+        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Cross-validation vs Holdout — Stack v18 (+ plots model)</h2>
         <div class="chart-sub">CV with in-fold district stats (an unseen district; the earlier 8.7% OOF leaked each district's own price, L-43) vs holdout district cells</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhOofHoldoutChart"></canvas></div>
       </div>
@@ -1649,7 +1649,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 15.61).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 · one deed ${(ov.deed_medape || 23.09).toFixed(1)}%` },
+      { label: 'Model MedAPE', value: (ov.model_medape || 14.94).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 + plots model · one deed ${(ov.deed_medape || 22.33).toFixed(1)}%` },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1717,12 +1717,12 @@ async function loadRiyadhCharts() {
         labels: ['Apartment\nشقة', 'Residential Plot\nقطعة أرض'],
         datasets: [{
           label: 'Holdout district cells',
-          data: [15.16, 16.39],
+          data: [15.16, 14.75],
           backgroundColor: TH('accent', .15), borderColor: TH('accent-600'),
           borderWidth: 2, borderRadius: 6,
         }, {
           label: 'Single deeds (as served)',
-          data: [24.64, 22.42],
+          data: [24.63, 20.67],
           backgroundColor: TH('primary', .15), borderColor: TH('primary'),
           borderWidth: 2, borderRadius: 6,
         }]
@@ -1761,7 +1761,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout cells',
-            data: [15.61, null],
+            data: [14.94, null],
             backgroundColor: TH('accent-600', .18),
             borderColor: TH('accent-600'),
             borderWidth: 2, borderRadius: 6,
@@ -1777,7 +1777,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'Holdout R² (cells)',
-            data: [null, 0.7752],
+            data: [null, 0.7858],
             backgroundColor: 'rgba(124,58,237,.18)',
             borderColor: TH('ramp-4'),
             borderWidth: 2, borderRadius: 6,
@@ -2026,6 +2026,7 @@ const RIYADH_VERSIONS = [
   { ver: 'v16',         desc: '4 SA_Aqar rental features removed (v15 same rows: 0.7522 / 15.34%)', r2: 0.7561, medape: 15.42, feats: 118 },
   { ver: 'v17',         desc: 'Open data only: Suhail removed, MOJ deed cells 2025 Q4–2026 Q2 · new holdout (v16 same rows: 0.7995 / 21.28%)', r2: 0.7914, medape: 17.51, feats: 117 },
   { ver: 'v18',         desc: 'Price index and district × type encoding as in training (point-in-time GASTAT REI) · same holdout (v17: 0.7914 / 17.51%)', r2: 0.7752, medape: 15.61, feats: 117 },
+  { ver: 'v18 + plots', desc: 'Plots priced by v18 + time-adjusted district price (MOJ + REGA, earlier quarters only); apartments stay on v18 · same holdout', r2: 0.7858, medape: 14.94, feats: 124 },
 ];
 
 function renderVersionTable(data, tbodyId) {

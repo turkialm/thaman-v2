@@ -102,7 +102,15 @@ class ThamanScorer:
             with open(riyadh_meta_path) as f:
                 self._riyadh_meta = json.load(f)
             print(f"  [scorer] Riyadh stack loaded — {self._riyadh_meta.get('n_features',0)} features")
+        # Hybrid (2026-12-21): residential plots are priced by v18 + time-adjusted district price
+        # (riyadh_meta.json "plots_model"); apartments, villas and buildings stay on the v18 stack.
+        self._riyadh_stack_plots = None
+        plots_path = os.path.join(_DIR, "riyadh_stack_plots.pkl")
+        if self._riyadh_stack is not None and self._riyadh_meta.get("plots_model") and os.path.exists(plots_path):
+            self._riyadh_stack_plots = joblib.load(plots_path)
+            print(f"  [scorer] Riyadh plots stack loaded — {len(self._riyadh_meta['plots_model']['feature_names'])} features")
         self._riyadh_shap_explainer = None   # lazy-built on first SHAP call
+        self._riyadh_plots_shap_explainer = None
         self._nyc_shap_explainer    = None   # lazy-built on first NYC SHAP call
 
     # ── Fast single-row path: direct numpy, no Polars overhead ─────
@@ -451,6 +459,13 @@ class ThamanScorer:
 
     # Human-readable labels for Riyadh features used in SHAP display
     _RIYADH_FEAT_LABELS = {
+        "log_ta_timeadj_psqm":          "District plot price moved to this quarter",
+        "ta_stale":                     "Quarters since the district's last plot deeds",
+        "ta_log_ratio":                 "Plot price index since the district's last deeds",
+        "ta_stale_x_ratio":             "Index move x age of last deeds",
+        "ta_mom":                       "Plot price index, last quarter's change",
+        "ta_yoy":                       "Plot price index, yearly change",
+        "ta_last_n":                    "Deeds behind the district's last plot price",
         "district_median_price_sqm":    "District median price",
         "district_encoded":             "District (target-encoded)",
         "district_price_vs_city_avg":   "Price vs city average",
@@ -570,13 +585,15 @@ class ThamanScorer:
         if self._riyadh_stack is None:
             raise RuntimeError("Riyadh model not loaded — run train_stack_riyadh_v1.py first.")
 
-        feat_names = self._riyadh_meta.get("feature_names", [])
+        plots = self._riyadh_stack_plots is not None and int(kwargs.get("is_residential_plot") or 0) == 1
+        feat_names = (self._riyadh_meta["plots_model"]["feature_names"] if plots
+                      else self._riyadh_meta.get("feature_names", []))
         X = np.array(
             [float(kwargs.get(f, 0.0) or 0.0) for f in feat_names],
             dtype=np.float32
         ).reshape(1, -1)
 
-        stk  = self._riyadh_stack
+        stk  = self._riyadh_stack_plots if plots else self._riyadh_stack
         preds = np.column_stack([
             stk["xgb"].predict(X).astype(np.float32),
             _lgb_predict(stk["lgb"], X).astype(np.float32),
@@ -589,11 +606,12 @@ class ThamanScorer:
         top_drivers = []
         shap_total_log = None
         try:
-            if self._riyadh_shap_explainer is None:   # exact stack SHAP (models/stack_shap.py)
+            attr = "_riyadh_plots_shap_explainer" if plots else "_riyadh_shap_explainer"
+            if getattr(self, attr) is None:   # exact stack SHAP (models/stack_shap.py)
                 from models.stack_shap import StackExplainer
-                self._riyadh_shap_explainer = StackExplainer(
-                    [stk["xgb"], stk["lgb"], stk["cat"]], stk["meta"].coef_, stk["meta"].intercept_)
-            sv_scaled, _expected = self._riyadh_shap_explainer.explain_row(X)
+                setattr(self, attr, StackExplainer(
+                    [stk["xgb"], stk["lgb"], stk["cat"]], stk["meta"].coef_, stk["meta"].intercept_))
+            sv_scaled, _expected = getattr(self, attr).explain_row(X)
             shap_total_log = float(sv_scaled.sum())
             top_k = 10
             indices = np.argsort(np.abs(sv_scaled))[::-1][:top_k]
@@ -621,6 +639,7 @@ class ThamanScorer:
             "medape_pct":  self._riyadh_meta.get("holdout_medape_pct", 23.43),
             "r2_test":     self._riyadh_meta.get("holdout_r2", 0.8003),
             "model":       self._riyadh_meta.get("model_version", "riyadh_stack_v1"),
+            "submodel":    self._riyadh_meta["plots_model"]["version"] if plots else None,
         }
 
 
