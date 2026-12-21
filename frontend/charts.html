@@ -554,9 +554,9 @@
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.6%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.4%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, unseen district</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">v18 recipe, 5-fold GroupKFold, district stats in-fold · R² 0.60 · 3 seeds</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">hybrid, 5-fold GroupKFold, district stats in-fold · R² 0.61 · 3 seeds (v18 17.6%)</div>
       </div>
     </div>
 
@@ -1753,7 +1753,7 @@ async function loadRiyadhCharts() {
         datasets: [
           {
             label: 'CV, unseen district',
-            data: [17.63, null],
+            data: [17.42, null],
             backgroundColor: TH('teal', .18),
             borderColor: TH('teal'),
             borderWidth: 2, borderRadius: 6,
@@ -1769,7 +1769,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'CV R², unseen district',
-            data: [null, 0.6022],
+            data: [null, 0.6098],
             backgroundColor: TH('primary', .18),
             borderColor: TH('primary'),
             borderWidth: 2, borderRadius: 6,

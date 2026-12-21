@@ -157,7 +157,7 @@
   "holdout_mae_sar_sqm": 1033.3,
   "oof_r2": 0.9223,
   "oof_medape_pct": 8.73,
-  "model_version": "riyadh_v18",
+  "model_version": "riyadh_v18_hybrid_plots",
   "n_folds": 5,
   "train_rows": 7303,
   "holdout_rows": 215,
@@ -4451,5 +4451,6 @@
       }
     }
   },
-  "holdout_note": "hybrid: plots from plots_model (seed 42), apartments from v18 (seed 42); v18 alone in v18_holdout"
+  "holdout_note": "hybrid: plots from plots_model (seed 42), apartments from v18 (seed 42); v18 alone in v18_holdout",
+  "base_model_version": "riyadh_v18"
 }

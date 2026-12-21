@@ -50,3 +50,22 @@ apartments 26.3 → 22.9, plots 20.3 → 19.1), ranges (Q2 coverage 84.1%, media
 |---|---|---|
 | Holdout cells, 215 (all / apt / plot) | 15.61 / 15.16 / 16.39 (R² 0.7752) | 14.94 / 15.16 / 14.75 (R² 0.7858) |
 | Single deeds 2026 Q1–Q2, served (all / apt / plot) | 23.09 / 24.64 / 22.42 | 22.33 / 24.63 / 20.67 |
+
+## Follow-up checks (2026-12-21)
+
+1. Ranges, same procedure for both (size fit on 2026 deeds, market-deal trim, served conformal calibrated on 2026 Q1,
+   tested on Q2-2026, 956 deals; scratch `band_cmp.py`):
+
+   | Riyadh Q2-2026 | v18 coverage / median ± | hybrid coverage / median ± |
+   |---|---|---|
+   | all (956) | 84.5% / ±57.3% | 84.1% / ±55.1% |
+   | apartments (525) | 83.4% / ±68.7% | 83.4% / ±68.7% |
+   | plots (431) | 85.8% / ±57.3% | 84.9% / ±55.1% |
+
+   The hybrid's bands are not wider (plots 2.2 points narrower at about the same coverage): no refit needed.
+2. Leak-free unseen-district CV (EXP=cvfix, per-row honest OOF dumped; `16_cvfix_hybrid.sh`, `17_cv_hybrid.py`):
+   hybrid (plot rows from the plots model, others from v18) 17.42% / R² 0.6098 vs v18 17.63% / 0.6022, 3 seeds
+   (17.37 / 17.68 / 17.20); plots 30.53 → 29.43, apartments 12.11 = 12.11. On the site via riyadh_accuracy.json.
+3. `model_version` = `riyadh_v18_hybrid_plots` (meta `base_model_version` = riyadh_v18); display name "Stack v18 hybrid
+   (plots + time-adjusted price)"; scatter_riyadh.json rebuilt from the hybrid holdout (models/candidates/hybrid_s42).
+   Through-the-app point-in-time scores unchanged after the rename.

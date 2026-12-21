@@ -1,5 +1,5 @@
 {
- "model_version": "riyadh_v18",
+ "model_version": "riyadh_v18_hybrid_plots",
  "built": "2026-12-21",
  "deeds": {
   "medape_pct": 22.33,
@@ -24,14 +24,22 @@
   "what": "MOJ 2026 Q1–Q2 district × type × quarter cells (median of >= 3 deeds each)"
  },
  "cv_unseen_district": {
-  "r2": 0.6022,
-  "medape_pct": 17.63,
+  "r2": 0.6098,
+  "medape_pct": 17.42,
   "seeds": {
-   "42": 17.59,
-   "7": 17.79,
-   "2026": 17.51
+   "42": 17.37,
+   "7": 17.68,
+   "2026": 17.2
   },
-  "what": "5-fold GroupKFold by district, district stats from the training folds only (a never-seen district; L-43)"
+  "by_type": {
+   "apartment": 12.11,
+   "residential_plot": 29.43
+  },
+  "v18": {
+   "r2": 0.6022,
+   "medape_pct": 17.63
+  },
+  "what": "hybrid: plots from the plots model, other rows from v18; 5-fold GroupKFold by district, district stats from the training folds only (a never-seen district; L-43); 3-seed mean"
  },
  "cv_leaky": {
   "r2": 0.9223,

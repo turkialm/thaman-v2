@@ -765,6 +765,8 @@ _oof_dump = work[["district_ar", "quarter_id", "is_apartment", "is_villa",
                   "is_residential_plot", "is_building", "deed_counts"]].copy()
 _oof_dump["y_true_psqm"] = np.expm1(y_work)
 _oof_dump["y_pred_psqm"] = np.expm1(oof_meta)
+if cv_honest:                                            # cvfix: unseen-district prediction per row (hybrid CV)
+    _oof_dump["y_pred_honest_psqm"] = np.expm1(_hm)
 _oof_dump["ape_pct"] = (np.abs(_oof_dump["y_true_psqm"] - _oof_dump["y_pred_psqm"])
                         / _oof_dump["y_true_psqm"] * 100)
 _oof_dump_path = MDIR / "oof_preds_riyadh.csv"
