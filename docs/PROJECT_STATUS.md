@@ -49,7 +49,7 @@ repo** — otherwise the live Space silently degrades. A startup integrity check
 | R² (holdout: all of 2026) | 0.7462 |
 | MedAPE (holdout) | 15.45% |
 | MAE (holdout) | 1,152 SAR/m² |
-| OOF R² / MedAPE | 0.9243 / 8.63% |
+| OOF R² / MedAPE (leaky, L-43; honest v18 0.60 / 17.6%) | 0.9243 / 8.63% |
 | Train / holdout rows | 7,294 / 479 |
 | Features | 149 |
 | CV | 5-fold Spatial GroupKFold (by district_ar) |

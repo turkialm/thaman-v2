@@ -83,8 +83,7 @@ Key features: NTA × building-type temporal lag (2 lags + momentum), BBL buildin
 
 | Metric | Value |
 |---|---|
-| OOF R² (5-fold CV) | 0.92 |
-| OOF MedAPE | 8.7% |
+| Cross-validation, district never seen (5-fold GroupKFold, in-fold district stats) | R² 0.60 · MedAPE 17.6% |
 | Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.78 |
 | Holdout MedAPE | 15.6% |
 | Individual MOJ deeds, 2026 Q2 (point in time, as served) | 22.2% |

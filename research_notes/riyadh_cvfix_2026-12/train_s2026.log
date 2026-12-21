@@ -1,0 +1,97 @@
+Loading features_riyadh_v2.csv...
+  Rows: 6910 | Cols: 128
+  Fixed 867 rows with corrupt quarter_id (2024 data restored to training)
+  MOJ cells: 646 (>=1 deed) for quarters [20254, 20261, 20262]
+  v13 gap fill: +608 rows for quarters [20242, 20254, 20261, 20262]
+  rei_type_idx: 66 unique values | apt=97.7 villa=95.2 plot=97.4
+  Hub distances: ['kafd', 'old_city', 'industrial', 'airport'] | kafd corr=-0.519
+  Metro: 94 stations | dist_metro corr=-0.252 | metro_500m=5.3% | metro_1km=13.2% | bus_stops_500m median=2
+  Computing district lag features...
+  Lag-1 fill rate: 92.5%
+  Computing v11 features (type-stratified lag + std)...
+  reifix: REI rebuilt (Index rows, lag 1), source 20211-20253; holdout uses 20253
+  district_type_lag1q fill rate: 100.0%
+  Using 117 features
+  Work set: 7303 rows (quarter_id < 20261)
+  Holdout:  215 rows (quarter_id >= 20261)
+
+Running 5-fold Spatial GroupKFold CV...
+  Fold 1: train=5842 val=1461 | XGB MedAPE=9.2%
+  Fold 2: train=5842 val=1461 | XGB MedAPE=9.1%
+  Fold 3: train=5842 val=1461 | XGB MedAPE=8.8%
+  Fold 4: train=5843 val=1460 | XGB MedAPE=8.3%
+  Fold 5: train=5843 val=1460 | XGB MedAPE=9.3%
+
+OOF (ensemble mean): R²=0.9215 | MedAPE=8.78%
+Training Ridge meta-learner...
+OOF meta: R²=0.9219 | MedAPE=8.71%
+OOF honest (cvfix, district target stats from the training fold only): meta R²=0.5935 | MedAPE=17.51%  (ensemble mean 17.36%)
+OOF predictions dumped: /Users/totam/Desktop/THAMAN/thaman-app/models/candidates/cvfix_v18_s2026/oof_preds_riyadh.csv (7303 rows)
+
+Retraining final models on full work set...
+
+Evaluating on holdout set...
+  Holdout R²:     0.7787
+  Holdout MedAPE: 16.56%
+  Holdout MAE:    1,031 SAR/sqm
+  [         apartment] R²=0.7709 | MedAPE=16.43% | n=112
+  [  residential_plot] R²=0.7596 | MedAPE=16.67% | n=103
+  Holdout predictions dumped: /Users/totam/Desktop/THAMAN/thaman-app/models/candidates/cvfix_v18_s2026/holdout_preds_riyadh.csv (215 rows)
+
+=== v14 candidate vs LIVE model (v13) on identical holdout ===
+{
+  "variant": "A",
+  "holdout_rows": 215,
+  "work_rows": 7303,
+  "holdout_quarters": [
+    20261,
+    20262
+  ],
+  "n_features": 117,
+  "candidate": {
+    "r2": 0.7787,
+    "medape": 16.56,
+    "mae": 1030.9
+  },
+  "live_same_rows": {
+    "r2": 0.7752,
+    "medape": 15.61,
+    "mae": 1044.2
+  },
+  "candidate_by_type": {
+    "apartment": {
+      "r2": 0.7709,
+      "medape": 16.43,
+      "n": 112
+    },
+    "residential_plot": {
+      "r2": 0.7596,
+      "medape": 16.67,
+      "n": 103
+    }
+  },
+  "live_by_type": {
+    "apartment": {
+      "r2": 0.7689,
+      "medape": 15.16
+    },
+    "residential_plot": {
+      "r2": 0.7539,
+      "medape": 16.39
+    }
+  }
+}
+
+Saving models...
+  Lag lookup: 158 districts | city lag1=3547 lag2=3914
+  Saved: /Users/totam/Desktop/THAMAN/thaman-app/models/candidates/cvfix_v18_s2026/riyadh_stack.pkl
+  rei_type_idx_lookup: 19 quarters | latest=20253
+  metro_district_lookup: 163 districts saved to meta.json
+  Updated: /Users/totam/Desktop/THAMAN/thaman-app/models/candidates/cvfix_v18_s2026/riyadh_meta.json
+
+============================================================
+THAMAN Riyadh v12 — Training complete
+  OOF  R²=0.9219  MedAPE=8.71%
+  Hold R²=0.7787  MedAPE=16.56%  MAE=1,031 SAR/sqm
+  vs v10: ΔR²=+0.0153  ΔMedAPE=+1.89pp
+============================================================

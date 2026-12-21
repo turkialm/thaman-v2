@@ -498,3 +498,16 @@ def test_L42_rei_not_newer_than_lags_and_index_rollforward_rule(monkeypatch):
     assert np.isclose(M._riyadh_index_log(20271), np.log(1.20))
     doc = json.loads((ROOT / "data/processed/riyadh_index_rollforward.json").read_text(encoding="utf-8"))
     assert str(meta["serving_lags_asof_quarter"]) in doc["riyadh_region"]
+
+
+def test_L43_riyadh_cv_reports_honest_oof():
+    """L-43: Riyadh district target stats are computed on the whole work set, so GroupKFold OOF leaks each district's own
+    price. The trainer keeps the in-fold (cvfix) report path, and the README must not quote the leaky OOF as accuracy."""
+    src = (ROOT / "training/train_riyadh_stack.py").read_text(encoding="utf-8")
+    assert '"cvfix" in EXP' in src and "_cv_unseen" in src and '"cv_honest"' in src
+    for c in ("district_encoded", "district_type_encoded", "district_median_price_sqm", "district_price_trend_slope"):
+        assert f'"{c}"' in src.split("_CV_TARGET_AGG")[1].split("def _cv_unseen")[0]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    riyadh = readme.split("### Riyadh")[1].split("###")[0]
+    assert "OOF MedAPE | 8.7%" not in riyadh and "district never seen" in riyadh
+

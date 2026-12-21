@@ -619,8 +619,34 @@ oof_lgb = np.zeros(len(work))
 oof_cat = np.zeros(len(work))
 
 xgb_models, lgb_models, cat_models = [], [], []
+honest_xgb, honest_lgb, honest_cat = np.zeros(len(work)), np.zeros(len(work)), np.zeros(len(work))
 
 print(f"\nRunning {N_FOLDS}-fold Spatial GroupKFold CV...")
+# cvfix (2026-12-21): the district features below are target statistics computed once on the whole work set
+# (scripts/data_riyadh/riyadh_feature_engineering.py), so a validation district carried its own price mean into
+# its fold (OOF 8.7% vs holdout 15.6%). With cvfix each fold model also predicts its validation rows as a district
+# absent from the training fold gets them in that script: train-fold median (aggregates) or train-fold mean log1p
+# price (encodings). Lags stay (earlier quarters only). Report only: the leaky OOF still feeds the Ridge
+# meta-learner, so the model is unchanged (feeding the honest OOF to the meta-learner broke the holdout: 31.8-39.6%).
+_CV_TARGET_AGG = ["district_median_price_sqm", "district_price_vs_city_avg", "district_price_trend_slope",
+                  "district_median_price_apt_sqm"]
+_CV_TARGET_ENC = ["district_encoded", "district_type_encoded", "district_apt_encoded",
+                  "district_recent_encoded", "district_apt_recent_encoded"]
+_cv_price = work[TARGET].to_numpy(dtype=float)
+
+
+def _cv_unseen(X_va, tr_idx):
+    X_va = X_va.copy()
+    for c in _CV_TARGET_AGG:
+        if c in feat_cols:
+            X_va[:, feat_cols.index(c)] = np.median(X_work[tr_idx, feat_cols.index(c)])
+    g = float(np.log1p(_cv_price[tr_idx]).mean())
+    for c in _CV_TARGET_ENC:
+        if c in feat_cols:
+            X_va[:, feat_cols.index(c)] = g
+    return X_va
+
+
 for fold, (tr_idx, va_idx) in enumerate(gkf.split(X_work, y_work, groups)):
     X_tr, X_va = X_work[tr_idx], X_work[va_idx]
     y_tr, y_va = y_work[tr_idx], y_work[va_idx]
@@ -650,6 +676,11 @@ for fold, (tr_idx, va_idx) in enumerate(gkf.split(X_work, y_work, groups)):
     oof_cat[va_idx] = m_cat.predict(X_va)
     cat_models.append(m_cat)
 
+    if "cvfix" in EXP:
+        _X_un = _cv_unseen(X_va, tr_idx)
+        for _o, _m in ((honest_xgb, m_xgb), (honest_lgb, m_lgb), (honest_cat, m_cat)):
+            _o[va_idx] = _m.predict(_X_un)
+
     fold_medape = medape(y_va, oof_xgb[va_idx])
     print(f"| XGB MedAPE={fold_medape:.1f}%")
 
@@ -668,6 +699,17 @@ oof_meta = meta.predict(oof_stack)
 oof_meta_r2 = r2_score(y_work, oof_meta)
 oof_meta_medape = medape(y_work, oof_meta)
 print(f"OOF meta: R²={oof_meta_r2:.4f} | MedAPE={oof_meta_medape:.2f}%")
+cv_honest = None
+if "cvfix" in EXP:
+    _hs = np.column_stack([honest_xgb, honest_lgb, honest_cat])
+    _hm = meta.predict(_hs)
+    cv_honest = {"oof_r2": round(float(r2_score(y_work, _hm)), 4), "oof_medape_pct": round(float(medape(y_work, _hm)), 2),
+                 "oof_ens_r2": round(float(r2_score(y_work, _hs.mean(axis=1))), 4),
+                 "oof_ens_medape_pct": round(float(medape(y_work, _hs.mean(axis=1))), 2),
+                 "method": "5-fold GroupKFold by district; validation rows get train-fold district target stats "
+                           "(as an unseen district); same fold models and meta-learner (report only)"}
+    print(f"OOF honest (cvfix, district target stats from the training fold only): meta R²={cv_honest['oof_r2']:.4f} "
+          f"| MedAPE={cv_honest['oof_medape_pct']:.2f}%  (ensemble mean {cv_honest['oof_ens_medape_pct']:.2f}%)")
 
 # Per-row OOF prediction dump — error-analysis / calibration artifact
 _oof_dump = work[["district_ar", "quarter_id", "is_apartment", "is_villa",
@@ -804,6 +846,7 @@ meta_dict.update({
     "holdout_mae_sar_sqm": round(hold_mae, 2),
     "oof_r2": round(oof_meta_r2, 4),
     "oof_medape_pct": round(oof_meta_medape, 2),
+    **({"cv_honest": cv_honest} if cv_honest else {}),
     "model_version": os.environ.get("MODEL_VERSION", "riyadh_v14"),
     "n_folds": N_FOLDS,
     "train_rows": len(work),

@@ -392,3 +392,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Limits: it recovers about 1/8 of the aging cost, and the index barely moved in the test window. On 2026-12-19 the factor is 0.9998 (2026 Q3 vs Q2).
 - Guardrail: `test_L42_rei_not_newer_than_lags_and_index_rollforward_rule`.
 - Applies elsewhere?: freshen inputs together, or test each one alone point in time. Jeddah's lags end 2026 Q3 too.
+
+### L-43: Riyadh cross-validation leaked each district's own price
+- Date / phase: 2026-12-21, review of the Riyadh v18 timeadj run (research_notes/riyadh_cvfix_2026-12)
+- What happened: v18 reported OOF MedAPE 8.73% (R² 0.92) against a time holdout of 15.61%. The district features `district_encoded`, `district_type_encoded`, `district_apt_encoded`, `district_recent_encoded`, `district_apt_recent_encoded`, `district_median_price_sqm`, `district_median_price_apt_sqm`, `district_price_vs_city_avg` and `district_price_trend_slope` are target statistics computed once on the whole work set (scripts/data_riyadh/riyadh_feature_engineering.py). The CV is GroupKFold by district, so each validation district carried its own price mean (`district_encoded` correlates 0.95 with it). The OOF numbers in CLAUDE.md and the README (v13–v18) were optimistic.
+- Fix: `EXP=cvfix` in training/train_riyadh_stack.py. The same fold models also predict their validation rows with training-fold stats (train-fold median / mean log1p price, as for a district absent from the work set). Report only: the Ridge meta-learner still learns from the usual OOF. Feeding it the honest OOF broke the holdout (31.8–39.6%), because the final models see real district stats. Model unchanged (holdout predictions identical on 3 seeds). Result `cv_honest` in the candidate meta.
+- Measured (v18 recipe, 3 seeds): OOF MedAPE 8.75% → 17.63%, R² 0.92 → 0.60. The honest figure is for a district never seen; known districts are measured by the time holdout and point-in-time deeds.
+- Guardrail: `test_L43_riyadh_cv_reports_honest_oof` (the trainer keeps the cvfix code path; the README shows no leaky OOF).
+- Applies elsewhere?: any target statistic used as a feature under grouped CV must be computed inside the fold. NYC (frozen) uses NTA encodings the same way; not rechecked.
+
