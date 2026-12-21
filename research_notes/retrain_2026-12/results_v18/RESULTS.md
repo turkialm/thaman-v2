@@ -45,3 +45,16 @@ Nothing adopted. Scripts: 11_train_v18_timeadj.sh, 12_pit_v18.sh, 13_eval_v18_ti
 5. Documented numbers (CLAUDE.md, v18): "Through the app (seed 42): Q2-2026 served 22.20, raw 22.95" = this run's
    v18 s42 raw 22.95. 22.26 is the 6-seed mean of the served-style check (v17_fixes RESULTS.md), not seed 42.
    Here 3-seed v18 Q2 (size refit on Q1, eval 13) = 22.35.
+6. G2 in-sample share: a deed's own district x type x quarter cell is a training row for 2,073 of 2,683 deeds in
+   2025 Q4 (mojext MOJ cells) and 1,679 of 3,610 in 2025 Q3 (REGA cells, same registry), 0 of 1,854 in 2026 Q1.
+   G2 by quarter (3-seed mean, v18 / a / b): 2025 Q3–Q4 (6,293) 21.97 / 22.33 / 21.02; 2026 Q1 (1,854)
+   23.81 / 23.22 / 23.08. (b) per seed on Q3–Q4: 21.14 / 20.79 / 21.15 vs v18 21.88 / 22.15 / 21.88.
+   So part of (b)'s G2 gain is in-sample; out of sample it is −0.73 on 2026 Q1 and ~0 on 2026 Q2.
+7. Holdout filter: MOJ 2026 Q1–Q2 = 3,150 deeds → 416 district x type x quarter cells; ≥ 3 deeds per cell 259;
+   price band 500–50,000 SAR/m² 258; district must exist in the feature table (inner join) 215. The 215 cells
+   carry 2,451 deeds (78%) in 86 of 137 districts; apartments 51% of holdout deeds vs 52% of all deeds. It scores
+   cell medians, not single deeds, which is why it reads ~15–16% while single deeds read ~22%.
+8. Q2-2026 per seed (v18 / a): all 22.20 / 22.29 (42), 22.51 / 22.10 (7), 22.34 / 22.08 (2026): −0.19 mean,
+   v18 range 0.31. Plots: (a) better on every seed (19.41–19.66 vs 20.77–21.58, −1.65); apartments worse on
+   every seed (23.99–24.98 vs 22.93–23.53, +1.30). Net flat; the plot gain is real, the apartment loss too.
+   Possible follow-up (not run): time-adjusted feature for plots only.
