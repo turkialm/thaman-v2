@@ -42,6 +42,7 @@ def main():
     out_csv = Path(sys.argv[1])
     cand = Path(os.environ["PIT_STACK"])
     stale3 = os.environ.get("STALE3") == "1"
+    plots_only = os.environ.get("PLOTS_ONLY") == "1"   # candidate trained with EXP=timeadjplots
     ta = pd.read_csv(os.environ["TIMEADJ_CSV"], encoding="utf-8-sig").drop_duplicates(["district_key", "ptype", "quarter_id"])
     TA = dict(zip(zip(ta.district_key, ta.ptype, ta.quarter_id), ta[TA_COLS].to_dict("records")))
     d = PIT.load_deeds()
@@ -73,6 +74,8 @@ def main():
             if not is_ta:
                 return orig(self, **kw)
             v = TA.get((norm(ctx["district"]), ctx["t"], ctx["q"]))
+            if plots_only and ctx["t"] != "plot":
+                v = None                                # EXP=timeadjplots: other types carry no timeadj features
             for col in TA_COLS:
                 x = None if v is None else v[col]
                 kw[col] = 0.0 if x is None or not np.isfinite(x) else float(x)

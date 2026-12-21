@@ -514,6 +514,9 @@ if "timeadj" in EXP:
     _key = pd.MultiIndex.from_arrays([df["district_ar"].map(_tk), df["_ptype"], df["quarter_id"].astype(int)])
     for _c in _TA_COLS:
         df[_c] = _ta[_c].reindex(_key).to_numpy()
+    if "timeadjplots" in EXP:
+        # residential plots only: other types keep v18 behaviour (features missing -> 0, as at serving)
+        df.loc[df["_ptype"] != "plot", _TA_COLS] = np.nan
     df["log_ta_timeadj_psqm"] = np.log(df["ta_timeadj_psqm"])
     FEATURES += ["log_ta_timeadj_psqm", "ta_stale", "ta_log_ratio", "ta_stale_x_ratio", "ta_mom", "ta_yoy", "ta_last_n"]
     print(f"  timeadj fill rate: {df['ta_timeadj_psqm'].notna().mean() * 100:.1f}% "
