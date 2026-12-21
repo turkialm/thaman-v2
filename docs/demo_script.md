@@ -107,7 +107,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 > "On the holdout — 215 district cells from 2026 Q1–Q2, quarters the model never saw — R² = 0.79 and MedAPE = 14.9%. That is per district cell. I'll explain the gap in a moment, but the short answer is: the holdout is a new-quarter stress test, not a random sample."
 
-> "Per property it is harder: on 3,083 individual 2026 deeds the served model scores MedAPE 24.3% (plots 22.7%, apartments 25.9%), and 84.6% of real deed prices fall inside its 80% price range."
+> "Per property it is harder: on 3,083 individual 2026 deeds the served model scores MedAPE 24.3% (plots 22.7%, apartments 25.9%), and 81.9% of real deed prices fall inside its 80% price range, which is narrow where the district's earlier deeds agree (apartments ±36%) and wide where they do not."
 
 ---
 
@@ -184,7 +184,7 @@ Print this section and keep it in your pocket.
 | NYC CV strategy | 10-fold Spatial GroupKFold | Groups = NTA code |
 | Riyadh CV strategy | 5-fold Spatial GroupKFold | Groups = district_ar |
 | API latency | 200–400 ms local · ~0.7–1.2 s live | Incl. SHAP; live adds free-tier CPU + network |
-| Automated tests | 237 | api, scorer, parity, SHAP, regression pins, golden, distribution, load |
+| Automated tests | 238 | api, scorer, parity, SHAP, regression pins, golden, distribution, load |
 
 ---
 

@@ -220,8 +220,8 @@ district cells and is not comparable with them.
   \item By property type (holdout cells / single deeds): apartments 15.16\% /
         25.85\%; plots 14.75\% / 22.71\% (v18 alone 16.39\% / 24.57\%). Plots use a
         time-adjusted district price; there are no 2026 villa deeds.
-  \item 80\% price ranges on 2026 Q2 deeds (calibrated on Q1): 84.6\% of real
-        prices inside, median half-width $\pm 84\%$.
+  \item 80\% price ranges on 2026 Q2 deeds (calibrated on Q1): 81.9\% of real
+        prices inside; width set by the district's earlier price dispersion: apartments \textpm36\% (calm district) to \textpm153\% (dispersed), plots \textpm54--93\%, stale districts \textpm134--139\%.
 \end{itemize}
 \end{detail}
 \end{question}
@@ -284,7 +284,7 @@ transactions 2022--2026, verified against PLUTO building records.
 \begin{shortanswer}
 Against recorded sale prices the model never saw: all of 2026 is held out
 (215 district cells from 2026 Q1--Q2, MedAPE 14.94\%; 3,083 individual MOJ
-deeds, MedAPE 24.25\%), and the price ranges are checked on later deeds (84.6\%
+deeds, MedAPE 24.25\%), and the price ranges are checked on later deeds (81.9\%
 fall inside).
 \end{shortanswer}
 
@@ -293,7 +293,7 @@ fall inside).
   \item Training stops at the end of 2025; every 2026 record is a holdout the
         model never saw, so the test is out of time, as in real use.
   \item Individual MOJ open deeds after the calibration date (2026 Q2) check the
-        price ranges: 84.6\% of real prices fall inside (median $\pm 84\%$).
+        price ranges: 81.9\% of real prices fall inside; the width follows the district's earlier price dispersion.
   \item Villas have no 2026 deals, so they are checked against REGA's published
         district villa prices.
   \item The model uses recorded deal prices only; for-sale listing prices are

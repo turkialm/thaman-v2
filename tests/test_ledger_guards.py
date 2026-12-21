@@ -349,12 +349,13 @@ def test_L28_riyadh_label_ignores_price_tier_except_for_plots(client):
         r = client.post("/predict/riyadh", json={"latitude": {"b_mid": 24.70, "b_hi": 24.83}[name],
                         "longitude": {"b_mid": 46.70, "b_hi": 46.66}[name], "area_sqm": 600, "property_type": "building"}).json()
         assert w[name] == round(M._riyadh_interval(r["predicted_price_sqm"], "building", stale=bool(r["valuation_warnings"]))[4], 4)
-    for name, lat, lon in (("p_hi", 24.81, 46.64), ("p_lo", 24.55, 46.85)):   # plots: width of their price tier
+    for name, lat, lon in (("p_hi", 24.81, 46.64), ("p_lo", 24.55, 46.85)):   # plots: width of their group (L-46)
         r = client.post("/predict/riyadh", json={"latitude": lat, "longitude": lon, "area_sqm": 600,
                                                   "property_type": "residential_plot"}).json()
         assert w[name] == round(M._riyadh_interval(r["predicted_price_sqm"], "residential_plot",
-                                                   stale=bool(r["valuation_warnings"]))[4], 4)
-    assert M._riyadh_interval(2000, "residential_plot")[4] != M._riyadh_interval(9000, "residential_plot")[4]
+                                                   stale=bool(r["valuation_warnings"]), district=r["district_ar"])[4], 4)
+    # L-46: apartments and plots are grouped by district dispersion, not price tier: tier has no effect
+    assert M._riyadh_interval(2000, "residential_plot")[4] == M._riyadh_interval(9000, "residential_plot")[4]
     js = (ROOT / "frontend/shared/ui/result.js").read_text(encoding="utf-8")
     assert "r.label_width ??" in js
 
@@ -592,3 +593,35 @@ def test_L45_outlier_filter_never_drops_test_deeds():
     assert jm["holdout_n_iqr_outliers"] > 0
     assert jm["holdout_medape_pct"] > jm["holdout_medape_clean_deeds_pct"]
     assert all(v["n"] >= 100 for v in jm["ranges"].values())
+
+
+def test_L46_riyadh_ranges_follow_district_dispersion_point_in_time():
+    """L-46 (2026-12-22): after L-45 every Riyadh range was ±84% and every type read "low". The range group is now
+    type x the district's own price dispersion over earlier quarters of deeds (stale lags: own calibrated group);
+    calibration uses only quarters before each deed, serving the latest quarters."""
+    import json as _json
+    import sys as _sys
+
+    import numpy as np
+    import pandas as _pd
+    _sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
+    import fit_conformal_riyadh as C
+    d = _pd.DataFrame({"district_ar": ["a"] * 6, "ptype": ["apartment"] * 6, "lp": [1.0, 1.1, 1.2, 1.3, 1.4, 9.0],
+                       "qi": [100, 100, 101, 102, 103, 104]})
+    assert C.dispersion(d, 104)["a|apartment"][0] == 5          # the deed's own quarter (104) is never read
+    assert C.dispersion(d, 105)["a|apartment"][0] == 4          # 4-quarter window
+    doc = _json.loads((ROOT / "data/processed/conformal_riyadh.json").read_text(encoding="utf-8"))
+    disp, qt = doc["district_dispersion"], doc["quantiles"]
+    assert set(disp["cuts"]) == {"apartment", "residential_plot"} and len(disp["cells"]) > 100
+    for t in disp["cuts"]:
+        assert all(f"{t}|{g}" in qt for g in ("d0", "d1", "d2", "stale"))
+    chk = doc["temporal_check"]["mondrian_type_dispersion_recency"]
+    assert chk["coverage"] >= 0.77
+    assert chk["coverage"] < doc["temporal_check"]["mondrian_type_tier_recency"]["coverage"] + 0.01
+    import api.main as M
+    calm = next(k for k, v in disp["cells"].items() if k.endswith("|apartment") and v[0] >= 5 and v[1] < disp["cuts"]["apartment"][0])
+    wide = next(k for k, v in disp["cells"].items() if k.endswith("|apartment") and v[0] >= 5 and v[1] >= disp["cuts"]["apartment"][1])
+    w = lambda k, **kw: M._riyadh_interval(5000, "apartment", district=k.split("|")[0], **kw)[4]  # noqa: E731
+    assert w(calm) < w(wide)
+    assert M._riyadh_interval(2000, "apartment", district=calm.split("|")[0])[4] == w(calm)   # tier plays no part
+    assert abs(w(calm, stale=True) - 2 * np.sinh(qt["apartment|stale"])) < 1e-9          # no stale factor on top

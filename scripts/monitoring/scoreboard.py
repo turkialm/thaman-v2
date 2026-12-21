@@ -94,7 +94,7 @@ def riyadh(split):
     import fit_riyadh_size_adjustment as A
     sys.path.insert(0, str(ROOT / "scripts" / "monitoring"))
     from backtest import riyadh_data
-    from fit_conformal_riyadh import fit_ranges
+    from fit_conformal_riyadh import disp_cuts, disp_groups, fit_ranges
     from backtest import read_pit
     raw = read_pit()
     raw = raw[raw.q >= A.FIT_FROM]                            # deeds v17 never trained on
@@ -103,8 +103,9 @@ def riyadh(split):
     p["pred_psqm"] = A.apply(p, A.fit(raw[raw.date < split]))  # size adjustment as served (all deals), before the split
     p["score"] = np.abs(np.log(p.psqm / p.pred_psqm))
     p["tier"] = pd.cut(p.pred_psqm, [0, 3000, 6000, np.inf], labels=["lt3k", "3k-6k", "gt6k"], right=False).astype(str)
-    p["group"] = p.ptype + "|" + p.tier
     cal, test = p[p.date < split].copy(), p[p.date >= split].copy()
+    cuts = disp_cuts(cal)                                     # served groups (L-46), cut points before the split
+    cal["group"], test["group"] = disp_groups(cal, cuts), disp_groups(test, cuts)
     t = fit_ranges(cal.score, cal.group, cal.age, ALPHA, RHO)
     test["inside"] = test.score <= test.group.map(
         lambda g: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k])))

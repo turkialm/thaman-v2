@@ -4,7 +4,7 @@
   "method": "mondrian split conformal, recency-weighted",
   "score": "|log y - log yhat| on every individual MOJ deed, IQR outliers included (L-45)",
   "source": "MOJ open data sale deeds (open.data.gov.sa)",
-  "groups": "property type | predicted-price tier",
+  "groups": "property type | district price dispersion bucket (L-46); villas and buildings: all deeds",
   "group_sep": "|",
   "tiers": [
     [
@@ -25,6 +25,1104 @@
   ],
   "rho_per_month": 0.85,
   "alpha_by_type": {},
+  "district_dispersion": {
+    "what": "IQR of log SAR/m2 of the district's MOJ deeds of that type, last quarters",
+    "quarters": 4,
+    "min_n": 5,
+    "cuts": {
+      "apartment": [
+        0.39301,
+        0.77051
+      ],
+      "residential_plot": [
+        0.37156,
+        0.51038
+      ]
+    },
+    "through_quarter": 20262,
+    "cells": {
+      "\u0623\u062d\u062f|apartment": [
+        9,
+        0.06573
+      ],
+      "\u0623\u062d\u062f|residential_plot": [
+        11,
+        0.35561
+      ],
+      "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|apartment": [
+        2,
+        0.12043
+      ],
+      "\u0623\u0645 \u0627\u0644\u062d\u0645\u0627\u0645 \u0627\u0644\u063a\u0631\u0628\u064a|residential_plot": [
+        27,
+        0.51742
+      ],
+      "\u0623\u0645 \u0633\u0644\u064a\u0645|apartment": [
+        74,
+        1.0608
+      ],
+      "\u0623\u0645 \u0633\u0644\u064a\u0645|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0634\u0628\u064a\u0644\u064a\u0629|apartment": [
+        48,
+        0.42441
+      ],
+      "\u0627\u0634\u0628\u064a\u0644\u064a\u0629|residential_plot": [
+        23,
+        0.57167
+      ],
+      "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|apartment": [
+        11,
+        1.37039
+      ],
+      "\u0627\u0644\u0623\u0646\u062f\u0644\u0633|residential_plot": [
+        6,
+        0.51938
+      ],
+      "\u0627\u0644\u0627\u0632\u062f\u0647\u0627\u0631|apartment": [
+        10,
+        0.66183
+      ],
+      "\u0627\u0644\u0627\u0632\u062f\u0647\u0627\u0631|residential_plot": [
+        5,
+        1.24785
+      ],
+      "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|apartment": [
+        62,
+        0.95193
+      ],
+      "\u0627\u0644\u0628\u062f\u064a\u0639\u0629|residential_plot": [
+        52,
+        0.28039
+      ],
+      "\u0627\u0644\u0628\u0631\u064a\u0629|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0628\u0631\u064a\u0629|residential_plot": [
+        9,
+        0.27329
+      ],
+      "\u0627\u0644\u0628\u064a\u0627\u0646|apartment": [
+        14,
+        0.26025
+      ],
+      "\u0627\u0644\u0628\u064a\u0627\u0646|residential_plot": [
+        59,
+        0.33647
+      ],
+      "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|apartment": [
+        12,
+        0.2291
+      ],
+      "\u0627\u0644\u062a\u0639\u0627\u0648\u0646|residential_plot": [
+        6,
+        1.07647
+      ],
+      "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|apartment": [
+        55,
+        0.85569
+      ],
+      "\u0627\u0644\u062c\u0631\u0627\u062f\u064a\u0629|residential_plot": [
+        11,
+        0.66009
+      ],
+      "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|apartment": [
+        2,
+        0.10677
+      ],
+      "\u0627\u0644\u062c\u0632\u064a\u0631\u0629|residential_plot": [
+        21,
+        0.45312
+      ],
+      "\u0627\u0644\u062d\u0627\u0626\u0631|apartment": [
+        11,
+        0.50297
+      ],
+      "\u0627\u0644\u062d\u0627\u0626\u0631|residential_plot": [
+        47,
+        0.56454
+      ],
+      "\u0627\u0644\u062d\u0632\u0645|apartment": [
+        104,
+        0.2575
+      ],
+      "\u0627\u0644\u062d\u0632\u0645|residential_plot": [
+        36,
+        0.84363
+      ],
+      "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|apartment": [
+        20,
+        0.53163
+      ],
+      "\u0627\u0644\u062d\u0645\u0631\u0627\u0621|residential_plot": [
+        3,
+        1.42282
+      ],
+      "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|apartment": [
+        45,
+        0.36803
+      ],
+      "\u0627\u0644\u062e\u0627\u0644\u062f\u064a\u0629|residential_plot": [
+        15,
+        0.45581
+      ],
+      "\u0627\u0644\u062e\u0632\u0627\u0645\u0649|residential_plot": [
+        4,
+        0.77303
+      ],
+      "\u0627\u0644\u062e\u064a\u0631|apartment": [
+        61,
+        0.48954
+      ],
+      "\u0627\u0644\u062e\u064a\u0631|residential_plot": [
+        469,
+        0.37729
+      ],
+      "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|apartment": [
+        98,
+        0.42404
+      ],
+      "\u0627\u0644\u062f\u0627\u0631 \u0627\u0644\u0628\u064a\u0636\u0627\u0621|residential_plot": [
+        53,
+        0.50441
+      ],
+      "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|apartment": [
+        15,
+        0.29236
+      ],
+      "\u0627\u0644\u062f\u0631\u064a\u0647\u0645\u064a\u0629|residential_plot": [
+        4,
+        0.2803
+      ],
+      "\u0627\u0644\u062f\u0641\u0627\u0639|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u062f\u064a\u0631\u0629|apartment": [
+        40,
+        0.78791
+      ],
+      "\u0627\u0644\u062f\u064a\u0631\u0629|residential_plot": [
+        13,
+        0.69315
+      ],
+      "\u0627\u0644\u0631\u0627\u0626\u062f|apartment": [
+        3,
+        0.83975
+      ],
+      "\u0627\u0644\u0631\u0627\u0626\u062f|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0631\u0628\u0648\u0629|apartment": [
+        21,
+        0.48931
+      ],
+      "\u0627\u0644\u0631\u0628\u0648\u0629|residential_plot": [
+        34,
+        0.49216
+      ],
+      "\u0627\u0644\u0631\u0628\u064a\u0639|apartment": [
+        3,
+        0.70948
+      ],
+      "\u0627\u0644\u0631\u0628\u064a\u0639|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0631\u062d\u0645\u0627\u0646\u064a\u0629|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|apartment": [
+        3,
+        0.25893
+      ],
+      "\u0627\u0644\u0631\u0641\u064a\u0639\u0629|residential_plot": [
+        9,
+        0.9409
+      ],
+      "\u0627\u0644\u0631\u0648\u0636\u0629|apartment": [
+        46,
+        0.10547
+      ],
+      "\u0627\u0644\u0631\u0648\u0636\u0629|residential_plot": [
+        23,
+        0.29848
+      ],
+      "\u0627\u0644\u0632\u0627\u0647\u0631|residential_plot": [
+        5,
+        0.60815
+      ],
+      "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0632\u0647\u0631\u0627\u0621|residential_plot": [
+        10,
+        0.38341
+      ],
+      "\u0627\u0644\u0632\u0647\u0631\u0629|apartment": [
+        26,
+        0.11995
+      ],
+      "\u0627\u0644\u0632\u0647\u0631\u0629|residential_plot": [
+        16,
+        0.26599
+      ],
+      "\u0627\u0644\u0633\u0644\u0627\u0645|apartment": [
+        13,
+        0.33699
+      ],
+      "\u0627\u0644\u0633\u0644\u0627\u0645|residential_plot": [
+        22,
+        0.21667
+      ],
+      "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|apartment": [
+        18,
+        0.21001
+      ],
+      "\u0627\u0644\u0633\u0644\u064a\u0645\u0627\u0646\u064a\u0629|residential_plot": [
+        29,
+        0.54603
+      ],
+      "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|apartment": [
+        53,
+        0.46401
+      ],
+      "\u0627\u0644\u0633\u0648\u064a\u062f\u064a|residential_plot": [
+        66,
+        0.42686
+      ],
+      "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|apartment": [
+        13,
+        0.23707
+      ],
+      "\u0627\u0644\u0634\u0631\u0641\u064a\u0629|residential_plot": [
+        4,
+        0.13658
+      ],
+      "\u0627\u0644\u0634\u0631\u0642|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0634\u0631\u0642|residential_plot": [
+        5,
+        0.64018
+      ],
+      "\u0627\u0644\u0634\u0641\u0627|apartment": [
+        81,
+        0.82614
+      ],
+      "\u0627\u0644\u0634\u0641\u0627|residential_plot": [
+        67,
+        0.50953
+      ],
+      "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|apartment": [
+        116,
+        1.1863
+      ],
+      "\u0627\u0644\u0634\u0645\u064a\u0633\u064a|residential_plot": [
+        8,
+        1.07539
+      ],
+      "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|apartment": [
+        2,
+        0.07724
+      ],
+      "\u0627\u0644\u0634\u0647\u062f\u0627\u0621|residential_plot": [
+        3,
+        0.16425
+      ],
+      "\u0627\u0644\u0635\u0627\u0644\u062d\u064a\u0629|apartment": [
+        33,
+        0.97634
+      ],
+      "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|apartment": [
+        43,
+        0.4372
+      ],
+      "\u0627\u0644\u0635\u062d\u0627\u0641\u0629|residential_plot": [
+        26,
+        0.94792
+      ],
+      "\u0627\u0644\u0635\u0641\u0627|apartment": [
+        99,
+        0.301
+      ],
+      "\u0627\u0644\u0635\u0641\u0627|residential_plot": [
+        76,
+        0.57498
+      ],
+      "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629|apartment": [
+        4,
+        0.78271
+      ],
+      "\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629|residential_plot": [
+        18,
+        0.92709
+      ],
+      "\u0627\u0644\u0636\u0628\u0627\u0637|apartment": [
+        6,
+        0.30897
+      ],
+      "\u0627\u0644\u0636\u0628\u0627\u0637|residential_plot": [
+        18,
+        0.5217
+      ],
+      "\u0627\u0644\u0639\u0627\u0631\u0636|apartment": [
+        52,
+        0.61741
+      ],
+      "\u0627\u0644\u0639\u0627\u0631\u0636|residential_plot": [
+        37,
+        0.48336
+      ],
+      "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|apartment": [
+        39,
+        0.56702
+      ],
+      "\u0627\u0644\u0639\u0631\u064a\u062c\u0627\u0621|residential_plot": [
+        122,
+        0.37439
+      ],
+      "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|apartment": [
+        62,
+        0.35468
+      ],
+      "\u0627\u0644\u0639\u0632\u064a\u0632\u064a\u0629|residential_plot": [
+        108,
+        0.49599
+      ],
+      "\u0627\u0644\u0639\u0642\u064a\u0642|apartment": [
+        14,
+        0.40071
+      ],
+      "\u0627\u0644\u0639\u0642\u064a\u0642|residential_plot": [
+        8,
+        0.07744
+      ],
+      "\u0627\u0644\u0639\u0644\u0627|residential_plot": [
+        9,
+        0.27663
+      ],
+      "\u0627\u0644\u0639\u0644\u064a\u0627|apartment": [
+        43,
+        0.48406
+      ],
+      "\u0627\u0644\u0639\u0644\u064a\u0627|residential_plot": [
+        57,
+        0.71217
+      ],
+      "\u0627\u0644\u0639\u0645\u0644|apartment": [
+        3,
+        0.40222
+      ],
+      "\u0627\u0644\u0639\u0645\u0644|residential_plot": [
+        11,
+        0.78663
+      ],
+      "\u0627\u0644\u0639\u0648\u062f|apartment": [
+        68,
+        0.89502
+      ],
+      "\u0627\u0644\u0639\u0648\u062f|residential_plot": [
+        8,
+        0.91928
+      ],
+      "\u0627\u0644\u063a\u062f\u064a\u0631|apartment": [
+        12,
+        0.10663
+      ],
+      "\u0627\u0644\u063a\u062f\u064a\u0631|residential_plot": [
+        3,
+        1.05394
+      ],
+      "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|apartment": [
+        32,
+        0.65443
+      ],
+      "\u0627\u0644\u063a\u0646\u0627\u0645\u064a\u0629|residential_plot": [
+        42,
+        0.86898
+      ],
+      "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0641\u0627\u062e\u0631\u064a\u0629|residential_plot": [
+        4,
+        0.24288
+      ],
+      "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|apartment": [
+        23,
+        0.58361
+      ],
+      "\u0627\u0644\u0641\u0627\u0631\u0648\u0642|residential_plot": [
+        40,
+        0.69794
+      ],
+      "\u0627\u0644\u0641\u0631\u0633\u0627\u0646|residential_plot": [
+        10,
+        0.14653
+      ],
+      "\u0627\u0644\u0641\u0644\u0627\u062d|apartment": [
+        3,
+        0.38046
+      ],
+      "\u0627\u0644\u0641\u0644\u0627\u062d|residential_plot": [
+        4,
+        0.5591
+      ],
+      "\u0627\u0644\u0641\u0648\u0637\u0629|apartment": [
+        2,
+        0.69309
+      ],
+      "\u0627\u0644\u0641\u0648\u0637\u0629|residential_plot": [
+        6,
+        0.79438
+      ],
+      "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0641\u064a\u0635\u0644\u064a\u0629|residential_plot": [
+        20,
+        0.95145
+      ],
+      "\u0627\u0644\u0642\u062f\u0633|apartment": [
+        25,
+        0.09024
+      ],
+      "\u0627\u0644\u0642\u062f\u0633|residential_plot": [
+        2,
+        0.27418
+      ],
+      "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|apartment": [
+        46,
+        0.57786
+      ],
+      "\u0627\u0644\u0642\u064a\u0631\u0648\u0627\u0646|residential_plot": [
+        17,
+        0.6178
+      ],
+      "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|apartment": [
+        6,
+        0.34188
+      ],
+      "\u0627\u0644\u0645\u062d\u0645\u062f\u064a\u0629|residential_plot": [
+        3,
+        2.07321
+      ],
+      "\u0627\u0644\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629|residential_plot": [
+        5,
+        0.52297
+      ],
+      "\u0627\u0644\u0645\u0631\u0628\u0639|apartment": [
+        29,
+        0.52348
+      ],
+      "\u0627\u0644\u0645\u0631\u0628\u0639|residential_plot": [
+        12,
+        0.18863
+      ],
+      "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|apartment": [
+        8,
+        0.23441
+      ],
+      "\u0627\u0644\u0645\u0631\u0633\u0644\u0627\u062a|residential_plot": [
+        3,
+        1.52174
+      ],
+      "\u0627\u0644\u0645\u0631\u0642\u0628|apartment": [
+        60,
+        1.05547
+      ],
+      "\u0627\u0644\u0645\u0631\u0642\u0628|residential_plot": [
+        3,
+        0.63225
+      ],
+      "\u0627\u0644\u0645\u0631\u0648\u0629|apartment": [
+        12,
+        0.25564
+      ],
+      "\u0627\u0644\u0645\u0631\u0648\u0629|residential_plot": [
+        9,
+        0.43825
+      ],
+      "\u0627\u0644\u0645\u0631\u0648\u062c|apartment": [
+        9,
+        0.38551
+      ],
+      "\u0627\u0644\u0645\u0631\u0648\u062c|residential_plot": [
+        5,
+        0.69315
+      ],
+      "\u0627\u0644\u0645\u0634\u0631\u0642|residential_plot": [
+        6,
+        0.18407
+      ],
+      "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|apartment": [
+        4,
+        0.35893
+      ],
+      "\u0627\u0644\u0645\u0635\u0627\u0646\u0639|residential_plot": [
+        6,
+        0.50258
+      ],
+      "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|apartment": [
+        2,
+        0.0
+      ],
+      "\u0627\u0644\u0645\u0635\u0641\u0627\u0629|residential_plot": [
+        107,
+        0.70747
+      ],
+      "\u0627\u0644\u0645\u0635\u064a\u0641|apartment": [
+        15,
+        0.23271
+      ],
+      "\u0627\u0644\u0645\u0635\u064a\u0641|residential_plot": [
+        12,
+        0.78578
+      ],
+      "\u0627\u0644\u0645\u0639\u0630\u0631|apartment": [
+        18,
+        0.35127
+      ],
+      "\u0627\u0644\u0645\u0639\u0630\u0631|residential_plot": [
+        18,
+        0.80622
+      ],
+      "\u0627\u0644\u0645\u063a\u0631\u0632\u0627\u062a|apartment": [
+        17,
+        0.42399
+      ],
+      "\u0627\u0644\u0645\u063a\u0631\u0632\u0627\u062a|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0645\u0644\u0632|apartment": [
+        10,
+        0.35926
+      ],
+      "\u0627\u0644\u0645\u0644\u0632|residential_plot": [
+        57,
+        0.79851
+      ],
+      "\u0627\u0644\u0645\u0644\u0642\u0627|apartment": [
+        63,
+        0.54714
+      ],
+      "\u0627\u0644\u0645\u0644\u0642\u0627|residential_plot": [
+        41,
+        0.73934
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0639\u0632\u064a\u0632|residential_plot": [
+        5,
+        0.71809
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|apartment": [
+        2,
+        0.55089
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0639\u0628\u062f\u0627\u0644\u0644\u0647|residential_plot": [
+        8,
+        0.37035
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|apartment": [
+        10,
+        0.25843
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0641\u0647\u062f|residential_plot": [
+        12,
+        0.39672
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|apartment": [
+        3,
+        0.1505
+      ],
+      "\u0627\u0644\u0645\u0644\u0643 \u0641\u064a\u0635\u0644|residential_plot": [
+        10,
+        0.12965
+      ],
+      "\u0627\u0644\u0645\u0646\u0627\u062e|apartment": [
+        6,
+        0.72678
+      ],
+      "\u0627\u0644\u0645\u0646\u0627\u062e|residential_plot": [
+        17,
+        0.37156
+      ],
+      "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0647|apartment": [
+        3,
+        0.90558
+      ],
+      "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0647|residential_plot": [
+        48,
+        0.54705
+      ],
+      "\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u064a\u0629|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|apartment": [
+        42,
+        0.17208
+      ],
+      "\u0627\u0644\u0645\u0647\u062f\u064a\u0629|residential_plot": [
+        96,
+        0.47397
+      ],
+      "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|apartment": [
+        38,
+        0.30318
+      ],
+      "\u0627\u0644\u0645\u0648\u0646\u0633\u064a\u0629|residential_plot": [
+        33,
+        0.53815
+      ],
+      "\u0627\u0644\u0646\u0627\u0635\u0631\u064a\u0629|apartment": [
+        12,
+        0.77498
+      ],
+      "\u0627\u0644\u0646\u062e\u0628\u0629|residential_plot": [
+        16,
+        0.23734
+      ],
+      "\u0627\u0644\u0646\u062e\u064a\u0644|apartment": [
+        9,
+        0.46834
+      ],
+      "\u0627\u0644\u0646\u062e\u064a\u0644|residential_plot": [
+        6,
+        0.42123
+      ],
+      "\u0627\u0644\u0646\u062f\u0648\u0629|apartment": [
+        56,
+        0.44561
+      ],
+      "\u0627\u0644\u0646\u062f\u0648\u0629|residential_plot": [
+        18,
+        0.24552
+      ],
+      "\u0627\u0644\u0646\u062f\u0649|apartment": [
+        20,
+        0.38368
+      ],
+      "\u0627\u0644\u0646\u062f\u0649|residential_plot": [
+        6,
+        0.36014
+      ],
+      "\u0627\u0644\u0646\u0631\u062c\u0633|apartment": [
+        288,
+        0.20716
+      ],
+      "\u0627\u0644\u0646\u0631\u062c\u0633|residential_plot": [
+        57,
+        0.43023
+      ],
+      "\u0627\u0644\u0646\u0632\u0647\u0629|apartment": [
+        20,
+        0.27639
+      ],
+      "\u0627\u0644\u0646\u0632\u0647\u0629|residential_plot": [
+        4,
+        0.71686
+      ],
+      "\u0627\u0644\u0646\u0641\u0644|apartment": [
+        3,
+        0.35069
+      ],
+      "\u0627\u0644\u0646\u0641\u0644|residential_plot": [
+        4,
+        0.76108
+      ],
+      "\u0627\u0644\u0646\u0645\u0648\u0630\u062c\u064a\u0629|apartment": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0646\u0645\u0648\u0630\u062c\u064a\u0629|residential_plot": [
+        3,
+        0.11919
+      ],
+      "\u0627\u0644\u0646\u0647\u0636\u0629|apartment": [
+        37,
+        0.33742
+      ],
+      "\u0627\u0644\u0646\u0647\u0636\u0629|residential_plot": [
+        38,
+        0.82762
+      ],
+      "\u0627\u0644\u0647\u062f\u0627|residential_plot": [
+        4,
+        0.86556
+      ],
+      "\u0627\u0644\u0648\u0627\u062f\u064a|apartment": [
+        3,
+        0.23736
+      ],
+      "\u0627\u0644\u0648\u0627\u062f\u064a|residential_plot": [
+        2,
+        0.60974
+      ],
+      "\u0627\u0644\u0648\u0631\u0648\u062f|apartment": [
+        2,
+        0.09382
+      ],
+      "\u0627\u0644\u0648\u0631\u0648\u062f|residential_plot": [
+        9,
+        0.29952
+      ],
+      "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|apartment": [
+        39,
+        0.44476
+      ],
+      "\u0627\u0644\u0648\u0632\u0627\u0631\u0627\u062a|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u0627\u0644\u0648\u0633\u064a\u0637\u0627|apartment": [
+        3,
+        0.86861
+      ],
+      "\u0627\u0644\u0648\u0634\u0627\u0645|apartment": [
+        6,
+        0.55179
+      ],
+      "\u0627\u0644\u0648\u0634\u0627\u0645|residential_plot": [
+        4,
+        0.64233
+      ],
+      "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|apartment": [
+        131,
+        0.70406
+      ],
+      "\u0627\u0644\u064a\u0627\u0633\u0645\u064a\u0646|residential_plot": [
+        51,
+        0.66097
+      ],
+      "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|apartment": [
+        24,
+        0.64549
+      ],
+      "\u0627\u0644\u064a\u0631\u0645\u0648\u0643|residential_plot": [
+        29,
+        0.56908
+      ],
+      "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|apartment": [
+        99,
+        0.94937
+      ],
+      "\u0627\u0644\u064a\u0645\u0627\u0645\u0629|residential_plot": [
+        43,
+        0.63428
+      ],
+      "\u0628\u062f\u0631|apartment": [
+        226,
+        0.4259
+      ],
+      "\u0628\u062f\u0631|residential_plot": [
+        124,
+        0.49184
+      ],
+      "\u0628\u0646\u0628\u0627\u0646|residential_plot": [
+        2,
+        0.60199
+      ],
+      "\u062b\u0644\u064a\u0645|apartment": [
+        39,
+        1.02707
+      ],
+      "\u062b\u0644\u064a\u0645|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u062c\u0628\u0631\u0629|apartment": [
+        9,
+        0.78579
+      ],
+      "\u062c\u0628\u0631\u0629|residential_plot": [
+        4,
+        0.4397
+      ],
+      "\u062c\u0631\u064a\u0631|apartment": [
+        10,
+        0.86436
+      ],
+      "\u062c\u0631\u064a\u0631|residential_plot": [
+        15,
+        0.38453
+      ],
+      "\u062d\u0637\u064a\u0646|apartment": [
+        50,
+        0.43926
+      ],
+      "\u062d\u0637\u064a\u0646|residential_plot": [
+        13,
+        0.62082
+      ],
+      "\u062d\u064a \u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|apartment": [
+        155,
+        0.37604
+      ],
+      "\u062d\u064a \u0627\u0644\u062c\u0646\u0627\u062f\u0631\u064a\u0629|residential_plot": [
+        376,
+        0.51261
+      ],
+      "\u062d\u064a \u0627\u0644\u062e\u0644\u064a\u062c|apartment": [
+        10,
+        0.89542
+      ],
+      "\u062d\u064a \u0627\u0644\u062e\u0644\u064a\u062c|residential_plot": [
+        15,
+        0.42139
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u0645\u0627\u0644|apartment": [
+        270,
+        0.27783
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u0645\u0627\u0644|residential_plot": [
+        154,
+        0.42744
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u0645\u0627\u064a\u0629|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u0648\u0627\u0628\u064a|apartment": [
+        23,
+        0.89226
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u0648\u0627\u0628\u064a|residential_plot": [
+        27,
+        0.39204
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u064a\u0627\u0646|apartment": [
+        27,
+        0.42972
+      ],
+      "\u062d\u064a \u0627\u0644\u0631\u064a\u0627\u0646|residential_plot": [
+        13,
+        0.45965
+      ],
+      "\u062d\u064a \u0627\u0644\u0633\u0639\u0627\u062f\u0629|apartment": [
+        86,
+        0.41533
+      ],
+      "\u062d\u064a \u0627\u0644\u0633\u0639\u0627\u062f\u0629|residential_plot": [
+        23,
+        0.30101
+      ],
+      "\u062d\u064a \u0627\u0644\u0633\u0644\u0649|apartment": [
+        8,
+        0.66504
+      ],
+      "\u062d\u064a \u0627\u0644\u0633\u0644\u0649|residential_plot": [
+        32,
+        0.62253
+      ],
+      "\u062d\u064a \u0627\u0644\u0641\u064a\u062d\u0627\u0621|apartment": [
+        26,
+        0.28874
+      ],
+      "\u062d\u064a \u0627\u0644\u0641\u064a\u062d\u0627\u0621|residential_plot": [
+        23,
+        0.34665
+      ],
+      "\u062d\u064a \u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|apartment": [
+        36,
+        0.09496
+      ],
+      "\u062d\u064a \u0627\u0644\u0642\u0627\u062f\u0633\u064a\u0629|residential_plot": [
+        16,
+        0.24088
+      ],
+      "\u062d\u064a \u0627\u0644\u0645\u0634\u0627\u0639\u0644|residential_plot": [
+        13,
+        1.33648
+      ],
+      "\u062d\u064a \u0627\u0644\u0645\u0646\u0627\u0631|apartment": [
+        53,
+        0.22816
+      ],
+      "\u062d\u064a \u0627\u0644\u0645\u0646\u0627\u0631|residential_plot": [
+        3,
+        0.18416
+      ],
+      "\u062d\u064a \u0627\u0644\u0646\u0638\u064a\u0645|apartment": [
+        31,
+        0.64199
+      ],
+      "\u062d\u064a \u0627\u0644\u0646\u0638\u064a\u0645|residential_plot": [
+        232,
+        0.25131
+      ],
+      "\u062d\u064a \u0627\u0644\u0646\u0648\u0631|residential_plot": [
+        1,
+        0.0
+      ],
+      "\u062f\u064a\u0631\u0627\u0628|apartment": [
+        28,
+        0.56123
+      ],
+      "\u062f\u064a\u0631\u0627\u0628|residential_plot": [
+        173,
+        0.27763
+      ],
+      "\u0633\u0643\u064a\u0631\u064a\u0646\u0629|apartment": [
+        13,
+        0.88651
+      ],
+      "\u0633\u0643\u064a\u0631\u064a\u0646\u0629|residential_plot": [
+        2,
+        0.44392
+      ],
+      "\u0633\u0644\u0637\u0627\u0646\u0629|apartment": [
+        14,
+        0.71116
+      ],
+      "\u0633\u0644\u0637\u0627\u0646\u0629|residential_plot": [
+        11,
+        0.21783
+      ],
+      "\u0634\u0628\u0631\u0627|apartment": [
+        7,
+        0.98812
+      ],
+      "\u0634\u0628\u0631\u0627|residential_plot": [
+        18,
+        0.72106
+      ],
+      "\u0635\u064a\u0627\u062d|apartment": [
+        2,
+        0.16334
+      ],
+      "\u0637\u0648\u064a\u0642|apartment": [
+        97,
+        0.36629
+      ],
+      "\u0637\u0648\u064a\u0642|residential_plot": [
+        123,
+        0.52165
+      ],
+      "\u0637\u064a\u0628\u0629|apartment": [
+        13,
+        0.12145
+      ],
+      "\u0637\u064a\u0628\u0629|residential_plot": [
+        14,
+        0.26707
+      ],
+      "\u0639\u062a\u064a\u0642\u0647|apartment": [
+        54,
+        1.06264
+      ],
+      "\u0639\u062a\u064a\u0642\u0647|residential_plot": [
+        17,
+        0.42492
+      ],
+      "\u0639\u0631\u0642\u0629|apartment": [
+        11,
+        0.37701
+      ],
+      "\u0639\u0631\u0642\u0629|residential_plot": [
+        24,
+        0.7486
+      ],
+      "\u0639\u0631\u064a\u0636|apartment": [
+        80,
+        0.24518
+      ],
+      "\u0639\u0631\u064a\u0636|residential_plot": [
+        374,
+        0.39429
+      ],
+      "\u0639\u0643\u0627\u0638|apartment": [
+        128,
+        0.27692
+      ],
+      "\u0639\u0643\u0627\u0638|residential_plot": [
+        72,
+        0.68761
+      ],
+      "\u0639\u0644\u064a\u0634\u0647|apartment": [
+        7,
+        0.23592
+      ],
+      "\u0639\u0644\u064a\u0634\u0647|residential_plot": [
+        9,
+        0.40246
+      ],
+      "\u063a\u0628\u064a\u0631\u0627|apartment": [
+        77,
+        0.61295
+      ],
+      "\u063a\u0628\u064a\u0631\u0627|residential_plot": [
+        18,
+        0.77
+      ],
+      "\u063a\u0631\u0646\u0627\u0637\u0629|apartment": [
+        13,
+        0.70901
+      ],
+      "\u063a\u0631\u0646\u0627\u0637\u0629|residential_plot": [
+        8,
+        0.63116
+      ],
+      "\u0642\u0631\u0637\u0628\u0629|apartment": [
+        40,
+        0.73649
+      ],
+      "\u0642\u0631\u0637\u0628\u0629|residential_plot": [
+        22,
+        0.51973
+      ],
+      "\u0644\u0628\u0646|apartment": [
+        121,
+        0.59818
+      ],
+      "\u0644\u0628\u0646|residential_plot": [
+        85,
+        0.52164
+      ],
+      "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|apartment": [
+        18,
+        0.30823
+      ],
+      "\u0645\u0637\u0627\u0631 \u0627\u0644\u0645\u0644\u0643 \u062e\u0627\u0644\u062f \u0627\u0644\u062f\u0648\u0644\u064a|residential_plot": [
+        132,
+        0.08515
+      ],
+      "\u0645\u0639\u0643\u0627\u0644|apartment": [
+        1,
+        0.0
+      ],
+      "\u0645\u0646\u0641\u0648\u062d\u0629|apartment": [
+        375,
+        0.91853
+      ],
+      "\u0645\u0646\u0641\u0648\u062d\u0629|residential_plot": [
+        37,
+        0.9349
+      ],
+      "\u0646\u0645\u0627\u0631|apartment": [
+        96,
+        0.81372
+      ],
+      "\u0646\u0645\u0627\u0631|residential_plot": [
+        538,
+        0.41653
+      ],
+      "\u0647\u064a\u062a|residential_plot": [
+        3,
+        0.7647
+      ]
+    }
+  },
   "calibration_rows": 3083,
   "calibration_period": [
     "2026-01-01",
@@ -36,29 +1134,108 @@
     "test_rows": 1111,
     "global": {
       "coverage": 0.8236,
-      "median_half_width_pct": 89.7
-    },
-    "mondrian_type_tier": {
-      "coverage": 0.8452,
-      "median_half_width_pct": 84.2
+      "median_half_width_pct": 89.7,
+      "by_type": {
+        "apartment": {
+          "coverage": 0.7977,
+          "median_half_width_pct": 89.7
+        },
+        "residential_plot": {
+          "coverage": 0.8554,
+          "median_half_width_pct": 89.7
+        }
+      },
+      "labels": {
+        "apartment|low": {
+          "n": 613,
+          "coverage": 0.7977,
+          "medape_pct": 23.9
+        },
+        "residential_plot|low": {
+          "n": 498,
+          "coverage": 0.8554,
+          "medape_pct": 21.0
+        }
+      }
     },
     "mondrian_type_tier_recency": {
       "coverage": 0.8461,
-      "median_half_width_pct": 84.2
+      "median_half_width_pct": 84.2,
+      "by_type": {
+        "apartment": {
+          "coverage": 0.8548,
+          "median_half_width_pct": 94.8
+        },
+        "residential_plot": {
+          "coverage": 0.8353,
+          "median_half_width_pct": 74.7
+        }
+      },
+      "labels": {
+        "apartment|low": {
+          "n": 461,
+          "coverage": 0.8633,
+          "medape_pct": 29.7
+        },
+        "apartment|medium": {
+          "n": 152,
+          "coverage": 0.8289,
+          "medape_pct": 16.5
+        },
+        "residential_plot|low": {
+          "n": 498,
+          "coverage": 0.8353,
+          "medape_pct": 21.0
+        }
+      }
     },
-    "served: recency + plot level": {
-      "coverage": 0.8461,
-      "median_half_width_pct": 84.2
+    "mondrian_type_dispersion_recency": {
+      "coverage": 0.8191,
+      "median_half_width_pct": 87.2,
+      "by_type": {
+        "apartment": {
+          "coverage": 0.8026,
+          "median_half_width_pct": 87.2
+        },
+        "residential_plot": {
+          "coverage": 0.8394,
+          "median_half_width_pct": 63.6
+        }
+      },
+      "labels": {
+        "apartment|low": {
+          "n": 387,
+          "coverage": 0.8165,
+          "medape_pct": 34.6
+        },
+        "apartment|medium": {
+          "n": 226,
+          "coverage": 0.7788,
+          "medape_pct": 16.7
+        },
+        "residential_plot|low": {
+          "n": 186,
+          "coverage": 0.8441,
+          "medape_pct": 32.9
+        },
+        "residential_plot|medium": {
+          "n": 312,
+          "coverage": 0.8365,
+          "medape_pct": 18.1
+        }
+      }
     }
   },
   "quantiles": {
     "__all__": 0.61713,
-    "apartment|3k-6k": 0.63339,
-    "apartment|gt6k": 0.39671,
-    "apartment|lt3k": 0.92013,
-    "residential_plot|3k-6k": 0.57081,
-    "residential_plot|gt6k": 0.82904,
-    "residential_plot|lt3k": 0.54157,
+    "apartment|d0": 0.30996,
+    "apartment|d1": 0.56461,
+    "apartment|d2": 0.92896,
+    "apartment|stale": 0.8486,
+    "residential_plot|d0": 0.52063,
+    "residential_plot|d1": 0.43332,
+    "residential_plot|d2": 0.66005,
+    "residential_plot|stale": 0.87185,
     "apartment": 0.66883,
     "residential_plot": 0.57081
   },

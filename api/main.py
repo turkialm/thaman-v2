@@ -2360,7 +2360,7 @@ def predict_riyadh(req: RiyadhPredictRequest):
     # Confidence range: conformal (calibrated coverage) when fitted, else the legacy ±MedAPE band
     _ptype_ci = {"شقة": "apartment", "فيلا": "villa", "قطعة أرض-سكنى": "residential_plot", "عمارة": "building"}.get(
         req.property_type, req.property_type if req.property_type in ("apartment", "villa", "residential_plot", "building") else "apartment")
-    _ci = _riyadh_interval(psqm, _ptype_ci, stale=bool(_lag_stale) or _lag_missing)
+    _ci = _riyadh_interval(psqm, _ptype_ci, stale=bool(_lag_stale) or _lag_missing, district=district_ar)
     lo_sqm, hi_sqm = (_ci[0], _ci[1]) if _ci else (psqm * (1 - medape_frac), psqm * (1 + medape_frac))
 
     return RiyadhPredictResponse(
@@ -2554,6 +2554,8 @@ _RIYADH_LABEL_BY_TIER = {"residential_plot"}
 # in time, served size adjustment, v17 table): the 80% quantile of |log err| / served half-width on flagged
 # deeds: apartments 1.30 (80 deeds; 1.20 for 57 no-cell deeds), plots 1.50 (111). Villas and buildings have
 # no typed deeds and take the smaller measured factor. (v16's factors were fitted on Suhail deals: dropped.)
+# L-46: apartments and plots now have a calibrated "stale" range group (conformal_riyadh.json), so the factor
+# applies only to villas and buildings (no typed deeds) or to a table without district dispersion groups.
 _RIYADH_STALE_RANGE_FACTOR = {"apartment": 1.30, "building": 1.30, "residential_plot": 1.50, "villa": 1.30}
 _RIYADH_STALE_AFTER_Q = 2          # a cell is stale when its last quarter is > 2 quarters before the map's latest
 
@@ -2608,19 +2610,35 @@ def _riyadh_lag_staleness(entry: dict, lag_map: dict) -> str | None:
     return f"{q // 10} Q{q % 10}" if q else "before 2025"
 
 
-def _riyadh_interval(psqm: float, ptype: str, stale: bool = False):
+def _riyadh_disp_group(ptype: str, district: str | None, disp: dict) -> str:
+    """L-46: type x the district's own price dispersion over its last quarters of MOJ deeds (calm d0 .. wide d2;
+    'nohist' below min_n deeds). Same rule as fit_conformal_riyadh.disp_bucket."""
+    cell = disp["cells"].get(f"{district}|{ptype}") if district else None
+    if not cell or cell[0] < disp["min_n"]:
+        return f"{ptype}|nohist"
+    return f"{ptype}|d{int(np.searchsorted(disp['cuts'][ptype], cell[1], side='right'))}"
+
+
+def _riyadh_interval(psqm: float, ptype: str, stale: bool = False, district: str | None = None):
     """Conformal range for one Riyadh prediction (calibrated on individual deals); None if no table."""
     ci = _conformal("riyadh")
     if ci is None:
         return None
-    group = f"{ptype}|{_tier(psqm, ci.meta['tiers'])}"
-    f = _RIYADH_STALE_RANGE_FACTOR.get(ptype, 1.25) if stale else 1.0
+    disp = ci.meta.get("district_dispersion")
+    by_disp = bool(disp) and ptype in disp["cuts"]
+    if by_disp:          # L-46: stale deeds have their own calibrated group, so no stale factor on top
+        group, f = (f"{ptype}|stale", 1.0) if stale else (_riyadh_disp_group(ptype, district, disp), 1.0)
+    else:
+        group = f"{ptype}|{_tier(psqm, ci.meta['tiers'])}"
+        f = _RIYADH_STALE_RANGE_FACTOR.get(ptype, 1.25) if stale else 1.0
     q_range = ci.q(group) * f
     lo, hi = psqm * float(np.exp(-q_range)), psqm * float(np.exp(q_range))
     # Width the confidence label reads (L-28): price tiers only split real error for plots (cheap plots
     # 41-49% vs 17-18% out of time); for the other types the tiers straddled the label cut-off with no
     # error difference, so their label uses the type-level width. The displayed range is unchanged.
-    q = ci.q(group if ptype in _RIYADH_LABEL_BY_TIER else ptype) * f
+    # L-46: apartments and plots are grouped by district dispersion, which splits real error for both (Q2 2026:
+    # medium 16.7 / 18.3% vs low 35.0 / 34.0% MedAPE), so their label reads the group width.
+    q = ci.q(group if by_disp or ptype in _RIYADH_LABEL_BY_TIER else ptype) * f
     return lo, hi, ci.meta["level"], ci.meta["method"], float(2 * np.sinh(q))
 
 

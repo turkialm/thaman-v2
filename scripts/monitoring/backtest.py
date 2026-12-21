@@ -130,37 +130,38 @@ def read_pit(path=RIYADH_PIT):
 
 
 def riyadh_data(path=RIYADH_PIT):
-    from fit_conformal_riyadh import market_deals          # bulk batches once + IAAO trim (L-23)
-    p = market_deals(read_pit(path))
+    from fit_conformal_riyadh import all_deeds, market_deals, prior_dispersion
+    p = prior_dispersion(market_deals(read_pit(path)), all_deeds())   # bulk once (L-23); every deed (L-45)
     p["age"] = p.date.dt.year * 12 + p.date.dt.month
     return p
 
 
 def riyadh(months=None, path=RIYADH_PIT) -> dict:
     import fit_riyadh_size_adjustment as A
-    from fit_conformal_riyadh import fit_ranges
+    from fit_conformal_riyadh import disp_cuts, disp_groups, fit_ranges
     p = riyadh_data(path)
     raw = read_pit(path)                                     # the served size fit uses all deals (bulk included)
     months = months or list(pd.period_range("2026-01", p.date.max(), freq="M"))
 
-    def prep(d, par):
+    def prep(d, par, cuts):
         d = d.copy()
         d["adj"] = A.apply(d, par) if par is not None else d.pred_psqm
         d["score"] = np.abs(np.log(d.psqm / d.adj))
-        d["group"] = d.ptype + "|" + pd.cut(d.adj, [0, 3000, 6000, np.inf], labels=["a", "b", "c"], right=False).astype(str)
+        d["group"] = disp_groups(d, cuts)                    # served groups (L-46), cut points from the history
         return d
 
     scored = {}
     for pol in POLICIES:
         def fit(hist, pol=pol):
             par = None if pol == "raw" else A.fit(raw[raw.date <= hist.date.max()])
-            h = prep(hist, par)
+            cuts = disp_cuts(hist)
+            h = prep(hist, par, cuts)
             t = fit_ranges(h.score, h.group, h.age, ALPHA, RHO)
-            return par, lambda g, t=t: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k]))
+            return par, cuts, lambda g, t=t: next(t[k] for k in (g, g.split("|")[0], "__all__") if k in t and np.isfinite(t[k]))
 
         def apply(test, fitted):
-            par, look = fitted
-            t = prep(test, par)
+            par, cuts, look = fitted
+            t = prep(test, par, cuts)
             t["inside"] = t.score <= t.group.map(look)
             return t
         scored[pol] = walk_forward(p, "date", months, "quarterly" if pol == "raw" else pol, fit, apply)
