@@ -1,0 +1,9 @@
+v18_s42    n=90 pred/actual 0.94 MedAPE 15.64
+A_s42      n=90 pred/actual 0.94 MedAPE 14.62
+B_s42      n=90 pred/actual 0.95 MedAPE 11.23
+v18_s7     n=90 pred/actual 0.94 MedAPE 15.12
+A_s7       n=90 pred/actual 0.91 MedAPE 15.69
+B_s7       n=90 pred/actual 0.95 MedAPE 11.48
+v18_s2026  n=90 pred/actual 0.95 MedAPE 15.76
+A_s2026    n=90 pred/actual 0.93 MedAPE 14.79
+B_s2026    n=90 pred/actual 0.96 MedAPE 11.36

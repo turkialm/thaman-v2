@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE))
 from common import norm  # noqa: E402
 
 NEWD = WT / "data/new_data_2026-12-09/riyadh"
-DF_PKL = WT / "models/candidates/ns_NSb_s42/df.pkl"     # v17 cell table (identical for every seed and config)
+DF_PKL = Path(os.environ.get("DF_PKL", WT / "models/candidates/ns_NSb_s42/df.pkl"))   # cell table (v17 default; v18 run: DF_PKL=ta18_A_s42)
 TA_COLS = ["ta_timeadj_psqm", "ta_stale", "ta_log_ratio", "ta_stale_x_ratio", "ta_mom", "ta_yoy", "ta_last_n"]
 Q_NOW = 20271
 qi = lambda q: (int(q) // 10) * 4 + int(q) % 10  # noqa: E731
