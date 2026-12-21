@@ -6,7 +6,8 @@ result card shows, and the uncalibrated range if no conformal table exists).
 
 v17 (2026-12-18): MedAPE of the served price (point-in-time raw score x size adjustment) on MOJ open deeds
 from 2026 Q1 on (quarters v17 never trained on), districts with >= MIN_DEEDS deeds; other districts fall
-back to the model's holdout MedAPE. (The old table came from a 2026-06 model's holdout and was never refit.)
+back to the single-deed MedAPE of their type. L-44 (2026-12-21): each quarter's deeds are size-adjusted with the
+fit of the other quarters, so the figure is not in-sample. (The old table came from a 2026-06 model's holdout and was never refit.)
 
   python scripts/serving_fits/fit_riyadh_district_medape.py
 """
@@ -26,8 +27,7 @@ MIN_DEEDS = 20
 
 def main():
     p = A.load()
-    size = json.loads((ROOT / "data/processed/riyadh_size_adjustment.json").read_text(encoding="utf-8"))["types"]
-    p["ape"] = np.abs(A.apply(p, size) / p.psqm - 1) * 100
+    p["ape"] = np.abs(A.crossfit_pred(p) / p.psqm - 1) * 100     # L-44: size adjustment fitted on the other quarters
     g = p.groupby("district_ar").ape.agg(["median", "size"])
     tbl = {d: round(float(r["median"]), 2) for d, r in g[g["size"] >= MIN_DEEDS].iterrows()}
     meta = json.loads(META.read_text(encoding="utf-8"))

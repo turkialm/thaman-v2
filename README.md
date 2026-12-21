@@ -45,7 +45,7 @@ license: mit
 | **Riyadh — residential plot, English interface** | |
 | ![Riyadh plot estimate in English](https://media.githubusercontent.com/media/turkialm/thaman-v2/main/docs/screenshots/riyadh_plot_en.png) | |
 
-Captured from the live Space (Riyadh Stack v16): NYC on 2026-12-16; Riyadh on 2026-12-18. Villa: Al-Wurud, 300 m², SAR 2,399,400 (7,998 SAR/m²); its typical error reads "not measured" because the 2026 test deals had no villas, and the card says why. Plot: Al-Hamra, 600 m², SAR 3,103,800 (5,173 SAR/m², typical error ±25.8%).
+Captured from the live Space while it served Riyadh Stack v16 (NYC on 2026-12-16; Riyadh on 2026-12-18), so the Riyadh prices shown are v16's: villa Al-Wurud 300 m² SAR 2,399,400, plot Al-Hamra 600 m² SAR 3,103,800. The hybrid (2026-12-21) prices the same villa at SAR 2,721,900. The villa's typical error reads "not measured" because the 2026 test deeds had no villas, and the card says why.
 
 ## Pages
 
@@ -79,21 +79,21 @@ Live, out of time (sales the model never saw, through the real API, after market
 
 Key features: NTA × building-type temporal lag (2 lags + momentum), BBL building-level LOO $/sqft history, 57K Overture POIs (12 categories).
 
-### Riyadh — Stack v18 (117 features · open data only · 2018–2026)
+### Riyadh — Stack v18 hybrid (117 features, plots model 124 · open data only · 2018–2026)
 
 | Metric | Value |
 |---|---|
-| Cross-validation by district, earlier prices known (5-fold GroupKFold, in-fold district stats) | R² 0.60 · MedAPE 17.6% |
-| Cross-validation, district with no price history of its own | R² 0.36 · MedAPE 31.1% |
-| Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.78 |
-| Holdout MedAPE | 15.6% |
-| Individual MOJ deeds, 2026 Q2 (point in time, as served) | 22.2% |
+| Cross-validation by district, earlier prices known (5-fold GroupKFold, in-fold district stats) | R² 0.61 · MedAPE 17.4% |
+| Cross-validation, district with no price history of its own | R² 0.36 · MedAPE 31.2% |
+| Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.79 |
+| Holdout MedAPE (per district cell) | 14.9% |
+| Individual MOJ deeds, 2026 Q1–Q2 (per property, point in time, as served) | 22.8% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-Holdout MedAPE by type: Apartment 15.2% · Residential Plot 16.4% (MOJ deeds carry no villa or building type). Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. v16 on the same 215 rows: 21.3%.
+The served model is a hybrid: residential plots are priced by a second stack that adds a time-adjusted district plot price (7 features from earlier quarters only); apartments and villas by v18. Holdout MedAPE by type (cells / single deeds): Apartment 15.2% / 24.5% · Residential Plot 14.8% / 21.4% (v18 alone: plots 16.4% / 23.1%, all deeds 23.8%). MOJ deeds carry no villa or building type. Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. A cell is a median of at least 3 deeds, so its error is lower than one property's. The deed error uses a size adjustment fitted on the other quarter's deeds (L-44). For a district with no price history the plots model gives no gain (plots 39.7% vs v18 39.1%).
 
-v18 (2026-12-18) serves the price index and the district × type encoding exactly as the model was trained on them (point-in-time GASTAT index; one encoding per district and type instead of an all-type median). Open data only (since v17): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.6% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
+v18 (2026-12-18) serves the price index and the district × type encoding exactly as the model was trained on them (point-in-time GASTAT index; one encoding per district and type instead of an all-type median). Open data only (since v17): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. MOJ open deeds end in 2026 Q2 (deeds moved to the Real Estate Registry), so district prices and the plots model's time-adjusted price are frozen there. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.6% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
 
 Key features: type-stratified district lag prices, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
 
@@ -185,7 +185,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v18 stacks, pulled from the HF model repo at build
+│   └── *.pkl / *.json    # NYC v22 + Riyadh v18 hybrid stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)
@@ -211,7 +211,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 217 tests across 19 files
+├── tests/                # 236 tests across 20 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -239,7 +239,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 217 tests across 19 files
+python -m pytest tests/ -q   # 236 tests across 20 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.

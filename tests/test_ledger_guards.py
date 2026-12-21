@@ -533,3 +533,32 @@ def test_L43_site_shows_deed_error_and_both_cv_figures(client):
         pytest.skip("Al-Nadwa now has its own deed figure; pick a district outside district_medape")
     assert r["medape_pct"] == acc["deeds"]["by_type"]["apartment"]["medape_pct"] != meta["holdout_medape_pct"]
 
+
+
+def test_L44_riyadh_pit_index_crossfit_and_nohistory_cv(client):
+    """L-44 (audit 2026-12-21): (1) point-in-time deed scores roll the GASTAT index only to the latest quarter
+    published before the deed's quarter, never to today's; (2) the deed error and district_medape use a size
+    adjustment fitted on the other quarters (cross-fit), not on the same deeds; (3) the no-history CV also hides the
+    plots model's time-adjusted price; (4) /metrics reports the plots model's feature count."""
+    import json as _json
+    pit = (ROOT / "scripts/serving_fits/score_riyadh_deals_pit.py").read_text(encoding="utf-8")
+    assert 'meta["serving_lags_asof_quarter"] = last' in pit and "M._riyadh_index_log = lambda _today, _q=int(q)" in pit
+    import api.main as M
+    for q, last in ((20261, 20254), (20262, 20261)):        # lags end the quarter before the deed: no roll-forward
+        saved = M._scorer._riyadh_meta.get("serving_lags_asof_quarter")
+        try:
+            M._scorer._riyadh_meta["serving_lags_asof_quarter"] = last
+            assert M._riyadh_index_log(q) == 0.0
+        finally:
+            M._scorer._riyadh_meta["serving_lags_asof_quarter"] = saved
+    for f in ("build_riyadh_accuracy.py", "fit_riyadh_district_medape.py"):
+        assert "A.crossfit_pred(p)" in (ROOT / "scripts/serving_fits" / f).read_text(encoding="utf-8")
+    acc = _json.loads((ROOT / "data/processed/riyadh_accuracy.json").read_text(encoding="utf-8"))
+    assert acc["deeds"]["medape_pct"] != acc["deeds"]["in_sample_medape_pct"]
+    src = (ROOT / "training/train_riyadh_stack.py").read_text(encoding="utf-8")
+    lag = src.split("_CV_LAG = [")[1].split("]")[0]
+    assert all(f'"{c}"' in lag for c in ("log_ta_timeadj_psqm", "ta_log_ratio", "ta_last_n"))
+    riy = client.get("/metrics").json()["riyadh"]
+    plots = (M._scorer._riyadh_meta.get("plots_model") or {}).get("feature_names")
+    if plots:
+        assert riy["plots_n_features"] == len(plots)

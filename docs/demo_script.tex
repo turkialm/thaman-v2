@@ -295,8 +295,8 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
         price history.
   \item Holdout 2026 Q1--Q2, 215 district cells: $R^2 = 0.7858$, MedAPE $= 14.94\%$
         (v18 alone 15.61\%) --- ``A new-quarter stress test, not a random sample.''
-  \item One property at a time: MedAPE $= 22.33\%$ on 2,901 individual 2026 MOJ
-        deeds (plots 20.67\%, apartments 24.63\%). This is the per-property figure;
+  \item One property at a time: MedAPE $= 22.78\%$ on 2,901 individual 2026 MOJ
+        deeds (plots 21.35\%, apartments 24.54\%). This is the per-property figure;
         the 14.94\% is per district cell.
   \item Plots use a dedicated model with a time-adjusted district price; apartments
         and villas use v18. Open data end at 2026 Q2, so the time-adjusted price is
@@ -397,7 +397,7 @@ uvicorn api.main:app --port 8000
     \toprule
     Metric & Value & Context \\
     \midrule
-    NYC training rows       & 185,092    & Sales 2022--2026 \\
+    NYC training rows       & 157,329    & Of 185,092 sales 2022--2026 \\
     NYC features            & 104        & Structural + spatial + QoL \\
     NYC holdout rows        & 27,763     & Time-based, newest 15\% \\
     NYC $R^2$ (holdout)     & 0.6495     & Stack v22 \\
@@ -405,11 +405,11 @@ uvicorn api.main:app --port 8000
     \midrule
     Riyadh training cells   & 7,303      & District-type-quarter, 2018--2025 \\
     Riyadh features         & 117 (plots 124) & Transit, QoL, macro, district price history \\
-    Riyadh OOF $R^2$        & 0.9328 (leaky) & In-fold (hybrid): 0.61 known history / 0.38 none \\
-    Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (hybrid): 17.4\% known history / 30.6\% none \\
+    Riyadh OOF $R^2$        & 0.9328 (leaky) & In-fold (hybrid): 0.61 known history / 0.36 none \\
+    Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (hybrid): 17.4\% known history / 31.2\% none \\
     Riyadh holdout $R^2$    & 0.7858     & 215 cells, 2026 Q1--Q2 (v18 0.7752) \\
     Riyadh holdout MedAPE   & 14.94\%    & Per cell (v18 15.61\%) \\
-    Riyadh single deeds     & 22.33\%    & Per property, 2,901 MOJ deeds (v18 23.09\%) \\
+    Riyadh single deeds     & 22.78\%    & Per property, 2,901 MOJ deeds (v18 23.76\%) \\
     Riyadh holdout MAE      & 1,033 SAR/m$^2$ & Per cell \\
     \midrule
     NYC NTA groups          & 212        & Neighbourhood spatial units \\
@@ -419,7 +419,7 @@ uvicorn api.main:app --port 8000
     NYC CV strategy         & 10-fold GroupKFold & Groups = NTA code \\
     Riyadh CV strategy      & 5-fold GroupKFold  & Groups = district\_ar \\
     API latency             & 200--400 ms local $\cdot$ $\sim$1 s live & Incl.\ SHAP; live adds free-tier CPU + network \\
-    Automated tests         & 109         & api, scorer, parity, SHAP, pins, golden, distribution, load \\
+    Automated tests         & 236         & api, scorer, parity, SHAP, pins, golden, distribution, load \\
     \bottomrule
   \end{tabular}
 \end{table}

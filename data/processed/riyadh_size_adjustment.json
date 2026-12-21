@@ -1,12 +1,12 @@
 {
-  "fitted": "2026-12-21",
+  "fitted": "2026-12-22",
   "clip": 1.5,
   "check": {
     "fit_before": "2026-04-01",
     "test_deals": 1047,
     "medape_before": 23.08,
     "medape_after": 21.08,
-    "bias_after_pct": 1.7,
+    "bias_after_pct": 1.6,
     "by_type": {
       "apartment": [
         26.3,
@@ -22,8 +22,8 @@
     "apartment": {
       "log_a0": 4.9337,
       "a0_sqm": 138.9,
-      "slope": -0.3827,
-      "intercept": 0.0164,
+      "slope": -0.3828,
+      "intercept": 0.0162,
       "n": 1528
     },
     "residential_plot": {

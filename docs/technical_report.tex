@@ -524,7 +524,8 @@ Separate XGBoost trained on Manhattan sales $\geq \$2{,}500{,}000$ ($n
   \textbf{Two kinds of figure.} \emph{Cell}: error on a district-type-quarter
   median (holdout 14.94\%, $R^2$ 0.7858; v18 alone 15.61\% / 0.7752).
   \emph{Per deed}: error on one property (2,901 individual MOJ deeds, 2026
-  Q1--Q2, scored point in time: 22.33\%; v18 alone 23.09\%). Only the per-deed
+  Q1--Q2, scored point in time, size adjustment fitted on the other quarter: 22.78\%;
+  v18 alone 23.76\%). Only the per-deed
   figure is comparable with per-property AVMs. The sections below on v13 (149
   features, 2025 holdout, SA\_Aqar) are kept as history.
 \end{tcolorbox}
@@ -771,11 +772,11 @@ benefiting small datasets.
     OOF (5-fold spatial GroupKFold, leaky*) & 0.9328 &  8.40\% \\
     OOF in-fold encodings (v18, district price history known) & 0.60 & 17.6\% \\
     OOF in-fold, no district price history (v18) & 0.36 & 31.1\% \\
-    OOF in-fold, hybrid (known / no history) & 0.61 / 0.38 & 17.4\% / 30.6\% \\
+    OOF in-fold, hybrid (known / no history) & 0.61 / 0.36 & 17.4\% / 31.2\% \\
     Holdout cells, hybrid (2026 Q1--Q2, $n=215$) & 0.7858 & 14.94\% \\
     Holdout cells, v18 alone                   & 0.7752 & 15.61\% \\
-    Single deeds, hybrid (2026 Q1--Q2, $n=2{,}901$) & --- & 22.33\% \\
-    Single deeds, v18 alone                    & --- & 23.09\% \\
+    Single deeds, hybrid (2026 Q1--Q2, $n=2{,}901$) & --- & 22.78\% \\
+    Single deeds, v18 alone                    & --- & 23.76\% \\
     \bottomrule
   \end{tabular}
   \par\small First row: v13. Holdout cell MAE (hybrid): 1,033 SAR/m$^2$. Cells are
@@ -792,8 +793,8 @@ benefiting small datasets.
     \toprule
     Type & Cells / single deeds & Notes \\
     \midrule
-    Apartment (شقة)  & 15.16\% / 24.63\% & v18 stack (112 cells, 1,528 deeds) \\
-    Plot (قطعة أرض)  & 14.75\% / 20.67\% & plots model (103 cells, 1,373 deeds); v18 16.39 / 22.42 \\
+    Apartment (شقة)  & 15.16\% / 24.54\% & v18 stack (112 cells, 1,528 deeds) \\
+    Plot (قطعة أرض)  & 14.75\% / 21.35\% & plots model (103 cells, 1,373 deeds); v18 16.39 / 23.07 \\
     Villa (فيلا)     & --- & no 2026 typed deeds; REGA 2025 villa check 15.6\% (v18) \\
     Building (عمارة) & --- & removed from the UI (13 training rows) \\
     \bottomrule
@@ -907,7 +908,7 @@ with $\alpha = 1.0$. For NYC: \texttt{positive=True} (blending, not arbitrage).
   \toprule Dimension & NYC & Riyadh \\ \midrule \endfirsthead
   \midrule Dimension & NYC & Riyadh \\ \midrule \endhead \bottomrule \endfoot
   Data granularity  & Individual transactions & District-type-quarter cells \\
-  Dataset size      & 185,092 train rows      & 7,303 train cells \\
+  Dataset size      & 157,329 train rows (185,092 total) & 7,303 train cells \\
   Holdout size      & 27,763 rows             & 215 cells; 2,901 single deeds \\
   Target unit       & USD total price         & SAR per m$^2$ \\
   Target range      & \$50K -- \$100M         & 222 -- 12,565 SAR/m$^2$ \\
@@ -923,8 +924,8 @@ with $\alpha = 1.0$. For NYC: \texttt{positive=True} (blending, not arbitrage).
   Infrastructure    & MTA subway, bus, bike   & Metro (6 lines), bus, traffic \\
   QoL signals       & Crime, noise, HPD, 311  & Air quality, mosques, malls \\
   Macro signals     & Mortgage rates          & REI index, salary data \\
-  OOF MedAPE        & ---                     & 8.40\% (leaky; in-fold hybrid: 17.4\% / 30.6\% no history) \\
-  Holdout MedAPE    & 20.32\%                 & 14.94\% cells; 22.33\% single deeds \\
+  OOF MedAPE        & ---                     & 8.40\% (leaky; in-fold hybrid: 17.4\% / 31.2\% no history) \\
+  Holdout MedAPE    & 20.32\%                 & 14.94\% cells; 22.78\% single deeds \\
   Holdout $R^2$     & 0.6495                  & 0.7858 (cells) \\
   Holdout MAE       & \$1,047,004 USD         & 1,033 SAR/m$^2$ (cells) \\
 \end{longtable}
@@ -990,7 +991,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
   \item[Limitation 1 --- No Typed Individual Riyadh Transactions] MOJ open deeds
         are individual but carry no type or attributes (type inferred from area), so
         training uses district-type cells and the model cannot capture
-        within-district variance (single deeds 22.33\% vs.\ cells 14.94\%).
+        within-district variance (single deeds 22.78\% vs.\ cells 14.94\%).
 
   \item[Limitation 1b --- Riyadh Open Data End at 2026 Q2] MOJ deeds moved to the
         Real Estate Registry, so district price lags and the plots model's
@@ -1000,7 +1001,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
   \item[Limitation 2 --- OOF Leak and Temporal Overlap (Riyadh)] The OOF MedAPE of 8.40\%
         is optimistic relative to the out-of-time holdout (hybrid cells 14.94\%) because
         the district target encodings were computed on all training rows (each
-        held-out district carried its own price; in-fold hybrid: 17.4\% with the district's price history, 30.6\% without) and
+        held-out district carried its own price; in-fold hybrid: 17.4\% with the district's price history, 31.2\% without) and
         the same calendar quarter appears across all GroupKFold folds.
 
   \item[Limitation 3 --- NYC Luxury Cap Sensitivity] Properties above \$10M
@@ -1042,7 +1043,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
     v11--v12 & May 2026 & 15.59\% / 0.801 & Type-stratified lags + metro + hub distances; 149 features \\
     v13 & Dec 2026 & 14.01\% / 0.814 & New data to Dec 2026; holdout 2025 Q1--2026 Q4 (v12 on same rows: 15.90\% / 0.788) \\
     v18 & Dec 2026 & 15.61\% / 0.775 & Open data only; holdout 215 MOJ cells 2026 Q1--Q2; 117 features \\
-    v18 hybrid & Dec 2026 & \textbf{14.94\% / 0.786} & Plots model with time-adjusted district price (124 features); single deeds 22.33\% \\
+    v18 hybrid & Dec 2026 & \textbf{14.94\% / 0.786} & Plots model with time-adjusted district price (124 features); single deeds 22.78\% \\
     \bottomrule
   \end{tabular}
 \end{table}

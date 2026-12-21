@@ -685,8 +685,11 @@ _cv_price = work[TARGET].to_numpy(dtype=float)
 # cvfixlag (report only, apartment-CV check 2026-12-21): also hide the validation district's own price history.
 # Its lags become the city level of the same type and quarter (median of the training-fold districts' own lags,
 # i.e. their previous-quarter prices), which is what a district with no history of its own would get.
+# The time-adjusted plot price (EXP=timeadj) is the district's own earlier price too (audit 2026-12-21, L-44):
+# hidden the same way, else the "no price history" CV of the plots model still sees the district's history.
 _CV_LAG = ["district_lag1q_median_psqm", "district_lag2q_median_psqm", "district_lag_momentum",
-           "district_type_lag1q_psqm", "district_type_lag2q_psqm", "district_lag1q_std_psqm"]
+           "district_type_lag1q_psqm", "district_type_lag2q_psqm", "district_lag1q_std_psqm",
+           "log_ta_timeadj_psqm", "ta_stale", "ta_log_ratio", "ta_stale_x_ratio", "ta_mom", "ta_yoy", "ta_last_n"]
 _cv_t = np.select([work["is_apartment"] == 1, work["is_residential_plot"] == 1, work["is_villa"] == 1],
                   ["apt", "plot", "villa"], "bldg")
 _cv_tq = np.char.add(np.char.add(_cv_t.astype(str), "|"), work["quarter_id"].astype(int).astype(str).to_numpy().astype(str))

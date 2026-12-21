@@ -54,6 +54,16 @@ def apply(df, par):
     return df.pred_psqm * f
 
 
+def crossfit_pred(df):
+    """Size-adjusted price of each deed with the adjustment fitted on the OTHER quarters only (L-44): an error figure
+    on the deeds the adjustment was fitted on is in-sample (2026 Q1-Q2: 22.33% in-sample vs 22.75% cross-fit)."""
+    out = pd.Series(np.nan, index=df.index)
+    for q in sorted(df.q.unique()):
+        m = (df.q == q).to_numpy()
+        out[m] = apply(df[m], fit(df[~m])).to_numpy()
+    return out
+
+
 def load():
     d = pd.read_csv(RAW, parse_dates=["date"], encoding="utf-8-sig")
     return d[d.district_ok & (d.q >= FIT_FROM)].reset_index(drop=True)

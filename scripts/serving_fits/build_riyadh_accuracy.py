@@ -42,14 +42,20 @@ def main():
 
     p = A.load()
     size = json.loads((ROOT / "data/processed/riyadh_size_adjustment.json").read_text(encoding="utf-8"))["types"]
-    p["ape"] = np.abs(A.apply(p, size) / p.psqm - 1) * 100
+    p["ape"] = np.abs(A.crossfit_pred(p) / p.psqm - 1) * 100       # L-44: size fit of the other quarters
+    p["ape_in"] = np.abs(A.apply(p, size) / p.psqm - 1) * 100      # served table, in-sample (report only)
     deeds = {
         "medape_pct": round(float(p.ape.median()), 2),
         "n": int(len(p)),
         "by_type": {t: {"medape_pct": round(float(g.ape.median()), 2), "n": int(len(g))} for t, g in p.groupby("ptype")},
         "period": f"{q_label(p.q.min())} – {q_label(p.q.max())}",
-        "what": "single MOJ open deeds the model never trained on, served price (point in time, size-adjusted)",
+        "what": "single MOJ open deeds the model never trained on, served price (point in time); size adjustment "
+                "fitted on the other quarter's deeds (cross-fit, L-44)",
+        "in_sample_medape_pct": round(float(p.ape_in.median()), 2),
     }
+    v18 = old.get("deeds", {}).get("v18")
+    if v18:
+        deeds["v18"] = v18
 
     cv = old.get("cv_unseen_district")
     runs = [ROOT / f"models/candidates/cvfix_v18_s{s}/riyadh_meta.json" for s in CV_SEEDS]

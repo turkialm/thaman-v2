@@ -536,9 +536,9 @@
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">22.3%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">22.8%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Single-deed MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">2,901 MOJ deeds 2026 Q1–Q2 never trained on · as served (v18 23.1%)</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">2,901 MOJ deeds 2026 Q1–Q2 never trained on · as served, size fit cross-fit (v18 23.8%)</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
@@ -556,7 +556,7 @@
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.4%</div>
         <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, district price history known</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold, district stats in-fold · R² 0.61 · no price history: 30.6% (R² 0.38) · v18 17.6% / 31.1%</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold, district stats in-fold · R² 0.61 · no price history: 31.2% (R² 0.36) · v18 17.6% / 31.1%</div>
       </div>
     </div>
 
@@ -1649,7 +1649,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 14.94).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 + plots model · one deed ${(ov.deed_medape || 22.33).toFixed(1)}%` },
+      { label: 'Model MedAPE', value: (ov.model_medape || 14.94).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 + plots model · one deed ${(ov.deed_medape || 22.78).toFixed(1)}%` },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1722,7 +1722,7 @@ async function loadRiyadhCharts() {
           borderWidth: 2, borderRadius: 6,
         }, {
           label: 'Single deeds (as served)',
-          data: [24.63, 20.67],
+          data: [24.54, 21.35],
           backgroundColor: TH('primary', .15), borderColor: TH('primary'),
           borderWidth: 2, borderRadius: 6,
         }]
@@ -1761,7 +1761,7 @@ async function loadRiyadhCharts() {
           },
           {
             label: 'CV, no district history',
-            data: [30.56, null],
+            data: [31.20, null],
             backgroundColor: TH('border', .25),
             borderColor: TH('text-muted'),
             borderWidth: 2, borderRadius: 6,

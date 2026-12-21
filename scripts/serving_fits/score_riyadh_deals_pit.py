@@ -78,6 +78,7 @@ def main():
         d["district_ok"] = [norm_district(a) == r.dk for a, r in zip(api_d, d.itertuples())]
         meta, stack = S._riyadh_meta, S._riyadh_stack
         cur, cur_fb = meta["district_type_lag_map"], meta["city_type_lag_fallback"]
+        cur_asof, index_log = meta.get("serving_lags_asof_quarter"), M._riyadh_index_log
         M._riyadh_size_log("apartment", 100.0)
         par, M._RIYADH_SIZE["par"] = M._RIYADH_SIZE["par"], {}          # raw model: no size adjustment
         preds, warns = np.full(len(d), np.nan), [""] * len(d)
@@ -87,6 +88,10 @@ def main():
                 lm, fb, last = L.build(asof=asof)
                 assert last < q, "lag map must end before the deeds' quarter"
                 meta["district_type_lag_map"], meta["city_type_lag_fallback"] = lm, fb
+                # L-44: the GASTAT roll-forward runs from this lag map's quarter to the latest index published
+                # before the deed's quarter, never to today's (today's index would look ahead).
+                meta["serving_lags_asof_quarter"] = last
+                M._riyadh_index_log = lambda _today, _q=int(q): index_log(_q)
                 lkp, c1, c2 = district_lookup(rows, asof)
                 S._riyadh_stack = {**stack, "district_lag_map": lkp, "city_lag1_median": c1, "city_lag2_median": c2}
                 M._ratio_cache.clear()
@@ -98,6 +103,7 @@ def main():
                 print(f"  {q}: {len(g)} deeds, lags as of {last}", flush=True)
         finally:
             meta["district_type_lag_map"], meta["city_type_lag_fallback"] = cur, cur_fb
+            meta["serving_lags_asof_quarter"], M._riyadh_index_log = cur_asof, index_log
             S._riyadh_stack, M._RIYADH_SIZE["par"] = stack, par
             M._ratio_cache.clear()
     d["pred_psqm"], d["warnings"] = preds, warns

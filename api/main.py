@@ -1526,6 +1526,8 @@ def model_metrics():
         riy = {
             "version":     rm.get("model_version", "riyadh_v11"),
             "n_features":  int(rm.get("n_features", 140)),
+            # hybrid: residential plots are priced by the plots stack (v18 + 7 time-adjusted columns)
+            "plots_n_features": len((rm.get("plots_model") or {}).get("feature_names") or []) or None,
             "hold_r2":     round(float(rm.get("holdout_r2",       0.8003)), 4),
             "hold_medape": round(float(rm.get("holdout_medape_pct", 15.56)), 2),
             "hold_mae":    round(float(rm.get("holdout_mae_sar_sqm",   980)), 1),

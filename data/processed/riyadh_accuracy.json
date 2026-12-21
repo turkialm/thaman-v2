@@ -1,21 +1,31 @@
 {
  "model_version": "riyadh_v18_hybrid_plots",
- "built": "2026-12-21",
+ "built": "2026-12-22",
  "deeds": {
-  "medape_pct": 22.33,
+  "medape_pct": 22.78,
   "n": 2901,
   "by_type": {
    "apartment": {
-    "medape_pct": 24.63,
+    "medape_pct": 24.54,
     "n": 1528
    },
    "residential_plot": {
-    "medape_pct": 20.67,
+    "medape_pct": 21.35,
     "n": 1373
    }
   },
   "period": "2026 Q1 – 2026 Q2",
-  "what": "single MOJ open deeds the model never trained on, served price (point in time, size-adjusted)"
+  "what": "single MOJ open deeds the model never trained on, served price (point in time); size adjustment fitted on the other quarter's deeds (cross-fit, L-44)",
+  "in_sample_medape_pct": 22.33,
+  "v18": {
+   "medape_pct": 23.76,
+   "in_sample_medape_pct": 23.09,
+   "by_type": {
+    "apartment": 24.54,
+    "residential_plot": 23.07
+   },
+   "what": "v18 alone on the same deeds (2026-12-18 point-in-time scores), same cross-fit"
+  }
  },
  "holdout_cells": {
   "r2": 0.7858,
@@ -42,23 +52,24 @@
   "what": "hybrid: plots from the plots model, other rows from v18; 5-fold GroupKFold by district, district target stats from the training folds only; the district's own earlier prices (lags) stay, so this is a district with known price history (L-43); 3-seed mean"
  },
  "cv_no_history": {
-  "r2": 0.3755,
-  "medape_pct": 30.56,
+  "r2": 0.3592,
+  "medape_pct": 31.2,
   "seeds": {
-   "42": 30.67,
-   "7": 30.49,
-   "2026": 30.51
+   "42": 31.26,
+   "7": 31.09,
+   "2026": 31.25
   },
   "by_type": {
    "apartment": 25.75,
-   "residential_plot": 37.04,
+   "residential_plot": 39.74,
    "villa": 29.53
   },
   "v18": {
    "r2": 0.3604,
-   "medape_pct": 31.13
+   "medape_pct": 31.13,
+   "residential_plot": 39.11
   },
-  "what": "as cv_unseen_district, and the district's lags replaced by the city level of the same type and quarter (EXP=cvfixlag): a district with no price history of its own; 3-seed mean (research_notes/riyadh_cvfix_2026-12/APT_CHECK.md)"
+  "what": "as cv_unseen_district, and the district's own price history hidden too (lags and the plots model's time-adjusted price replaced by the city level of the same type and quarter, EXP=cvfixlag, L-44): a district with no price history of its own; 3-seed mean"
  },
  "cv_leaky": {
   "r2": 0.9223,
