@@ -58,3 +58,19 @@ Nothing adopted. Scripts: 11_train_v18_timeadj.sh, 12_pit_v18.sh, 13_eval_v18_ti
    v18 range 0.31. Plots: (a) better on every seed (19.41–19.66 vs 20.77–21.58, −1.65); apartments worse on
    every seed (23.99–24.98 vs 22.93–23.53, +1.30). Net flat; the plot gain is real, the apartment loss too.
    Possible follow-up (not run): time-adjusted feature for plots only.
+9. Training rows (v18 recipe, 7,518 incl. 215 holdout): 2018 609, 2019 684, 2020 761, 2021 891, 2022 971, 2023 748,
+   2024 1,129, 2025 1,510, 2026 215. 2018–2023: features_riyadh_v2.csv from data/raw/quarter_report SI.xlsx (Saudi
+   Open Data district x type quarterly deed aggregates: deed_counts, RealEstatePrice_SUM, Meter_Price_W_Avg_IQR;
+   docs/DATA_CATALOG.md R1). 2024–2025 Q3: REGA "Sales transaction indicators in Riyadh" CSVs (riyadh_typed_aggregates
+   .csv, source column = REGA file names). 2025 Q4 + 2026: MOJ open deeds (riyadh_moj_deeds.csv). The trainer reads no
+   Suhail / Aqar / Haraj / Bayut / xMap file; the 117 features have no listing column. Local copies of Suhail files
+   still sit in data/new_data_2026-12-09/riyadh/ (gitignored, unused by v17/v18).
+10. OOF 8.73% vs holdout 15.61%: CV is 5-fold GroupKFold by district (random in time, not time-based). Main cause:
+   district_encoded / district_type_encoded are target encodings computed once on the whole pre-cutoff work set
+   (scripts/data_riyadh/riyadh_feature_engineering.py ~l.852), not inside folds; district_encoded is constant per
+   district and correlates 0.95 with the district's own mean log price. A held-out fold's district carries its own
+   target mean → OOF is optimistic. Lags use earlier quarters only (q-1, q-2). OOF by year 6.8–10.5%. Gates use the
+   time holdout and PIT deeds, so the verdicts stand, but OOF should not be quoted as accuracy. Fix (not done):
+   in-fold encodings for CV reporting.
+11. timeadj villa = bldg: identical values in all 1,622 district-quarter rows (REGA "built" cells mix villas and
+   buildings; 04 maps built → villa and bldg).
