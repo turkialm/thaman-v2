@@ -1,0 +1,41 @@
+{
+ "model_version": "riyadh_v18",
+ "built": "2026-12-21",
+ "deeds": {
+  "medape_pct": 23.09,
+  "n": 2901,
+  "by_type": {
+   "apartment": {
+    "medape_pct": 24.64,
+    "n": 1528
+   },
+   "residential_plot": {
+    "medape_pct": 22.42,
+    "n": 1373
+   }
+  },
+  "period": "2026 Q1 – 2026 Q2",
+  "what": "single MOJ open deeds the model never trained on, served price (point in time, size-adjusted)"
+ },
+ "holdout_cells": {
+  "r2": 0.7752,
+  "medape_pct": 15.61,
+  "n": 215,
+  "what": "MOJ 2026 Q1–Q2 district × type × quarter cells (median of >= 3 deeds each)"
+ },
+ "cv_unseen_district": {
+  "r2": 0.6022,
+  "medape_pct": 17.63,
+  "seeds": {
+   "42": 17.59,
+   "7": 17.79,
+   "2026": 17.51
+  },
+  "what": "5-fold GroupKFold by district, district stats from the training folds only (a never-seen district; L-43)"
+ },
+ "cv_leaky": {
+  "r2": 0.9223,
+  "medape_pct": 8.73,
+  "what": "district stats computed on all rows before CV (leaky; not an accuracy figure)"
+ }
+}

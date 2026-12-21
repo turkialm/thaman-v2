@@ -531,32 +531,32 @@
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px">Market Overview</div>
     <div id="riyadhKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
 
-    <!-- Model Performance KPI cards (hardcoded from Stack v2 training run) -->
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v14</div>
+    <!-- Model Performance KPI cards (Stack v18; data/processed/riyadh_accuracy.json, L-43) -->
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--th-text-muted);margin-bottom:6px;margin-top:4px">Model Performance — Stack v18</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-pos)">8.63%</div>
-        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">OOF MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold CV · R²=0.9243</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-text)">23.1%</div>
+        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Single-deed MedAPE</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">2,901 MOJ deeds 2026 Q1–Q2 never trained on · as served</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.34%</div>
-        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">2026 Q1–Q4 · 479 rows unseen · v13 on same rows 18.09%</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-accent-text)">15.61%</div>
+        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout MedAPE (district cells)</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">215 district × type × quarter medians, MOJ 2026 Q1–Q2 · not one property</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7522</div>
-        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R²</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 1,152 SAR/m² · v13 same rows 0.6942</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-primary)">0.7752</div>
+        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Holdout R² (district cells)</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">MAE = 1,044 SAR/m² · same 215 cells</div>
       </div>
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
         <div style="font-size:1.1rem;margin-bottom:4px"></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">7,294</div>
-        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">Training Rows</div>
-        <div style="font-size:.7rem;color:var(--th-text-muted)">479 holdout · 149 features</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--th-ramp-4)">17.6%</div>
+        <div style="font-size:.75rem;font-weight:600;color:var(--th-text-muted);margin-top:2px">CV MedAPE, unseen district</div>
+        <div style="font-size:.7rem;color:var(--th-text-muted)">5-fold GroupKFold, district stats in-fold · R² 0.60 · 3 seeds</div>
       </div>
     </div>
 
@@ -584,13 +584,13 @@
     <!-- Charts row 2: MedAPE by property type + OOF vs Holdout -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
       <div class="chart-card" style="padding:16px">
-        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">MedAPE by Property Type (Holdout)</h2>
-        <div class="chart-sub">Stack v14 · 2026 holdout · lower = better · apt 13.78% · no 2026 villa deals</div>
+        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">MedAPE by Property Type</h2>
+        <div class="chart-sub">Stack v18 · district cells (holdout) vs single deeds, MOJ 2026 · lower = better · no 2026 villa or building deeds</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhMedapeTypeChart"></canvas></div>
       </div>
       <div class="chart-card" style="padding:16px">
-        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">OOF vs Holdout — Stack v14</h2>
-        <div class="chart-sub">5.6 pp gap between CV and holdout — 2025 Q1–2026 Q4 unseen market (1,980 rows)</div>
+        <h2 style="font-size:.9rem;font-weight:700;margin-bottom:4px">Cross-validation vs Holdout — Stack v18</h2>
+        <div class="chart-sub">CV with in-fold district stats (an unseen district; the earlier 8.7% OOF leaked each district's own price, L-43) vs holdout district cells</div>
         <div class="chart-wrap" style="height:220px"><canvas id="riyadhOofHoldoutChart"></canvas></div>
       </div>
     </div>
@@ -1649,7 +1649,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 15.61).toFixed(2) + '%', sub: 'Holdout MOJ 2026 Q1–Q2 · v18' },
+      { label: 'Model MedAPE', value: (ov.model_medape || 15.61).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 · one deed ${(ov.deed_medape || 23.09).toFixed(1)}%` },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1714,21 +1714,24 @@ async function loadRiyadhCharts() {
     new Chart(document.getElementById('riyadhMedapeTypeChart'), {
       type: 'bar',
       data: {
-        labels: ['Apartment\nشقة', 'Villa\nفيلا', 'Residential Plot\nقطعة أرض', 'Building\nعمارة'],
+        labels: ['Apartment\nشقة', 'Residential Plot\nقطعة أرض'],
         datasets: [{
-          label: 'Holdout MedAPE (%)',
-          data: [13.78, null, 18.02, 14.91],
-          backgroundColor: [TH('primary', .15), TH('teal', .15), TH('accent', .15), TH('ramp-4', .15)],
-          borderColor:     [TH('primary'), TH('teal'), TH('accent-600'), TH('ramp-4')],
-          borderWidth: 2,
-          borderRadius: 6,
+          label: 'Holdout district cells',
+          data: [15.16, 16.39],
+          backgroundColor: TH('accent', .15), borderColor: TH('accent-600'),
+          borderWidth: 2, borderRadius: 6,
+        }, {
+          label: 'Single deeds (as served)',
+          data: [24.64, 22.42],
+          backgroundColor: TH('primary', .15), borderColor: TH('primary'),
+          borderWidth: 2, borderRadius: 6,
         }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: c => ` MedAPE: ${c.raw.toFixed(2)}%` } },
+          legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 10 } } },
+          tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw.toFixed(2)}%` } },
         },
         scales: {
           y: {
@@ -1742,39 +1745,39 @@ async function loadRiyadhCharts() {
       }
     });
 
-    // OOF vs Holdout comparison (Stack v14) — dual y-axis: MedAPE left, R² right
+    // CV (unseen district, L-43) vs holdout cells vs single deeds (Stack v18) — dual y-axis: MedAPE left, R² right
     new Chart(document.getElementById('riyadhOofHoldoutChart'), {
       type: 'bar',
       data: {
         labels: ['MedAPE (%)', 'R² Score'],
         datasets: [
           {
-            label: 'OOF (CV)',
-            data: [8.63, null],
+            label: 'CV, unseen district',
+            data: [17.63, null],
             backgroundColor: TH('teal', .18),
             borderColor: TH('teal'),
             borderWidth: 2, borderRadius: 6,
             yAxisID: 'yL',
           },
           {
-            label: 'Holdout',
-            data: [15.34, null],
+            label: 'Holdout cells',
+            data: [15.61, null],
             backgroundColor: TH('accent-600', .18),
             borderColor: TH('accent-600'),
             borderWidth: 2, borderRadius: 6,
             yAxisID: 'yL',
           },
           {
-            label: 'OOF R² (CV)',
-            data: [null, 0.9243],
+            label: 'CV R², unseen district',
+            data: [null, 0.6022],
             backgroundColor: TH('primary', .18),
             borderColor: TH('primary'),
             borderWidth: 2, borderRadius: 6,
             yAxisID: 'yR',
           },
           {
-            label: 'Holdout R²',
-            data: [null, 0.7522],
+            label: 'Holdout R² (cells)',
+            data: [null, 0.7752],
             backgroundColor: 'rgba(124,58,237,.18)',
             borderColor: TH('ramp-4'),
             borderWidth: 2, borderRadius: 6,
@@ -1798,13 +1801,13 @@ async function loadRiyadhCharts() {
         },
         scales: {
           yL: {
-            position: 'left', min: 0, max: 25,
+            position: 'left', min: 0, max: 30,
             title: { display: true, text: 'MedAPE (%)', color: TH('text-muted'), font: { size: 10 } },
             ticks: { callback: v => v + '%' },
             grid: { color: TH('border', .05) },
           },
           yR: {
-            position: 'right', min: 0.7, max: 1.0,
+            position: 'right', min: 0.5, max: 1.0,
             title: { display: true, text: 'R²', color: TH('text-muted'), font: { size: 10 } },
             ticks: { callback: v => v.toFixed(2) },
             grid: { display: false },

@@ -511,3 +511,23 @@ def test_L43_riyadh_cv_reports_honest_oof():
     riyadh = readme.split("### Riyadh")[1].split("###")[0]
     assert "OOF MedAPE | 8.7%" not in riyadh and "district never seen" in riyadh
 
+
+def test_L43_site_shows_deed_error_and_unseen_district_cv(client):
+    """L-43 on the site: /metrics and /riyadh/stats must not serve the leaky OOF (8.7%), and the result card's typical
+    error for a district without its own deed figure is a single deed's error (~23%), not the 15.6% of district
+    cells (riyadh_accuracy.json ← build_riyadh_accuracy.py)."""
+    import json as _json
+
+    import api.main as M
+    acc = _json.loads((ROOT / "data/processed/riyadh_accuracy.json").read_text(encoding="utf-8"))
+    meta = M._scorer._riyadh_meta
+    riy = client.get("/metrics").json()["riyadh"]
+    assert riy["oof_medape"] == acc["cv_unseen_district"]["medape_pct"] > 15
+    assert riy["oof_medape"] != meta["oof_medape_pct"] and riy["deed_medape"] == acc["deeds"]["medape_pct"]
+    assert client.get("/riyadh/stats").json()["overview"]["oof_medape"] == riy["oof_medape"]
+    r = client.post("/predict/riyadh", json={"latitude": 24.7931, "longitude": 46.8776,      # Al-Nadwa: < 20 2026 deeds
+                                              "property_type": "apartment", "area_sqm": 150}).json()
+    if r["district_ar"] in meta.get("district_medape", {}):
+        pytest.skip("Al-Nadwa now has its own deed figure; pick a district outside district_medape")
+    assert r["medape_pct"] == acc["deeds"]["by_type"]["apartment"]["medape_pct"] != meta["holdout_medape_pct"]
+
