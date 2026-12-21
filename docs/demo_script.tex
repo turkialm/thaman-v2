@@ -288,8 +288,9 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
 
 \begin{tcolorbox}[colback=blue!5,colframe=blue!60,title=\textbf{Metrics to highlight}]
 \begin{itemize}
-  \item OOF (training folds): $R^2 = 0.9328$, MedAPE $= 8.40\%$ ---
-        ``The model genuinely learned the Saudi market structure.''
+  \item Do not quote the OOF ($R^2 = 0.9328$, MedAPE $= 8.40\%$): it is
+        inflated by a district target-encoding leak. Honest in-fold OOF
+        (v18 recipe, never-seen district): $R^2 = 0.60$, MedAPE $= 17.6\%$.
   \item Holdout Q1 2025--Q4 2026: $R^2 = 0.8142$, MedAPE $= 14.01\%$ ---
         ``A new-quarter stress test, not a random sample.''
 \end{itemize}
@@ -397,8 +398,8 @@ uvicorn api.main:app --port 8000
     Riyadh total rows       & 7,773      & District-quarter obs., 2018--2025 \\
     Riyadh training rows    & 5,793      & 2018--2024 (incl.\ Metro-era) \\
     Riyadh features         & 76         & Transit, QoL, macro, rental \\
-    Riyadh OOF $R^2$        & \textbf{0.9328} & 5-fold spatial GroupKFold \\
-    Riyadh OOF MedAPE       & \textbf{8.40\%} & In-sample cross-validation \\
+    Riyadh OOF $R^2$        & 0.9328 (leaky) & In-fold (v18, unseen district): 0.60 \\
+    Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (v18, unseen district): 17.6\% \\
     Riyadh holdout $R^2$    & 0.8142     & 2025 Q1--2026 Q4, $n=1{,}980$ \\
     Riyadh holdout MedAPE   & 14.01\%    & Out-of-sample stress test \\
     Riyadh holdout MAE      & 960 SAR/m$^2$ & Out-of-sample \\

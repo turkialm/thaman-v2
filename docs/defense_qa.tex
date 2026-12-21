@@ -138,8 +138,11 @@
 
 \begin{question}{Why is Riyadh holdout $R^2=0.81$ lower than OOF $R^2=0.93$?}
 \begin{shortanswer}
-OOF uses district-level training data; holdout is 2025 which is new macro
-conditions the model hasn't seen.
+Mostly a measurement leak: the district target encodings were computed on all
+training rows, so each held-out district carried its own price mean. Computed
+inside the folds (as an unseen district), the current v18 recipe scores OOF
+$R^2=0.60$ / MedAPE $=17.6\%$; for known districts the temporal holdout is the
+number to cite (v18: MedAPE $15.6\%$).
 \end{shortanswer}
 
 \begin{detail}
@@ -150,8 +153,12 @@ conditions the model hasn't seen.
   \item However, the training data is district-quarter aggregates --- every row
         already encodes the district's median price. When the model sees
         features for district X, those features are strongly correlated with
-        the district's own target. This inflates OOF metrics compared to a
-        truly unseen market.
+        the district's own target. The district target encodings were also
+        computed once on all training rows, not inside each fold, so a
+        held-out district carried its own price mean (correlation 0.95).
+        Corrected in December 2026 (L-43): with in-fold encodings the v18
+        recipe's OOF drops from $R^2=0.92$ / MedAPE $8.75\%$ to $R^2=0.60$ /
+        MedAPE $17.63\%$ (3 seeds); the model itself is unchanged.
   \item The holdout period is 2025 Q1--2026 Q4 --- entirely new market conditions
         including post-2024 macro shifts (REI index, salary data).
   \item A gap of $\approx 12\,R^2$ points ($0.93 \to 0.81$) is expected and
@@ -199,8 +206,9 @@ standard range, especially for district aggregates without parcel-level data.
   \item Saudi Arabia has no open parcel-level register. We use Ministry of
         Justice quarterly summaries --- district medians, not individual deeds.
   \item Given the data constraint, 14.01\% on 2025 holdout (new macro period)
-        is competitive. OOF MedAPE = 8.40\% shows the model fits well
-        within-sample.
+        is competitive. The OOF MedAPE of 8.40\% is inflated by the district
+        target-encoding leak (honest in-fold OOF on the current recipe:
+        17.6\%) and is not an accuracy figure.
   \item By property type: apartment MedAPE = 10.78\%, villa = 11.61\%.
         Residential plot has highest error (17.54\%) because land prices are
         most location-sensitive and plot-level features (shape, road frontage)
@@ -562,18 +570,20 @@ accuracy in premium districts.
 
 \begin{question}{Why is the Riyadh OOF score higher than the holdout --- is that overfitting?}
 \begin{shortanswer}
-Not classical overfitting --- it's temporal distribution shift plus a known
-limitation of district-level aggregates in GroupKFold.
+Not classical overfitting --- mainly a leak in the OOF itself (district target
+encodings computed on all training rows), plus temporal distribution shift.
 \end{shortanswer}
 
 \begin{detail}
-Three factors: (1) Holdout covers 2025 Q1--2026 Q4 --- entirely future quarters.
+Four factors: (0) the district target encodings were computed on all training
+rows, so each held-out district carried its own price mean; computed inside the
+folds, the v18 recipe's OOF is MedAPE $17.6\%$, not $8.75\%$ (L-43). (1) Holdout covers 2025 Q1--2026 Q4 --- entirely future quarters.
 (2) GroupKFold by district means the same calendar quarter appears across all
 folds, so the meta-learner sees some temporal structure during CV. (3) 5,793
 training rows across 163 districts gives sparse per-district coverage. The
 gap has narrowed significantly vs.\ v1 (8.28\% OOF vs.\ 23.45\% holdout $\to$
-8.40\% vs.\ 14.01\%), confirming that adding 2024 Metro-era data was the right
-call.
+8.40\% vs.\ 14.01\%; both OOF figures carry the same leak), confirming that
+adding 2024 Metro-era data was the right call.
 \end{detail}
 \end{question}
 
@@ -610,7 +620,7 @@ Three improvements would have the most impact:
         publishes parcel-level records, training set could expand from 7,773 to
         potentially hundreds of thousands of rows.
   \item As more 2025 quarters are published, retraining will close the
-        OOF-to-holdout gap as the Metro-era market becomes better represented.
+        holdout error as the Metro-era market becomes better represented.
   \item SA\_Aqar rental data currently provides 4 district-level medians ---
         expanding to individual listing attributes (floor number, exact interior
         size, renovation year) would add unobservable structural quality signals.

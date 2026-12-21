@@ -103,7 +103,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 > "مترو الرياض افتُتح عام 2024 وهو إشارة بنية تحتية جديدة يلتقطها النموذج — ما كان موجوداً في النماذج السابقة."
 
 **Metrics to highlight here:**
-> "On the training folds — out-of-fold cross-validation — the Riyadh model achieves R² = 0.92 and MedAPE = 8.6%. That's the figure that tells you the model has genuinely learned the Saudi market structure."
+> "Cross-validation on districts the model has never seen — with the district price encodings computed inside each fold — gives R² = 0.60 and MedAPE = 17.6% on the current recipe. (The older 0.92 / 8.6% figure leaked each district's own price and should not be quoted, L-43.)"
 
 > "On the holdout — all of 2026, four entirely unseen calendar quarters — R² = 0.75 and MedAPE = 15.5%. I'll explain that gap in a moment, but the short answer is: the holdout is a new-quarter stress test, not a random sample."
 
@@ -172,8 +172,8 @@ Print this section and keep it in your pocket.
 | Riyadh total rows | 6,910 | District-quarter obs., 2018–2025 |
 | Riyadh training rows | 5,793 | Trained on 2018–2024 (including Metro-era) |
 | Riyadh features | 149 | Transit, QoL, macro, rental |
-| Riyadh OOF R² | **0.9243** | 5-fold spatial GroupKFold |
-| Riyadh OOF MedAPE | **8.40%** | In-sample cross-validation |
+| Riyadh OOF R² | 0.9243 (leaky) | In-fold, v18 recipe, unseen district: 0.60 |
+| Riyadh OOF MedAPE | 8.40% (leaky) | In-fold, v18 recipe, unseen district: 17.6% |
 | Riyadh holdout R² | 0.7462 | holdout covers all of 2026, n=479 |
 | Riyadh holdout MedAPE | 15.45% | Out-of-sample stress test |
 | Riyadh holdout MAE | 960 SAR/sqm | Out-of-sample stress test |
@@ -194,9 +194,9 @@ Print this section and keep it in your pocket.
 
 **Q1: "Why is the Riyadh OOF score higher than the holdout — 0.92 vs 0.75? Isn't that overfitting?"**
 
-> **Short answer:** It's not classical overfitting — it's temporal distribution shift plus a known limitation of district-level aggregates in GroupKFold.
+> **Short answer:** It's not classical overfitting — mainly a leak in the OOF itself (the district price encodings were computed on all training rows, so each held-out district carried its own price), plus temporal distribution shift. Computed inside the folds, the OOF is R² 0.60 / MedAPE 17.6% on the current recipe.
 
-> **Long answer:** Three factors explain the gap. First, the holdout covers all of 2026 — an entirely unseen year, not a random sample from the same time period. Training runs through 2025, and 2026 represents a further market evolution the model has not seen. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 7,294 training rows across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout. The OOF MedAPE is 8.6% vs a holdout MedAPE of 15.5%. On the same 2026 rows the previous v13 model scored R² 0.69 and 18.1%, so v14 is a clear improvement. The holdout R² of 0.75 is the honest number — and it's competitive for a one-year out-of-time stress test on a 7,773-row dataset.
+> **Long answer:** Three factors explain the gap. First, the holdout covers all of 2026 — an entirely unseen year, not a random sample from the same time period. Training runs through 2025, and 2026 represents a further market evolution the model has not seen. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 7,294 training rows across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout; the largest one, found in December 2026 (L-43), is that the district target encodings were computed on all training rows, so each held-out district carried its own price mean. The OOF MedAPE is 8.6% vs a holdout MedAPE of 15.5%. On the same 2026 rows the previous v13 model scored R² 0.69 and 18.1%, so v14 is a clear improvement. The holdout R² of 0.75 is the honest number — and it's competitive for a one-year out-of-time stress test on a 7,773-row dataset.
 
 ---
 
