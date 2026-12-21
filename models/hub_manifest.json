@@ -1,5 +1,5 @@
 {
- "hub_revision": "c6fe8a1e32a62286d83b562c00bd6534621bc767",
+ "hub_revision": "bf150ef4ce26cfba5970b7327ff486d36ea85320",
  "files": {
   "models/thaman_stack.pkl": {
    "sha256": "cce446d08c26b06d034d4f13d98cfd39b3004d9b98afb0431b9cd5925055741f"
@@ -20,7 +20,7 @@
    "size": 3389294
   },
   "models/riyadh_meta.json": {
-   "size": 132989
+   "size": 133109
   },
   "models/riyadh_stack_plots.pkl": {
    "sha256": "466a346f64cf8f5c9f93510b64ff0be820f77744e09a1bd7d655eeedd73ec584"
