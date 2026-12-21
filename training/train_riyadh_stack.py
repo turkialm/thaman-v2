@@ -682,10 +682,27 @@ _CV_TARGET_AGG = ["district_median_price_sqm", "district_price_vs_city_avg", "di
 _CV_TARGET_ENC = ["district_encoded", "district_type_encoded", "district_apt_encoded",
                   "district_recent_encoded", "district_apt_recent_encoded"]
 _cv_price = work[TARGET].to_numpy(dtype=float)
+# cvfixlag (report only, apartment-CV check 2026-12-21): also hide the validation district's own price history.
+# Its lags become the city level of the same type and quarter (median of the training-fold districts' own lags,
+# i.e. their previous-quarter prices), which is what a district with no history of its own would get.
+_CV_LAG = ["district_lag1q_median_psqm", "district_lag2q_median_psqm", "district_lag_momentum",
+           "district_type_lag1q_psqm", "district_type_lag2q_psqm", "district_lag1q_std_psqm"]
+_cv_t = np.select([work["is_apartment"] == 1, work["is_residential_plot"] == 1, work["is_villa"] == 1],
+                  ["apt", "plot", "villa"], "bldg")
+_cv_tq = np.char.add(np.char.add(_cv_t.astype(str), "|"), work["quarter_id"].astype(int).astype(str).to_numpy().astype(str))
 
 
-def _cv_unseen(X_va, tr_idx):
+def _cv_unseen(X_va, tr_idx, va_idx=None):
     X_va = X_va.copy()
+    if "cvfixlag" in EXP and va_idx is not None:
+        for c in _CV_LAG:
+            if c not in feat_cols:
+                continue
+            j = feat_cols.index(c)
+            col = pd.Series(X_work[tr_idx, j])
+            by_tq = col.groupby(_cv_tq[tr_idx]).median()
+            by_t = col.groupby(_cv_t[tr_idx]).median()
+            X_va[:, j] = [by_tq.get(k, by_t.get(t, col.median())) for k, t in zip(_cv_tq[va_idx], _cv_t[va_idx])]
     for c in _CV_TARGET_AGG:
         if c in feat_cols:
             X_va[:, feat_cols.index(c)] = np.median(X_work[tr_idx, feat_cols.index(c)])
@@ -726,7 +743,7 @@ for fold, (tr_idx, va_idx) in enumerate(gkf.split(X_work, y_work, groups)):
     cat_models.append(m_cat)
 
     if "cvfix" in EXP:
-        _X_un = _cv_unseen(X_va, tr_idx)
+        _X_un = _cv_unseen(X_va, tr_idx, va_idx)
         for _o, _m in ((honest_xgb, m_xgb), (honest_lgb, m_lgb), (honest_cat, m_cat)):
             _o[va_idx] = _m.predict(_X_un)
 
