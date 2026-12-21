@@ -143,7 +143,7 @@ training rows, so each held-out district carried its own price mean. Computed
 inside the folds, the current v18 recipe scores OOF $R^2=0.60$ / MedAPE
 $=17.6\%$ for a district whose earlier prices are known (its lags stay), and
 a district with no price history of its own: $R^2=0.36$ / MedAPE $31.1\%$; for known districts the temporal holdout is the
-number to cite (served hybrid: MedAPE $14.94\%$ on district cells, $22.78\%$ on
+number to cite (served hybrid: MedAPE $14.94\%$ on district cells, $24.25\%$ on
 single deeds).
 \end{shortanswer}
 
@@ -167,7 +167,7 @@ single deeds).
         medians of few MOJ deeds (median 8.5), while training cells are large
         REGA/Open-Data aggregates (median 20), so they are noisier.
   \item The holdout numbers to cite (served hybrid): 215 district cells $R^2=0.7858$,
-        MedAPE$=14.94\%$ (v18 alone 15.61\%); one property: 22.78\% on 2,901
+        MedAPE$=14.94\%$ (v18 alone 15.61\%); one property: 24.25\% on 3,083
         individual 2026 deeds.
 \end{itemize}
 \end{detail}
@@ -191,7 +191,7 @@ district-quarter aggregates. Aggregates are smoother $\to$ higher $R^2$.
   \item Riyadh: 7,303 district-type-quarter cells. Averaging across many
         transactions removes micro-level noise. Explaining district-level
         medians is an easier task than individual sales: on single 2026 deeds
-        the Riyadh error is 22.78\%, against 14.94\% on district cells.
+        the Riyadh error is 24.25\%, against 14.94\% on district cells.
   \item Comparing the two $R^2$ directly is misleading --- apples and oranges.
 \end{itemize}
 \end{detail}
@@ -201,8 +201,8 @@ district-quarter aggregates. Aggregates are smoother $\to$ higher $R^2$.
 
 \begin{question}{Is the Riyadh error good enough?}
 \begin{shortanswer}
-Per property, the served Riyadh model scores MedAPE 22.78\% on 2,901 individual
-2026 deeds it never saw (plots 21.35\%, apartments 24.54\%). That is the figure to
+Per property, the served Riyadh model scores MedAPE 24.25\% on 3,083 individual
+2026 deeds it never saw (plots 22.71\%, apartments 25.85\%). That is the figure to
 compare with per-property AVM benchmarks; the 14.94\% holdout is a median over
 district cells and is not comparable with them.
 \end{shortanswer}
@@ -218,10 +218,10 @@ district cells and is not comparable with them.
         and is not an accuracy figure; in-fold CV gives 17.4\% with the district's
         price history and 31.2\% without (served hybrid).
   \item By property type (holdout cells / single deeds): apartments 15.16\% /
-        24.54\%; plots 14.75\% / 21.35\% (v18 alone 16.39\% / 23.07\%). Plots use a
+        25.85\%; plots 14.75\% / 22.71\% (v18 alone 16.39\% / 24.57\%). Plots use a
         time-adjusted district price; there are no 2026 villa deeds.
-  \item 80\% price ranges on 2026 Q2 deeds (calibrated on Q1): 84.1\% of real
-        prices inside, median half-width $\pm 55\%$.
+  \item 80\% price ranges on 2026 Q2 deeds (calibrated on Q1): 84.6\% of real
+        prices inside, median half-width $\pm 84\%$.
 \end{itemize}
 \end{detail}
 \end{question}
@@ -235,7 +235,7 @@ district cells and is not comparable with them.
 For training, the open sources are district aggregates (2018--2025). The MOJ open
 deeds (2020--2026 Q2) are individual but carry no property type or attributes,
 so they are aggregated to district-type cells for 2025 Q4 and used one by one
-to test the model (2,901 deeds in 2026, scored point in time).
+to test the model (3,083 deeds in 2026, scored point in time).
 \end{shortanswer}
 
 \begin{detail}
@@ -283,8 +283,8 @@ transactions 2022--2026, verified against PLUTO building records.
 \begin{question}{How do you validate your Riyadh predictions against real prices?}
 \begin{shortanswer}
 Against recorded sale prices the model never saw: all of 2026 is held out
-(215 district cells from 2026 Q1--Q2, MedAPE 14.94\%; 2,901 individual MOJ
-deeds, MedAPE 22.78\%), and the price ranges are checked on later deeds (84.1\%
+(215 district cells from 2026 Q1--Q2, MedAPE 14.94\%; 3,083 individual MOJ
+deeds, MedAPE 24.25\%), and the price ranges are checked on later deeds (84.6\%
 fall inside).
 \end{shortanswer}
 
@@ -293,7 +293,7 @@ fall inside).
   \item Training stops at the end of 2025; every 2026 record is a holdout the
         model never saw, so the test is out of time, as in real use.
   \item Individual MOJ open deeds after the calibration date (2026 Q2) check the
-        price ranges: 84.1\% of real prices fall inside (median $\pm 55\%$).
+        price ranges: 84.6\% of real prices fall inside (median $\pm 84\%$).
   \item Villas have no 2026 deals, so they are checked against REGA's published
         district villa prices.
   \item The model uses recorded deal prices only; for-sale listing prices are
@@ -505,7 +505,7 @@ range. Capped at 2025 as the nearest in-distribution year.
     Target            & USD total price & SAR/m$^2$ \\
     Holdout split     & Newest 15\% by date & 2026 Q1--Q2 (215 cells) \\
     $R^2$             & 0.6495 & 0.7858 (cells) \\
-    MedAPE            & 20.32\% & 14.94\% cells; 22.78\% single deeds \\
+    MedAPE            & 20.32\% & 14.94\% cells; 24.25\% single deeds \\
     Unique features   & Prior sale price, HPD violations, 311 complaints, MTA quality, walk score & Metro (2024), air quality, mosque proximity, REI macro index, salary data \\
     \bottomrule
   \end{tabular}
@@ -598,7 +598,7 @@ $31.1\%$ without it), not $8.75\%$ (L-43). (1) Holdout covers 2026 Q1--Q2 --- en
 folds, so the meta-learner sees some temporal structure during CV. (3) 7,303
 training cells across 163 districts gives sparse per-district coverage. The
 holdout improved from v1's 23.45\% to the served hybrid's 14.94\% (district
-cells; 22.78\% on single deeds).
+cells; 24.25\% on single deeds).
 \end{detail}
 \end{question}
 
@@ -681,7 +681,7 @@ driving any given estimate.
   \item \textbf{Riyadh training data are district-type-quarter cells, not
         individual typed transactions.}\\
         \textit{``The open MOJ deeds are individual but untyped; we use them as
-        2025 Q4 cells and to test one property at a time (22.78\% on 2,901 deeds,
+        2025 Q4 cells and to test one property at a time (24.25\% on 3,083 deeds,
         against 14.94\% on district cells).''}
 
   \item \textbf{Riyadh open data end at 2026 Q2.}\\

@@ -3,35 +3,35 @@
   "clip": 1.5,
   "check": {
     "fit_before": "2026-04-01",
-    "test_deals": 1047,
-    "medape_before": 23.08,
-    "medape_after": 21.08,
-    "bias_after_pct": 1.6,
+    "test_deals": 1111,
+    "medape_before": 24.56,
+    "medape_after": 22.5,
+    "bias_after_pct": 0.1,
     "by_type": {
       "apartment": [
-        26.3,
-        22.9
+        27.4,
+        24.0
       ],
       "residential_plot": [
-        20.3,
-        19.1
+        22.3,
+        20.5
       ]
     }
   },
   "types": {
     "apartment": {
-      "log_a0": 4.9337,
-      "a0_sqm": 138.9,
-      "slope": -0.3828,
-      "intercept": 0.0162,
-      "n": 1528
+      "log_a0": 4.9353,
+      "a0_sqm": 139.1,
+      "slope": -0.4242,
+      "intercept": 0.0063,
+      "n": 1613
     },
     "residential_plot": {
       "log_a0": 5.9915,
       "a0_sqm": 400.0,
-      "slope": -0.1778,
-      "intercept": 0.0679,
-      "n": 1373
+      "slope": -0.181,
+      "intercept": 0.0596,
+      "n": 1470
     }
   }
 }

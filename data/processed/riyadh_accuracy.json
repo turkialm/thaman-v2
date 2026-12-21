@@ -2,29 +2,35 @@
  "model_version": "riyadh_v18_hybrid_plots",
  "built": "2026-12-22",
  "deeds": {
-  "medape_pct": 22.78,
-  "n": 2901,
+  "medape_pct": 24.25,
+  "n": 3083,
   "by_type": {
    "apartment": {
-    "medape_pct": 24.54,
-    "n": 1528
+    "medape_pct": 25.85,
+    "n": 1613
    },
    "residential_plot": {
-    "medape_pct": 21.35,
-    "n": 1373
+    "medape_pct": 22.71,
+    "n": 1470
    }
   },
   "period": "2026 Q1 – 2026 Q2",
-  "what": "single MOJ open deeds the model never trained on, served price (point in time); size adjustment fitted on the other quarter's deeds (cross-fit, L-44)",
-  "in_sample_medape_pct": 22.33,
+  "what": "single MOJ open deeds the model never trained on, served price (point in time); size adjustment fitted on the other quarter's deeds (cross-fit, L-44); every deed, the cleaner's IQR outliers included (L-45)",
+  "in_sample_medape_pct": 24.03,
+  "n_iqr_outliers": 182,
+  "clean_deeds_medape_pct": 22.56,
+  "clean_deeds_by_type": {
+   "apartment": 24.58,
+   "residential_plot": 20.98
+  },
   "v18": {
-   "medape_pct": 23.76,
-   "in_sample_medape_pct": 23.09,
+   "medape_pct": 25.28,
    "by_type": {
-    "apartment": 24.54,
-    "residential_plot": 23.07
+    "apartment": 25.85,
+    "residential_plot": 24.57
    },
-   "what": "v18 alone on the same deeds (2026-12-18 point-in-time scores), same cross-fit"
+   "clean_deeds_medape_pct": 23.58,
+   "what": "v18 alone on the same 3,083 deeds (point-in-time scores without the plots model), same cross-fit, IQR outliers included"
   }
  },
  "holdout_cells": {

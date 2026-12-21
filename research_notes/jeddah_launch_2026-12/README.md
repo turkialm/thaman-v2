@@ -16,29 +16,33 @@ Riyadh has no new open data:
 
 ## Checks: 6 seeds (42, 7, 2026, 1, 2, 3), MedAPE %
 
-| Split | Segment | n | training-style | served-style | district×type baseline |
-|---|---|---|---|---|---|
-| C 2026 Q2–Q3 (train ≤ 2026 Q1) | all | 7,101 | 13.96 ± 0.07 | **14.04** ± 0.10 | 14.65 |
-| C | apartments | 4,050 | 12.36 | 12.53 | 12.62 |
-| C | plots | 3,051 | 16.71 | 16.76 | 18.75 |
-| B 2026 Q1 (train ≤ 2025 Q4) | all | 3,610 | 13.24 | 13.15 | 14.15 |
-| B | apartments | 2,062 | 12.00 | 11.86 | 12.50 |
-| B | plots | 1,548 | 15.40 | 15.33 | 18.14 |
+Every deed counts (L-45, 2026-12-22): the cleaner's 1.5×IQR price filter is computed per district × year on a set that holds the test deeds, so it now applies to training only. "Served, all deeds" is the headline; "served, clean deeds" is the old figure.
+
+| Split | Segment | n (all / clean) | training-style (clean) | served, clean deeds | **served, all deeds** | baseline, all deeds |
+|---|---|---|---|---|---|---|
+| C 2026 Q2–Q3 (train ≤ 2026 Q1) | all | 7,594 / 7,101 | 13.96 ± 0.07 | 14.04 ± 0.10 | **15.33** ± 0.07 | 16.14 |
+| C | apartments | 4,265 / 4,050 | 12.36 | 12.53 | **13.32** | 13.51 |
+| C | plots | 3,329 / 3,051 | 16.71 | 16.76 | **19.06** | 21.97 |
+| B 2026 Q1 (train ≤ 2025 Q4) | all | 3,894 / 3,610 | 13.24 | 13.15 | **14.48** | 15.81 |
+| B | apartments | 2,176 / 2,062 | 12.00 | 11.86 | **12.61** | 13.20 |
+| B | plots | 1,718 / 1,548 | 15.40 | 15.33 | **17.98** | 20.97 |
+
+- Baseline: the district × type price of the last 4 quarters (≥ 3 deeds), else the city's type price last quarter, × area, on the same deeds.
 
 - "Served-style" means the features are rebuilt the way the API builds them (`models/jeddah.feature_row`), from earlier quarters only. The known skew (rel_area and log_n_dq use the deed's own quarter in training) costs +0.08 pt on C and −0.09 pt on B.
 - Split C types come from the labeller, not the deed. MOJ shows types only in 2023 Q1, so villas are filed with plots and are not offered.
 
 ## Ranges and confidence labels
 - 80% ranges per type × evidence bucket. "Fresh" means the type has a ≥ 3-deed cell last quarter and ≥ 10 deeds in 4 quarters; anything else is "thin".
-- The ranges are fitted on served-style C residuals (seed 42). Fitted on 2026 Q2 and counted on Q3: 81.4% coverage (3,082 deeds).
-- Label check, MedAPE on C:
+- The ranges are fitted on served-style C residuals of every deed (seed 42, outliers kept, L-45). A bucket with fewer than 100 residuals uses its type's (apartment thin had 53). Fitted on 2026 Q2 and counted on Q3: 81.6% coverage (3,287 deeds), median ±34.7%. Before L-45 (clean deeds only): 81.4%, ±29.5%.
+- Label check, MedAPE on C, every deed (L-45; label from the range width, UI cut-offs 0.61 / 1.05):
 
 | Bucket | Label | MedAPE | n |
 |---|---|---|---|
-| apartment fresh | high | 12.6 | 3,997 |
-| plot fresh | medium | 16.8 | 2,951 |
-| plot thin | low | 23.9 | 100 |
-| apartment thin | low | 12.0 | 53 (small, not ordered) |
+| apartment fresh | high | 13.3 | 4,208 |
+| apartment thin (type's range) | high | 16.0 | 57 |
+| plot fresh | medium | 18.9 | 3,220 |
+| plot thin | low | 30.2 | 109 |
 
 ## Deploy (not done)
 1. Upload `models/jeddah_stack.pkl` to thaman-models.

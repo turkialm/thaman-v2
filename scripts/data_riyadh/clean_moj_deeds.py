@@ -16,6 +16,11 @@ output reproduces the training input exactly. MOJ stops carrying Riyadh city aft
 (deeds moved to the Real Estate Registry), so there is no later batch.
 
     python scripts/data_riyadh/clean_moj_deeds.py  ->  data/processed/riyadh_moj_deeds.csv
+                                                   + data/processed/riyadh_moj_deeds_iqr_outliers.csv
+
+L-45 (2026-12-21): the IQR rule uses the batch's own deeds, so a test deed dropped by it is dropped by its own
+price (a real request never is). The training input keeps the rule (riyadh_moj_deeds.csv, unchanged); the
+dropped deeds go to a second file so point-in-time scores, the deed error and the price ranges cover every deed.
 """
 import json
 import sys
@@ -29,6 +34,7 @@ sys.path.insert(0, str(REPO))
 from api.riyadh_market import norm_district  # noqa: E402  THAMAN's own matcher
 
 OUT = REPO / "data/processed/riyadh_moj_deeds.csv"
+OUT_IQR = REPO / "data/processed/riyadh_moj_deeds_iqr_outliers.csv"
 BATCHES = [("2025-07-01", "2026-04-01"), ("2026-04-01", "2026-07-01")]
 SRC = REPO / "data/new_data_2026-12-09/riyadh/moj_sales_official"
 FILES = ["moj_sales_2025_Q3.csv", "moj_sales_2025_Q4.csv", "moj_sales_2026_Q1.csv", "moj_sales_2026_Q2.csv"]   # 2026 Q3: 1 Riyadh deed
@@ -105,20 +111,27 @@ def clean(lo, hi):
     q1 = rel.groupby([m.dk, m.type]).transform(lambda s: s.quantile(.25))
     q3 = rel.groupby([m.dk, m.type]).transform(lambda s: s.quantile(.75))
     keep = ~big | rel.between(q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1))
+    out = m[~keep].copy()
     m = m[keep].copy()
     log.append(("IQR outliers per district x type dropped (cells >= 5)", len(m)))
 
-    m["q"] = m.date.dt.year * 10 + m.date.dt.quarter
-    m = m.sort_values(["date", "deal_ref"]).drop(columns=["psqm_r", "class_ar"])
+    def tidy(x):
+        x["q"] = x.date.dt.year * 10 + x.date.dt.quarter
+        return x.sort_values(["date", "deal_ref"]).drop(columns=["psqm_r", "class_ar"])
+    m, out = tidy(m), tidy(out)
     for k, v in log:
         print(f"{v:>9,}  {k}")
     print("unmatched districts (top):", unmatched.head(8).to_dict(), "| total rows", int(unmatched.sum()))
-    return m
+    return m, out
 
 
 def main():
-    m = pd.concat([clean(lo, hi) for lo, hi in BATCHES], ignore_index=True)
+    parts = [clean(lo, hi) for lo, hi in BATCHES]
+    m = pd.concat([a for a, _ in parts], ignore_index=True)
     m.to_csv(OUT, index=False, encoding="utf-8-sig")
+    o = pd.concat([b for _, b in parts], ignore_index=True)
+    o.to_csv(OUT_IQR, index=False, encoding="utf-8-sig")
+    print(f"{len(o):,} IQR outliers -> {OUT_IQR.relative_to(REPO)} (scored and counted, not trained on; L-45)")
     print(f"{len(m):,} deeds -> {OUT.relative_to(REPO)} | by quarter:", m.q.value_counts().sort_index().to_dict(),
           "| by type:", m.type.value_counts().to_dict())
 

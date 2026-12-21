@@ -11,8 +11,9 @@ raw scores, each deed at its district's point, district_ok only) x the served si
 (quarters v17 never trained on). MOJ has no type: < 250 m2 = apartment, else residential plot (villas
 mixed in). Villas and buildings have no typed deeds: their groups fall back to all deeds (__all__).
 
-Bulk batches are already one deal (clean_moj_deeds.py, L-23); non-market deeds are trimmed IAAO-style
-(1.5xIQR Tukey fences on log(deal / its district x type x half-year median), cells >= 5 deals).
+Bulk batches are already one deal (clean_moj_deeds.py, L-23). Every deed counts, the cleaner's IQR outliers too
+(L-45): the IAAO trim this script used (1.5xIQR on log(deal / its district x type x half-year median)) took its
+fences from the deals being checked, so it dropped them by their own price; `market_deals(iqr_trim=True)` keeps it.
 Groups: property type x predicted-price tier (known at serving time), recency-weighted (rho per month).
 Honest check: calibrate on deeds before --split (2026 Q1), test on later ones (2026 Q2). The production
 table is then fitted on all of them. The v16 per-type alphas (plots 85%, apartments 75%) were tuned on
@@ -55,10 +56,13 @@ def fit_ranges(score, group, age, alpha=0.2, rho=0.85):
     return t
 
 
-def market_deals(p: pd.DataFrame) -> pd.DataFrame:
+def market_deals(p: pd.DataFrame, iqr_trim: bool = False) -> pd.DataFrame:
     """Arm's-length market sales, each counted once: bulk batches (identical date, district, type and
-    SAR/m²) collapsed to one deal (ledger L-23), then the IAAO 1.5×IQR non-market trim."""
+    SAR/m²) collapsed to one deal (ledger L-23). The IAAO 1.5×IQR trim is off by default since L-45: its cells
+    include the deals being checked, so it drops them by their own price, and a real request is never trimmed."""
     p = p.drop_duplicates(BULK_KEY).copy()
+    if not iqr_trim:
+        return p
     half = p.date.dt.year * 2 + (p.date.dt.month > 6)
     cell = p.groupby([p.district_ar, p.ptype, half]).psqm
     rel, big = np.log(p.psqm / cell.transform("median")), cell.transform("size") >= 5
@@ -82,7 +86,7 @@ def main():
     p["pred_psqm"] = A.apply(p, size)                      # as served: raw score × size adjustment
     n0 = len(p)
     p = market_deals(p)
-    print(f"bulk collapse + IAAO trim: kept {len(p)} of {n0} deals")
+    print(f"bulk collapse (no IQR trim, L-45): kept {len(p)} of {n0} deals")
     p["score"] = np.abs(np.log(p.psqm) - np.log(p.pred_psqm))
     p["group"] = p.ptype + "|" + p.pred_psqm.map(tier)
     p["age"] = p.date.dt.year * 12 + p.date.dt.month
@@ -108,7 +112,7 @@ def main():
 
     table = fit_ranges(p.score, p.group, p.age, a.alpha, a.rho)
     doc = {"alpha": a.alpha, "level": 1 - a.alpha, "method": "mondrian split conformal, recency-weighted",
-           "score": "|log y - log yhat| on individual MOJ deeds (IAAO 1.5xIQR non-market trim)", "source": "MOJ open data sale deeds (open.data.gov.sa)", "groups": "property type | predicted-price tier",
+           "score": "|log y - log yhat| on every individual MOJ deed, IQR outliers included (L-45)", "source": "MOJ open data sale deeds (open.data.gov.sa)", "groups": "property type | predicted-price tier",
            "group_sep": "|", "tiers": [list(t) for t in TIERS], "rho_per_month": a.rho,
            "alpha_by_type": ALPHA_BY_TYPE,
            "calibration_rows": int(len(p)), "calibration_period": [str(p.date.min().date()), str(p.date.max().date())],

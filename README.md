@@ -87,11 +87,11 @@ Key features: NTA × building-type temporal lag (2 lags + momentum), BBL buildin
 | Cross-validation, district with no price history of its own | R² 0.36 · MedAPE 31.2% |
 | Holdout R² (MOJ 2026 Q1–Q2 district cells, unseen) | 0.79 |
 | Holdout MedAPE (per district cell) | 14.9% |
-| Individual MOJ deeds, 2026 Q1–Q2 (per property, point in time, as served) | 22.8% |
+| Individual MOJ deeds, 2026 Q1–Q2 (per property, point in time, as served, price outliers kept) | 24.3% |
 | CV | 5-fold Spatial GroupKFold by district |
 | Stack | XGBoost + LightGBM + CatBoost + Ridge meta |
 
-The served model is a hybrid: residential plots are priced by a second stack that adds a time-adjusted district plot price (7 features from earlier quarters only); apartments and villas by v18. Holdout MedAPE by type (cells / single deeds): Apartment 15.2% / 24.5% · Residential Plot 14.8% / 21.4% (v18 alone: plots 16.4% / 23.1%, all deeds 23.8%). MOJ deeds carry no villa or building type. Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. A cell is a median of at least 3 deeds, so its error is lower than one property's. The deed error uses a size adjustment fitted on the other quarter's deeds (L-44). For a district with no price history the plots model gives no gain (plots 39.7% vs v18 39.1%).
+The served model is a hybrid: residential plots are priced by a second stack that adds a time-adjusted district plot price (7 features from earlier quarters only); apartments and villas by v18. Holdout MedAPE by type (cells / single deeds): Apartment 15.2% / 25.9% · Residential Plot 14.8% / 22.7% (v18 alone: plots 16.4% / 24.6%, all deeds 25.3%). MOJ deeds carry no villa or building type. Trained on 7,303 district × type × quarter records through 2025, tested on 215 from 2026. A cell is a median of at least 3 deeds, so its error is lower than one property's. The deed error uses a size adjustment fitted on the other quarter's deeds (L-44) and counts every deed, including the 182 the training cleaner's price-outlier filter drops (22.6% without them, L-45). For a district with no price history the plots model gives no gain (plots 39.7% vs v18 39.1%).
 
 v18 (2026-12-18) serves the price index and the district × type encoding exactly as the model was trained on them (point-in-time GASTAT index; one encoding per district and type instead of an all-type median). Open data only (since v17): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. MOJ open deeds end in 2026 Q2 (deeds moved to the Real Estate Registry), so district prices and the plots model's time-adjusted price are frozen there. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.6% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
 
@@ -211,7 +211,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 236 tests across 20 files
+├── tests/                # 237 tests across 20 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -239,7 +239,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 236 tests across 20 files
+python -m pytest tests/ -q   # 237 tests across 20 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.

@@ -53,6 +53,12 @@ def main():
                 "fitted on the other quarter's deeds (cross-fit, L-44)",
         "in_sample_medape_pct": round(float(p.ape_in.median()), 2),
     }
+    if "iqr_out" in p:      # L-45: every deed counts; the old figure (IQR outliers dropped by their own price) next to it
+        c = p[~p.iqr_out.astype(bool)]
+        deeds["n_iqr_outliers"] = int(p.iqr_out.astype(bool).sum())
+        deeds["clean_deeds_medape_pct"] = round(float(c.ape.median()), 2)
+        deeds["clean_deeds_by_type"] = {t: round(float(g.ape.median()), 2) for t, g in c.groupby("ptype")}
+        deeds["what"] += "; every deed, the cleaner's IQR outliers included (L-45)"
     v18 = old.get("deeds", {}).get("v18")
     if v18:
         deeds["v18"] = v18

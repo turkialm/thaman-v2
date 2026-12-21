@@ -152,9 +152,10 @@ priced by a variant that adds a time-adjusted district plot price (7 features,
 earlier quarters only), every other type by the base stack (v18). On 215
 district \texttimes{} type \texttimes{} quarter cells from 2026 Q1--Q2 (medians of
 at least 3 deeds) it scores R\textsuperscript{2} = 0.7858 / MedAPE = 14.94\% (v18 alone:
-0.7752 / 15.61\%); on 2,901 individual 2026 deeds, scored point in time as the
-app serves them, MedAPE = 22.78\% (v18 23.76\%; plots 21.35\%, apartments
-24.54\%). The cell figure is a median of district medians; the per-deed figure
+0.7752 / 15.61\%); on 3,083 individual 2026 deeds, scored point in time as the
+app serves them, MedAPE = 24.25\% (v18 25.28\%; plots 22.71\%, apartments
+25.85\%; every deed counts, including the 182 that the training
+cleaner's price-outlier filter would drop: without them 22.56\%). The cell figure is a median of district medians; the per-deed figure
 is the error on one property. In-fold cross-validation gives MedAPE
 17.4\% for a district whose earlier prices are known and 31.2\% for a
 district with no price history (an earlier OOF of 8.40\% leaked each
@@ -248,7 +249,7 @@ This project addresses four gaps:
         on open data only (7,303 training cells, 117 features; plots add a
         time-adjusted district price), with the identical stacking architecture.
         Holdout of 215 district-type-quarter cells (2026 Q1--Q2): MedAPE
-        14.94\% ($R^2$ 0.7858); 2,901 individual 2026 deeds: MedAPE 22.78\%.
+        14.94\% ($R^2$ 0.7858); 3,083 individual 2026 deeds: MedAPE 24.25\%.
 \end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -925,7 +926,8 @@ Earlier versions also used a listings-based rental dataset (SA\_Aqar) and a
 private deal feed; both were removed (v16, v17) because their licences do not
 allow this use. Training: 7,303 cells, 2018 Q1--2025 Q4; holdout: 215 cells from
 2026 Q1--Q2 with $\geq 3$ deeds each (2,451 of 3,150 deeds, 86 districts).
-Single deeds (2,901 in 2026 Q1--Q2 whose district the app resolves) are scored
+Single deeds (3,083 in 2026 Q1--Q2 whose district the app resolves; the
+price-outlier filter applies to training only, never to test deeds) are scored
 separately, point in time, exactly as the app serves them.
 
 \subsection{Feature Engineering (117 features; plots model 124)}
@@ -980,14 +982,14 @@ Target: $\log_1p(\text{SAR/m}^2)$.
     CV in-fold, no district price history (hybrid) & 0.36 & 31.2\% \\
     Holdout, 215 district-type-quarter cells (hybrid) & 0.7858 & 14.94\% \\
     \quad v18 alone, same cells & 0.7752 & 15.61\% \\
-    Single deeds 2026 Q1--Q2, $n=2{,}901$ (hybrid, per property) & --- & 22.78\% \\
-    \quad v18 alone, same deeds & --- & 23.76\% \\
+    Single deeds 2026 Q1--Q2, $n=3{,}083$ (hybrid, per property) & --- & 24.25\% \\
+    \quad v18 alone, same deeds & --- & 25.28\% \\
     \bottomrule
   \end{tabular}
   \par\smallskip\small Cells are medians of at least 3 deeds, so their error is lower
   than one property's. Deed errors use a size adjustment fitted on the other
   quarter's deeds (cross-fit; fitted on the same deeds they read 22.33\% and 23.09\%). Holdout MAE 1,033 SAR per square metre. 80\% price ranges on 2026 Q2
-  deeds (calibrated on Q1): coverage 84.1\%, median half-width 55\%
+  deeds (calibrated on Q1): coverage 84.6\%, median half-width 84\%
   (plots 84.9\% / 55\%, apartments 83.4\% / 69\%).
 \end{table}
 
@@ -1011,8 +1013,8 @@ Plots gain most from the time-adjusted price: 3-seed means, holdout cells
     \toprule
     Type & MedAPE & Notes \\
     \midrule
-    Apartment (شقة) & 15.16\% / 24.54\% & v18 stack; 112 cells / 1,528 deeds \\
-    Plot (قطعة أرض) & 14.75\% / 21.35\% & plots model (v18: 16.39\% / 23.07\%); 103 cells / 1,373 deeds \\
+    Apartment (شقة) & 15.16\% / 25.85\% & v18 stack; 112 cells / 1,613 deeds \\
+    Plot (قطعة أرض) & 14.75\% / 22.71\% & plots model (v18: 16.39\% / 24.57\%); 103 cells / 1,470 deeds \\
     Villa (فيلا)    & --- & no 2026 villa deeds (REGA 2025 villa check 15.4\%) \\
     \bottomrule
   \end{tabular}
@@ -1101,8 +1103,8 @@ standards. The table below maps each standard to THAMAN's implementation:
     QC Standard & THAMAN Implementation \\
     \midrule
     1.\ Credibility \& accuracy &
-      MedAPE$=20.32\%$ on 27,763 holdout transactions (NYC); MedAPE$=22.78\%$
-      on 2,901 individual 2026 deeds and $14.94\%$ on 215 district-type-quarter
+      MedAPE$=20.32\%$ on 27,763 holdout transactions (NYC); MedAPE$=24.25\%$
+      on 3,083 individual 2026 deeds and $14.94\%$ on 215 district-type-quarter
       cells (Riyadh). Borough- and
       type-level breakdowns publicly reported. Confidence score (0--100)
       with letter grade at inference time. \\[4pt]
@@ -1115,7 +1117,7 @@ standards. The table below maps each standard to THAMAN's implementation:
       lender affiliation. Full audit trail from raw data to deployed model. \\[4pt]
     4.\ Random sample testing &
       15\% time-based holdout ($n=27{,}763$, NYC) and fully out-of-sample
-      2026 Q1--Q2 holdout (215 cells, Riyadh) plus point-in-time scoring of 2,901 2026 deeds. Spatial GroupKFold CV
+      2026 Q1--Q2 holdout (215 cells, Riyadh) plus point-in-time scoring of 3,083 2026 deeds. Spatial GroupKFold CV
       (10-fold NYC, 5-fold Riyadh) prevents geographic leakage. \\[4pt]
     5.\ Nondiscrimination &
       No protected-class attributes in the feature set. NTA/district
@@ -1150,7 +1152,7 @@ reflects genuine market equilibrium rather than aspirational initial asks.
   \item \textbf{Co-op discount}: the ``board approval discount'' (10--50\% per sqft vs
         equivalent condos) cannot be quantified from public records.
   \item \textbf{Riyadh granularity}: district-level aggregates cannot capture within-district
-        variance (single deeds 22.78\% vs 14.94\% on district cells).
+        variance (single deeds 24.25\% vs 14.94\% on district cells).
   \item \textbf{Riyadh data end at 2026 Q2}: MOJ open deeds stop in 2026 Q2 (deeds moved to
         the Real Estate Registry), so the district lags and the plots model's
         time-adjusted price are frozen at that quarter; serving reads the
@@ -1161,7 +1163,7 @@ reflects genuine market equilibrium rather than aspirational initial asks.
         segment (systematic underprediction as plot prices surged in 2025 faster than
         the lagged district features could track; citywide lags did not help). The
         hybrid's plots model addresses this with a time-adjusted district price
-        (plots: 2026 deeds 23.07 $\to$ 21.35\%), but plot deeds remain noisy and
+        (plots: 2026 deeds 24.57 $\to$ 22.71\%), but plot deeds remain noisy and
         cheap plots carry wide ranges.
   \item \textbf{assesstot imputation}: assumes stable assessment ratios.
 \end{enumerate}
@@ -1217,8 +1219,8 @@ A parallel Riyadh extension demonstrates cross-market generalisability of the
 stacking architecture. Trained on open data only (7,303 district-type-quarter
 cells, 2018--2025, 117 features) and served as a hybrid (plots priced with a
 time-adjusted district price, other types by the v18 stack), it scores MedAPE
-$14.94\%$ ($R^2 = 0.7858$) on 215 held-out 2026 district cells and $22.78\%$
-on 2,901 individual 2026 deeds scored point in time; in-fold cross-validation
+$14.94\%$ ($R^2 = 0.7858$) on 215 held-out 2026 district cells and $24.25\%$
+on 3,083 individual 2026 deeds scored point in time; in-fold cross-validation
 gives 17.4\% for a district whose price history is known and 31.2\% for one
 with none (the earlier 8.40\% OOF leaked district prices, L-43). The identical
 pipeline---GroupKFold CV, Ridge meta-learner, KD-tree spatial lookups, FastAPI

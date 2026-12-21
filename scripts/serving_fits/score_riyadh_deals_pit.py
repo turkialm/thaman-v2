@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "serving_fits"))
 DEEDS = ROOT / "data/processed/riyadh_moj_deeds.csv"
+DEEDS_IQR = ROOT / "data/processed/riyadh_moj_deeds_iqr_outliers.csv"   # L-45: scored too (iqr_out = True)
 OUT = ROOT / "data/processed/riyadh_moj_pit_preds_raw.csv"
 PTYPE = {"apartment": "apartment", "plot_or_villa": "residential_plot"}
 OUT_OF_TIME_FROM = 20261          # first quarter the shipped model never trained on
@@ -53,7 +54,10 @@ def district_lookup(rows: pd.DataFrame, asof: int):
 
 
 def load_deeds() -> pd.DataFrame:
-    d = pd.read_csv(DEEDS, parse_dates=["date"], encoding="utf-8-sig")
+    d = pd.read_csv(DEEDS, parse_dates=["date"], encoding="utf-8-sig").assign(iqr_out=False)
+    if DEEDS_IQR.exists():      # deeds the cleaner's IQR rule dropped by their own price: a request is never dropped
+        d = pd.concat([d, pd.read_csv(DEEDS_IQR, parse_dates=["date"], encoding="utf-8-sig").assign(iqr_out=True)],
+                      ignore_index=True)
     d["ptype"] = d.type.map(PTYPE)
     return d.rename(columns={"area_sqm": "area"}).reset_index(drop=True)
 
@@ -107,8 +111,8 @@ def main():
             S._riyadh_stack, M._RIYADH_SIZE["par"] = stack, par
             M._ratio_cache.clear()
     d["pred_psqm"], d["warnings"] = preds, warns
-    out = d[["deal_ref", "date", "q", "district_ar", "ptype", "area", "psqm", "bulk_n", "district_ok", "pred_psqm",
-             "warnings"]].dropna(subset=["pred_psqm"])
+    out = d[["deal_ref", "date", "q", "district_ar", "ptype", "area", "psqm", "bulk_n", "district_ok", "iqr_out",
+             "pred_psqm", "warnings"]].dropna(subset=["pred_psqm"])
     out.to_csv(OUT, index=False, encoding="utf-8-sig")
     ok = out[out.district_ok]
     ape = (ok.pred_psqm / ok.psqm - 1).abs()

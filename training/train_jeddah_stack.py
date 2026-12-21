@@ -23,6 +23,7 @@ data/processed/coverage_outline_jeddah.geojson.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
@@ -50,6 +51,7 @@ SEEDS = [42, 7, 2026, 1, 2, 3]
 CHECK_SPLITS = {"B_2026Q1": (20254, [20261]), "C_2026Q2Q3": (20261, [20262, 20263])}
 OUT_CHECK = ROOT / "research_notes" / "jeddah_launch_2026-12"
 EVIDENCE = ("fresh", "thin")          # range buckets: lag_age == 1 and lag4_n >= 10, else thin
+MIN_GROUP = 100                       # a range bucket with fewer residuals uses its type's residuals (L-45)
 
 
 # ───────────────────────── data (prototype pipeline) ─────────────────────────
@@ -63,6 +65,39 @@ def build():
     d = V2.labeller(d, rega, log)
     d = V1.lags(d)
     return d, m, rega, log
+
+
+def build_with_outliers():
+    """The same pipeline with the IQR outliers kept and flagged (`iqr_out`). L-45: the prototype's IQR filter is
+    computed per district x year from deeds that include the test deeds themselves, so dropping test deeds with it
+    uses their own price; a real request is never filtered. Training keeps the filtered deeds (`build`); test
+    deeds and range residuals come from here (served-style features only, from the clean tables)."""
+    orig = J.flag
+
+    def flag_keep(x):
+        x = orig(x)
+        x["iqr_out"] = x.iqr_outlier.copy()
+        x["clean"] = x["clean"] | x.iqr_outlier
+        return x
+    J.flag = flag_keep
+    try:
+        log = {}
+        d, _ = V2.load(log)
+    finally:
+        J.flag = orig
+    d["month"] = d.date.dt.month
+    d = V1.lab_features(d)
+    return d
+
+
+def test_deeds(da, rega, lab, test_q, tables):
+    """Test deeds of `test_q` with IQR outliers kept; type = MOJ type if present, else the production labeller."""
+    te = da[da.quarter_id.isin(test_q) & da.district.isin(tables["districts"])].copy()
+    te["share_apt_prior"] = V2.share_prior(rega, te)
+    p = lab.predict_proba(te[LAB_FEATS].to_numpy(float))[:, 1]
+    te["type"] = np.where(te.true_type.eq("apartment"), "apartment",
+                          np.where(te.true_type.isin(["plot", "villa"]), "plot", np.where(p >= 0.5, "apartment", "plot")))
+    return te
 
 
 def fit_labeller(d):
@@ -159,6 +194,7 @@ def check():
     t0 = time.time()
     d, m, rega, log = build()
     lab = fit_labeller(d)
+    da = build_with_outliers()
     d = d[d.quarter_id >= 20211].copy()
     OUT_CHECK.mkdir(parents=True, exist_ok=True)
     rows, resid = [], []
@@ -167,31 +203,42 @@ def check():
         te = d[d.quarter_id.isin(test_q)].copy()
         tables = serving_tables(d, rega, cut)
         sv = served_frame(te, tables, lab)
-        y = te.psqm.to_numpy()
-        P_tr, P_sv = [], []
+        ta = test_deeds(da, rega, lab, test_q, tables)                 # L-45: outliers kept (served style)
+        sa = served_frame(ta, tables, lab)
+        y, ya, oa = te.psqm.to_numpy(), ta.psqm.to_numpy(), ta.iqr_out.to_numpy()
+        P_tr, P_sv, P_all = [], [], []
         for s in SEEDS:
             st = fit_stack(tr, s)
             P_tr.append(np.exp(stack_predict(st, te[FEATS])))
             P_sv.append(np.exp(stack_predict(st, sv[FEATS])))
-            print(split, s, f"{time.time() - t0:.0f}s", f"train-style {medape(P_tr[-1], y):.2f}", f"served {medape(P_sv[-1], y):.2f}", flush=True)
-        P_tr, P_sv = np.array(P_tr), np.array(P_sv)
+            P_all.append(np.exp(stack_predict(st, sa[FEATS])))
+            print(split, s, f"{time.time() - t0:.0f}s", f"train-style {medape(P_tr[-1], y):.2f}", f"served {medape(P_sv[-1], y):.2f}",
+                  f"all deeds {medape(P_all[-1], ya):.2f}", flush=True)
+        P_tr, P_sv, P_all = np.array(P_tr), np.array(P_sv), np.array(P_all)
         base = np.exp(te.base.to_numpy())
+        # simple baseline on all deeds, from the serving tables: district x type 4-quarter median, else the city lag
+        base_a = np.exp(np.where(sa.lag4_n >= 3, sa.lag4, sa.city_lag1))
         for sg in ["apartment", "plot", "all"]:
             mk = np.ones(len(te), bool) if sg == "all" else (te.type == sg).to_numpy()
-            for style, P in (("training", P_tr), ("served", P_sv)):
-                per = [medape(P[i][mk], y[mk]) for i in range(len(SEEDS))]
-                rows.append({"split": split, "segment": sg, "style": style, "n": int(mk.sum()), "model": np.mean(per),
-                             "model_sd": np.std(per, ddof=1), "baseline": medape(base[mk], y[mk]),
-                             "bias": float(np.median(np.log(P.mean(0)[mk] / y[mk])) * 100),
+            ma = np.ones(len(ta), bool) if sg == "all" else (ta.type == sg).to_numpy()
+            for style, P, yy, m_, b_ in (("training", P_tr, y, mk, base), ("served", P_sv, y, mk, base),
+                                         ("served_all_deeds", P_all, ya, ma, base_a)):
+                per = [medape(P[i][m_], yy[m_]) for i in range(len(SEEDS))]
+                rows.append({"split": split, "segment": sg, "style": style, "n": int(m_.sum()), "model": np.mean(per),
+                             "model_sd": np.std(per, ddof=1), "baseline": medape(b_[m_], yy[m_]),
+                             "bias": float(np.median(np.log(P.mean(0)[m_] / yy[m_])) * 100),
+                             "n_iqr_outliers": int((oa & ma).sum()) if style == "served_all_deeds" else 0,
                              **{f"s{s}": v for s, v in zip(SEEDS, per)}})
         if split.startswith("C"):
-            resid = pd.DataFrame({"quarter_id": te.quarter_id.to_numpy(), "type": te.type.to_numpy(), "bucket": bucket(sv),
-                                  "r": np.log(y / P_sv[0])})                   # seed 42 = the served seed
+            resid = pd.DataFrame({"quarter_id": ta.quarter_id.to_numpy(), "type": ta.type.to_numpy(), "bucket": bucket(sa),
+                                  "r": np.log(ya / P_all[0]), "iqr_out": oa})   # seed 42 = the served seed; all deeds
     r = pd.DataFrame(rows).round(2)
+    _, cover_clean = fit_ranges(resid[~resid.iqr_out])
     r.to_csv(OUT_CHECK / "check_results.csv", index=False)
     resid.to_csv(OUT_CHECK / "check_residuals_C_served_seed42.csv.gz", index=False)
     ranges, cover = fit_ranges(resid)
-    json.dump({"ranges": ranges, "coverage_Q3_fit_on_Q2": cover, "labeller": {k: log[k] for k in log if k.startswith("label")},
+    json.dump({"ranges": ranges, "coverage_Q3_fit_on_Q2": cover, "coverage_Q3_fit_on_Q2_clean_deeds_only": cover_clean,
+               "ranges_from": "served-style residuals of all 2026 Q2-Q3 deeds, IQR outliers kept (L-45)", "labeller": {k: log[k] for k in log if k.startswith("label")},
                "minutes": round((time.time() - t0) / 60, 1)}, open(OUT_CHECK / "check_summary.json", "w"), ensure_ascii=False, indent=1)
     print(r[["split", "segment", "style", "n", "model", "model_sd", "baseline", "bias"]].to_string(index=False))
     print(json.dumps(cover, indent=1))
@@ -199,7 +246,8 @@ def check():
 
 def fit_ranges(resid, level=0.80):
     """80% split-conformal ranges per type x evidence bucket from served-style residuals (log y/pred).
-    Coverage is checked honestly: fit on 2026 Q2, count on 2026 Q3. Final table uses Q2 + Q3."""
+    Coverage is checked honestly: fit on 2026 Q2, count on 2026 Q3. Final table uses Q2 + Q3. A bucket with fewer
+    than MIN_GROUP residuals uses its type's (L-45: apartment|thin had 53)."""
     lo_q, hi_q = (1 - level) / 2, 1 - (1 - level) / 2
 
     def table(x):
@@ -207,7 +255,7 @@ def fit_ranges(resid, level=0.80):
         for t in TYPES:
             for b in EVIDENCE:
                 s = x[(x.type == t) & (x.bucket == b)].r
-                if len(s) < 30:
+                if len(s) < MIN_GROUP:
                     s = x[x.type == t].r
                 out[f"{t}|{b}"] = {"lo": float(s.quantile(lo_q)), "hi": float(s.quantile(hi_q)), "n": int(len(s))}
         return out
@@ -225,6 +273,9 @@ def fit_ranges(resid, level=0.80):
         k = f"{t}|{b}"
         ok[i] = t2[k]["lo"] <= v <= t2[k]["hi"]
     cover["all"] = {"n": int(len(q3)), "coverage": round(float(ok.mean() * 100), 1)}
+    w = {k: v["hi"] - v["lo"] for k, v in t2.items()}
+    cover["median_half_width_pct"] = round(float(np.median([(math.exp(w[f"{t}|{b}"] / 2) - 1) * 100
+                                                           for t, b in zip(q3.type, q3.bucket)])), 1)
     return table(resid), cover
 
 
@@ -276,6 +327,41 @@ def district_layer(d, tables):
                                                                  "geometry": json.loads(shapely.to_geojson(outline))}
 
 
+def check_metrics() -> dict:
+    """Holdout metrics, ranges and coverage for the meta, from the latest `check` outputs. L-45: the headline is
+    every 2026 Q2-Q3 deed (IQR outliers kept), served style; the clean-deed figure is kept next to it."""
+    chk = json.load(open(OUT_CHECK / "check_summary.json"))
+    res = pd.read_csv(OUT_CHECK / "check_results.csv")
+
+    def row(sg, style):
+        return res[(res.split == "C_2026Q2Q3") & (res.segment == sg) & (res["style"] == style)].iloc[0]
+    seg = {t: {"medape_served": round(float(row(t, "served_all_deeds").model), 2),
+               "medape_served_clean_deeds": round(float(row(t, "served").model), 2),
+               "medape_training": round(float(row(t, "training").model), 2),
+               "baseline_served": round(float(row(t, "served_all_deeds").baseline), 2)} for t in TYPES}
+    a = row("all", "served_all_deeds")
+    return {"holdout": "2026 Q2-Q3 MOJ deeds (split C: model trained through 2026 Q1), 6-seed mean, served-style, "
+                       "IQR outliers kept (L-45)",
+            "holdout_medape_pct": round(float(a.model), 2), "holdout_n": int(a.n),
+            "holdout_n_iqr_outliers": int(a.n_iqr_outliers), "holdout_baseline_medape_pct": round(float(a.baseline), 2),
+            "holdout_medape_clean_deeds_pct": round(float(row("all", "served").model), 2),
+            "holdout_medape_training_style_pct": round(float(row("all", "training").model), 2),
+            "segment_by_type": seg, "ranges": chk["ranges"], "range_coverage_Q3_fit_on_Q2": chk["coverage_Q3_fit_on_Q2"],
+            "range_coverage_Q3_fit_on_Q2_clean_deeds_only": chk.get("coverage_Q3_fit_on_Q2_clean_deeds_only"),
+            "labeller": chk["labeller"]}
+
+
+def update_meta():
+    """Rewrite only the metrics/ranges of models/jeddah_meta.json from the check outputs (model and tables unchanged)."""
+    p = ROOT / "models/jeddah_meta.json"
+    meta = json.loads(p.read_text(encoding="utf-8"))
+    for k in ("holdout_medape_training_style_pct",):
+        meta.pop(k, None)
+    meta.update(check_metrics())
+    p.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    print({k: meta[k] for k in ("holdout_medape_pct", "holdout_medape_clean_deeds_pct", "holdout_baseline_medape_pct", "holdout_n")})
+
+
 def fit():
     t0 = time.time()
     d, m, rega, log = build()
@@ -284,21 +370,11 @@ def fit():
     tables = serving_tables(d, rega, cut)
     tr = d[d.quarter_id >= 20211]
     st = fit_stack(tr, 42)
-    chk = json.load(open(OUT_CHECK / "check_summary.json"))
-    res = pd.read_csv(OUT_CHECK / "check_results.csv")
-    metric = lambda sp, sg, style: float(res[(res.split == sp) & (res.segment == sg) & (res["style"] == style)].model.iloc[0])  # noqa: E731
-    seg = {t: {"medape_served": round(metric("C_2026Q2Q3", t, "served"), 2),
-               "medape_training": round(metric("C_2026Q2Q3", t, "training"), 2)} for t in TYPES}
     joblib.dump({"version": MODEL_VERSION, "feature_names": FEATS, "models": st["models"], "meta": st["meta"],
                  "labeller": lab, "labeller_features": LAB_FEATS}, ROOT / "models/jeddah_stack.pkl", compress=3)
     meta = {"model_version": MODEL_VERSION, "feature_names": FEATS, "labeller_features": LAB_FEATS,
             "trained_through_quarter": cut, "train_rows": int(len(tr)), "oof_medape_pct": round(st["oof_medape"], 2),
-            "holdout": "2026 Q2-Q3 MOJ deeds (split C: model trained through 2026 Q1), 6-seed mean, served-style",
-            "holdout_medape_pct": round(metric("C_2026Q2Q3", "all", "served"), 2),
-            "holdout_medape_training_style_pct": round(metric("C_2026Q2Q3", "all", "training"), 2),
-            "holdout_n": int(res[(res.split == "C_2026Q2Q3") & (res.segment == "all")].n.iloc[0]),
-            "segment_by_type": seg, "ranges": chk["ranges"], "range_coverage_Q3_fit_on_Q2": chk["coverage_Q3_fit_on_Q2"],
-            "interval_level": 0.80, "labeller": chk["labeller"], "tables": tables,
+            **check_metrics(), "interval_level": 0.80, "tables": tables,
             "sources": ["MOJ open sale deeds 2020 Q1-2026 Q3 (open.data.gov.sa, KSA Open Data License)",
                         "REGA sales indicators (KSA Open Data License)", "OpenStreetMap district polygons (ODbL)"]}
     (ROOT / "models/jeddah_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
@@ -310,4 +386,4 @@ def fit():
 
 
 if __name__ == "__main__":
-    {"check": check, "fit": fit}[sys.argv[1] if len(sys.argv) > 1 else "check"]()
+    {"check": check, "fit": fit, "meta": update_meta}[sys.argv[1] if len(sys.argv) > 1 else "check"]()

@@ -562,3 +562,33 @@ def test_L44_riyadh_pit_index_crossfit_and_nohistory_cv(client):
     plots = (M._scorer._riyadh_meta.get("plots_model") or {}).get("feature_names")
     if plots:
         assert riy["plots_n_features"] == len(plots)
+
+
+def test_L45_outlier_filter_never_drops_test_deeds():
+    """L-45 (2026-12-22): the cleaners' 1.5xIQR price filter (per district x type / year, computed on a set that holds
+    the test deeds) dropped test deeds by their own price, so deed MedAPE and range coverage were measured on the easy
+    deeds only (Jeddah 14.04 vs 15.33% on every deed; Riyadh 22.78 vs 24.25%). Training keeps the filter; every test,
+    point-in-time and range fit uses all deeds, the outliers flagged `iqr_out`."""
+    import json as _json
+    import pandas as _pd
+    # Riyadh: the cleaner writes its outliers apart, the PIT scores include them, ranges are not trimmed
+    clean = (ROOT / "scripts/data_riyadh/clean_moj_deeds.py").read_text(encoding="utf-8")
+    assert "riyadh_moj_deeds_iqr_outliers.csv" in clean
+    pit = (ROOT / "scripts/serving_fits/score_riyadh_deals_pit.py").read_text(encoding="utf-8")
+    assert "DEEDS_IQR" in pit and "iqr_out" in pit
+    raw = ROOT / "data/processed/riyadh_moj_pit_preds_raw.csv"
+    if raw.exists():
+        p = _pd.read_csv(raw, usecols=["iqr_out"])
+        assert p.iqr_out.astype(bool).sum() > 0
+    src = (ROOT / "scripts/serving_fits/fit_conformal_riyadh.py").read_text(encoding="utf-8")
+    assert "def market_deals(p: pd.DataFrame, iqr_trim: bool = False)" in src
+    acc = _json.loads((ROOT / "data/processed/riyadh_accuracy.json").read_text(encoding="utf-8"))["deeds"]
+    assert acc["n_iqr_outliers"] > 0 and acc["medape_pct"] > acc["clean_deeds_medape_pct"]
+    # Jeddah: headline = served style on every deed; small range buckets borrow their type's residuals
+    tr = (ROOT / "training/train_jeddah_stack.py").read_text(encoding="utf-8")
+    assert '("served_all_deeds", P_all, ya, ma, base_a)' in tr and "if len(s) < MIN_GROUP:" in tr
+    assert 'row("all", "served_all_deeds")' in tr
+    jm = _json.loads((ROOT / "models/jeddah_meta.json").read_text(encoding="utf-8"))
+    assert jm["holdout_n_iqr_outliers"] > 0
+    assert jm["holdout_medape_pct"] > jm["holdout_medape_clean_deeds_pct"]
+    assert all(v["n"] >= 100 for v in jm["ranges"].values())

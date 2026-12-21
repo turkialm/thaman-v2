@@ -1,8 +1,8 @@
 > [HYBRID UPDATE, 21 Dec 2026] Riyadh figures below are the v18 hybrid (open data only; plots priced
 > by a second stack with a time-adjusted district price, apartments and villas by v18): trained on
 > 7,303 district-type-quarter cells 2018–2025, 117 features (plots 124). Holdout = 215 MOJ cells of
-> 2026 Q1–Q2: R² 0.7858, MedAPE 14.94% per cell (v18 alone 0.7752 / 15.61%). Per property: 22.78% on
-> 2,901 individual 2026 MOJ deeds (plots 21.35%, apartments 24.54%; v18 23.76%). Older v13/v14 figures
+> 2026 Q1–Q2: R² 0.7858, MedAPE 14.94% per cell (v18 alone 0.7752 / 15.61%). Per property: 24.25% on
+> 3,083 individual 2026 MOJ deeds (plots 22.71%, apartments 25.85%; v18 25.28%). Older v13/v14 figures
 > (14.01% on 1,980 rows, 15.45% on 479 rows) are on other holdouts and are not comparable.
 
 # THAMAN — Graduation Defense Demo Script
@@ -107,7 +107,7 @@ Riyadh click target:  24.6877,  46.7219   (Downtown Riyadh / King Fahd Road)
 
 > "On the holdout — 215 district cells from 2026 Q1–Q2, quarters the model never saw — R² = 0.79 and MedAPE = 14.9%. That is per district cell. I'll explain the gap in a moment, but the short answer is: the holdout is a new-quarter stress test, not a random sample."
 
-> "Per property it is harder: on 2,901 individual 2026 deeds the served model scores MedAPE 22.3% (plots 20.7%, apartments 24.6%), and 84.1% of real deed prices fall inside its 80% price range."
+> "Per property it is harder: on 3,083 individual 2026 deeds the served model scores MedAPE 24.3% (plots 22.7%, apartments 25.9%), and 84.6% of real deed prices fall inside its 80% price range."
 
 ---
 
@@ -175,7 +175,7 @@ Print this section and keep it in your pocket.
 | Riyadh OOF MedAPE | 8.40% (leaky) | In-fold, hybrid: 17.4% known price history / 31.2% none |
 | Riyadh holdout R² | 0.7858 | 215 cells, 2026 Q1–Q2 (v18 0.7752) |
 | Riyadh holdout MedAPE | 14.94% | Per cell (v18 15.61%) |
-| Riyadh single deeds MedAPE | 22.78% | Per property, 2,901 MOJ deeds 2026 Q1–Q2 (v18 23.76%) |
+| Riyadh single deeds MedAPE | 24.25% | Per property, 3,083 MOJ deeds 2026 Q1–Q2 (v18 25.28%) |
 | Riyadh holdout MAE | 1,033 SAR/sqm | Per cell |
 | NYC NTA groups | 212 | Neighbourhood spatial units |
 | Riyadh district polygons | 133 | From OSM admin_level=10 |
@@ -184,7 +184,7 @@ Print this section and keep it in your pocket.
 | NYC CV strategy | 10-fold Spatial GroupKFold | Groups = NTA code |
 | Riyadh CV strategy | 5-fold Spatial GroupKFold | Groups = district_ar |
 | API latency | 200–400 ms local · ~0.7–1.2 s live | Incl. SHAP; live adds free-tier CPU + network |
-| Automated tests | 236 | api, scorer, parity, SHAP, regression pins, golden, distribution, load |
+| Automated tests | 237 | api, scorer, parity, SHAP, regression pins, golden, distribution, load |
 
 ---
 
@@ -196,7 +196,7 @@ Print this section and keep it in your pocket.
 
 > **Short answer:** It's not classical overfitting — mainly a leak in the OOF itself (the district price encodings were computed on all training rows, so each held-out district carried its own price), plus temporal distribution shift. Computed inside the folds, the OOF is R² 0.61 / MedAPE 17.4% for the served hybrid for a district whose earlier prices are known, and 31.2% for a district with no price history.
 
-> **Long answer:** Three factors explain the gap. First, the holdout covers 2026 Q1–Q2 — unseen quarters, not a random sample from the same time period — and its cells are medians of few MOJ deeds (median 8.5, against 20 in training), so they are noisier. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 7,303 training cells across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout; the largest one, found in December 2026 (L-43), is that the district target encodings were computed on all training rows, so each held-out district carried its own price mean. The leaky OOF MedAPE is 8.4% vs a holdout MedAPE of 14.9% per district cell (v18 alone 15.6%). The honest numbers are the holdout (R² 0.79 per cell) and, for one property, 22.3% on 2,901 individual 2026 deeds.
+> **Long answer:** Three factors explain the gap. First, the holdout covers 2026 Q1–Q2 — unseen quarters, not a random sample from the same time period — and its cells are medians of few MOJ deeds (median 8.5, against 20 in training), so they are noisier. Second, when data is organised as district-quarter aggregates, the OOF folds share temporal overlap: the same quarter appears across multiple folds, so the meta-learner sees some temporal information during CV. Third, the dataset has only 7,303 training cells across 163 districts, giving sparse per-district coverage in some areas. These factors combine to inflate OOF relative to the true out-of-time holdout; the largest one, found in December 2026 (L-43), is that the district target encodings were computed on all training rows, so each held-out district carried its own price mean. The leaky OOF MedAPE is 8.4% vs a holdout MedAPE of 14.9% per district cell (v18 alone 15.6%). The honest numbers are the holdout (R² 0.79 per cell) and, for one property, 22.3% on 3,083 individual 2026 deeds.
 
 ---
 
