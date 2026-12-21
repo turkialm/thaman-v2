@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 REPO_ID = "Turki-Almurahhem/thaman-models"
-HUB_REVISION = "4ed1b0f2e69835cec8a1406b953e681af3b258bf"
+HUB_REVISION = "c6fe8a1e32a62286d83b562c00bd6534621bc767"
 
 FILES = [
     "models/thaman_stack.pkl",
