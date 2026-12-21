@@ -142,15 +142,23 @@ and real-time neighbourhood-level encoding resolved from a 185K-sale spatial
 index. The complete system is deployed on Hugging Face Spaces and open-sourced
 on GitHub.
 
-The system is extended to Riyadh, Saudi Arabia as a parallel AVM trained on
-7,773 district-level real estate transactions (2018--2026). Across 149 features
-covering metro and bus transit, commercial density, air quality
-(NO$_2$, SO$_2$, PM$_{10}$, O$_3$), QoL proximity to mosques, malls,
-schools, hospitals, parks and entertainment venues, macroeconomic indices (REI
-quarterly index, Saudi average salary), district price aggregates, and rental
-market signals (SA\_Aqar), the Riyadh stack achieves OOF $R^2 = 0.9328$ /
-MedAPE~$= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ when the district's earlier prices are known, and $R^2 = 0.36$ / MedAPE $= 31.1\%$ for a district with no price history, L-43) and holdout $R^2 = 0.8142$ / MedAPE~$= 14.01\%$ on a 2025
-Q1--2026 Q4 out-of-sample test set of 1,980 district-quarter observations.
+The system is extended to Riyadh, Saudi Arabia as a parallel AVM trained on open
+data only (Ministry of Justice sale deeds, REGA indicators, GASTAT price index,
+OpenStreetMap, RCRC transit): 7,303 district \texttimes{} property type \texttimes{}
+quarter cells (2018--2025) and 117 features covering metro and bus transit,
+commercial density, air quality, QoL proximity, macroeconomic indices and
+district price history. The served model is a hybrid: residential plots are
+priced by a variant that adds a time-adjusted district plot price (7 features,
+earlier quarters only), every other type by the base stack (v18). On 215
+district \texttimes{} type \texttimes{} quarter cells from 2026 Q1--Q2 (medians of
+at least 3 deeds) it scores R\textsuperscript{2} = 0.7858 / MedAPE = 14.94\% (v18 alone:
+0.7752 / 15.61\%); on 2,901 individual 2026 deeds, scored point in time as the
+app serves them, MedAPE = 22.33\% (v18 23.09\%; plots 20.67\%, apartments
+24.63\%). The cell figure is a median of district medians; the per-deed figure
+is the error on one property. In-fold cross-validation gives MedAPE
+17.4\% for a district whose earlier prices are known and 30.6\% for a
+district with no price history (an earlier OOF of 8.40\% leaked each
+district's own price through target encodings, L-43).
 
 \medskip\noindent
 \textbf{Keywords:} automated valuation model, ensemble learning, XGBoost,
@@ -236,10 +244,11 @@ This project addresses four gaps:
   \item A bilingual (English/Arabic) interactive valuation interface with SHAP
         waterfall plots, natural-language explanations, and 11-layer NTA
         choropleth.
-  \item Riyadh Stack v13: a dual-city extension to Saudi Arabia using 7,773
-        district-quarter observations, 149 features, and the identical stacking
-        architecture. Achieves holdout $R^2 = 0.8142$ / MedAPE $= 14.01\%$ on
-        a fully out-of-sample 2025 Q1--2026 Q4 test set (1,980 rows).
+  \item Riyadh hybrid (v18 + plots model): a dual-city extension to Saudi Arabia
+        on open data only (7,303 training cells, 117 features; plots add a
+        time-adjusted district price), with the identical stacking architecture.
+        Holdout of 215 district-type-quarter cells (2026 Q1--Q2): MedAPE
+        14.94\% ($R^2$ 0.7858); 2,901 individual 2026 deeds: MedAPE 22.33\%.
 \end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -903,20 +912,23 @@ since 2016 under Vision 2030. Unlike NYC---where individual transaction records
 are publicly available---Saudi data is published as district-level quarterly
 aggregates by the General Authority for Statistics and the Ministry of Justice.
 
-The Riyadh dataset comprises 7,773 district-quarter observations covering 163
-Riyadh districts across Q1 2018--Q3 2025, sourced from:
+The current Riyadh model (December 2026) uses open data only. One training row
+is a district $\times$ property type $\times$ quarter cell (median price per
+m$^2$):
 \begin{enumerate}
-  \item Saudi Open Data Portal quarterly real estate reports
-  \item SA\_Aqar rental platform: 960 active Riyadh listings aggregated to
-        4 district-level medians
+  \item 2018--2023: Saudi Open Data Portal quarterly reports (district $\times$ type);
+  \item 2024--2025 Q3: REGA sales transaction indicators;
+  \item 2025 Q4 and 2026: Ministry of Justice open sale deeds, aggregated to cells
+        (no property type in the deeds: $<250$\,m$^2$ apartment, else plot).
 \end{enumerate}
+Earlier versions also used a listings-based rental dataset (SA\_Aqar) and a
+private deal feed; both were removed (v16, v17) because their licences do not
+allow this use. Training: 7,303 cells, 2018 Q1--2025 Q4; holdout: 215 cells from
+2026 Q1--Q2 with $\geq 3$ deeds each (2,451 of 3,150 deeds, 86 districts).
+Single deeds (2,901 in 2026 Q1--Q2 whose district the app resolves) are scored
+separately, point in time, exactly as the app serves them.
 
-Price range: 222--12,565 SAR/m$^2$; median 3,303 SAR/m$^2$. Property type
-distribution: residential plots (44\%), villas (31\%), apartments (24\%),
-buildings ($<1\%$). Training: Q1 2018--Q4 2024 (5,793 rows); holdout:
-Q1 2025--Q4 2026 (1,980 rows).
-
-\subsection{Feature Engineering (149 features)}
+\subsection{Feature Engineering (117 features; plots model 124)}
 Eleven feature categories:
 \begin{enumerate}
   \item \textbf{Location} --- district centroid lat/lon
@@ -938,8 +950,10 @@ Eleven feature categories:
   \item \textbf{QoL proximity} --- for each of 6 POI categories (mosques, malls, schools,
         hospitals, parks, entertainment): distance, log-distance, and count
         within 500\,m (18 QoL features total)
-  \item \textbf{Rental signals} --- SA\_Aqar medians: unit size, bedrooms, property age,
-        rent/m$^2$
+  \item \textbf{Time-adjusted district price (plots model only)} --- the district's last
+        observed plot price moved forward by a type $\times$ area price index built from
+        MOJ deeds and REGA indicators; every value uses quarters before the row's
+        quarter (checked by rebuilding without the quarter and later ones)
   \item \textbf{Temporal} --- sale year, cyclical quarter encoding ($\sin$/$\cos$), log
         deed count
 \end{enumerate}
@@ -961,44 +975,51 @@ Target: $\log_1p(\text{SAR/m}^2)$.
     \toprule
     Evaluation & $R^2$ & MedAPE \\
     \midrule
-    OOF (5-fold spatial GroupKFold, leaky) & 0.9328 & 8.40\% \\
-    OOF in-fold encodings (v18, district price history known) & 0.60 & 17.6\% \\
-    OOF in-fold, no district price history (v18) & 0.36 & 31.1\% \\
-    Holdout (Q1 2025--Q4 2026, $n=1{,}980$) & 0.8142 & 14.01\% \\
+    OOF, v13 (5-fold spatial GroupKFold, leaky) & 0.9328 & 8.40\% \\
+    CV in-fold, district price history known (hybrid) & 0.61 & 17.4\% \\
+    CV in-fold, no district price history (hybrid) & 0.38 & 30.6\% \\
+    Holdout, 215 district-type-quarter cells (hybrid) & 0.7858 & 14.94\% \\
+    \quad v18 alone, same cells & 0.7752 & 15.61\% \\
+    Single deeds 2026 Q1--Q2, $n=2{,}901$ (hybrid, per property) & --- & 22.33\% \\
+    \quad v18 alone, same deeds & --- & 23.09\% \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\small Holdout MAE: 980 SAR/m$^2$.
+  \par\smallskip\small Cells are medians of at least 3 deeds, so their error is lower
+  than one property's. Holdout MAE 1,033 SAR per square metre. 80\% price ranges on 2026 Q2
+  deeds (calibrated on Q1): coverage 84.1\%, median half-width 55\%
+  (plots 84.9\% / 55\%, apartments 83.4\% / 69\%).
 \end{table}
 
-The OOF-to-holdout gap ($R^2$: 0.93 $\to$ 0.81; MedAPE: 8\% $\to$ 14\%)
-is attributable mainly to (o) a target-encoding leak in the OOF (district encodings
-computed on all training rows; in-fold, the OOF MedAPE is 17.6\%, or 31.1\% for a district with no price history), and to (a) temporal distribution shift (holdout is Q1 2025--Q4 2026,
-post-Metro opening); (b) OOF temporal overlap (same calendar quarter appears
-across GroupKFold folds inflating OOF); (c) small dataset (5,793 training rows
-across 163 districts).
-
-The Ridge meta-learner coefficients (XGB: 0.198, LGB: $-0.147$, CAT: 0.954)
-reveal CatBoost dominance, consistent with its superior performance on small
-datasets with sparse group structure.
+The gap between the old OOF (8.40\%) and the holdout is attributable mainly to
+a target-encoding leak in the OOF (district encodings computed on all training
+rows; in-fold, the CV is 17.4\% with the district's price history and 30.6\%
+without), and to (a) the change of source: training cells are large-sample
+aggregates (median 20 deeds), the 2026 holdout cells are medians of few MOJ
+deeds (median 8.5), so even ``repeat the district's last price'' scores 7.7\%
+on training apartments and 16.0\% on holdout apartments; (b) temporal shift
+(2026 is entirely unseen); (c) a small dataset (7,303 cells across 163 districts).
+Plots gain most from the time-adjusted price: 3-seed means, holdout cells
+16.02 $\to$ 14.31\%, 2026 deeds 22.05 $\to$ 20.64\%, 2026 Q2 deeds 21.17 $\to$
+19.01\%, better on every seed; apartments are served by v18 unchanged.
 
 \begin{table}[H]
   \centering
-  \caption{Riyadh holdout performance by property type}
+  \caption{Riyadh hybrid by property type: holdout cells / single 2026 deeds (MedAPE)}
   \label{tab:riyadh_type_perf}
   \begin{tabular}{llp{7cm}}
     \toprule
     Type & MedAPE & Notes \\
     \midrule
-    Apartment (شقة) & 16.42\% & Best-performing; homogeneous product \\
-    Villa (فيلا)    & 14.46\% & Best absolute performance \\
-    Plot (قطعة أرض) & 25.84\% & Land values driven by speculation; no zoning signal \\
+    Apartment (شقة) & 15.16\% / 24.63\% & v18 stack; 112 cells / 1,528 deeds \\
+    Plot (قطعة أرض) & 14.75\% / 20.67\% & plots model (v18: 16.39\% / 22.42\%); 103 cells / 1,373 deeds \\
+    Villa (فيلا)    & --- & no 2026 villa deeds (REGA 2025 villa check 15.4\%) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{2026 Saudi Real Estate Policy Context}
 \label{sec:riyadh_macro}
-THAMAN's Riyadh model was trained on 2018--2024 data; the 2025 holdout
+THAMAN's current Riyadh model was trained on 2018--2025 data; the 2026 holdout
 therefore serves as a stress test against a structural policy transition.
 Several significant regulatory and macroeconomic shifts occurred in
 2025--2026 that materially affect the predictive context:
@@ -1008,8 +1029,9 @@ Several significant regulatory and macroeconomic shifts occurred in
         The Saudi government introduced a residential rent freeze regulation
         in late 2025, capping annual rent increases. This suppresses
         short-term yield growth and complicates rental-to-price
-        capitalisation models. THAMAN's SA\_Aqar rental features may
-        understate post-freeze rental yields.
+        capitalisation models. THAMAN no longer uses listing-based rental
+        features (removed in v16 for licensing), so the freeze does not enter
+        the model directly.
 
   \item[Foreign Ownership Reform (January 2026)]
         New legislation (effective January 2026) expanded foreign residential
@@ -1078,20 +1100,21 @@ standards. The table below maps each standard to THAMAN's implementation:
     QC Standard & THAMAN Implementation \\
     \midrule
     1.\ Credibility \& accuracy &
-      MedAPE$=20.32\%$ on 27,763 holdout transactions (NYC); MedAPE$=14.01\%$
-      on 1,980 out-of-sample observations (Riyadh). Borough- and
+      MedAPE$=20.32\%$ on 27,763 holdout transactions (NYC); MedAPE$=22.33\%$
+      on 2,901 individual 2026 deeds and $14.94\%$ on 215 district-type-quarter
+      cells (Riyadh). Borough- and
       type-level breakdowns publicly reported. Confidence score (0--100)
       with letter grade at inference time. \\[4pt]
     2.\ Data integrity protection &
       All training data from official government sources (NYC Open Data /
-      PLUTO; Saudi Open Data Portal). No crowd-sourced or user-submitted
+      PLUTO; Saudi Open Data Portal, MOJ open deeds, REGA, GASTAT). No crowd-sourced or user-submitted
       price inputs affect model parameters. \\[4pt]
     3.\ Conflict-of-interest avoidance &
       Open-source academic prototype (MIT licence, GitHub). No commercial
       lender affiliation. Full audit trail from raw data to deployed model. \\[4pt]
     4.\ Random sample testing &
       15\% time-based holdout ($n=27{,}763$, NYC) and fully out-of-sample
-      Q1 2025--Q4 2026 holdout ($n=1{,}980$, Riyadh). Spatial GroupKFold CV
+      2026 Q1--Q2 holdout (215 cells, Riyadh) plus point-in-time scoring of 2,901 2026 deeds. Spatial GroupKFold CV
       (10-fold NYC, 5-fold Riyadh) prevents geographic leakage. \\[4pt]
     5.\ Nondiscrimination &
       No protected-class attributes in the feature set. NTA/district
@@ -1126,15 +1149,19 @@ reflects genuine market equilibrium rather than aspirational initial asks.
   \item \textbf{Co-op discount}: the ``board approval discount'' (10--50\% per sqft vs
         equivalent condos) cannot be quantified from public records.
   \item \textbf{Riyadh granularity}: district-level aggregates cannot capture within-district
-        variance.
-  \item \textbf{Residential-plot temporal shift}: plots are the weakest Riyadh segment
-        (holdout MedAPE 17.54\% vs 11.6\% for villas). Error analysis shows this is
-        systematic underprediction (median signed error $-15\%$, reaching $-20\%$ in
-        2025~Q1): plot prices surged in 2025 faster than the lagged district features
-        could track. The effect is amplified in illiquid districts (3--5 deeds per
-        quarter: 33\% MedAPE) and the top price quartile (28\%). Adding citywide
-        per-type lag and momentum features was tested and did not improve the plot
-        segment, indicating the shift is not recoverable from lag features alone.
+        variance (single deeds 22.33\% vs 14.94\% on district cells).
+  \item \textbf{Riyadh data end at 2026 Q2}: MOJ open deeds stop in 2026 Q2 (deeds moved to
+        the Real Estate Registry), so the district lags and the plots model's
+        time-adjusted price are frozen at that quarter; serving reads the
+        quarter after the lags and never extrapolates the index further. Until a
+        new open typed source appears, district prices age and the error is
+        expected to grow.
+  \item \textbf{Residential-plot temporal shift}: in v13 plots were the weakest Riyadh
+        segment (systematic underprediction as plot prices surged in 2025 faster than
+        the lagged district features could track; citywide lags did not help). The
+        hybrid's plots model addresses this with a time-adjusted district price
+        (plots: 2026 deeds 22.42 $\to$ 20.67\%), but plot deeds remain noisy and
+        cheap plots carry wide ranges.
   \item \textbf{assesstot imputation}: assumes stable assessment ratios.
 \end{enumerate}
 
@@ -1186,10 +1213,13 @@ The key technical contributions are:
 \end{itemize}
 
 A parallel Riyadh extension demonstrates cross-market generalisability of the
-stacking architecture. Trained on 7,773 Saudi Open Data district-quarter
-observations (2018--2025) across 149 features, the Riyadh stack achieves OOF
-$R^2 = 0.9328$ / MedAPE $= 8.40\%$ (inflated: the district target encodings were computed on all training rows, so each held-out district carried its own price; computed inside the folds, the current v18 recipe scores $R^2 = 0.60$ / MedAPE $= 17.6\%$ when the district's earlier prices are known, and $R^2 = 0.36$ / MedAPE $= 31.1\%$ for a district with no price history, L-43) and holdout $R^2 = 0.8142$ / MedAPE
-$= 14.01\%$ on a fully out-of-sample 2025 Q1--2026 Q4 horizon (1,980 rows). The identical
+stacking architecture. Trained on open data only (7,303 district-type-quarter
+cells, 2018--2025, 117 features) and served as a hybrid (plots priced with a
+time-adjusted district price, other types by the v18 stack), it scores MedAPE
+$14.94\%$ ($R^2 = 0.7858$) on 215 held-out 2026 district cells and $22.33\%$
+on 2,901 individual 2026 deeds scored point in time; in-fold cross-validation
+gives 17.4\% for a district whose price history is known and 30.6\% for one
+with none (the earlier 8.40\% OOF leaked district prices, L-43). The identical
 pipeline---GroupKFold CV, Ridge meta-learner, KD-tree spatial lookups, FastAPI
 inference endpoint---required no architectural changes to operate on a
 data-scarce emerging market with district-aggregate data.

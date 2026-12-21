@@ -236,9 +236,9 @@ switch to Riyadh.''
 
 ``The same stacking architecture, the same FastAPI backend, now running on a
 completely different market. Saudi Arabia's real estate data is published as
-district-level quarterly aggregates by the Ministry of Justice --- not individual
-transactions like NYC. The model had to learn from 7,773 district-quarter
-observations instead of 185,000 individual sales.''
+district-level aggregates, and the open Ministry of Justice deeds carry no property
+type --- so the model learns from 7,303 district-type-quarter cells instead of
+185,000 individual sales, all from open data.''
 \end{narration}
 
 \begin{arabic}{City switch}
@@ -293,8 +293,14 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
         (v18 recipe): $R^2 = 0.60$, MedAPE $= 17.6\%$ for a district whose earlier
         prices are known; $R^2 = 0.36$, MedAPE $= 31.1\%$ for a district with no
         price history.
-  \item Holdout Q1 2025--Q4 2026: $R^2 = 0.8142$, MedAPE $= 14.01\%$ ---
-        ``A new-quarter stress test, not a random sample.''
+  \item Holdout 2026 Q1--Q2, 215 district cells: $R^2 = 0.7858$, MedAPE $= 14.94\%$
+        (v18 alone 15.61\%) --- ``A new-quarter stress test, not a random sample.''
+  \item One property at a time: MedAPE $= 22.33\%$ on 2,901 individual 2026 MOJ
+        deeds (plots 20.67\%, apartments 24.63\%). This is the per-property figure;
+        the 14.94\% is per district cell.
+  \item Plots use a dedicated model with a time-adjusted district price; apartments
+        and villas use v18. Open data end at 2026 Q2, so the time-adjusted price is
+        frozen there.
 \end{itemize}
 \end{tcolorbox}
 
@@ -334,8 +340,8 @@ questions, summarise:
 
 \begin{narration}{English closing}
 ``To summarise: THAMAN is a production-deployed AVM across two cities --- New
-York and Riyadh --- using a four-model stacking ensemble across 134 and 149
-features respectively. It achieves competitive accuracy on 27,763 held-out
+York and Riyadh --- using stacking ensembles across 134 and 117 features
+respectively (124 for Riyadh plots). It achieves competitive accuracy on 27,763 held-out
 NYC sales and demonstrates cross-market generalisability on Saudi Arabia's
 data-scarce district-aggregate market. The full system --- data pipelines,
 training code, API, and web interface --- is deployed on Hugging Face and
@@ -397,14 +403,14 @@ uvicorn api.main:app --port 8000
     NYC $R^2$ (holdout)     & 0.6495     & Stack v22 \\
     NYC MedAPE (holdout)    & 20.32\%    & Stack v22 \\
     \midrule
-    Riyadh total rows       & 7,773      & District-quarter obs., 2018--2025 \\
-    Riyadh training rows    & 5,793      & 2018--2024 (incl.\ Metro-era) \\
-    Riyadh features         & 76         & Transit, QoL, macro, rental \\
-    Riyadh OOF $R^2$        & 0.9328 (leaky) & In-fold (v18): 0.60 known history / 0.36 none \\
-    Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (v18): 17.6\% known history / 31.1\% none \\
-    Riyadh holdout $R^2$    & 0.8142     & 2025 Q1--2026 Q4, $n=1{,}980$ \\
-    Riyadh holdout MedAPE   & 14.01\%    & Out-of-sample stress test \\
-    Riyadh holdout MAE      & 960 SAR/m$^2$ & Out-of-sample \\
+    Riyadh training cells   & 7,303      & District-type-quarter, 2018--2025 \\
+    Riyadh features         & 117 (plots 124) & Transit, QoL, macro, district price history \\
+    Riyadh OOF $R^2$        & 0.9328 (leaky) & In-fold (hybrid): 0.61 known history / 0.38 none \\
+    Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (hybrid): 17.4\% known history / 30.6\% none \\
+    Riyadh holdout $R^2$    & 0.7858     & 215 cells, 2026 Q1--Q2 (v18 0.7752) \\
+    Riyadh holdout MedAPE   & 14.94\%    & Per cell (v18 15.61\%) \\
+    Riyadh single deeds     & 22.33\%    & Per property, 2,901 MOJ deeds (v18 23.09\%) \\
+    Riyadh holdout MAE      & 1,033 SAR/m$^2$ & Per cell \\
     \midrule
     NYC NTA groups          & 212        & Neighbourhood spatial units \\
     Riyadh district polygons& 133        & From OSM admin\_level=10 \\
