@@ -1,71 +1,71 @@
 {
  "ranges": {
   "apartment|fresh": {
-   "lo": -0.31363909487309594,
-   "hi": 0.2661489011003246,
+   "lo": -0.3111428020798317,
+   "hi": 0.27110371748192885,
    "n": 4208
   },
   "apartment|thin": {
-   "lo": -0.31738311460312296,
-   "hi": 0.2667793548094042,
+   "lo": -0.31607459960980916,
+   "hi": 0.27184706099252565,
    "n": 4265
   },
   "plot|fresh": {
-   "lo": -0.4596187700826995,
-   "hi": 0.4652647030669444,
+   "lo": -0.4696683589684636,
+   "hi": 0.4832352825531859,
    "n": 3220
   },
   "plot|thin": {
-   "lo": -0.6693202091503386,
-   "hi": 0.659265037690206,
+   "lo": -0.6176930108653155,
+   "hi": 0.6364828247841068,
    "n": 109
   }
  },
  "coverage_Q3_fit_on_Q2": {
   "apartment|fresh": {
    "n": 1885,
-   "coverage": 81.9
+   "coverage": 81.8
   },
   "apartment|thin": {
    "n": 16,
-   "coverage": 75.0
+   "coverage": 68.8
   },
   "plot|fresh": {
    "n": 1336,
-   "coverage": 81.7
+   "coverage": 80.6
   },
   "plot|thin": {
    "n": 50,
-   "coverage": 72.0
+   "coverage": 68.0
   },
   "all": {
    "n": 3287,
-   "coverage": 81.6
+   "coverage": 81.0
   },
   "median_half_width_pct": 34.7
  },
  "coverage_Q3_fit_on_Q2_clean_deeds_only": {
   "apartment|fresh": {
    "n": 1794,
-   "coverage": 81.4
+   "coverage": 80.9
   },
   "apartment|thin": {
    "n": 16,
-   "coverage": 75.0
+   "coverage": 62.5
   },
   "plot|fresh": {
    "n": 1225,
-   "coverage": 81.6
+   "coverage": 81.7
   },
   "plot|thin": {
    "n": 47,
-   "coverage": 66.0
+   "coverage": 68.1
   },
   "all": {
    "n": 3082,
-   "coverage": 81.2
+   "coverage": 80.9
   },
-  "median_half_width_pct": 29.5
+  "median_half_width_pct": 29.3
  },
  "ranges_from": "served-style residuals of all 2026 Q2-Q3 deeds, IQR outliers kept (L-45)",
  "labeller": {
@@ -103,5 +103,5 @@
   },
   "labeller_used": "with_rega_prior"
  },
- "minutes": 11.4
+ "minutes": 21.1
 }

@@ -1,5 +1,5 @@
 {
- "model_version": "jeddah_v1",
+ "model_version": "jeddah_v1_l1",
  "feature_names": [
   "is_apt",
   "p_apt",
@@ -32,70 +32,96 @@
  ],
  "trained_through_quarter": 20263,
  "train_rows": 89823,
- "oof_medape_pct": 15.25,
+ "oof_medape_pct": 14.76,
  "holdout": "2026 Q2-Q3 MOJ deeds (split C: model trained through 2026 Q1), 6-seed mean, served-style, IQR outliers kept (L-45)",
- "holdout_medape_pct": 15.33,
+ "holdout_medape_pct": 15.09,
  "holdout_n": 7594,
+ "holdout_n_iqr_outliers": 493,
+ "holdout_baseline_medape_pct": 16.14,
+ "holdout_medape_clean_deeds_pct": 13.99,
+ "holdout_medape_training_style_pct": 13.88,
  "segment_by_type": {
   "apartment": {
-   "medape_served": 13.32,
-   "medape_served_clean_deeds": 12.53,
-   "medape_training": 12.36,
+   "medape_served": 13.47,
+   "medape_served_clean_deeds": 12.64,
+   "medape_training": 12.53,
    "baseline_served": 13.51
   },
   "plot": {
-   "medape_served": 19.06,
-   "medape_served_clean_deeds": 16.76,
-   "medape_training": 16.71,
+   "medape_served": 18.11,
+   "medape_served_clean_deeds": 16.11,
+   "medape_training": 16.25,
    "baseline_served": 21.97
   }
  },
  "ranges": {
   "apartment|fresh": {
-   "lo": -0.31363909487309594,
-   "hi": 0.2661489011003246,
+   "lo": -0.3111428020798317,
+   "hi": 0.27110371748192885,
    "n": 4208
   },
   "apartment|thin": {
-   "lo": -0.31738311460312296,
-   "hi": 0.2667793548094042,
+   "lo": -0.31607459960980916,
+   "hi": 0.27184706099252565,
    "n": 4265
   },
   "plot|fresh": {
-   "lo": -0.4596187700826995,
-   "hi": 0.4652647030669444,
+   "lo": -0.4696683589684636,
+   "hi": 0.4832352825531859,
    "n": 3220
   },
   "plot|thin": {
-   "lo": -0.6693202091503386,
-   "hi": 0.659265037690206,
+   "lo": -0.6176930108653155,
+   "hi": 0.6364828247841068,
    "n": 109
   }
  },
  "range_coverage_Q3_fit_on_Q2": {
   "apartment|fresh": {
    "n": 1885,
-   "coverage": 81.9
+   "coverage": 81.8
   },
   "apartment|thin": {
    "n": 16,
-   "coverage": 75.0
+   "coverage": 68.8
   },
   "plot|fresh": {
    "n": 1336,
-   "coverage": 81.7
+   "coverage": 80.6
   },
   "plot|thin": {
    "n": 50,
-   "coverage": 72.0
+   "coverage": 68.0
   },
   "all": {
    "n": 3287,
-   "coverage": 81.6
+   "coverage": 81.0
   },
   "median_half_width_pct": 34.7
  },
- "interval_level": 0.8,
+ "range_coverage_Q3_fit_on_Q2_clean_deeds_only": {
+  "apartment|fresh": {
+   "n": 1794,
+   "coverage": 80.9
+  },
+  "apartment|thin": {
+   "n": 16,
+   "coverage": 62.5
+  },
+  "plot|fresh": {
+   "n": 1225,
+   "coverage": 81.7
+  },
+  "plot|thin": {
+   "n": 47,
+   "coverage": 68.1
+  },
+  "all": {
+   "n": 3082,
+   "coverage": 80.9
+  },
+  "median_half_width_pct": 29.3
+ },
  "labeller": {
   "labeller_2023Q1_true_type": {
    "base": {
@@ -131,6 +157,7 @@
   },
   "labeller_used": "with_rega_prior"
  },
+ "interval_level": 0.8,
  "tables": {
   "data_quarter": 20263,
   "serve_quarter": 20264,
@@ -3195,32 +3222,5 @@
   "MOJ open sale deeds 2020 Q1-2026 Q3 (open.data.gov.sa, KSA Open Data License)",
   "REGA sales indicators (KSA Open Data License)",
   "OpenStreetMap district polygons (ODbL)"
- ],
- "holdout_n_iqr_outliers": 493,
- "holdout_baseline_medape_pct": 16.14,
- "holdout_medape_clean_deeds_pct": 14.04,
- "holdout_medape_training_style_pct": 13.96,
- "range_coverage_Q3_fit_on_Q2_clean_deeds_only": {
-  "apartment|fresh": {
-   "n": 1794,
-   "coverage": 81.4
-  },
-  "apartment|thin": {
-   "n": 16,
-   "coverage": 75.0
-  },
-  "plot|fresh": {
-   "n": 1225,
-   "coverage": 81.6
-  },
-  "plot|thin": {
-   "n": 47,
-   "coverage": 66.0
-  },
-  "all": {
-   "n": 3082,
-   "coverage": 81.2
-  },
-  "median_half_width_pct": 29.5
- }
+ ]
 }

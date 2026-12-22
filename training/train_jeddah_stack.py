@@ -46,10 +46,30 @@ import jeddah_report as J  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from models.jeddah import FEATS, LAB_FEATS, TYPES, feature_row, next_q  # noqa: E402
 
-MODEL_VERSION = "jeddah_v1"
+MODEL_VERSION = "jeddah_v1_l1"
 SEEDS = [42, 7, 2026, 1, 2, 3]
 CHECK_SPLITS = {"B_2026Q1": (20254, [20261]), "C_2026Q2Q3": (20261, [20262, 20263])}
-OUT_CHECK = ROOT / "research_notes" / "jeddah_launch_2026-12"
+OUT_CHECK = Path(os.environ["JEDDAH_OUT"]) if os.environ.get("JEDDAH_OUT") else ROOT / "research_notes" / "jeddah_launch_2026-12"
+# Loss (2026-12-22, research_notes/median_loss_2026-12): the base models fit log SAR/m2 by L1 (conditional median),
+# adopted on 6 seeds served style on every deed (2026 Q1 14.48 -> 13.97%, Q2-Q3 15.33 -> 15.09%, better on every
+# seed). JEDDAH_LOSS=l2 = the v1 squared error; huber = squared within HUBER_DELTA log units, L1 beyond.
+LOSS = os.environ.get("JEDDAH_LOSS", "l1")
+HUBER_DELTA = float(os.environ.get("HUBER_DELTA", "0.15"))
+
+
+def base_models(seed):
+    ms = V1.models(seed)
+    if LOSS == "l1":
+        ms[0].set_params(objective="l1")
+        ms[1].set_params(objective="reg:absoluteerror")
+        ms[2].set_params(loss_function="MAE")
+    elif LOSS == "huber":
+        ms[0].set_params(objective="huber", alpha=HUBER_DELTA)
+        ms[1].set_params(objective="reg:pseudohubererror", huber_slope=HUBER_DELTA)
+        ms[2].set_params(loss_function=f"Huber:delta={HUBER_DELTA}")
+    elif LOSS not in ("", "l2"):
+        raise SystemExit(f"unknown JEDDAH_LOSS={LOSS}")
+    return ms
 EVIDENCE = ("fresh", "thin")          # range buckets: lag_age == 1 and lag4_n >= 10, else thin
 MIN_GROUP = 100                       # a range bucket with fewer residuals uses its type's residuals (L-45)
 
@@ -168,10 +188,10 @@ def fit_stack(tr, seed):
     X, y, g = tr[FEATS].to_numpy(float), tr.lp.to_numpy(), tr.district.to_numpy()
     oof = np.zeros((len(tr), 3))
     for a, b in GroupKFold(5).split(X, y, g):
-        for i, m in enumerate(V1.models(seed)):
+        for i, m in enumerate(base_models(seed)):
             oof[b, i] = m.fit(X[a], y[a]).predict(X[b])
     meta = Ridge(alpha=1.0).fit(oof, y)
-    base = [m.fit(X, y) for m in V1.models(seed)]
+    base = [m.fit(X, y) for m in base_models(seed)]
     oof_medape = float(np.median(np.abs(np.exp(oof @ meta.coef_ + meta.intercept_ - y) - 1)) * 100)
     return {"models": base, "meta": meta, "oof_medape": oof_medape}
 
@@ -183,6 +203,11 @@ def stack_predict(st, X):
 
 def medape(p, y):
     return float(np.median(np.abs(p / y - 1)) * 100)
+
+
+def pe(p, y, k):
+    """PE_k: share of predictions within k% of the sale price (IAAO / AVM benchmark convention)."""
+    return float(np.mean(np.abs(p / y - 1) <= k / 100) * 100)
 
 
 def bucket(f):
@@ -206,9 +231,10 @@ def check():
         ta = test_deeds(da, rega, lab, test_q, tables)                 # L-45: outliers kept (served style)
         sa = served_frame(ta, tables, lab)
         y, ya, oa = te.psqm.to_numpy(), ta.psqm.to_numpy(), ta.iqr_out.to_numpy()
-        P_tr, P_sv, P_all = [], [], []
+        P_tr, P_sv, P_all, cv = [], [], [], []
         for s in SEEDS:
             st = fit_stack(tr, s)
+            cv.append(st["oof_medape"])
             P_tr.append(np.exp(stack_predict(st, te[FEATS])))
             P_sv.append(np.exp(stack_predict(st, sv[FEATS])))
             P_all.append(np.exp(stack_predict(st, sa[FEATS])))
@@ -225,6 +251,9 @@ def check():
                                          ("served_all_deeds", P_all, ya, ma, base_a)):
                 per = [medape(P[i][m_], yy[m_]) for i in range(len(SEEDS))]
                 rows.append({"split": split, "segment": sg, "style": style, "n": int(m_.sum()), "model": np.mean(per),
+                             "pe10": np.mean([pe(P[i][m_], yy[m_], 10) for i in range(len(SEEDS))]),
+                             "pe20": np.mean([pe(P[i][m_], yy[m_], 20) for i in range(len(SEEDS))]),
+                             "cv_oof_medape": np.mean(cv) if sg == "all" else np.nan,
                              "model_sd": np.std(per, ddof=1), "baseline": medape(b_[m_], yy[m_]),
                              "bias": float(np.median(np.log(P.mean(0)[m_] / yy[m_])) * 100),
                              "n_iqr_outliers": int((oa & ma).sum()) if style == "served_all_deeds" else 0,

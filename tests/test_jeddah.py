@@ -16,8 +16,9 @@ EXAMPLES = [
     {"latitude": 21.7600, "longitude": 39.1300, "property_type": "residential_plot", "values": {"area": 600}},
     {"latitude": 21.5500, "longitude": 39.1800, "property_type": "apartment", "values": {"area": 140}},
 ]
-# Pinned 2026-12-19 on Jeddah Stack v1 (±5%, like tests/test_regression.py); re-pin after a retrain.
-PINNED = {0: 986501, 1: 1842672, 2: 524481}
+# Pinned 2026-12-22 on Jeddah Stack v1, L1 loss (jeddah_v1_l1; ±5%, like tests/test_regression.py); re-pin after a
+# retrain. Squared-error v1 (2026-12-19): 986501, 1842672, 524481.
+PINNED = {0: 954641, 1: 1942285, 2: 527959}
 
 
 def test_meta_offers_apartment_and_plot(client):
