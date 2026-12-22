@@ -63,6 +63,22 @@ def feature_row(tables: dict, district: str, typ: str, area: float, month: int) 
             "share_apt_prior": _nan(dd["share_apt_prior"])}
 
 
+# Sizes the open deeds barely cover (research_notes/monotone_2026-12): 2026 Q2-Q3 deeds, served L1 model, 6 seeds:
+# plots >= 5,000 m2 MedAPE 44.8% (23 deeds) vs 18.1% for all plots; apartments < 40 m2 have no test deed at all
+# (1st percentile 71 m2; the form's minimum is 40 m2, so SMALL_APARTMENT only fires on direct calls). The price is
+# unchanged; the warning reads the result as low confidence.
+SMALL_APARTMENT_SQM = 40
+LARGE_PLOT_SQM = 5000
+
+
+def size_warning(typ: str, area: float) -> list:
+    if typ == "apartment" and 0 < area < SMALL_APARTMENT_SQM:
+        return ["SMALL_APARTMENT"]
+    if typ == "plot" and area >= LARGE_PLOT_SQM:
+        return ["JEDDAH_LARGE_PLOT"]
+    return []
+
+
 def _q_label(q: int | None) -> str | None:
     return f"{q // 10} Q{q % 10}" if q else None
 
@@ -128,7 +144,7 @@ class JeddahModel:
             "model": "Jeddah Stack v1", "model_version": self.version,
             "medape_pct": self.meta["segment_by_type"][typ]["medape_served"],
             "interval_level": self.meta["interval_level"], "confidence_width": round(math.exp(rg["hi"]) - math.exp(rg["lo"]), 4),
-            "valuation_warnings": ["JEDDAH_STALE_DISTRICT"] if stale else [],
+            "valuation_warnings": (["JEDDAH_STALE_DISTRICT"] if stale else []) + size_warning(typ, float(area)),
             "valuation_notes": [], "district_data_quarter": _q_label(ty["last_q"]) if stale else None,
             "data_quarter": _q_label(self.tables["data_quarter"]),
             "spatial_features": {"dist_balad_m": round(f["dist_balad_km"] * 1000)},

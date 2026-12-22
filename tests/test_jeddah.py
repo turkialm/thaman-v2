@@ -109,3 +109,16 @@ def test_examples_are_inside_coverage(client):
             if e.get("region"):
                 body["region"] = e["region"]
             assert client.post(f"/api/{city}/predict?explain=false", json=body).status_code == 200, (city, e["id"])
+
+
+def test_rare_size_warnings(client):
+    """Sizes the open deeds barely cover read as low confidence, price unchanged (research_notes/monotone_2026-12)."""
+    big = client.post("/api/jeddah/predict", json={**EXAMPLES[1], "values": {"area": 6000}}).json()
+    usual = client.post("/api/jeddah/predict", json=EXAMPLES[1]).json()
+    assert "JEDDAH_LARGE_PLOT" in big["warnings"]        # Jeddah's form refuses apartments under 40 m2 already
+    assert not {"JEDDAH_LARGE_PLOT", "SMALL_APARTMENT"} & set(usual["warnings"])
+    ry = client.post("/api/riyadh/predict", json={"latitude": 24.7136, "longitude": 46.6753, "property_type": "apartment",
+                                                  "values": {"area": 30}}).json()
+    rp = client.post("/api/riyadh/predict", json={"latitude": 24.7136, "longitude": 46.6753,
+                                                  "property_type": "residential_plot", "values": {"area": 2500}}).json()
+    assert "SMALL_APARTMENT" in ry["warnings"] and "RIYADH_LARGE_PLOT" in rp["warnings"]

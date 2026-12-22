@@ -2374,7 +2374,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
         interval_method      = _ci[3] if _ci else "±district MedAPE (uncalibrated)",
         confidence_width     = round(_ci[4], 4) if _ci else None,
         valuation_warnings   = (["RIYADH_STALE_DISTRICT"] if _lag_stale else
-                                ["RIYADH_NO_DISTRICT_TYPE"] if _lag_missing else []),
+                                ["RIYADH_NO_DISTRICT_TYPE"] if _lag_missing else []) + _riyadh_size_warning(
+                                    _ptype_en, float(req.area_sqm)),
         district_data_quarter = _lag_stale,
         area_sqm             = req.area_sqm,
         property_type        = req.property_type,
@@ -2463,6 +2464,21 @@ def _tier(value: float, tiers) -> str:
 
 
 _RIYADH_SIZE: dict = {}
+
+
+# Sizes the open deeds barely cover (research_notes/monotone_2026-12): point-in-time 2026 deeds, served hybrid
+# recipe, 3 seeds: apartments < 40 m2 MedAPE 52.7% (18 deeds, priced 26% low) vs 25.8% for all apartments; plots
+# >= 2,000 m2 41.0% (42 deeds) vs 22.8%. The price is unchanged; the warning reads the result as low confidence.
+RIYADH_SMALL_APARTMENT_SQM = 40
+RIYADH_LARGE_PLOT_SQM = 2000
+
+
+def _riyadh_size_warning(ptype: str, area: float) -> list:
+    if ptype == "apartment" and 0 < area < RIYADH_SMALL_APARTMENT_SQM:
+        return ["SMALL_APARTMENT"]
+    if ptype == "residential_plot" and area >= RIYADH_LARGE_PLOT_SQM:
+        return ["RIYADH_LARGE_PLOT"]
+    return []
 
 
 def _riyadh_size_log(ptype: str, area: float) -> float:

@@ -88,7 +88,10 @@
       "UNIT_COMPS_AREA": "No recent sales in this building: estimate is the typical co-op/condo apartment price in this neighbourhood. The floor area you entered isn't used, so treat this as a rough guide.",
       "RIYADH_STALE_DISTRICT": "Recent sales for this property type in this district aren't in the open registry data yet (latest: {q}), so this estimate uses older prices and the range is wider. Check with a local broker.",
       "RIYADH_NO_DISTRICT_TYPE": "No sales of this property type are recorded in this district, so the estimate uses the Riyadh-wide price for the type and the range is wider. Prices here can differ a lot from the city average: check with a local broker.",
-      "JEDDAH_STALE_DISTRICT": "Few recent sales of this property type are recorded in this district (latest quarter with enough deeds: {q}), so this estimate leans on older and city-wide prices. Check with a local broker."
+      "JEDDAH_STALE_DISTRICT": "Few recent sales of this property type are recorded in this district (latest quarter with enough deeds: {q}), so this estimate leans on older and city-wide prices. Check with a local broker.",
+      "SMALL_APARTMENT": "Very few apartments under 40 m² appear in the open registry data, and past estimates for them were far less accurate than usual. Treat this price as a rough guide and check with a local broker.",
+      "RIYADH_LARGE_PLOT": "Plots of 2,000 m² or more sell rarely in Riyadh's open registry data, and past estimates for them missed by about twice the usual error. Treat this price as a rough guide and check with a local broker.",
+      "JEDDAH_LARGE_PLOT": "Plots of 5,000 m² or more sell rarely in Jeddah's open registry data, and past estimates for them missed by more than twice the usual error. Treat this price as a rough guide and check with a local broker."
     }
   },
   "shap": {
