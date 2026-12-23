@@ -231,7 +231,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ├── data/
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
-├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
+├── docs/                 # API.md (public API guide), LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
 ├── tests/                # 244 tests across 20 files
 ├── Dockerfile
 └── requirements.txt
