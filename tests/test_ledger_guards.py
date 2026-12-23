@@ -717,3 +717,50 @@ def test_L49_request_guards(client):
     assert "\nUSER user\n" in docker and "THAMAN_RATE_LIMIT=" in docker
     wf = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
     assert not re.search(r"uses: [\w./-]+@v\d", wf), "GitHub Actions must be pinned to a commit SHA"
+
+
+def test_L50_rate_limit_per_visitor():
+    """L-50 (2026-12-23): the Space's last X-Forwarded-For hop is its own proxy, so one shared counter blocked every
+    visitor. The client is the first public hop from the right (internal and trusted hops skipped, nothing left of it
+    read); an unknown client is let through, never counted under a shared key."""
+    import asyncio
+
+    from api.guards import RateLimit, client_ip, header_shape
+
+    def sc(xff=None, sock=("10.0.0.9", 1)):
+        return {"type": "http", "method": "POST", "path": "/predict", "client": sock,
+                "headers": [(b"x-forwarded-for", xff.encode())] if xff is not None else []}
+
+    assert client_ip(sc("1.1.1.1, 10.0.0.5")) == "1.1.1.1"                  # visitor, then the internal proxy hop
+    assert client_ip(sc("6.6.6.6, 1.1.1.1, 10.0.0.5")) == "1.1.1.1"         # a forged left hop is never read
+    assert client_ip(sc("1.1.1.1, 100.64.3.2, 172.16.0.1")) == "1.1.1.1"    # CGNAT and private hops skipped
+    assert client_ip(sc("[2606:4700::1111]:443, 10.0.0.5")) == "2606:4700::1111"
+    assert client_ip(sc(None, ("8.8.8.8", 5))) == "8.8.8.8"                  # direct connection, public peer
+    for unknown in (sc(None), sc("10.1.1.1, 172.16.0.1"), sc("garbage, 10.0.0.1"), sc(None, ("testclient", 1))):
+        assert client_ip(unknown) is None
+    from api.guards import _trusted
+    assert client_ip(sc("1.1.1.1, 18.235.42.52"), _trusted("18.235.0.0/16")) == "1.1.1.1"
+    assert header_shape(sc("1.1.1.1, 10.0.0.5")) == "xff=[public,internal] socket=internal"
+    assert "1.1.1.1" not in header_shape(sc("1.1.1.1, 10.0.0.5"))           # the log line carries no address
+
+    async def ok(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    def call(app, scope):
+        out = {}
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(m):
+            if m["type"] == "http.response.start":
+                out["status"] = m["status"]
+        asyncio.run(app(scope, receive, send))
+        return out["status"]
+
+    rl = RateLimit(ok, per_minute=2)
+    a, b = sc("1.1.1.1, 10.0.0.5"), sc("8.8.4.4, 10.0.0.5")
+    assert [call(rl, a) for _ in range(3)] == [200, 200, 429]
+    assert call(rl, b) == 200                                                # another visitor keeps their own budget
+    assert [call(rl, sc("10.1.1.1")) for _ in range(5)] == [200] * 5 and rl.unknown == 5

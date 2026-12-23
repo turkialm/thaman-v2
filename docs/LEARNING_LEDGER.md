@@ -450,3 +450,10 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Measured: served prices of all three cities identical before and after; tests pass on the upgraded libraries.
 - Guardrail: `test_L49_request_guards`.
 - Applies elsewhere?: every number from a client is bounded and finite before a model sees it; every outside call a client can trigger is bounded by area, input shape and cache size.
+
+### L-50: the rate limit counted every Space visitor under one key
+- Date / phase: 2026-12-23, read-only live check after the L-49 deploy; fixed locally on branch rate-limit-per-visitor
+- What happened: L-49 keyed the per-minute limit on the last X-Forwarded-For hop. Behind the Space proxy that hop is not the visitor: while one address sent a burst, a request from a different address (a separate fetcher) got 429, and the same request got 422 a minute later. One heavy user could block everyone. Hugging Face does not document its proxy chain (docs searched; Gradio reads only the forwarded host and protocol).
+- Fix: `api/guards.py` `client_ip`: walk the hops from the right, skip non-public addresses (private, loopback, link-local, CGNAT, reserved) and THAMAN_TRUSTED_PROXIES CIDRs, take the first public one; no forwarded header → the socket peer if public. No public hop or a malformed hop → unknown → not limited (counted in `RateLimit.unknown`). The first limited request logs the chain's shape without addresses (`header_shape`), so the Space log shows where the visitor sits. If that log reads two public hops, set THAMAN_TRUSTED_PROXIES to the proxy's range.
+- Guardrail: `test_L50_rate_limit_per_visitor`.
+- Applies elsewhere?: a per-client control behind someone else's proxy must find the client from the right with the proxies it trusts named, and must fail open (no limit) rather than shared (one limit for everyone).
