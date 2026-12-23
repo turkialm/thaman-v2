@@ -457,3 +457,11 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Fix: `api/guards.py` `client_ip`: walk the hops from the right, skip non-public addresses (private, loopback, link-local, CGNAT, reserved) and THAMAN_TRUSTED_PROXIES CIDRs, take the first public one; no forwarded header → the socket peer if public. No public hop or a malformed hop → unknown → not limited (counted in `RateLimit.unknown`). The first limited request logs the chain's shape without addresses (`header_shape`), so the Space log shows where the visitor sits. If that log reads two public hops, set THAMAN_TRUSTED_PROXIES to the proxy's range.
 - Guardrail: `test_L50_rate_limit_per_visitor`.
 - Applies elsewhere?: a per-client control behind someone else's proxy must find the client from the right with the proxies it trusts named, and must fail open (no limit) rather than shared (one limit for everyone).
+
+### L-51: a raw NaN in the JSON body gave a 500, not the 422 that L-49 promised
+- Date / phase: 2026-12-23, found while writing the API guide (docs/API.md), fixed locally on branch nan-422
+- What happened: L-49's check sent "nan" as a string inside the unified form values. A bare `NaN` literal in the body (Python's json accepts it) reaches pydantic as a float; the model refuses it (bounds / `allow_inf_nan=False`), but FastAPI's default 422 handler echoes the refused input and Starlette's JSON encoder refuses NaN, so the reply became a plain 500. Live Space, 2026-12-23: `/predict/riyadh` (area NaN), `/predict` (latitude NaN) and `/api/riyadh/predict` (latitude NaN) all answered 500. No model ever saw the value; nothing leaked beyond "Internal Server Error".
+- Fix: own `RequestValidationError` handler in api/main.py: same 422 body as FastAPI's, with non-finite floats written as text ("nan", "inf").
+- Measured: the three requests answer 422; served prices of all three cities identical.
+- Guardrail: `test_L51_raw_nan_body_is_422`.
+- Applies elsewhere?: a check of "refuses bad input" must send the bad value the way a client can (raw JSON literal), not only the way the UI does.

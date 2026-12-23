@@ -764,3 +764,22 @@ def test_L50_rate_limit_per_visitor():
     assert [call(rl, a) for _ in range(3)] == [200, 200, 429]
     assert call(rl, b) == 200                                                # another visitor keeps their own budget
     assert [call(rl, sc("10.1.1.1")) for _ in range(5)] == [200] * 5 and rl.unknown == 5
+
+
+def test_L51_raw_nan_body_is_422(client):
+    """L-51 (2026-12-23): a bare NaN / Infinity literal in the JSON body gets 422 on every predict route, not a 500
+    from echoing the refused value."""
+    bodies = {
+        "/predict/riyadh": '{"latitude":24.7136,"longitude":46.6753,"property_type":"apartment","area_sqm":%s}',
+        "/predict": '{"latitude":%s,"longitude":-73.94,"gross_square_feet":2000,"building_age":100,"bldgclass":"A1",'
+                    '"borough":3,"numfloors":2,"residential_units":1}',
+        "/api/riyadh/predict": '{"latitude":%s,"longitude":46.6753,"property_type":"apartment","values":{"area":150}}',
+        "/api/jeddah/predict": '{"latitude":21.58,"longitude":%s,"property_type":"apartment","values":{"area":180}}',
+        "/batch/riyadh": '[{"latitude":24.7136,"longitude":46.6753,"property_type":"apartment","area_sqm":%s}]',
+        "/batch/jeddah": '[{"latitude":21.58,"longitude":39.17,"property_type":"apartment","area_sqm":%s}]',
+    }
+    for path, tpl in bodies.items():
+        for lit in ("NaN", "Infinity", "-Infinity"):
+            r = client.post(path, content=(tpl % lit).encode(), headers={"content-type": "application/json"})
+            assert r.status_code == 422, (path, lit, r.status_code)
+            assert isinstance(r.json()["detail"], list)

@@ -21,6 +21,7 @@ Then open: http://localhost:8000/docs
 import sys
 import os
 import json
+import math
 import time
 import asyncio
 import datetime
@@ -36,6 +37,8 @@ import httpx as _httpx
 from scipy.spatial import cKDTree as _cKDTree
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 
 from api.guards import BodyLimit, RateLimit
 from fastapi.middleware.cors import CORSMiddleware
@@ -697,6 +700,23 @@ async def security_headers(request: Request, call_next):
     for k, v in SECURITY_HEADERS.items():
         response.headers.setdefault(k, v)
     return response
+
+
+def _finite_json(x):
+    """NaN / ±inf (not valid JSON) → their text, so a 422 can echo the input that was refused."""
+    if isinstance(x, float) and not math.isfinite(x):
+        return str(x)
+    if isinstance(x, dict):
+        return {k: _finite_json(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_finite_json(v) for v in x]
+    return x
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # FastAPI's own handler echoes the refused input; a raw NaN in the JSON body made that echo unencodable → 500 (L-51)
+    return JSONResponse({"detail": _finite_json(jsonable_encoder(exc.errors()))}, status_code=422)
 
 
 @app.exception_handler(404)
