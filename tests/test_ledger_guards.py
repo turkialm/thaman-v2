@@ -641,3 +641,23 @@ def test_L47_metrics_report_the_ranges_and_cities_serving_uses(client):
         assert "jeddah_deeds" in {r["id"] for r in m["live_accuracy"]["rows"]} and "jeddah" in m["live_accuracy"]["ranges"]
     page = (ROOT / "frontend/charts.html").read_text(encoding="utf-8")
     assert "la_jeddah_deeds" in page and "c.jeddah" in page
+
+
+def test_L48_review_fixes():
+    """L-48 (2026-12-23): Suhail-free district table, PIT deeds scored in their own quarter, no literal year cap,
+    Jeddah month inside the serving quarter, no unverifiable thesis references."""
+    import datetime as dt
+
+    src = (ROOT / "scripts/data_riyadh/build_riyadh_market_tables.py").read_text(encoding="utf-8")
+    body = src.split("def build_district_quarter", 1)[1].split("\ndef ", 1)[0]
+    assert 'd.source == "moj"' in body, "district x quarter medians must use MOJ deeds only"
+    pit = (ROOT / "scripts/serving_fits/score_riyadh_deals_pit.py").read_text(encoding="utf-8")
+    assert '"quarter": int(q) % 10' in pit and '"year": int(q) // 10' in pit, "PIT deeds must be scored in their own quarter"
+    main = (ROOT / "api/main.py").read_text(encoding="utf-8")
+    assert "min(req.year or now.year, 2025)" not in main and "holdout_cutoff_quarter_id" in main
+    from models.jeddah import serve_month
+    assert serve_month(20264, dt.date(2026, 12, 23)) == 12
+    assert serve_month(20264, dt.date(2027, 2, 1)) == 12 and serve_month(20264, dt.date(2026, 8, 1)) == 10
+    paper = (ROOT / "docs/thaman_paper.tex").read_text(encoding="utf-8")
+    assert "alotaibi2021" not in paper and "cbre2024" not in paper and "45--60 days" not in paper
+    assert "64538" in paper and "3214" not in paper

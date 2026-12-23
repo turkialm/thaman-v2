@@ -11,7 +11,8 @@ and kept only when the app resolves that point to the deed's district (district_
 Today's lag maps include the deed's own quarter (the newest cells are built from these very deeds), so
 every quarter is re-scored with the serving lag map AND the stack's district lag lookup rebuilt from rows
 strictly before it (refresh_riyadh_serving_lags.build(asof=previous quarter), the trainer's lookup rule),
-size adjustment off (raw model). SHAP is stubbed (price unaffected). ~3 min.
+size adjustment off (raw model). Each deed is sent with its own year and quarter (the app's default is today's
+quarter, whose season features would change with the day the script runs). SHAP is stubbed (price unaffected). ~3 min.
 
 Caveat: the shipped model (v17) trained on cells up to 2025 Q4, which include 2025 Q3 (REGA) and 2025 Q4
 (MOJ) cells built from these deeds; only 2026 Q1-Q2 deeds are fully out of time. The serving fits
@@ -101,7 +102,8 @@ def main():
                 M._ratio_cache.clear()
                 for i, r in zip(g.index, g.itertuples()):
                     j = c.post("/predict/riyadh", json={"latitude": r.lat, "longitude": r.lon, "property_type": r.ptype,
-                                                        "area_sqm": float(r.area)}).json()
+                                                        "area_sqm": float(r.area),
+                                                        "year": int(q) // 10, "quarter": int(q) % 10}).json()
                     preds[i] = j.get("predicted_price_sqm", np.nan)
                     warns[i] = ";".join(j.get("valuation_warnings") or [])
                 print(f"  {q}: {len(g)} deeds, lags as of {last}", flush=True)

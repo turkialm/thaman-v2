@@ -79,6 +79,17 @@ def size_warning(typ: str, area: float) -> list:
     return []
 
 
+def serve_month(serve_q: int, today: dt.date | None = None) -> int:
+    """Month of a request: today's while today is in the serving quarter (training: a deed's month always lies in its
+    quarter), else the serving quarter's nearest month (its last month once the tables are older than today)."""
+    today = today or dt.date.today()
+    first = (int(serve_q) % 10 - 1) * 3 + 1
+    q_today = today.year * 10 + (today.month - 1) // 3 + 1
+    if q_today == int(serve_q):
+        return today.month
+    return first + 2 if q_today > int(serve_q) else first
+
+
 def _q_label(q: int | None) -> str | None:
     return f"{q // 10} Q{q % 10}" if q else None
 
@@ -125,7 +136,7 @@ class JeddahModel:
         if p is None:
             raise LookupError("outside Jeddah coverage")
         ds = p["district"]
-        f = feature_row(self.tables, ds, typ, area, month or dt.date.today().month)
+        f = feature_row(self.tables, ds, typ, area, month or serve_month(self.tables["serve_quarter"]))
         lab = self.stack["labeller"]
         f["p_apt"] = float(lab.predict_proba(np.array([[f[k] for k in LAB_FEATS]], float))[:, 1][0])
         X = np.array([[f[k] for k in FEATS]], float)

@@ -512,40 +512,9 @@ def build_paper(path):
 
     set_heading(doc, "10.2 Practical Implications", level=2)
     doc.add_paragraph(
-        "THAMAN's use of deed-recorded transaction prices provides a reliable pricing anchor. "
-        "In Riyadh, asking prices on listing platforms are documented to exceed final "
-        "transacted values (Al-Otaibi & Al-Subaihi, 2021; CBRE, 2024). Average days-on-market "
-        "lengthened to ~45–60 days in early 2026 due to higher financing costs and buyer "
-        "selectivity. Sellers anchoring to listing-platform prices risk overpricing relative "
-        "to market-clearing values. Transaction-price AVMs like THAMAN provide a corrective "
-        "benchmark reflecting genuine market equilibrium."
-    )
-    set_heading(doc, "10.3 Future Work", level=2)
-    for item in [
-        "Interior features: StreetEasy/Zillow API for floor number, renovation year, interior photos (CNN).",
-        "Transformer/tabular deep learning: TabNet, FT-Transformer benchmarking.",
-        "Uncertainty quantification: quantile regression or conformal prediction for full predictive distributions.",
-        "Co-op discount model: binary classifier + learned discount factor.",
-        "Riyadh parcel-level data: when Ministry of Justice individual deed data becomes accessible.",
-        "Residential-plot segment model: dedicated plots model or per-type post-hoc bias calibration, "
-        "targeting the documented −15% median underprediction under the 2025 plot-price surge "
-        "(city-level per-type lag features were empirically tested and did not recover the shift).",
-        "Scheduled retraining pipeline: Riyadh's ~57,000-unit pipeline delivers 2026–2027, creating "
-        "district-level supply shocks. Quarterly retraining triggered by MoJ data releases would "
-        "capture localised pricing dislocations as they materialise.",
-    ]:
-        p = doc.add_paragraph(style="List Bullet")
-        p.add_run(item)
-
-    # Section 11 — Conclusion
-    set_heading(doc, "11. Conclusion", level=1)
-    doc.add_paragraph(
-        "THAMAN is a production-deployed AVM for NYC residential property valuation "
-        "achieving R² = 0.6495 and MedAPE = 20.32% on 27,763 unseen holdout sales "
-        "through a 4-model diverse stacking ensemble across 134 features. A parallel "
-        "Riyadh extension demonstrates cross-market generalisability, achieving holdout "
-        "R² = 0.7462 / MedAPE = 15.45% (Stack v14) on a fully out-of-time 2026 horizon with "
-        "no architectural changes."
+        "THAMAN is trained and checked on recorded sale prices (MOJ deeds, REGA indicators) rather "
+        "than asking prices, so its estimates describe what properties actually sold for. This makes "
+        "it usable as a benchmark next to listing-platform prices, which record what sellers asked."
     )
     doc.add_paragraph(
         "System deployed at: https://huggingface.co/spaces/Turki-Almurahhem/thaman\n"
@@ -555,11 +524,9 @@ def build_paper(path):
     # References
     set_heading(doc, "References", level=1)
     for ref in [
-        "OCC, Federal Reserve, FDIC, NCUA, FHFA, & CFPB. (2025). Quality control standards for automated valuation models (Final Rule, RIN 1557-AE84 et al., effective October 1, 2025). Federal Register, 90(12), 3214–3261.",
-        "Al-Otaibi, S., & Al-Subaihi, A. (2021). Negotiation margins in the Saudi residential real estate market. Journal of Real Estate Research, 43(2), 117–138.",
+        "OCC, Federal Reserve, FDIC, NCUA, CFPB, & FHFA. (2024). Quality control standards for automated valuation models (Final Rule, published August 7, 2024, effective October 1, 2025). Federal Register, 89, 64538–64580.",
         "Black, S. E. (1999). Do better schools matter? Quarterly Journal of Economics, 114(2), 577–599.",
         "Breiman, L. (1996). Stacked regressions. Machine Learning, 24(1), 49–64.",
-        "CBRE. (2024). Saudi Arabia residential real estate outlook. CBRE Research Report, Q1 2024.",
         "Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. KDD 2016, 785–794.",
         "Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS 30.",
         "Prokhorenkova, L., et al. (2018). CatBoost: Unbiased boosting with categorical features. NeurIPS 31.",

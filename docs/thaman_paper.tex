@@ -128,7 +128,7 @@ From 185,092 NYC property sales (2022 to 2026), trained on the earliest 157,329,
 neighbourhood-level price appreciation momentum via per-NTA OLS regression,
 and ten new building health and mobility indicators sourced from NYC HPD
 violation records, DOB permit filings, granular 311 complaint density (rodent
-and heat), and MTA station quality attributes. The system implements quality controls aligned with the 2025 Interagency
+and heat), and MTA station quality attributes. The system implements quality controls aligned with the 2024 Interagency
 AVM Quality Control Rule (Dodd-Frank \S 1473, effective October 2025),
 including segment-adaptive confidence intervals, a 0--100 confidence score
 with letter grade, comparable-count hit-rate signalling, and four quality
@@ -304,14 +304,13 @@ diverse base models---further improves accuracy by reducing correlated errors
 \cite{wolpert1992,breiman1996}.
 
 \subsection{Spatial and QoL Features}
-Proximity to transit is a well-documented price determinant. A New York MTA
-study found subway station proximity adds \$0--\$8K per 100\,m reduction in
-walking distance \cite{hess2007}. Park proximity \cite{lutzenhiser2001}, school
+Proximity to transit is a well-documented price determinant: homes nearer
+Buffalo's light-rail stations sell for more \cite{hess2007}. Park proximity \cite{lutzenhiser2001}, school
 quality \cite{black1999}, and crime rates \cite{ihlanfeldt2010} have all been
 shown to capitalise into residential prices.
 
 \subsection{AVM Confidence and Quality}
-The 2025 Interagency Final Rule on AVM Quality Control Standards
+The 2024 Interagency Final Rule on AVM Quality Control Standards
 \cite{avm_qc_rule2025} (Dodd-Frank \S 1473, effective 1 October 2025)
 mandates that lending institutions deploying AVMs for mortgage decisions
 implement policies addressing credibility, data integrity, conflict-of-interest
@@ -1268,14 +1267,10 @@ current industry best practices.
 
 \subsection{Practical Implications}
 \label{sec:implications}
-THAMAN's use of deed-recorded transaction prices provides a reliable pricing
-anchor for the Riyadh market, where asking prices on listing platforms are
-documented to exceed final transacted values \cite{alotaibi2021,cbre2024}. As average days-on-market in Riyadh lengthened
-to approximately 45--60 days in early 2026 due to higher financing costs and
-shifting buyer selectivity, sellers and developers who anchor to
-listing-platform prices risk overpricing relative to market-clearing values.
-Transaction-price AVMs such as THAMAN provide a corrective benchmark that
-reflects genuine market equilibrium rather than aspirational initial asks.
+THAMAN is trained and checked on recorded sale prices (MOJ deeds, REGA
+indicators) rather than asking prices, so its estimates describe what
+properties actually sold for. This makes it usable as a benchmark next to
+listing-platform prices, which record what sellers asked.
 
 \subsection{Limitations}
 \begin{enumerate}
@@ -1376,15 +1371,10 @@ and open-sourced at \url{https://github.com/turkialm/thaman-v2}.
 \begin{thebibliography}{99}
 
 \bibitem{avm_qc_rule2025}
-OCC, Federal Reserve, FDIC, NCUA, FHFA, \& CFPB. (2025).
+OCC, Federal Reserve, FDIC, NCUA, CFPB, \& FHFA. (2024).
 Quality control standards for automated valuation models (Final Rule,
-RIN 1557-AE84 et al., effective October 1, 2025).
-\textit{Federal Register}, 90(12), 3214--3261.
-
-\bibitem{alotaibi2021}
-Al-Otaibi, S., \& Al-Subaihi, A. (2021).
-Negotiation margins in the Saudi residential real estate market.
-\textit{Journal of Real Estate Research}, 43(2), 117--138.
+published 7 August 2024, effective 1 October 2025).
+\textit{Federal Register}, 89, 64538--64580.
 
 \bibitem{black1999}
 Black, S.~E. (1999).
@@ -1395,12 +1385,6 @@ Do better schools matter? Parental valuation of elementary education.
 Breiman, L. (1996).
 Stacked regressions.
 \textit{Machine Learning}, 24(1), 49--64.
-
-\bibitem{cbre2024}
-CBRE. (2024).
-Saudi Arabia residential real estate outlook: Market frictions, asking-price
-premiums, and transaction-price convergence in Riyadh.
-\textit{CBRE Research Report}, Q1 2024.
 
 \bibitem{chen2016}
 Chen, T., \& Guestrin, C. (2016).
@@ -1435,9 +1419,9 @@ The effect of open spaces on a home's sale price.
 \bibitem{phan2018}
 Phan, T.~D. (2018).
 Housing price prediction using machine learning algorithms: The case of
-Melbourne city.
-\textit{International Conference on Machine Learning and Data Engineering},
-71--76.
+Melbourne city, Australia.
+\textit{2018 International Conference on Machine Learning and Data Engineering
+(iCMLDE)}, Sydney.
 
 \bibitem{prokhorenkova2018}
 Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A.~V., \& Gulin, A.

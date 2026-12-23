@@ -232,7 +232,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 240 tests across 20 files
+├── tests/                # 241 tests across 20 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -265,7 +265,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 240 tests across 20 files
+python -m pytest tests/ -q   # 241 tests across 20 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.

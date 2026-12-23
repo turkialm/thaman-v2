@@ -6,7 +6,7 @@ Tidy Riyadh market tables from the 2026-12-09 data pull (run build_riyadh_deals.
 Outputs (data/processed/):
   riyadh_rei.csv               GASTAT Real Estate Price Index (2023=100), quarterly from 2021:
                                Riyadh region index/QoQ/YoY + national index per property type
-  riyadh_district_quarter.csv  district × quarter medians from individual deeds (MOJ + Suhail),
+  riyadh_district_quarter.csv  district × quarter medians from individual MOJ deeds,
                                residential, clean rows only
   riyadh_typed_aggregates.csv  district × quarter × type aggregates in the training format
                                (old sales_riyadh_*.csv + REGA sales indicators 2024 Q1 → 2026 Q1)
@@ -72,7 +72,8 @@ def build_rei():
 
 def build_district_quarter():
     d = pd.read_csv(PROC / "riyadh_deals_2020_2026.csv", encoding="utf-8-sig", low_memory=False)
-    d = d[d.clean & (d["class"] == "residential") & d.known_district]
+    # MOJ only: an older deals file can still hold Suhail rows (its terms forbid using its data; dropped 2026-12-18)
+    d = d[(d.source == "moj") & d.clean & (d["class"] == "residential") & d.known_district]
     g = d.groupby(["district_ar", "year", "quarter"]).psqm
     out = pd.DataFrame({"n_deals": g.size(), "median_psqm": g.median(),
                         "p25_psqm": g.quantile(0.25), "p75_psqm": g.quantile(0.75)}).reset_index()

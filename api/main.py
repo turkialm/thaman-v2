@@ -1764,6 +1764,31 @@ def get_bldgclasses():
     }
 
 
+def _nyc_feature_dict(req: PredictRequest, spatial_feats: dict) -> tuple[dict, str]:
+    """NYC model inputs of one request (shared by /predict and /batch): feature row, NTA lookup, v11 (HPD/DOB by
+    ZIP, rat/heat by NTA, MTA), v12 NTA temporal look-back, v21 BBL history. Returns (features, resolved NTA)."""
+    feat_dict = _build_feature_row(req, spatial_feats)
+    nta_override = _lookup_nta(req.latitude, req.longitude, req.bldgclass)
+    resolved_nta = nta_override.pop("_resolved_nta", "")
+    feat_dict.update(nta_override)   # overrides defaults (global_mean_log) with real NTA values
+    zip_str = ""
+    if _nearby_df is not None and _nearby_tree is not None and "zip_code" in _nearby_df.columns:
+        try:
+            _, nidx = _nearby_tree.query([req.latitude, req.longitude], k=1)
+            zip_raw = _nearby_df.row(int(nidx), named=True).get("zip_code")
+            zip_str = str(int(zip_raw)).zfill(5) if zip_raw else ""
+        except Exception:
+            pass
+    feat_dict.update(_lookup_v11_features(resolved_nta, req.latitude, req.longitude, zip_str))
+    feat_dict.update(_lookup_v12_features(resolved_nta))
+    # v22 NTA x building-type lags are NOT served (left 0): filling them with the stored lag values
+    # made unseen-2026 MedAPE worse (22.7% -> 24.7%, more negative bias); the deployed model behaves as
+    # if trained without them. See _lookup_v22_bt_features / 2026-12-09 ablation.
+    nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
+    feat_dict["bbl_hist_psf"] = _lookup_v21_bbl_feature(req.latitude, req.longitude, nta_psf)
+    return feat_dict, resolved_nta
+
+
 @app.post("/predict", response_model=None, tags=["Prediction"])
 def predict(req: PredictRequest, explain: bool = True):
     """
@@ -1775,7 +1800,8 @@ def predict(req: PredictRequest, explain: bool = True):
     All spatial features (subway distance, crime rate, school district, etc.)
     are automatically computed from the lat/lng coordinates.
 
-    Returns predicted price with ±20.29% confidence interval and top SHAP drivers.
+    Returns the predicted price with a calibrated 80% range (split conformal, borough x price tier; or the
+    building-comparables range for co-op/condo units) and top SHAP drivers.
     """
     if not _scorer or not _spatial:
         raise HTTPException(status_code=503, detail="Model not loaded. Please wait for startup.")
@@ -1786,35 +1812,8 @@ def predict(req: PredictRequest, explain: bool = True):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Spatial lookup failed: {e}") from e
 
-    # 2. Build full feature row
-    feat_dict = _build_feature_row(req, spatial_feats)
-
-    # 2b. NTA lookup: resolve lat/lon → ntacode → 4 NTA model features
-    nta_override  = _lookup_nta(req.latitude, req.longitude, req.bldgclass)
-    _resolved_nta = nta_override.pop("_resolved_nta", "")
-    feat_dict.update(nta_override)   # overrides defaults (global_mean_log) with real NTA values
-
-    # 2c. v11 features: HPD/DOB by ZIP + rat/heat by NTA + MTA station quality
-    _zip_str = ""
-    if _nearby_df is not None and _nearby_tree is not None and "zip_code" in _nearby_df.columns:
-        try:
-            _, _nidx = _nearby_tree.query([req.latitude, req.longitude], k=1)
-            _zip_raw = _nearby_df.row(int(_nidx), named=True).get("zip_code")
-            _zip_str = str(int(_zip_raw)).zfill(5) if _zip_raw else ""
-        except Exception:
-            pass
-    v11_feats = _lookup_v11_features(_resolved_nta, req.latitude, req.longitude, _zip_str)
-    feat_dict.update(v11_feats)
-
-    # 2d. v12 features: quarterly NTA temporal lookback
-    feat_dict.update(_lookup_v12_features(_resolved_nta))
-    # v22 NTA x building-type lags are NOT served (left 0): filling them with the stored lag values
-    # made unseen-2026 MedAPE worse (22.7% → 24.7%, more negative bias); the deployed model behaves as
-    # if trained without them. See _lookup_v22_bt_features / 2026-12-09 ablation.
-
-    # 2e. v21 features: BBL building-level price history
-    _nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
-    feat_dict["bbl_hist_psf"] = _lookup_v21_bbl_feature(req.latitude, req.longitude, _nta_psf)
+    # 2. Feature row + NTA / v11 / v12 / v21 lookups (shared with /batch)
+    feat_dict, _resolved_nta = _nyc_feature_dict(req, spatial_feats)
 
     # 3. Run prediction
     try:
@@ -2018,25 +2017,7 @@ def predict_batch(requests: list[PredictRequest]):
     for i, req in enumerate(requests):
         try:
             spatial_feats = _spatial.lookup(req.latitude, req.longitude)
-            feat_dict     = _build_feature_row(req, spatial_feats)
-            # NTA lookup — same as /predict
-            nta_ov = _lookup_nta(req.latitude, req.longitude, req.bldgclass)
-            _b_nta = nta_ov.pop("_resolved_nta", "")
-            feat_dict.update(nta_ov)
-            # v11 features — HPD/DOB/rat/heat/MTA (same pattern as /predict)
-            _b_zip = ""
-            if _nearby_df is not None and _nearby_tree is not None and "zip_code" in _nearby_df.columns:
-                try:
-                    _, _bni = _nearby_tree.query([req.latitude, req.longitude], k=1)
-                    _zr = _nearby_df.row(int(_bni), named=True).get("zip_code")
-                    _b_zip = str(int(_zr)).zfill(5) if _zr else ""
-                except Exception:
-                    pass
-            feat_dict.update(_lookup_v11_features(_b_nta, req.latitude, req.longitude, _b_zip))
-            feat_dict.update(_lookup_v12_features(_b_nta))
-            # v21 BBL building-level price history
-            _b_nta_psf = float(feat_dict.get("nta_median_psf", 0.0) or 0.0)
-            feat_dict["bbl_hist_psf"] = _lookup_v21_bbl_feature(req.latitude, req.longitude, _b_nta_psf)
+            feat_dict, _b_nta = _nyc_feature_dict(req, spatial_feats)   # same pipeline as /predict
             _nyc_derived_features(feat_dict)
             result        = _scorer.predict_single(_explain="none", **feat_dict)
             _nyc_calibrate(result, req.borough, req.bldgclass)
@@ -2210,10 +2191,12 @@ def predict_riyadh(req: RiyadhPredictRequest):
     if not hasattr(_scorer, "predict_riyadh"):
         raise HTTPException(status_code=503, detail="Riyadh scorer not available.")
 
-    # Default year/quarter to current; cap year at 2025 (last training year)
+    # Default year/quarter to current; cap the year at the last training year (the year before the holdout cutoff,
+    # riyadh_meta holdout_cutoff_quarter_id: 20261 -> 2025), the latest year the trees have seen
     import datetime as _dt
     now = _dt.datetime.now()
-    year    = min(req.year or now.year, 2025)   # model trained on 2018–2024; 2025 is safe extrapolation ceiling
+    _cut = int((_scorer._riyadh_meta or {}).get("holdout_cutoff_quarter_id") or 20261)
+    year    = min(req.year or now.year, _cut // 10 - (_cut % 10 == 1))
     quarter = req.quarter or ((now.month - 1) // 3 + 1)
 
     # Build feature row
