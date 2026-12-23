@@ -10,7 +10,8 @@
     "api": "API",
     "about": "About",
     "skip": "Skip to valuation panel",
-    "pages": "Pages"
+    "pages": "Pages",
+    "method": "How we price"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -358,5 +359,114 @@
     "value": "Estimated value",
     "low": "Low",
     "high": "High"
+  },
+  "method": {
+    "title": "How we price",
+    "lead": "What THAMAN's estimate is, how accurate it has been on real sales it never saw, what the range means, and where it is weak.",
+    "howTitle": "Method",
+    "how": {
+      "riyadhName": "Riyadh.",
+      "riyadh": "A stack of gradient-boosted trees (XGBoost, LightGBM, CatBoost, combined by a ridge model) learns district × property type × quarter prices from REGA sales indicators and Ministry of Justice deeds. Residential plots use a second model that also reads the district's time-adjusted price. The price per m² is then adjusted for the property's size (fitted on 2026 deeds the model never saw) and moved by the GASTAT Riyadh price index to the latest published quarter.",
+      "jeddahName": "Jeddah.",
+      "jeddah": "The same family of models, 15 features, trained on individual Ministry of Justice deeds with district prices from REGA and OpenStreetMap; apartments and residential plots only.",
+      "nycName": "New York.",
+      "nyc": "A stack trained on the city's rolling sales with 134 features (transit, schools, parks, waterfront, income and more). Co-op and condo apartments are priced from sales in the same building and nearby buildings. The New York model is frozen: it is no longer retrained.",
+      "commonName": "Every figure below",
+      "common": "is measured on sales the model never saw, in the order they happened: each sale is scored only with data from before it."
+    },
+    "accTitle": "Measured accuracy",
+    "accLead": "MedAPE (median absolute percentage error): half of the checked sales sold within this percentage of our estimate. Read live from the API.",
+    "accNote": "One property is harder than a district average: a district's prices spread around its median, and the deed alone does not show a property's condition or finish.",
+    "acc": {
+      "city": "City",
+      "type": "Type",
+      "medape": "MedAPE",
+      "n": "Sales checked",
+      "period": "Period",
+      "all": "All",
+      "apartment": "Apartments",
+      "plot": "Residential plots",
+      "nycBuildings": "Houses and buildings",
+      "nycApartments": "Co-op and condo apartments",
+      "since": "Since {d}",
+      "jeddahPeriod": "2026 Q2–Q3",
+      "riyadhPeriod": "2026 Q1–Q2"
+    },
+    "city": {
+      "riyadh": "Riyadh",
+      "jeddah": "Jeddah",
+      "nyc": "New York"
+    },
+    "rangeTitle": "What the range means",
+    "rangeBody": "Each estimate comes with an 80% range: on sales checked after the range was set, about 8 in 10 sold inside it. Ranges are wider where a district's prices vary more and where its data is old. Coverage is the share of later sales that fell inside; width is the typical half-width.",
+    "range": {
+      "level": "Target",
+      "coverage": "Coverage",
+      "width": "Typical width"
+    },
+    "limitsTitle": "Limits",
+    "limits": {
+      "notAppraisal": "This is an estimate, not a licensed valuation. Do not rely on it alone for lending, court or tax decisions.",
+      "smallApt": "Apartments under 40 m²: few deeds to learn from; the result is marked low confidence.",
+      "riyadhPlot": "Riyadh plots of 2,000 m² or more: marked low confidence (about 41% error on the few such deeds in 2026).",
+      "jeddahPlot": "Jeddah plots of 5,000 m² or more: marked low confidence (about 45% error on the few such deeds).",
+      "villa": "Riyadh villas: Ministry of Justice deeds carry no property type, so villa accuracy is checked only against REGA villa prices (about 16%).",
+      "stale": "Districts with no recent deeds of that type: the estimate leans on older prices, the range is wider and the result says so.",
+      "jeddahTypes": "Jeddah: apartments and residential plots only, inside the covered districts.",
+      "nycFrozen": "New York: the model and its calibration are no longer updated."
+    },
+    "dataTitle": "Data sources",
+    "dataNote": "Open data only: no property-portal listings and no paid data.",
+    "data": {
+      "source": "Source",
+      "use": "Used for",
+      "licence": "Terms",
+      "moj": {
+        "name": "Ministry of Justice sale deeds (open.data.gov.sa)",
+        "use": "Riyadh and Jeddah training, accuracy checks, size adjustment, ranges",
+        "licence": "Saudi open data licence"
+      },
+      "rega": {
+        "name": "Real Estate General Authority (REGA) indicators",
+        "use": "District prices for Riyadh and Jeddah",
+        "licence": "Published open data"
+      },
+      "gastat": {
+        "name": "GASTAT Real Estate Price Index",
+        "use": "Riyadh price index",
+        "licence": "Published open data"
+      },
+      "osm": {
+        "name": "OpenStreetMap",
+        "use": "District boundaries, amenities, distances",
+        "licence": "ODbL 1.0"
+      },
+      "rcrc": {
+        "name": "Royal Commission for Riyadh City open data",
+        "use": "Metro stations and bus stops",
+        "licence": "Published open data"
+      },
+      "nycSales": {
+        "name": "NYC Department of Finance rolling sales",
+        "use": "New York training and checks",
+        "licence": "NYC Open Data terms of use"
+      },
+      "nycOpen": {
+        "name": "NYC PLUTO, subway, parks, schools, 311, NYPD",
+        "use": "New York location features",
+        "licence": "NYC Open Data terms of use"
+      },
+      "acs": {
+        "name": "US Census American Community Survey",
+        "use": "New York neighbourhood income",
+        "licence": "Public domain (US Government)"
+      },
+      "overture": {
+        "name": "Overture Maps places",
+        "use": "New York points of interest",
+        "licence": "CDLA Permissive 2.0"
+      }
+    },
+    "loadError": "Accuracy figures could not be loaded. Try again shortly."
   }
 }

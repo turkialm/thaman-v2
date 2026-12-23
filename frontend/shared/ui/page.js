@@ -8,6 +8,7 @@ const LINKS = [
   { id: "app", href: "/ui", icon: "map-pin", key: "nav.app" },
   { id: "analytics", href: "/ui/charts.html", icon: "bar-chart-3", key: "nav.analytics" },
   { id: "batch", href: "/ui/batch.html", icon: "layers-2", key: "nav.batch" },
+  { id: "method", href: "/ui/method.html", icon: "file-text", key: "nav.method" },
   { id: "api", href: "/docs", icon: "external-link", key: "nav.api", external: true },
 ];
 

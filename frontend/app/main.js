@@ -36,6 +36,7 @@ function renderChrome() {
     cities: cityIds.map((id) => ({ id, switchLabel: CITIES[id].switch })), city: S.city?.id,
     onCity: (id) => setCity(id), onLang: (l) => setLang(l), onTheme: toggleTheme,
     links: [{ href: "/ui/charts.html", icon: "bar-chart-3", key: "nav.analytics" }, { href: "/ui/batch.html", icon: "layers-2", key: "nav.batch" },
+      { href: "/ui/method.html", icon: "file-text", key: "nav.method" },
       { href: "/docs", icon: "external-link", key: "nav.api", external: true }],
   }));
   for (const [id, ic, key] of [["zoomIn", "plus", "map.zoomIn"], ["zoomOut", "minus", "map.zoomOut"], ["locate", "locate-fixed", "map.locate"], ["layersBtn", "layers", "map.layers"]]) {

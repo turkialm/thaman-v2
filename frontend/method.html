@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THAMAN · How we price</title>
+  <meta name="description" content="How THAMAN estimates prices in Riyadh, Jeddah and New York: method, measured accuracy, limits, data sources." />
+  <link rel="icon" href="/ui/shared/brand/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/ui/shared/tokens.css" />
+  <link rel="stylesheet" href="/ui/shared/base.css" />
+  <link rel="stylesheet" href="/ui/shared/components/logo.css" />
+  <link rel="stylesheet" href="/ui/shared/components/controls.css" />
+  <link rel="stylesheet" href="/ui/shared/components/layout.css" />
+  <link rel="stylesheet" href="/ui/shared/components/feedback.css" />
+  <style>
+    .mt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--th-gap); }
+    .mt-table-wrap { overflow-x: auto; border: 1px solid var(--th-border); border-radius: var(--th-r-md); }
+    .mt-table { inline-size: 100%; border-collapse: collapse; font-size: var(--th-fs-sm); }
+    .mt-table th, .mt-table td { padding: var(--th-s2) var(--th-s3); border-block-end: 1px solid var(--th-border); text-align: start; vertical-align: top; }
+    .mt-table th { background: var(--th-surface-2); color: var(--th-text-muted); font-weight: 500; font-size: var(--th-fs-xs); }
+    .mt-table td.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mt-table tr:last-child td { border-block-end: 0; }
+    .mt-list { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--th-s2); }
+    .mt-note { font-size: var(--th-fs-sm); color: var(--th-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="th-page">
+    <div id="topbarSlot" style="display:contents"></div>
+    <main class="th-page__main mt-grid" style="max-inline-size:960px">
+      <div><h1 class="th-page-title" data-i18n="method.title"></h1><p class="th-page-lead" data-i18n="method.lead"></p></div>
+      <section class="th-card th-stack">
+        <h2 class="th-card__title" style="margin:0" data-i18n="method.howTitle"></h2>
+        <ul class="mt-list" id="mtHow"></ul>
+      </section>
+      <section class="th-card th-stack">
+        <h2 class="th-card__title" style="margin:0" data-i18n="method.accTitle"></h2>
+        <p class="mt-note" data-i18n="method.accLead"></p>
+        <div id="mtAcc"></div>
+        <p class="mt-note" data-i18n="method.accNote"></p>
+      </section>
+      <section class="th-card th-stack">
+        <h2 class="th-card__title" style="margin:0" data-i18n="method.rangeTitle"></h2>
+        <p data-i18n="method.rangeBody"></p>
+        <div id="mtRange"></div>
+      </section>
+      <section class="th-card th-stack">
+        <h2 class="th-card__title" style="margin:0" data-i18n="method.limitsTitle"></h2>
+        <ul class="mt-list" id="mtLimits"></ul>
+      </section>
+      <section class="th-card th-stack">
+        <h2 class="th-card__title" style="margin:0" data-i18n="method.dataTitle"></h2>
+        <div id="mtData"></div>
+        <p class="mt-note" data-i18n="method.dataNote"></p>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/ui/app/method.js"></script>
+</body>
+</html>

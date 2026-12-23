@@ -1380,7 +1380,7 @@ def robots_txt():
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request):
     base = _public_base(request)
-    urls = ["/", "/ui", "/ui/charts.html", "/ui/batch.html", "/ui/embed.html", "/docs"]
+    urls = ["/", "/ui", "/ui/method.html", "/ui/charts.html", "/ui/batch.html", "/ui/embed.html", "/docs"]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n'
     body += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
@@ -1601,6 +1601,7 @@ def model_metrics():
             "deed_medape": _racc_deeds.get("medape_pct"),
             "deed_n":      _racc_deeds.get("n"),
             "deed_period": _racc_deeds.get("period"),
+            "deed_by_type": _racc_deeds.get("by_type"),   # single deeds per type (How we price page)
             "n_train":     int(rm.get("train_rows",   7258)),
             "n_hold":      int(rm.get("holdout_rows", 1727)),
             "trained_at":  rm.get("trained_at", ""),

@@ -28,6 +28,7 @@ api/unified.py       GET /api/{city}/meta, /api/{city}/outline, POST /api/{city}
 api/city_meta.py     per-city config served by /meta (types, fields, overlays, batch field maps)
 frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.js components,
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
+frontend/method.html "How we price" page (app/method.js): method, accuracy read live from /metrics (riyadh.deed_by_type), range meaning, limits, sources; strings method.* in i18n
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
 tests/               244 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
