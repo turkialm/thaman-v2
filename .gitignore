@@ -146,3 +146,6 @@ data/raw/suhail_riyadh_quarterly.csv
 # weerate report: compiled partly from Bayut listings
 data/raw/weerate_riyadh_jun2026.json
 models/jeddah_stack.pkl
+
+# daily_check.py reports (local)
+reports/daily_checks/
