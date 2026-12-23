@@ -295,8 +295,8 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
         price history.
   \item Holdout 2026 Q1--Q2, 215 district cells: $R^2 = 0.7858$, MedAPE $= 14.94\%$
         (v18 alone 15.61\%) --- ``A new-quarter stress test, not a random sample.''
-  \item One property at a time: MedAPE $= 24.25\%$ on 3,083 individual 2026 MOJ
-        deeds (plots 22.71\%, apartments 25.85\%). This is the per-property figure;
+  \item One property at a time: MedAPE $= 24.27\%$ on 3,083 individual 2026 MOJ
+        deeds (plots 22.75\%, apartments 25.76\%). This is the per-property figure;
         the 14.94\% is per district cell. 95\% interval by district (3-seed mean
         24.35\%): 21.6--27.5\%; a one-point change on one split is inside that noise.
   \item Apartments under 40\,m$^2$ and plots of 2,000\,m$^2$ or more show a warning
@@ -415,7 +415,7 @@ uvicorn api.main:app --port 8000
     Riyadh OOF MedAPE       & 8.40\% (leaky) & In-fold (hybrid): 17.4\% known history / 31.2\% none \\
     Riyadh holdout $R^2$    & 0.7858     & 215 cells, 2026 Q1--Q2 (v18 0.7752) \\
     Riyadh holdout MedAPE   & 14.94\%    & Per cell (v18 15.61\%) \\
-    Riyadh single deeds     & 24.25\%    & Per property, 3,083 MOJ deeds (v18 25.28\%) \\
+    Riyadh single deeds     & 24.27\%    & Per property, 3,083 MOJ deeds (v18 25.08\%) \\
     Riyadh holdout MAE      & 1,033 SAR/m$^2$ & Per cell \\
     Riyadh deed interval    & 21.6--27.5\% & 95\%, district-cluster bootstrap \\
     \midrule

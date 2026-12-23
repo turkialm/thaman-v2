@@ -529,7 +529,7 @@ Separate XGBoost trained on Manhattan sales $\geq \$2{,}500{,}000$ ($n
   median (holdout 14.94\%, $R^2$ 0.7858; v18 alone 15.61\% / 0.7752).
   \emph{Per deed}: error on one property (3,083 individual MOJ deeds, 2026
   Q1--Q2, scored point in time, size adjustment fitted on the other quarter, every deed including the
-  182 the cleaner's IQR filter flags: 24.25\%; 22.56\% without them; v18 alone 25.28\%). Only the per-deed
+  182 the cleaner's IQR filter flags: 24.27\%; 22.61\% without them; v18 alone 25.08\%). Only the per-deed
   figure is comparable with per-property AVMs. The sections below on v13 (149
   features, 2025 holdout, SA\_Aqar) are kept as history.
 \end{tcolorbox}
@@ -779,15 +779,15 @@ benefiting small datasets.
     OOF in-fold, hybrid (known / no history) & 0.61 / 0.36 & 17.4\% / 31.2\% \\
     Holdout cells, hybrid (2026 Q1--Q2, $n=215$) & 0.7858 & 14.94\% \\
     Holdout cells, v18 alone                   & 0.7752 & 15.61\% \\
-    Single deeds, hybrid (2026 Q1--Q2, $n=3{,}083$) & --- & 24.25\% \\
-    Single deeds, v18 alone                    & --- & 25.28\% \\
+    Single deeds, hybrid (2026 Q1--Q2, $n=3{,}083$) & --- & 24.27\% \\
+    Single deeds, v18 alone                    & --- & 25.08\% \\
     \bottomrule
   \end{tabular}
   \par\small First row: v13. Holdout cell MAE (hybrid): 1,033 SAR/m$^2$. Cells are
   district-type-quarter medians; single deeds are individual properties scored
   point in time. *District target encodings were
   computed on all training rows, so each held-out district carried its own price (L-43).
-  80\% ranges on 2026 Q2 deeds (calibrated on Q1): 81.9\% coverage (apartments 80.3\%, plots 83.9\%); width set by the district's earlier price dispersion: apartments \textpm36\% (calm district) to \textpm153\% (dispersed), plots \textpm54--93\%, stale districts \textpm134--139\%.
+  80\% ranges on 2026 Q2 deeds (calibrated on Q1): 81.9\% coverage (apartments 80.8\%, plots 83.3\%); width set by the district's earlier price dispersion: apartments \textpm36\% (calm district) to \textpm152\% (dispersed), plots \textpm55--98\%, stale districts \textpm126--133\%.
 \end{table}
 
 \section{Performance by Property Type}
@@ -797,8 +797,8 @@ benefiting small datasets.
     \toprule
     Type & Cells / single deeds & Notes \\
     \midrule
-    Apartment (شقة)  & 15.16\% / 25.85\% & v18 stack (112 cells, 1,613 deeds) \\
-    Plot (قطعة أرض)  & 14.75\% / 22.71\% & plots model (103 cells, 1,470 deeds); v18 16.39 / 24.57 \\
+    Apartment (شقة)  & 15.16\% / 25.76\% & v18 stack (112 cells, 1,613 deeds) \\
+    Plot (قطعة أرض)  & 14.75\% / 22.75\% & plots model (103 cells, 1,470 deeds); v18 16.39 / 24.50 \\
     Villa (فيلا)     & --- & no 2026 typed deeds; REGA 2025 villa check 15.6\% (v18) \\
     Building (عمارة) & --- & removed from the UI (13 training rows) \\
     \bottomrule
@@ -928,7 +928,7 @@ Intervals: district-cluster bootstrap stratified by quarter (2,000 draws, 95\%).
            & \quad model $-$ baseline (paired) & & $-1.05$ [$-1.90$, $-0.33$] \\
     \bottomrule
   \end{tabular}
-  \par\small The served seed (42) reads Riyadh 24.25\% / 14.94\%. Jeddah apartments vs the
+  \par\small The served seed (42) reads Riyadh 24.27\% / 14.94\%. Jeddah apartments vs the
   baseline: $-0.04$ [$-0.44$, $+0.30$]; plots $-3.86$ [$-4.99$, $-2.10$].
 \end{table}
 
@@ -1030,7 +1030,7 @@ with $\alpha = 1.0$. For NYC: \texttt{positive=True} (blending, not arbitrage).
   QoL signals       & Crime, noise, HPD, 311  & Air quality, mosques, malls \\
   Macro signals     & Mortgage rates          & REI index, salary data \\
   OOF MedAPE        & ---                     & 8.40\% (leaky; in-fold hybrid: 17.4\% / 31.2\% no history) \\
-  Holdout MedAPE    & 20.32\%                 & 14.94\% cells; 24.25\% single deeds \\
+  Holdout MedAPE    & 20.32\%                 & 14.94\% cells; 24.27\% single deeds \\
   Holdout $R^2$     & 0.6495                  & 0.7858 (cells) \\
   Holdout MAE       & \$1,047,004 USD         & 1,033 SAR/m$^2$ (cells) \\
 \end{longtable}
@@ -1063,7 +1063,7 @@ Processing steps:
         expm1() $\to$ SAR/m$^2$ (residential plots use the plots stack)
   \item Multiply by \texttt{area\_sqm} for \texttt{predicted\_total\_sar}
   \item Range: 80\% split-conformal range per type and district price
-        dispersion (2026 Q2 coverage 81.9\%; apartments \textpm36--153\%); typical error from single-deed MedAPE
+        dispersion (2026 Q2 coverage 81.9\%; apartments \textpm36--152\%); typical error from single-deed MedAPE
   \item Warnings: \texttt{RIYADH\_STALE\_DISTRICT} / \texttt{RIYADH\_NO\_DISTRICT\_TYPE} (no recent
         typed cell), \texttt{SMALL\_APARTMENT} (apartment $<40$\,m$^2$; 2026 deeds MedAPE 52.7\%, 18 deeds)
         and \texttt{RIYADH\_LARGE\_PLOT} (plot $\geq 2{,}000$\,m$^2$; 41.0\%, 42 deeds). The price is
@@ -1100,7 +1100,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
   \item[Limitation 1 --- No Typed Individual Riyadh Transactions] MOJ open deeds
         are individual but carry no type or attributes (type inferred from area), so
         training uses district-type cells and the model cannot capture
-        within-district variance (single deeds 24.25\% vs.\ cells 14.94\%).
+        within-district variance (single deeds 24.27\% vs.\ cells 14.94\%).
 
   \item[Limitation 1b --- Riyadh Open Data End at 2026 Q2] MOJ deeds moved to the
         Real Estate Registry, so district price lags and the plots model's
@@ -1152,7 +1152,7 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
     v11--v12 & May 2026 & 15.59\% / 0.801 & Type-stratified lags + metro + hub distances; 149 features \\
     v13 & Dec 2026 & 14.01\% / 0.814 & New data to Dec 2026; holdout 2025 Q1--2026 Q4 (v12 on same rows: 15.90\% / 0.788) \\
     v18 & Dec 2026 & 15.61\% / 0.775 & Open data only; holdout 215 MOJ cells 2026 Q1--Q2; 117 features \\
-    v18 hybrid & Dec 2026 & \textbf{14.94\% / 0.786} & Plots model with time-adjusted district price (124 features); single deeds 24.25\% \\
+    v18 hybrid & Dec 2026 & \textbf{14.94\% / 0.786} & Plots model with time-adjusted district price (124 features); single deeds 24.27\% \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -1651,7 +1651,7 @@ async function loadRiyadhCharts() {
       { label: 'Transactions', value: (ov.total_rows || 0).toLocaleString(), sub: ov.year_range || '' },
       { label: 'Districts', value: (ov.districts || 0).toString(), sub: 'Riyadh districts' },
       { label: 'Median Price', value: 'SAR ' + Math.round(ov.median_price_sqm || 0).toLocaleString(), sub: 'SAR/m²' },
-      { label: 'Model MedAPE', value: (ov.model_medape || 14.94).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 + plots model · one deed ${(ov.deed_medape || 24.25).toFixed(1)}%` },
+      { label: 'Model MedAPE', value: (ov.model_medape || 14.94).toFixed(2) + '%', sub: `Holdout district cells, MOJ 2026 Q1–Q2 · v18 + plots model · one deed ${(ov.deed_medape || 24.27).toFixed(1)}%` },
     ];
     document.getElementById('riyadhKpis').innerHTML = kpis.map(k => `
       <div style="background:var(--th-surface);border:1px solid var(--th-border);border-radius:10px;padding:14px 16px;text-align:center">
@@ -1724,7 +1724,7 @@ async function loadRiyadhCharts() {
           borderWidth: 2, borderRadius: 6,
         }, {
           label: 'Single deeds (as served)',
-          data: [25.85, 22.71],
+          data: [25.76, 22.75],
           backgroundColor: TH('primary', .15), borderColor: TH('primary'),
           borderWidth: 2, borderRadius: 6,
         }]

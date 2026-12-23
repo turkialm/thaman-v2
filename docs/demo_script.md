@@ -1,8 +1,8 @@
 > [HYBRID UPDATE, 21 Dec 2026] Riyadh figures below are the v18 hybrid (open data only; plots priced
 > by a second stack with a time-adjusted district price, apartments and villas by v18): trained on
 > 7,303 district-type-quarter cells 2018–2025, 117 features (plots 124). Holdout = 215 MOJ cells of
-> 2026 Q1–Q2: R² 0.7858, MedAPE 14.94% per cell (v18 alone 0.7752 / 15.61%). Per property: 24.25% on
-> 3,083 individual 2026 MOJ deeds (plots 22.71%, apartments 25.85%; v18 25.28%). Older v13/v14 figures
+> 2026 Q1–Q2: R² 0.7858, MedAPE 14.94% per cell (v18 alone 0.7752 / 15.61%). Per property: 24.27% on
+> 3,083 individual 2026 MOJ deeds (plots 22.75%, apartments 25.76%; v18 25.08%). Older v13/v14 figures
 > (14.01% on 1,980 rows, 15.45% on 479 rows) are on other holdouts and are not comparable.
 >
 > [UPDATE, 23 Dec 2026] Jeddah is live (Jeddah Stack v1, L1 loss, open MOJ deeds): MedAPE 15.09% on 7,594
@@ -197,7 +197,7 @@ Print this section and keep it in your pocket.
 | Riyadh OOF MedAPE | 8.40% (leaky) | In-fold, hybrid: 17.4% known price history / 31.2% none |
 | Riyadh holdout R² | 0.7858 | 215 cells, 2026 Q1–Q2 (v18 0.7752) |
 | Riyadh holdout MedAPE | 14.94% | Per cell (v18 15.61%) |
-| Riyadh single deeds MedAPE | 24.25% | Per property, 3,083 MOJ deeds 2026 Q1–Q2 (v18 25.28%) |
+| Riyadh single deeds MedAPE | 24.27% | Per property, 3,083 MOJ deeds 2026 Q1–Q2 (v18 25.08%) |
 | Riyadh holdout MAE | 1,033 SAR/sqm | Per cell |
 | Riyadh deed MedAPE interval | 21.6–27.5% | 95%, district-cluster bootstrap (3-seed mean 24.35%) |
 | Jeddah training deeds | 89,823 | Single MOJ deeds 2021–2026 Q3, 15 features |
