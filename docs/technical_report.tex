@@ -115,7 +115,7 @@
         Dept.\ of Computer Science and Artificial Intelligence\\
         Faculty of Computer and Information Systems\\
         Umm Al-Qura University, KSA\\[0.3cm]
-        {\small Generated: 2026-12-09, Riyadh updated 2026-12-21 --- NYC Stack v22 · Riyadh v18 hybrid (plots model)}
+        {\small Generated: 2026-12-09, Riyadh and Jeddah updated 2026-12-23 --- NYC Stack v22 · Riyadh v18 hybrid (plots model) · Jeddah Stack v1 (L1)}
     \end{flushleft}
 \end{titlepage}
 
@@ -170,7 +170,11 @@ on Hugging Face Spaces with a Leaflet.js web interface.
 \begin{description}
   \item[\texttt{POST /predict}]         NYC property valuation
   \item[\texttt{POST /predict/riyadh}]  Riyadh property valuation
+  \item[\texttt{POST /api/\{city\}/predict}] Unified estimate used by the UI (\texttt{nyc}, \texttt{riyadh}, \texttt{jeddah})
+  \item[\texttt{POST /batch/jeddah}]    Jeddah batch valuation
   \item[\texttt{GET /layers/district}]  Riyadh district choropleth GeoJSON
+  \item[\texttt{GET /layers/jeddah-district}] Jeddah district choropleth GeoJSON
+  \item[\texttt{GET /metrics}]          Model metrics for the analytics dashboard (all three cities)
   \item[\texttt{GET /nearby}]           Nearest comparable NYC sales
   \item[\texttt{GET /health}]           Liveness check
   \item[\texttt{GET /ui}]               Frontend HTML
@@ -833,6 +837,107 @@ Leaky OOF MedAPE (v13): 8.40\% vs.\ hybrid holdout cells 14.94\%. Four factors:
 \end{table}
 
 % ─────────────────────────────────────────────────────────────────────────────
+\chapter{Jeddah Model}
+\label{ch:jeddah}
+
+\section{Data}
+Open data only: MOJ residential single-property sale deeds (Saudi Open Data Portal,
+2021 Q1--2026 Q3), REGA sales indicators (the apartment share of earlier quarters,
+for the type labeller) and OpenStreetMap district polygons. Unlike Riyadh, the
+model is trained on single deeds (89,823 in the served fit, through 2026 Q3).
+Deeds without a property type are labelled apartment or plot by a LightGBM
+classifier (area, area rounding, district deed count, location, REGA apartment
+share). Price outliers are dropped from training by an IQR rule per district and
+year; test deeds keep them (L-45).
+
+\section{Features (15)}
+\texttt{is\_apt}, \texttt{p\_apt} (labeller), \texttt{log\_area}, \texttt{rel\_area} (vs the
+district's typical deed), \texttt{lat}, \texttt{lon}, \texttt{dist\_balad\_km}, \texttt{lag1},
+\texttt{lag1\_n} (district $\times$ type median and count, last quarter), \texttt{lag4},
+\texttt{lag4\_n} (last four quarters), \texttt{lag\_age}, \texttt{city\_lag1},
+\texttt{rel\_lag4\_city}, \texttt{month}. Every lag uses earlier quarters only; serving
+builds the same features from tables of the quarters before the request.
+
+\section{Model}
+LightGBM + XGBoost + CatBoost, Ridge meta, 5-fold GroupKFold by district. Base
+learners fit log SAR/m$^2$ by L1 (conditional median): \texttt{objective=l1},
+\texttt{reg:absoluteerror}, \texttt{loss\_function=MAE}; \texttt{JEDDAH\_LOSS=l2} restores
+squared error (v1). Version \texttt{jeddah\_v1\_l1}. Ranges: 80\% split-conformal per type
+$\times$ evidence (fresh: last-quarter cell and $\geq 10$ deeds in four quarters; else
+thin), buckets with $<100$ residuals use their type's.
+
+\section{Results}
+\begin{table}[H]
+  \centering
+  \caption{Jeddah, single MOJ deeds, served style, every deed, mean of 6 seeds}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Split & Deeds & MedAPE & Baseline & PE10 & PE20 \\
+    \midrule
+    2026 Q1 (trained through 2025 Q4)  & 3,894 & 13.97\% & 15.81\% & 38.6\% & 62.0\% \\
+    2026 Q2--Q3 (through 2026 Q1)     & 7,594 & 15.09\% & 16.14\% & 35.2\% & 61.0\% \\
+    \quad apartments & 4,265 & 13.47\% & 13.51\% & 39.0\% & 67.1\% \\
+    \quad plots      & 3,329 & 18.11\% & 21.97\% & 30.5\% & 53.3\% \\
+    \bottomrule
+  \end{tabular}
+  \par\small Baseline: the deed's district $\times$ type median of the last four quarters
+  ($\geq 3$ deeds), else the city type lag. Clean deeds only 13.99\%; training-style
+  features 13.88\%; CV by district 14.76\%. Ranges fitted on Q2, tested on Q3: coverage
+  81.0\%, median \textpm34.7\%. Squared-error v1 on the same splits: 14.48\% / 15.33\%.
+\end{table}
+
+Warnings: \texttt{JEDDAH\_STALE\_DISTRICT} (thin evidence) and \texttt{JEDDAH\_LARGE\_PLOT}
+(plot $\geq 5{,}000$\,m$^2$: 2026 Q2--Q3 MedAPE 44.8\% on 23 deeds vs 18.1\%). The form
+refuses areas under 40\,m$^2$.
+
+\section{Experiments Not Adopted (2026-12, same splits and seeds)}
+\begin{description}
+  \item[Residual target] log price minus a blend of the district median and the
+        city lag ($K = 0, 5, 20$): 2026 Q2--Q3 15.19 / 15.32 / 15.37\%.
+  \item[Monotone size] log total price with an increasing constraint on area:
+        15.72\%. The served model's total falls over part of a $\times0.5$--$\times2$
+        area sweep for 31.5\% of plot deeds (median worst drop 5.7\%); an isotonic fix
+        at serving costs 0.07 points (15.16\%).
+  \item[Repeated deeds removed] (same district, price and area): 15.81\%.
+  \item[Other type's district price] as a feature: no gain (Q1 14.69\% vs 14.48\% for squared-error v1).
+\end{description}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\chapter{Honest Evaluation and Precision of the Figures}
+\label{ch:honest}
+
+Rules applied to every Saudi figure in this report: a past sale is scored only
+with data dated before it (lag maps, medians, calibrations); every test deed counts,
+the training cleaner's outliers included; a model change is accepted only on the
+mean of at least three seeds on identical rows; Riyadh cross-validation computes
+district statistics inside the training folds (the earlier 8.40\% OOF leaked).
+
+Intervals: district-cluster bootstrap stratified by quarter (2,000 draws, 95\%).
+\begin{table}[H]
+  \centering
+  \caption{Headline figures with 95\% intervals (MedAPE)}
+  \begin{tabular}{llrl}
+    \toprule
+    City & Figure & n & MedAPE [interval] \\
+    \midrule
+    Riyadh & single deeds 2026 Q1--Q2 (3 seeds) & 3,083 & 24.35\% [21.6, 27.5] \\
+           & \quad apartments / plots & & 25.81 [21.4, 30.4] / 22.83 [20.2, 26.7] \\
+           & holdout cells (3 seeds) & 215 & 14.68\% [12.1, 18.0] \\
+    Jeddah & 2026 Q1 & 3,894 & 13.97\% [12.6, 15.7] \\
+           & 2026 Q2--Q3 & 7,594 & 15.09\% [14.2, 16.4] \\
+           & \quad model $-$ baseline (paired) & & $-1.05$ [$-1.90$, $-0.33$] \\
+    \bottomrule
+  \end{tabular}
+  \par\small The served seed (42) reads Riyadh 24.25\% / 14.94\%. Jeddah apartments vs the
+  baseline: $-0.04$ [$-0.44$, $+0.30$]; plots $-3.86$ [$-4.99$, $-2.10$].
+\end{table}
+
+Error by district price tertile (districts ranked by the mean of log price and log
+estimate): Riyadh apartments 37.0 / 27.0 / 17.7\% (cheap / middle / expensive), Riyadh
+plots 17.7 / 24.3 / 27.4\%; Jeddah apartments 14.8 / 12.0 / 13.6\%, Jeddah plots 12.8 /
+22.9 / 21.1\%. Script: \texttt{research\_notes/bootstrap\_ci\_2026-12/bootstrap.py}.
+
+% ─────────────────────────────────────────────────────────────────────────────
 \chapter{Algorithm Details and Library Versions}
 \label{ch:algorithms}
 
@@ -959,6 +1064,10 @@ Processing steps:
   \item Multiply by \texttt{area\_sqm} for \texttt{predicted\_total\_sar}
   \item Range: 80\% split-conformal range per type and district price
         dispersion (2026 Q2 coverage 81.9\%; apartments \textpm36--153\%); typical error from single-deed MedAPE
+  \item Warnings: \texttt{RIYADH\_STALE\_DISTRICT} / \texttt{RIYADH\_NO\_DISTRICT\_TYPE} (no recent
+        typed cell), \texttt{SMALL\_APARTMENT} (apartment $<40$\,m$^2$; 2026 deeds MedAPE 52.7\%, 18 deeds)
+        and \texttt{RIYADH\_LARGE\_PLOT} (plot $\geq 2{,}000$\,m$^2$; 41.0\%, 42 deeds). The price is
+        unchanged; any warning reads the result as low confidence.
   \item SHAP via CatBoost TreeExplainer
 \end{enumerate}
 
@@ -1048,6 +1157,20 @@ Response: \texttt{predicted\_price\_sqm}, \texttt{predicted\_total\_sar},
   \end{tabular}
 \end{table}
 
+\section{Jeddah Model}
+\begin{table}[H]
+  \centering
+  \caption{Jeddah model version history (single deeds, 2026 Q2--Q3, 6 seeds)}
+  \begin{tabular}{llll}
+    \toprule
+    Version & Date & MedAPE & Key change \\
+    \midrule
+    v1 & 2026-12-19 & 15.33\% & Single-deed stack, 15 features, squared error \\
+    v1 L1 & 2026-12-22 & \textbf{15.09\%} & Base learners fit the conditional median (L1) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 % ─────────────────────────────────────────────────────────────────────────────
 \chapter{Deployment and Reproducibility}
 \label{ch:deployment}
@@ -1066,10 +1189,22 @@ python training/train_nyc_stack.py
 
 \section{Reproduce Riyadh Model}
 \begin{lstlisting}[language=bash]
-python scripts/data_riyadh/riyadh_feature_engineering.py
-python scripts/fix_riyadh_2024_quarters.py
-python training/archive/train_stack_riyadh_v2.py
-# Output: models/riyadh_stack.pkl, models/riyadh_meta.json
+python scripts/data_riyadh/clean_moj_deeds.py
+V18=leakfix,typedfill,mojext,reifix,typedtmpl
+EXP=$V18 SEED=42 CUTOFF=20261 DUMP_DF=1 python training/train_riyadh_stack.py
+EXP=$V18,timeadj,timeadjplots SEED=42 CUTOFF=20261 python training/train_riyadh_stack.py
+python scripts/serving_fits/refresh_riyadh_serving_lags.py --cells-from models/candidates/<run>/df.pkl
+python scripts/serving_fits/score_riyadh_deals_pit.py
+python scripts/serving_fits/fit_riyadh_size_adjustment.py
+python scripts/serving_fits/fit_conformal_riyadh.py
+# Output: models/riyadh_stack.pkl, models/riyadh_stack_plots.pkl, models/riyadh_meta.json
+\end{lstlisting}
+
+\section{Reproduce Jeddah Model}
+\begin{lstlisting}[language=bash]
+JEDDAH_PROTO=<prototype dir> python training/train_jeddah_stack.py check  # 6 seeds, splits, ranges
+JEDDAH_PROTO=<prototype dir> python training/train_jeddah_stack.py fit    # final model
+# Output: models/jeddah_stack.pkl, models/jeddah_meta.json
 \end{lstlisting}
 
 \section{Run Locally}

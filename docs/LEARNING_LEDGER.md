@@ -427,3 +427,10 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Limits: the average gain is modest (−10% log width); half the deeds are narrower, the dispersed districts wider. Plot dispersion is not monotone in error (d0 > d1). Calibration deeds saw 2–3 earlier quarters (the deed file starts 2025 Q3), serving sees 4.
 - Guardrail: `test_L46_riyadh_ranges_follow_district_dispersion_point_in_time`.
 - Applies elsewhere?: a range conditioned on a price-free, point-in-time signal of local dispersion beats tiers of the prediction itself; Jeddah's fresh/thin buckets could use the same signal.
+
+### L-47: /metrics kept the old Riyadh range groups and left Jeddah out
+- Date / phase: 2026-12-23, read-only check of live vs local after the size-warnings deploy, fixed locally on branch docs-sync
+- What happened: L-46 changed the served Riyadh ranges to type × district dispersion, but `_live_accuracy()` still preferred the `mondrian_type_tier_recency` row of `conformal_riyadh.json`, so `/metrics` and the analytics page showed 84.6% / ±84.2% while serving was 81.9% / ±87.2%. Jeddah (live since 2026-12-19) had no `/metrics` block, no live-accuracy row and no range line. `monitor_benchmark.json` was tracked but not COPYed, so the live page had no monitor baseline (local and live `/metrics` differed only there). Docs (README, thesis, technical report, demo script) had no Jeddah and stale test counts; charts.html fell back to 185,092 (all NYC sales) as the training count.
+- Fix: `/metrics` reads `mondrian_type_dispersion_recency` for Riyadh, adds a `jeddah` block, a `jeddah_deeds` row (district-median baseline → model) and Jeddah ranges; charts.html shows them; Dockerfile COPYs `monitor_benchmark.json`; docs updated to the live numbers.
+- Guardrail: `test_L47_metrics_report_the_ranges_and_cities_serving_uses`.
+- Applies elsewhere?: every serving change must be followed to each page that reports it (`/metrics`, charts.html, README, thesis); a new city needs the same list.

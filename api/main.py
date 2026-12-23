@@ -1552,7 +1552,25 @@ def model_metrics():
             }),
         }
 
-    return {"nyc": nyc, "riyadh": riy, "live_accuracy": _live_accuracy()}
+    jed = {}
+    if _jeddah is not None:   # Jeddah Stack v1: single MOJ deeds, served style, every deed, mean of 6 seeds
+        jm = _jeddah.meta
+        jed = {
+            "version":        jm.get("model_version"),
+            "n_features":     len(jm.get("feature_names") or []),
+            "n_train":        jm.get("train_rows"),
+            "trained_through": jm.get("trained_through_quarter"),
+            "deed_medape":    jm.get("holdout_medape_pct"),
+            "deed_n":         jm.get("holdout_n"),
+            "deed_period":    jm.get("holdout"),
+            "baseline_medape": jm.get("holdout_baseline_medape_pct"),
+            "clean_deeds_medape": jm.get("holdout_medape_clean_deeds_pct"),
+            "cv_medape":      jm.get("oof_medape_pct"),
+            "by_type":        {t: {"medape": v.get("medape_served"), "baseline": v.get("baseline_served")}
+                               for t, v in (jm.get("segment_by_type") or {}).items()},
+        }
+
+    return {"nyc": nyc, "riyadh": riy, "jeddah": jed, "live_accuracy": _live_accuracy()}
 
 
 def _live_accuracy() -> dict:
@@ -1581,14 +1599,27 @@ def _live_accuracy() -> dict:
         c = sz["check"]
         rows.append({"id": "riyadh_deals", "city": "riyadh", "before": c["medape_before"], "after": c["medape_after"],
                      "n": c["test_deals"], "since": c["fit_before"], "by_type": c.get("by_type")})
+    if _jeddah is not None:
+        jm = _jeddah.meta
+        rows.append({"id": "jeddah_deeds", "city": "jeddah", "before": jm.get("holdout_baseline_medape_pct"),
+                     "after": jm.get("holdout_medape_pct"), "n": jm.get("holdout_n"), "since": "2026-04-01",
+                     "by_type": {("residential_plot" if t == "plot" else t): [v.get("baseline_served"), v.get("medape_served")]
+                                 for t, v in (jm.get("segment_by_type") or {}).items()}})
     ranges = {}
     for city in ("nyc", "riyadh"):
         cf = load(f"conformal_{city}.json")
         if cf:
             t = cf["temporal_check"]
-            best = t.get("mondrian_borough_tier_recency") or t.get("mondrian_type_tier_recency") or {}
+            # the groups serving uses: NYC borough x tier x recency; Riyadh type x district dispersion (L-46)
+            best = (t.get("mondrian_borough_tier_recency") or t.get("mondrian_type_dispersion_recency")
+                    or t.get("mondrian_type_tier_recency") or {})
             ranges[city] = {"coverage_pct": round(best.get("coverage", 0) * 100, 1),
                             "median_half_width_pct": best.get("median_half_width_pct"), "level_pct": round(cf["level"] * 100)}
+    if _jeddah is not None:
+        rc = _jeddah.meta.get("range_coverage_Q3_fit_on_Q2") or {}
+        if rc.get("all"):
+            ranges["jeddah"] = {"coverage_pct": rc["all"]["coverage"], "median_half_width_pct": rc.get("median_half_width_pct"),
+                                "level_pct": round(_jeddah.meta.get("interval_level", 0.8) * 100)}
     mon = load("monitor_benchmark.json")
     return {"rows": rows, "ranges": ranges,
             "monitor_baseline": (mon or {}).get("baseline", {}), "monitor_built": (mon or {}).get("built")}

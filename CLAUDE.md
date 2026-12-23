@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 238 tests
+python -m pytest tests/ -v               # run all 240 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               238 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               240 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -52,11 +52,15 @@ tests/               238 tests across 20 files — api, scorer, parity, SHAP, re
 - `training/train_jeddah_stack.py check|fit` (JEDDAH_PROTO = prototype dir). Serving: `models/jeddah.py` (JeddahModel); unified `/api/jeddah/*`, `/layers/jeddah-district`, `/batch/jeddah`.
 - 6-seed served-style MedAPE on every deed (IQR outliers kept, L-45): 2026 Q2–Q3 15.33% on 7,594 deeds (apt 13.32, plot 19.06; simple district-lag baseline 16.14, apt 13.51, plot 21.97); 2026 Q1 14.48%. Clean deeds only (the pre-L-45 figure): 14.04% (apt 12.53, plot 16.76). Ranges fitted on all deeds, buckets < 100 residuals use their type's (`MIN_GROUP`): Q3 coverage 81.6%, median ±34.7% (clean-deed fit 81.2% / ±29.5%). `train_jeddah_stack.py meta` rewrites the metrics in `models/jeddah_meta.json` from the check without a refit.
 - Notes: `research_notes/jeddah_launch_2026-12/README.md`. Tests: `tests/test_jeddah.py` (15, skipped without the pkl; deployed 2026-12-19, hub 4f8976b2).
-- L1 loss (deployed 2026-12-22 from branch jeddah-l1: hub a80023af; GitHub main not pushed): base models fit log SAR/m² by L1 (conditional median; `JEDDAH_LOSS`, default l1, l2 = v1), `model_version` jeddah_v1_l1. 6 seeds served style on every deed, better on every seed: 2026 Q2–Q3 15.33 → 15.09% (apt 13.32 → 13.47, plot 19.06 → 18.11; PE10 34.8 → 35.2, PE20 60.6 → 61.0), Q1 14.48 → 13.97%; clean deeds 14.04 → 13.99; ranges Q3 81.0% / ±34.7%; final-fit OOF 15.25 → 14.76. Riyadh L1/Huber worse (holdout 14.68 → 15.30 / 15.66): `research_notes/median_loss_2026-12/README.md`.
+- L1 loss (deployed 2026-12-22 from branch jeddah-l1: hub a80023af, Space 865d072; GitHub main a7867be): base models fit log SAR/m² by L1 (conditional median; `JEDDAH_LOSS`, default l1, l2 = v1), `model_version` jeddah_v1_l1. 6 seeds served style on every deed, better on every seed: 2026 Q2–Q3 15.33 → 15.09% (apt 13.32 → 13.47, plot 19.06 → 18.11; PE10 34.8 → 35.2, PE20 60.6 → 61.0), Q1 14.48 → 13.97%; clean deeds 14.04 → 13.99; ranges Q3 81.0% / ±34.7%; final-fit OOF 15.25 → 14.76. Riyadh L1/Huber worse (holdout 14.68 → 15.30 / 15.66): `research_notes/median_loss_2026-12/README.md`.
 
-### Riyadh hybrid: plots model (deployed 2026-12-21: hub 4ed1b0f2, Space 61c8887; audit fixes L-44 deployed: hub c6fe8a1e, Space aa4f09c; outlier-filter fix L-45 on local branch outlier-filter-fix, not deployed)
+### Size warnings (deployed 2026-12-22: Space c3420fd, GitHub 23014ac; no hub change)
+- `SMALL_APARTMENT` (apartment < 40 m²; Riyadh 2026 deeds MedAPE 52.7% on 18 vs 25.8%), `RIYADH_LARGE_PLOT` (≥ 2,000 m²; 41.0% on 42 vs 22.8%), `JEDDAH_LARGE_PLOT` (≥ 5,000 m²; 44.8% on 23 vs 18.1%). Price unchanged; the result reads low confidence. `api/main.py` `_riyadh_size_warning`, `models/jeddah.py` `size_warning`. Notes: `research_notes/monotone_2026-12/README.md` (Riyadh total is monotone in area by construction; Jeddah's is not for 31.5% of plot deeds, the fixes cost accuracy and were not adopted).
+- Precision of the headline figures (district-cluster bootstrap by quarter): `research_notes/bootstrap_ci_2026-12/` (Riyadh deeds 24.35 [21.6, 27.5], holdout 14.68 [12.1, 18.0]; Jeddah Q2–Q3 15.09 [14.2, 16.4]).
+
+### Riyadh hybrid: plots model (deployed 2026-12-21: hub 4ed1b0f2, Space 61c8887; audit fixes L-44 deployed: hub c6fe8a1e, Space aa4f09c; outlier-filter fix L-45 + ranges L-46 deployed: hub bf150ef4, Space e0aab31)
 - Residential plots priced by v18 + time-adjusted district price (`EXP=...,timeadj,timeadjplots`, seed 42, `models/riyadh_stack_plots.pkl`, `riyadh_meta.json` `plots_model`, 124 features); apartments, villas, buildings stay on the v18 stack (identical served prices on 4,601 PIT apartment deeds). Time-adjusted features from MOJ deeds + REGA only (leakage-checked, earlier quarters only): `data/processed/riyadh_timeadj_plots.json` ← `scripts/serving_fits/build_riyadh_timeadj_plots.py`; serving reads the quarter after the lag map's latest cell quarter (2026 Q3 now), never later (extrapolated index, L-42).
-- 3 seeds vs v18 (MedAPE, plots): holdout cells 16.02 → 14.31, 2026 deeds served 22.05 → 20.64, Q1 21.31 → 20.17, Q2 21.17 → 19.01 (every seed). Hybrid seed 42 served: holdout 15.61 → 14.94; 2026 deeds, size adjustment cross-fit by quarter (L-44), 23.76 → 22.78 (plots 23.07 → 21.35, apartments 24.54 → 24.54; in-sample they read 23.09 → 22.33). Since L-45 every 2026 deed counts, the cleaner's IQR outliers included (3,083 deeds, 182 outliers): 25.28 → 24.25 (plots 24.57 → 22.71, apartments 25.85 → 25.85); clean deeds only 23.58 → 22.56. Notes: `research_notes/retrain_2026-12/results_v18/RESULTS_plots.md`. `model_version` riyadh_v18_hybrid_plots. Leak-free CV (cvfix, district price history kept) hybrid 17.42% / R² 0.61 (v18 17.63 / 0.60); no price history (cvfixlag, `ta_*` hidden too since L-44) hybrid 31.20 / 0.36 (v18 31.13 / 0.36; plots 39.74 vs 39.11: no gain for a district with no history). Q2-2026 ranges: hybrid 84.1% / ±55.1% vs v18 84.5% / ±57.3% (plots 84.9 / ±55.1 vs 85.8 / ±57.3). Since L-45 the ranges are fitted on every deed (no IQR or IAAO trim): Q2 84.6% / ±84.2%, every Riyadh type "low". L-46 (local, branch outlier-filter-fix): groups = type × the district's own price dispersion over its 4 earlier quarters of MOJ deeds (IQR of log SAR/m², tertiles d0–d2, < 5 deeds `nohist`; table `district_dispersion` inside `conformal_riyadh.json`), stale-lag deeds a calibrated `stale` group (no stale factor on top for apartments/plots; villas/buildings keep the tier + factor). Q2 as served: coverage 85.9 → 81.9% (apt 80.3, plot 83.9), mean log width −10%; apartments d0 ±36% … d2 ±153%, plots ±54–93%, stale ±134–139%; 48% of deeds read "medium" (MedAPE 16.7 / 18.1%) vs "low" (34.6 / 32.9%). Scoreboard and backtest use the same groups.
+- 3 seeds vs v18 (MedAPE, plots): holdout cells 16.02 → 14.31, 2026 deeds served 22.05 → 20.64, Q1 21.31 → 20.17, Q2 21.17 → 19.01 (every seed). Hybrid seed 42 served: holdout 15.61 → 14.94; 2026 deeds, size adjustment cross-fit by quarter (L-44), 23.76 → 22.78 (plots 23.07 → 21.35, apartments 24.54 → 24.54; in-sample they read 23.09 → 22.33). Since L-45 every 2026 deed counts, the cleaner's IQR outliers included (3,083 deeds, 182 outliers): 25.28 → 24.25 (plots 24.57 → 22.71, apartments 25.85 → 25.85); clean deeds only 23.58 → 22.56. Notes: `research_notes/retrain_2026-12/results_v18/RESULTS_plots.md`. `model_version` riyadh_v18_hybrid_plots. Leak-free CV (cvfix, district price history kept) hybrid 17.42% / R² 0.61 (v18 17.63 / 0.60); no price history (cvfixlag, `ta_*` hidden too since L-44) hybrid 31.20 / 0.36 (v18 31.13 / 0.36; plots 39.74 vs 39.11: no gain for a district with no history). Q2-2026 ranges: hybrid 84.1% / ±55.1% vs v18 84.5% / ±57.3% (plots 84.9 / ±55.1 vs 85.8 / ±57.3). Since L-45 the ranges are fitted on every deed (no IQR or IAAO trim): Q2 84.6% / ±84.2%, every Riyadh type "low". L-46 (deployed with L-45): groups = type × the district's own price dispersion over its 4 earlier quarters of MOJ deeds (IQR of log SAR/m², tertiles d0–d2, < 5 deeds `nohist`; table `district_dispersion` inside `conformal_riyadh.json`), stale-lag deeds a calibrated `stale` group (no stale factor on top for apartments/plots; villas/buildings keep the tier + factor). Q2 as served: coverage 85.9 → 81.9% (apt 80.3, plot 83.9), mean log width −10%; apartments d0 ±36% … d2 ±153%, plots ±54–93%, stale ±134–139%; 48% of deeds read "medium" (MedAPE 16.7 / 18.1%) vs "low" (34.6 / 32.9%). Scoreboard and backtest use the same groups.
 - Space pushes are snapshot commits on the Space's own history (parent = Space HEAD, tree = the branch minus `docs/screenshots/*.png`, README with the Space front matter; `git add -A -f`), never a force-push. The L-44 branch changes `riyadh_meta.json` (`district_medape`), so its deploy needs that file on the hub, then `HUB_REVISION` + `hub_manifest.py` (L27 fails until then), and a Space push.
 
 ### Riyadh Stack v18 (deployed 2026-12-18; open data only)
@@ -128,7 +132,7 @@ tests/               238 tests across 20 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 238/238. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 240/240. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -187,8 +191,8 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  4 — Riyadh MOJ cells reproduce the trainer rule; Riyadh refresh is open-data only; NYC rolling-sales parser; NYC refresh refuses while frozen
-tests/test_ledger_guards.py     40 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
-tests/test_jeddah.py            15 — Jeddah Stack v1: endpoints, exact SHAP, coverage, batch, pins, freshness, examples in coverage
+tests/test_ledger_guards.py     41 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
+tests/test_jeddah.py            16 — Jeddah Stack v1: endpoints, exact SHAP, coverage, batch, pins, freshness, examples in coverage, rare-size warnings
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.
 

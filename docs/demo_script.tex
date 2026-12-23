@@ -182,7 +182,7 @@ Copy these into the browser console if Nominatim search is slow.
 --- coordinates 40.7549, $-73.9840$.}
 
 \begin{narration}{English}
-``This is THAMAN --- a dual-city Automated Valuation Model I built for my
+``This is THAMAN --- an Automated Valuation Model for three cities I built for my
 graduation project. We're starting in New York City. I'm clicking on Midtown
 Manhattan to get an instant property valuation.''
 
@@ -209,7 +209,7 @@ are real deed-recorded transactions from 185,000 NYC sales, 2022 to 2026.''
 \end{narration}
 
 \begin{arabic}{NYC}
-``هذا نظام ثمان --- نموذج تقييم عقاري ذكي لمدينتين طورته كمشروع تخرج. نبدأ في
+``هذا نظام ثمان --- نموذج تقييم عقاري ذكي لثلاث مدن طورته كمشروع تخرج. نبدأ في
 مدينة نيويورك. أضغط على منتصف مانهاتن للحصول على تقييم فوري للعقار.''
 
 ``اخترت نوع البناء: شقة بمصعد، المساحة 1200 قدم مربع، 15 طابقاً، بُني عام 1985.''
@@ -290,14 +290,20 @@ you can see Line 1, the busiest east--west corridor, cutting across the city.''
 \begin{itemize}
   \item Do not quote the OOF ($R^2 = 0.9328$, MedAPE $= 8.40\%$): it is
         inflated by a district target-encoding leak. Honest in-fold OOF
-        (v18 recipe): $R^2 = 0.60$, MedAPE $= 17.6\%$ for a district whose earlier
-        prices are known; $R^2 = 0.36$, MedAPE $= 31.1\%$ for a district with no
+        (served hybrid): $R^2 = 0.61$, MedAPE $= 17.4\%$ for a district whose earlier
+        prices are known; $R^2 = 0.36$, MedAPE $= 31.2\%$ for a district with no
         price history.
   \item Holdout 2026 Q1--Q2, 215 district cells: $R^2 = 0.7858$, MedAPE $= 14.94\%$
         (v18 alone 15.61\%) --- ``A new-quarter stress test, not a random sample.''
   \item One property at a time: MedAPE $= 24.25\%$ on 3,083 individual 2026 MOJ
         deeds (plots 22.71\%, apartments 25.85\%). This is the per-property figure;
-        the 14.94\% is per district cell.
+        the 14.94\% is per district cell. 95\% interval by district (3-seed mean
+        24.35\%): 21.6--27.5\%; a one-point change on one split is inside that noise.
+  \item Apartments under 40\,m$^2$ and plots of 2,000\,m$^2$ or more show a warning
+        and read as low confidence (past errors 52.7\% and 41.0\%); price unchanged.
+  \item Jeddah (optional, 30 s): trained on 89,823 single MOJ deeds, 15 features;
+        2026 Q2--Q3 MedAPE $= 15.09\%$ on 7,594 deeds (interval 14.2--16.4\%) vs
+        16.14\% for the district median; the gain is on plots (18.11 vs 21.97\%).
   \item Plots use a dedicated model with a time-adjusted district price; apartments
         and villas use v18. Open data end at 2026 Q2, so the time-adjusted price is
         frozen there.
@@ -339,8 +345,8 @@ tabular dataset can capture.''
 questions, summarise:
 
 \begin{narration}{English closing}
-``To summarise: THAMAN is a production-deployed AVM across two cities --- New
-York and Riyadh --- using stacking ensembles across 134 and 117 features
+``To summarise: THAMAN is a production-deployed AVM across three cities --- New
+York, Riyadh and Jeddah --- using stacking ensembles across 134, 117 and 15 features
 respectively (124 for Riyadh plots). It achieves competitive accuracy on 27,763 held-out
 NYC sales and demonstrates cross-market generalisability on Saudi Arabia's
 data-scarce district-aggregate market. The full system --- data pipelines,
@@ -349,9 +355,9 @@ open-sourced on GitHub. Thank you.''
 \end{narration}
 
 \begin{arabic}{Closing}
-``خلاصة القول: ثمان نظام تقييم عقاري منتشر فعلياً لمدينتين، يستخدم مجموعة من
-أربعة نماذج ذكاء اصطناعي عبر مئة وأربع ميزات في نيويورك، وستة وسبعين ميزة في
-الرياض. يحقق دقة تنافسية على 27,763 مبيعة اختبارية في نيويورك، ويُثبت قابلية
+``خلاصة القول: ثمان نظام تقييم عقاري منتشر فعلياً لثلاث مدن (نيويورك والرياض وجدة)، يستخدم مجموعة
+نماذج ذكاء اصطناعي عبر 134 ميزة في نيويورك، و117 ميزة في الرياض (124 للأراضي)، و15 ميزة
+في جدة. يحقق دقة تنافسية على 27,763 مبيعة اختبارية في نيويورك، ويُثبت قابلية
 التعميم على السوق السعودية ذات البيانات المحدودة. النظام كاملاً --- البيانات،
 الكود، الـ API، والواجهة --- منشور على Hugging Face ومفتوح المصدر على GitHub.
 شكراً.''
@@ -398,7 +404,7 @@ uvicorn api.main:app --port 8000
     Metric & Value & Context \\
     \midrule
     NYC training rows       & 157,329    & Of 185,092 sales 2022--2026 \\
-    NYC features            & 104        & Structural + spatial + QoL \\
+    NYC features            & 134        & Structural + spatial + QoL \\
     NYC holdout rows        & 27,763     & Time-based, newest 15\% \\
     NYC $R^2$ (holdout)     & 0.6495     & Stack v22 \\
     NYC MedAPE (holdout)    & 20.32\%    & Stack v22 \\
@@ -411,6 +417,12 @@ uvicorn api.main:app --port 8000
     Riyadh holdout MedAPE   & 14.94\%    & Per cell (v18 15.61\%) \\
     Riyadh single deeds     & 24.25\%    & Per property, 3,083 MOJ deeds (v18 25.28\%) \\
     Riyadh holdout MAE      & 1,033 SAR/m$^2$ & Per cell \\
+    Riyadh deed interval    & 21.6--27.5\% & 95\%, district-cluster bootstrap \\
+    \midrule
+    Jeddah training deeds   & 89,823     & Single MOJ deeds 2021--2026 Q3, 15 features \\
+    Jeddah MedAPE           & 15.09\%    & 7,594 deeds 2026 Q2--Q3, 6 seeds (apt 13.47, plot 18.11) \\
+    Jeddah baseline         & 16.14\%    & District $\times$ type median, last 4 quarters \\
+    Jeddah interval         & 14.2--16.4\% & 95\%, district-cluster bootstrap \\
     \midrule
     NYC NTA groups          & 212        & Neighbourhood spatial units \\
     Riyadh district polygons& 133        & From OSM admin\_level=10 \\
@@ -419,7 +431,7 @@ uvicorn api.main:app --port 8000
     NYC CV strategy         & 10-fold GroupKFold & Groups = NTA code \\
     Riyadh CV strategy      & 5-fold GroupKFold  & Groups = district\_ar \\
     API latency             & 200--400 ms local $\cdot$ $\sim$1 s live & Incl.\ SHAP; live adds free-tier CPU + network \\
-    Automated tests         & 238         & api, scorer, parity, SHAP, pins, golden, distribution, load \\
+    Automated tests         & 240         & api, scorer, parity, SHAP, pins, golden, distribution, load, Jeddah \\
     \bottomrule
   \end{tabular}
 \end{table}

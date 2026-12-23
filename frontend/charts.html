@@ -245,7 +245,7 @@
     <!-- Title -->
     <div class="page-title">
       <h1 id="pageTitle">THAMAN v22 — NYC Property Valuation Stack</h1>
-      <p id="pageSubtitle">XGBoost + LightGBM + CatBoost + Ridge meta · 134 features · HPD/DOB/QoL/transit signals · Spatial GroupKFold CV · 157,329 NYC sales</p>
+      <p id="pageSubtitle">XGBoost + LightGBM + CatBoost + Ridge meta · 134 features · HPD/DOB/QoL/transit signals · Spatial GroupKFold CV · 157,329 NYC training sales</p>
     </div>
 
     <!-- ── KPI Metric Cards ───────────────────────────────── -->
@@ -1469,17 +1469,18 @@
       la_nyc_buildings: 'NYC whole buildings (market calibration)',
       la_nyc_apartments: 'NYC co-op / condo apartments (building comparables)',
       la_riyadh_deals: 'Riyadh individual deals (size adjustment)',
+      la_jeddah_deeds: 'Jeddah individual deeds (district median → model)',
       laSince: 'tested on sales from',
       laCondo: 'condo', laCoop: 'co-op', laApt: 'apartment', laBldg: 'building', laPlot: 'plot',
       laRangeCov: 'price range covers',
-      laRanges: (c, lvl) => `Calibrated ${lvl}% ranges on later sales — NYC buildings: ${c.nyc}; Riyadh: ${c.riyadh}.`,
+      laRanges: (c, lvl) => `Calibrated ${lvl}% ranges on later sales — NYC buildings: ${c.nyc}; Riyadh: ${c.riyadh}; Jeddah: ${c.jeddah}.`,
       laRangeOne: (cov, w) => `${cov}% inside (median ±${w}%)`,
       laMonitor: (b, d) => `Weekly monitor baseline (${d}): NYC ${b.nyc}%, Riyadh ${b.riyadh}%, NYC apartments ${b.units}%.`,
       tagline:    'Model Analytics Dashboard v22',
       backLink:   '← Back to Map',
       features:   '134 Features',
       pageTitle:  'THAMAN v22 — NYC Property Valuation Stack',
-      pageSub:    'XGBoost + LightGBM + CatBoost + Ridge meta · 134 features · HPD/DOB/QoL/transit signals · Spatial GroupKFold CV · 157,329 NYC sales',
+      pageSub:    'XGBoost + LightGBM + CatBoost + Ridge meta · 134 features · HPD/DOB/QoL/transit signals · Spatial GroupKFold CV · 157,329 NYC training sales',
       kpi1: 'R² Stack Holdout',
       kpi2: 'Median APE',       kpi2s: '±20.32% on 27,763 holdout sales',
       kpi3: 'Mean Abs Error',   kpi3s: 'holdout set (27,763 rows)',
@@ -1523,10 +1524,11 @@
       la_nyc_buildings: 'نيويورك: مبانٍ كاملة (معايرة السوق)',
       la_nyc_apartments: 'نيويورك: شقق تعاونية وتمليك (مقارنات المبنى)',
       la_riyadh_deals: 'الرياض: صفقات فردية (تعديل المساحة)',
+      la_jeddah_deeds: 'جدة: صكوك فردية (وسيط الحي ← النموذج)',
       laSince: 'اختُبر على مبيعات منذ',
       laCondo: 'تمليك', laCoop: 'تعاوني', laApt: 'شقة', laBldg: 'عمارة', laPlot: 'أرض',
       laRangeCov: 'نطاق السعر يغطي',
-      laRanges: (c, lvl) => `نطاقات ${lvl}٪ المعايَرة على مبيعات لاحقة — مباني نيويورك: ${c.nyc}؛ الرياض: ${c.riyadh}.`,
+      laRanges: (c, lvl) => `نطاقات ${lvl}٪ المعايَرة على مبيعات لاحقة — مباني نيويورك: ${c.nyc}؛ الرياض: ${c.riyadh}؛ جدة: ${c.jeddah}.`,
       laRangeOne: (cov, w) => `${cov}٪ داخل النطاق (الوسيط ±${w}٪)`,
       laMonitor: (b, d) => `خط الأساس للمراقبة الأسبوعية (${d}): نيويورك ${b.nyc}٪، الرياض ${b.riyadh}٪، شقق نيويورك ${b.units}٪.`,
       tagline:    'لوحة تحليلات النموذج v22',
@@ -1926,7 +1928,7 @@ function renderLiveAccuracy() {
   const rg = la.ranges || {}, b = la.monitor_baseline || {};
   const one = (c) => c ? T.laRangeOne(c.coverage_pct, c.median_half_width_pct) : '—';
   const lines = [];
-  if (rg.nyc || rg.riyadh) lines.push(T.laRanges({ nyc: one(rg.nyc), riyadh: one(rg.riyadh) }, (rg.nyc || rg.riyadh).level_pct));
+  if (rg.nyc || rg.riyadh) lines.push(T.laRanges({ nyc: one(rg.nyc), riyadh: one(rg.riyadh), jeddah: one(rg.jeddah) }, (rg.nyc || rg.riyadh).level_pct));
   if (b.nyc) lines.push(T.laMonitor({ nyc: b.nyc.medape_pct, riyadh: b.riyadh?.medape_pct, units: b.nyc_units?.medape_pct ?? '—' }, la.monitor_built || ''));
   document.getElementById('laRanges').textContent = lines.join(' ');
   card.hidden = false;
@@ -1951,7 +1953,7 @@ async function loadMetrics() {
       // Page title subtitle
       const sub = document.getElementById('pageSubtitle');
       if (sub) sub.textContent =
-        `XGBoost + LightGBM + CatBoost + Ridge meta · ${nyc.n_features} features · HPD/DOB/QoL/transit/waterfront · Spatial GroupKFold CV · ${(nyc.n_train||185092).toLocaleString()} NYC sales`;
+        `XGBoost + LightGBM + CatBoost + Ridge meta · ${nyc.n_features} features · HPD/DOB/QoL/transit/waterfront · Spatial GroupKFold CV · ${(nyc.n_train||157329).toLocaleString()} NYC training sales`;
 
       // KPI card values (select by position — icons are stable)
       const kpiCards = document.querySelectorAll('.metric-card .metric-value');

@@ -342,4 +342,7 @@ def test_metrics_live_accuracy(client):
     assert {"nyc_buildings", "nyc_apartments", "riyadh_deals"} <= ids
     for r in la["rows"]:
         assert 0 < r["after"] < 60 and r["n"] > 100
-    assert set(la["ranges"]) == {"nyc", "riyadh"} and la["monitor_baseline"]["riyadh"]["medape_pct"] > 0
+    assert {"nyc", "riyadh"} <= set(la["ranges"]) <= {"nyc", "riyadh", "jeddah"}
+    assert la["monitor_baseline"]["riyadh"]["medape_pct"] > 0
+    if "jeddah" in la["ranges"]:   # Jeddah Stack v1 loaded: its deed row and ranges are on the page too
+        assert "jeddah_deeds" in ids and 70 < la["ranges"]["jeddah"]["coverage_pct"] < 95

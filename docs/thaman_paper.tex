@@ -161,6 +161,14 @@ is the error on one property. In-fold cross-validation gives MedAPE
 district with no price history (an earlier OOF of 8.40\% leaked each
 district's own price through target encodings, L-43).
 
+A third city, Jeddah, is priced by a stack trained directly on single MOJ deeds
+(open data only, 15 features, apartments and plots, median-loss base learners).
+On 7,594 deeds of 2026 Q2--Q3, scored with features rebuilt the way the app
+builds them and every deed counted, it scores MedAPE = 15.09\% (95\% interval
+by district 14.2--16.4\%; apartments 13.47\%, plots 18.11\%) against 16.14\% for
+repeating the district's median of the last four quarters; the lead is real on
+plots (3.9 points) and nil on apartments.
+
 \medskip\noindent
 \textbf{Keywords:} automated valuation model, ensemble learning, XGBoost,
 LightGBM, CatBoost, stacking, target encoding, spatial features, SHAP, New York
@@ -250,6 +258,13 @@ This project addresses four gaps:
         time-adjusted district price), with the identical stacking architecture.
         Holdout of 215 district-type-quarter cells (2026 Q1--Q2): MedAPE
         14.94\% ($R^2$ 0.7858); 3,083 individual 2026 deeds: MedAPE 24.25\%.
+  \item Jeddah stack (v1, L1 loss): trained on 89,823 single MOJ deeds, 15
+        features; 2026 Q2--Q3 deeds MedAPE 15.09\% vs 16.14\% for the district
+        median baseline (\S\ref{sec:jeddah}).
+  \item An honest-evaluation protocol for all three cities: point-in-time
+        scoring of past sales, every test sale counted, accuracy changes accepted
+        only on the mean of $\geq 3$ seeds, district-cluster bootstrap intervals
+        for every headline figure (\S\ref{sec:riyadh_ci}).
 \end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -988,7 +1003,7 @@ Target: $\log_1p(\text{SAR/m}^2)$.
   \end{tabular}
   \par\smallskip\small Cells are medians of at least 3 deeds, so their error is lower
   than one property's. Deed errors use a size adjustment fitted on the other
-  quarter's deeds (cross-fit; fitted on the same deeds they read 22.33\% and 23.09\%). Holdout MAE 1,033 SAR per square metre. 80\% price ranges on 2026 Q2
+  quarter's deeds (cross-fit; fitted on the same deeds the hybrid reads 24.03\%). Holdout MAE 1,033 SAR per square metre. 80\% price ranges on 2026 Q2
   deeds (calibrated on Q1): coverage 81.9\% (apartments 80.3\%, plots 83.9\%);
   width set by the district's earlier price dispersion: apartments \textpm36\% (calm district) to \textpm153\% (dispersed), plots \textpm54--93\%, stale districts \textpm134--139\%.
 \end{table}
@@ -1002,8 +1017,10 @@ deeds (median 8.5), so even ``repeat the district's last price'' scores 7.7\%
 on training apartments and 16.0\% on holdout apartments; (b) temporal shift
 (2026 is entirely unseen); (c) a small dataset (7,303 cells across 163 districts).
 Plots gain most from the time-adjusted price: 3-seed means, holdout cells
-16.02 $\to$ 14.31\%, 2026 deeds 22.05 $\to$ 20.64\%, 2026 Q2 deeds 21.17 $\to$
-19.01\%, better on every seed; apartments are served by v18 unchanged.
+16.02 $\to$ 14.31\%, 2026 deeds without the cleaner's price outliers 22.05 $\to$
+20.64\% (2026 Q2: 21.17 $\to$ 19.01\%), better on every seed; with every deed
+counted (seed 42, as served) plots read 24.57 $\to$ 22.71\%. Apartments are
+served by v18 unchanged.
 
 \begin{table}[H]
   \centering
@@ -1019,6 +1036,57 @@ Plots gain most from the time-adjusted price: 3-seed means, holdout cells
     \bottomrule
   \end{tabular}
 \end{table}
+
+\subsection{How Precise Are These Figures?}
+\label{sec:riyadh_ci}
+A MedAPE on a few thousand deeds from about a hundred districts is itself an
+estimate. Deeds of one district share its errors, so the intervals below
+resample districts, not deeds: inside each quarter the districts are drawn with
+replacement and keep all their deeds (2,000 draws, 95\% percentile interval of
+the mean over seeds).
+
+\begin{table}[H]
+  \centering
+  \caption{Headline figures with district-cluster bootstrap intervals (MedAPE, 95\%)}
+  \label{tab:ci}
+  \begin{tabular}{llrl}
+    \toprule
+    City & Figure & n (districts) & MedAPE [95\% interval] \\
+    \midrule
+    Riyadh & single deeds 2026 Q1--Q2 & 3,083 (125) & 24.35\% [21.6, 27.5] \\
+           & \quad apartments / plots & 1,613 / 1,470 & 25.81\% [21.4, 30.4] / 22.83\% [20.2, 26.7] \\
+           & holdout cells & 215 (86) & 14.68\% [12.1, 18.0] \\
+    Jeddah & single deeds 2026 Q1 & 3,894 (104) & 13.97\% [12.6, 15.7] \\
+           & single deeds 2026 Q2--Q3 & 7,594 (106) & 15.09\% [14.2, 16.4] \\
+           & \quad apartments / plots & 4,265 / 3,329 & 13.47\% [12.4, 14.6] / 18.11\% [16.3, 20.5] \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\small Riyadh: mean of 3 seeds of the served recipe (seed 42 alone reads
+  24.25\% and 14.94\%); Jeddah: mean of 6 seeds. Jeddah model minus the district-median
+  baseline on 2026 Q2--Q3 (paired): $-1.05$ points [$-1.90$, $-0.33$]; apartments
+  $-0.04$ [$-0.44$, $+0.30$]; plots $-3.86$ [$-4.99$, $-2.10$].
+\end{table}
+
+Riyadh's single-deed error is known to about $\pm 3$ points, so a change of one
+point on one split is not evidence by itself; this is why every change is judged
+on the mean of at least three seeds on identical rows. Error also depends on the
+district's price level (tertiles of deeds, districts ranked by the mean of log
+price and log estimate): Riyadh apartments in the cheapest third of districts
+have MedAPE 37.0\% (priced 7\% low) against 17.7\% in the most expensive third,
+while Riyadh plots run the other way (17.7\% cheap, 27.4\% expensive). In Jeddah,
+plots in middle-priced districts are hardest (22.9\%). The pattern holds when
+districts are ranked by price alone, by estimate alone, or (Jeddah) by the
+district's earlier median.
+
+\paragraph{Sizes the data barely cover.} Apartments under 40\,m$^2$ (18 Riyadh 2026
+deeds, MedAPE 52.7\%, priced 26\% low) and plots of 2,000\,m$^2$ or more (42 deeds,
+41.0\% vs 22.8\% for all plots) are rare in the open deeds. The app keeps their
+price but adds a warning (\texttt{SMALL\_APARTMENT}, \texttt{RIYADH\_LARGE\_PLOT};
+Jeddah \texttt{JEDDAH\_LARGE\_PLOT} at 5,000\,m$^2$, 44.8\% vs 18.1\%) and reads the
+result as low confidence. Riyadh's total price always rises with area by
+construction: the models never see the area, which enters only through a size
+adjustment with elasticity $-0.42$ (apartments) and $-0.18$ (plots) per log unit,
+both above $-1$ (no drop in 1,856 area steps through the app).
 
 \subsection{2026 Saudi Real Estate Policy Context}
 \label{sec:riyadh_macro}
@@ -1058,6 +1126,72 @@ Several significant regulatory and macroeconomic shifts occurred in
         residential and apartment sub-indices as macroeconomic features;
         any retraining on 2026 data will capture these structural shifts.
 \end{description}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Jeddah Extension}
+\label{sec:jeddah}
+
+\subsection{Data and Model}
+Jeddah has no REGA district $\times$ type series long enough for the Riyadh recipe,
+but its MOJ open deeds are plentiful, so the Jeddah model is trained on single
+deeds: residential single-property sale deeds 2021--2026 Q3 from the Saudi Open
+Data Portal, REGA sales indicators and OpenStreetMap district polygons, all
+under open licences. Many deeds carry no property type; a classifier (area,
+area rounding, district deed counts, location and the REGA apartment share of
+earlier quarters) labels them apartment or plot, and its labels are checked on
+the deeds that do carry a type. The price model predicts log SAR/m$^2$ from 15
+features: type and labeller probability, log area and area relative to the
+district's typical deed, location and distance to the old town, the district
+$\times$ type medians of the last quarter and the last four quarters with their
+deed counts and age, the city type lag and the month. Every lag uses earlier
+quarters only. The stack is the Riyadh one (LightGBM, XGBoost and CatBoost,
+Ridge meta, 5-fold GroupKFold by district); the base learners fit the
+conditional median (L1 loss), adopted because it was better on all six seeds
+(2026 Q2--Q3 15.33 $\to$ 15.09\%, Q1 14.48 $\to$ 13.97\%). The served model is
+trained on 89,823 deeds through 2026 Q3.
+
+\subsection{Results}
+Tests rebuild every feature from the tables the app would have held before the
+test quarter, and count every deed, including the price outliers the training
+cleaner drops (2026 Q2--Q3: 493 of 7,594).
+
+\begin{table}[H]
+  \centering
+  \caption{Jeddah: single MOJ deeds, served style, mean of 6 seeds (MedAPE)}
+  \label{tab:jeddah}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Split & Deeds & Model & District-median baseline & PE20 \\
+    \midrule
+    2026 Q1 (trained through 2025 Q4) & 3,894 & 13.97\% & 15.81\% & 62.0\% \\
+    2026 Q2--Q3 (through 2026 Q1)    & 7,594 & 15.09\% & 16.14\% & 61.0\% \\
+    \quad apartments & 4,265 & 13.47\% & 13.51\% & 67.1\% \\
+    \quad plots      & 3,329 & 18.11\% & 21.97\% & 53.3\% \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\small Without the cleaner's outliers: 13.99\%. Cross-validation by
+  district (earlier prices known): 14.76\%. 80\% price ranges fitted on 2026 Q2,
+  tested on Q3: coverage 81.0\%, median half-width $\pm$34.7\%.
+\end{table}
+
+The model's lead over the baseline comes from plots; on apartments the district
+median is already as good (paired difference $-0.04$ points, interval $-0.44$ to
+$+0.30$, \S\ref{sec:riyadh_ci}).
+
+\subsection{What Did Not Help}
+Each was tried locally on the same splits and seeds and rejected:
+\begin{itemize}
+  \item Predicting the difference from the district median instead of the price
+        (blend weight by deed count, $K = 0, 5, 20$): 2026 Q2--Q3 15.19--15.37\%,
+        plots about one point worse.
+  \item A monotone model (total price never falls with area): 15.72\%. The served
+        model's total price does fall over part of the area range for 31.5\% of
+        plot deeds (median worst drop 5.7\%); an isotonic fix at serving time
+        removes this for 0.07 points of MedAPE and is left as a product choice.
+  \item Dropping repeated deeds (same district, price and area; 27\% of deeds)
+        from training: 15.81\%. The other type's district price as a feature:
+        no gain on either split.
+\end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Discussion}
@@ -1165,6 +1299,11 @@ reflects genuine market equilibrium rather than aspirational initial asks.
         hybrid's plots model addresses this with a time-adjusted district price
         (plots: 2026 deeds 24.57 $\to$ 22.71\%), but plot deeds remain noisy and
         cheap plots carry wide ranges.
+  \item \textbf{Jeddah apartments}: the model does not beat the district median on
+        apartments (13.47\% vs 13.51\%); its gain is on plots.
+  \item \textbf{Rare sizes}: very small apartments and very large plots are rare in
+        the open deeds and their errors are two to three times the usual; the app
+        warns instead of hiding them.
   \item \textbf{assesstot imputation}: assumes stable assessment ratios.
 \end{enumerate}
 
@@ -1225,7 +1364,9 @@ gives 17.4\% for a district whose price history is known and 31.2\% for one
 with none (the earlier 8.40\% OOF leaked district prices, L-43). The identical
 pipeline---GroupKFold CV, Ridge meta-learner, KD-tree spatial lookups, FastAPI
 inference endpoint---required no architectural changes to operate on a
-data-scarce emerging market with district-aggregate data.
+data-scarce emerging market with district-aggregate data. Jeddah, trained on
+single deeds with the same stack and a median loss, scores 15.09\% on 7,594 deeds
+of 2026 Q2--Q3 (interval 14.2--16.4\%) against 16.14\% for the district median.
 
 The system is deployed at \url{https://huggingface.co/spaces/Turki-Almurahhem/thaman}
 and open-sourced at \url{https://github.com/turkialm/thaman-v2}.

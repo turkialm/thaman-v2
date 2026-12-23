@@ -625,3 +625,19 @@ def test_L46_riyadh_ranges_follow_district_dispersion_point_in_time():
     assert w(calm) < w(wide)
     assert M._riyadh_interval(2000, "apartment", district=calm.split("|")[0])[4] == w(calm)   # tier plays no part
     assert abs(w(calm, stale=True) - 2 * np.sinh(qt["apartment|stale"])) < 1e-9          # no stale factor on top
+
+
+def test_L47_metrics_report_the_ranges_and_cities_serving_uses(client):
+    """L-47 (2026-12-23): after L-46 /metrics kept reading the old type x tier ranges (84.6% / +-84.2%) while serving
+    used type x district dispersion (81.9% / +-87.2%), and Jeddah (live since 2026-12-19) was missing from /metrics
+    and the analytics page."""
+    m = client.get("/metrics").json()
+    t = json.loads((ROOT / "data/processed/conformal_riyadh.json").read_text(encoding="utf-8"))["temporal_check"]
+    assert "mondrian_type_dispersion_recency" in t
+    assert m["live_accuracy"]["ranges"]["riyadh"]["coverage_pct"] == round(t["mondrian_type_dispersion_recency"]["coverage"] * 100, 1)
+    if (ROOT / "models/jeddah_stack.pkl").exists():
+        jm = json.loads((ROOT / "models/jeddah_meta.json").read_text(encoding="utf-8"))
+        assert m["jeddah"]["deed_medape"] == jm["holdout_medape_pct"] and m["jeddah"]["version"] == jm["model_version"]
+        assert "jeddah_deeds" in {r["id"] for r in m["live_accuracy"]["rows"]} and "jeddah" in m["live_accuracy"]["ranges"]
+    page = (ROOT / "frontend/charts.html").read_text(encoding="utf-8")
+    assert "la_jeddah_deeds" in page and "c.jeddah" in page

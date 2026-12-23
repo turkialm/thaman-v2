@@ -8,9 +8,9 @@ pinned: false
 license: mit
 ---
 
-# 🏙️🕌 THAMAN — Dual-City AI Property Valuation
+# 🏙️🕌 THAMAN — AI Property Valuation for New York, Riyadh and Jeddah
 
-> Interactive AVM for **New York City** and **Riyadh** using stacked ensemble ML, SHAP explainability, and geospatial enrichment.
+> Interactive AVM for **New York City**, **Riyadh** and **Jeddah** using stacked ensemble ML, SHAP explainability, and geospatial enrichment.
 
 **Live demo:** https://huggingface.co/spaces/Turki-Almurahhem/thaman  
 **GitHub:** https://github.com/turkialm/thaman-v2
@@ -23,10 +23,11 @@ license: mit
 |---|---|
 | 🗽 **NYC** | Click map → fill building details → USD estimate + confidence interval + SHAP drivers + 19-factor spatial grid |
 | 🕌 **Riyadh** | Click map → select property type + area → SAR/m² estimate + calibrated price range + SHAP drivers + asking-price check + district trend |
+| 🌊 **Jeddah** | Click map → apartment or residential plot + area → SAR estimate + calibrated price range + SHAP drivers |
 
-- Toggle cities with the NYC / Riyadh button
+- Switch city with the city selector (NYC / Riyadh / Jeddah)
 - Co-op/condo apartments (NYC) priced from same-building comparable sales
-- Warnings when a district has no recent sales of the chosen type (wider range)
+- Warnings when a district has no recent sales of the chosen type (wider range), and for sizes the open deeds barely cover: apartments under 40 m², plots of 2,000 m² or more in Riyadh and 5,000 m² or more in Jeddah (price unchanged, read as low confidence)
 - Full bilingual EN/AR with RTL support
 - Share any estimate via URL — restores form + auto-runs on open
 - Install as PWA on mobile (iOS + Android)
@@ -62,7 +63,7 @@ Captured from the live Space while it served Riyadh Stack v16 (NYC on 2026-12-16
 
 ## Model Performance
 
-### NYC — Stack v22 (134 features · 157K sales · 2022–2026)
+### NYC — Stack v22 (134 features · 185K sales 2022–2026, trained on the oldest 157K)
 
 > **Frozen since 2026-12-16.** NYC stays live as served (model, apartment comparables, calibration fitted on sales to 2026-10-31) but is no longer retrained or refreshed; development focuses on Saudi cities.
 
@@ -95,7 +96,23 @@ The served model is a hybrid: residential plots are priced by a second stack tha
 
 v18 (2026-12-18) serves the price index and the district × type encoding exactly as the model was trained on them (point-in-time GASTAT index; one encoding per district and type instead of an all-type median). Open data only (since v17): REGA sales indicators, MOJ sale deeds (open.data.gov.sa) and GASTAT indices; no Suhail deals (its terms forbid use without written consent) and no listing data. Price ranges, the size adjustment and the per-district error are fitted on MOJ deeds of 2026. MOJ open deeds end in 2026 Q2 (deeds moved to the Real Estate Registry), so district prices and the plots model's time-adjusted price are frozen there. Villa prices are checked against REGA 2025 villa indicators (90 districts, 15.6% median gap). Buildings are no longer offered in the UI (13 training rows, nothing open to measure them).
 
+How precise are these figures? Deeds of one district share their errors, so intervals resample districts inside each quarter (2,000 draws): single deeds 24.35% [21.6, 27.5] (3-seed mean; the served seed reads 24.25%), holdout cells 14.68% [12.1, 18.0]. By district price level, apartments in the cheapest third of districts are the weakest group (37.0%) and those in the most expensive third the best (17.7%); plots run the other way (17.7% cheap, 27.4% expensive). Script: `research_notes/bootstrap_ci_2026-12/bootstrap.py`.
+
 Key features: type-stratified district lag prices, Riyadh Metro proximity (94 stations), REI indices, district amenities and rents.
+
+### Jeddah — Stack v1, L1 loss (15 features · single MOJ deeds · 2021–2026 Q3)
+
+| Metric | Value |
+|---|---|
+| Single deeds 2026 Q2–Q3 (7,594, point in time, as served, every deed, mean of 6 seeds) | MedAPE 15.09% [14.2, 16.4] |
+| Apartments / plots | 13.47% / 18.11% |
+| Baseline: district × type median of the last 4 quarters | 16.14% (apartments 13.51%, plots 21.97%) |
+| Single deeds 2026 Q1 (3,894) | 13.97% (baseline 15.81%) |
+| Cross-validation by district (earlier prices known) | 14.76% |
+| 80% price ranges, fitted on 2026 Q2, tested on Q3 | coverage 81.0%, median ±34.7% |
+| Stack | LightGBM + XGBoost + CatBoost (L1 loss) + Ridge meta |
+
+Jeddah is trained on 89,823 single deeds (Riyadh's recipe needs typed district series that Jeddah lacks); deeds without a type are labelled apartment or plot by a classifier. The model beats the baseline by 1.05 points overall (paired interval 0.33–1.90) and by 3.9 points on plots; on apartments the district median is already as good (−0.04, interval −0.44 to +0.30). Not adopted after testing on the same splits and seeds: a residual target against the district median (15.19–15.37%), a monotone-in-area model (15.72%), dropping repeated deeds (15.81%).
 
 ---
 
@@ -126,7 +143,9 @@ Key features: type-stratified district lag prices, Riyadh Metro proximity (94 st
 | `GET` | `/metrics` | Live model metrics |
 | `GET` | `/scatter?city=nyc\|riyadh` | Predicted-vs-actual scatter data |
 | `GET` | `/api/{city}/meta` | City config for the UI (types, fields, overlays) |
-| `POST` | `/api/{city}/predict` | Unified estimate used by the UI (`nyc` or `riyadh`) |
+| `POST` | `/api/{city}/predict` | Unified estimate used by the UI (`nyc`, `riyadh` or `jeddah`) |
+| `POST` | `/batch/jeddah` | Jeddah batch |
+| `GET` | `/layers/jeddah-district` | Jeddah district layer |
 | `GET` | `/riyadh/district-trend` | District price trend (SAR/m² by quarter) |
 | `GET` | `/riyadh/market-index` | Riyadh market index (GASTAT REPI) |
 | `GET` | `/layers/nta` | NYC NTA choropleth GeoJSON |
@@ -185,7 +204,8 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── scorer.py         # ThamanScorer — stacked ensemble inference
 │   ├── stack_shap.py     # Exact stack SHAP
 │   ├── conformal.py      # Calibrated price ranges
-│   └── *.pkl / *.json    # NYC v22 + Riyadh v18 hybrid stacks, pulled from the HF model repo at build
+│   ├── jeddah.py         # Jeddah Stack v1 serving (features, ranges, SHAP)
+│   └── *.pkl / *.json    # NYC v22, Riyadh v18 hybrid and Jeddah v1 stacks, pulled from the HF model repo at build
 ├── frontend/
 │   ├── landing.html      # Landing page
 │   ├── index.html        # Dual-city map app → app/main.js (ES modules)
@@ -198,7 +218,8 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   └── sw.js             # Service worker
 ├── training/
 │   ├── train_nyc_stack.py        # NYC stack
-│   ├── train_riyadh_stack.py     # Riyadh stack (v17: EXP=leakfix,typedfill,mojext; open data only)
+│   ├── train_riyadh_stack.py     # Riyadh stack (v18 hybrid: EXP=leakfix,typedfill,mojext,reifix,typedtmpl [+timeadj,timeadjplots for plots])
+│   ├── train_jeddah_stack.py     # Jeddah stack (check = 6 seeds on 2026 splits; fit = served model)
 │   └── archive/                  # Earlier Riyadh recipes (v12, v13)
 ├── scripts/
 │   ├── data_nyc/ data_riyadh/    # Fetch + build data (MOJ deed cleaner, PLUTO, condo fix ...)
@@ -211,7 +232,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 │   ├── processed/        # Serving tables (calibration, ranges, comps, lags, market JSON)
 │   └── raw/              # Source data (large files live in the HF model repo)
 ├── docs/                 # LEARNING_LEDGER.md (mistakes + guards), EXPERIMENTS.csv, data notes
-├── tests/                # 238 tests across 20 files
+├── tests/                # 240 tests across 20 files
 ├── Dockerfile
 └── requirements.txt
 ```
@@ -221,7 +242,7 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 ## Data Sources
 
 ### NYC
-- **Property Sales** (157K) — NYC Open Data Rolling Calendar 2022–2026
+- **Property Sales** (185K; 157K for training) — NYC Open Data Rolling Calendar 2022–2026
 - **Building Data** — NYC DCP PLUTO 25v4 / 26v3; DOF condo unit roll (unit floor areas)
 - **Transit** — MTA subway, bus stops, LIRR/Metro-North
 - **POIs** — Overture Maps (57K POIs, 12 categories)
@@ -234,12 +255,17 @@ First startup ~30 sec — loads both ML stacks + spatial data.
 - **POIs** — OSM (mosques, malls, schools, hospitals, parks)
 - **Price Index** — REGA REI (by type) and GASTAT Real Estate Price Index
 
+### Jeddah
+- **Transactions** — Ministry of Justice residential sale deeds 2021–2026 Q3 ([open.data.gov.sa](https://open.data.gov.sa), Saudi Open Data License)
+- **Type prior** — REGA sales indicators (apartment share by quarter)
+- **Districts** — OpenStreetMap polygons (ODbL)
+
 ---
 
 ## Tests
 
 ```bash
-python -m pytest tests/ -q   # 238 tests across 20 files
+python -m pytest tests/ -q   # 240 tests across 20 files
 ```
 
 Covers endpoints and validation, scorer and SHAP, train/serve feature parity, pinned regression prices (±5%), calibrated ranges, the accuracy monitor, the quarterly refresh, the UI contract, the Dockerfile, and one guard test per entry in `docs/LEARNING_LEDGER.md`.
