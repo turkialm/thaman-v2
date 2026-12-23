@@ -303,6 +303,19 @@ Ensemble stacking---training a meta-learner on out-of-fold predictions of
 diverse base models---further improves accuracy by reducing correlated errors
 \cite{wolpert1992,breiman1996}.
 
+\subsection{Sale Prices versus Asking Prices}
+A listing records what a seller asked, not what a buyer paid. In English
+transaction records that include every list-price change and every offer, the
+agreed price comes out of a sequence of list-price revisions and bargaining,
+so the list price is where negotiation starts rather than the price
+\cite{merlo2004}. The asking price is also a strategic choice: a higher list
+price raises the expected time on the market \cite{anglin2003}. THAMAN
+therefore trains and tests only on recorded sale prices (NYC rolling sales, MOJ
+deeds, REGA transaction indicators). In the Gulf, a comparison of machine
+learning algorithms on Dubai Land Department sale transactions of one-bedroom
+units (2004--2023) likewise worked from registered sales rather than listings
+\cite{balila2024}.
+
 \subsection{Spatial and QoL Features}
 Proximity to transit is a well-documented price determinant: homes nearer
 Buffalo's light-rail stations sell for more \cite{hess2007}. Park proximity \cite{lutzenhiser2001}, school
@@ -1077,6 +1090,18 @@ plots in middle-priced districts are hardest (22.9\%). The pattern holds when
 districts are ranked by price alone, by estimate alone, or (Jeddah) by the
 district's earlier median.
 
+\paragraph{Context: the 2026 deed mix.} The 2026 test deeds are not the
+market's usual mix: 52\% of Riyadh's single 2026 deeds are apartments against
+33\% in 2024, and 21.6\% of the 2026 apartment deeds sit in the cheapest third
+of districts against 13.9\% in 2024. Reweighting each test deed so that the
+district~$\times$~type mix matches the 43,507 MOJ deeds of 2024 (a report-only
+check, re-scored with the current point-in-time scorer, unweighted 24.27\%)
+gives Riyadh MedAPE 21.37\% [18.87, 24.29] (apartments 19.61\%, plots 22.14\%);
+matching the type mix alone gives 23.62\%. This is context, not the headline:
+the reported figure stays the unweighted one, the error on the deeds that
+actually happened. It shows that much of the gap between 2026 apartment deeds
+and earlier years comes from where the 2026 deeds sold.
+
 \paragraph{Sizes the data barely cover.} Apartments under 40\,m$^2$ (18 Riyadh 2026
 deeds, MedAPE 52.7\%, priced 26\% low) and plots of 2,000\,m$^2$ or more (42 deeds,
 41.0\% vs 22.8\% for all plots) are rare in the open deeds. The app keeps their
@@ -1376,6 +1401,19 @@ Quality control standards for automated valuation models (Final Rule,
 published 7 August 2024, effective 1 October 2025).
 \textit{Federal Register}, 89, 64538--64580.
 
+\bibitem{anglin2003}
+Anglin, P.~M., Rutherford, R., \& Springer, T.~M. (2003).
+The trade-off between the selling price of residential properties and
+time-on-the-market: The impact of price setting.
+\textit{The Journal of Real Estate Finance and Economics}, 26(1), 95--111.
+\url{https://doi.org/10.1023/A:1021526332732}
+
+\bibitem{balila2024}
+Balila, A.~E., \& Shabri, A.~B. (2024).
+Comparative analysis of machine learning algorithms for predicting Dubai
+property prices. \textit{Frontiers in Applied Mathematics and Statistics}, 10,
+1327376. \url{https://doi.org/10.3389/fams.2024.1327376}
+
 \bibitem{black1999}
 Black, S.~E. (1999).
 Do better schools matter? Parental valuation of elementary education.
@@ -1415,6 +1453,12 @@ LightGBM: A highly efficient gradient boosting decision tree.
 Lutzenhiser, M., \& Netusil, N.~R. (2001).
 The effect of open spaces on a home's sale price.
 \textit{Contemporary Economic Policy}, 19(3), 291--298.
+
+\bibitem{merlo2004}
+Merlo, A., \& Ortalo-Magn\'{e}, F. (2004).
+Bargaining over residential real estate: Evidence from England.
+\textit{Journal of Urban Economics}, 56(2), 192--216.
+\url{https://doi.org/10.1016/j.jue.2004.05.004}
 
 \bibitem{phan2018}
 Phan, T.~D. (2018).

@@ -525,10 +525,13 @@ def build_paper(path):
     set_heading(doc, "References", level=1)
     for ref in [
         "OCC, Federal Reserve, FDIC, NCUA, CFPB, & FHFA. (2024). Quality control standards for automated valuation models (Final Rule, published August 7, 2024, effective October 1, 2025). Federal Register, 89, 64538–64580.",
+        "Anglin, P. M., Rutherford, R., & Springer, T. M. (2003). The trade-off between the selling price of residential properties and time-on-the-market: The impact of price setting. The Journal of Real Estate Finance and Economics, 26(1), 95–111. https://doi.org/10.1023/A:1021526332732",
+        "Balila, A. E., & Shabri, A. B. (2024). Comparative analysis of machine learning algorithms for predicting Dubai property prices. Frontiers in Applied Mathematics and Statistics, 10, 1327376. https://doi.org/10.3389/fams.2024.1327376",
         "Black, S. E. (1999). Do better schools matter? Quarterly Journal of Economics, 114(2), 577–599.",
         "Breiman, L. (1996). Stacked regressions. Machine Learning, 24(1), 49–64.",
         "Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. KDD 2016, 785–794.",
         "Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS 30.",
+        "Merlo, A., & Ortalo-Magné, F. (2004). Bargaining over residential real estate: Evidence from England. Journal of Urban Economics, 56(2), 192–216. https://doi.org/10.1016/j.jue.2004.05.004",
         "Prokhorenkova, L., et al. (2018). CatBoost: Unbiased boosting with categorical features. NeurIPS 31.",
         "Rosen, S. (1974). Hedonic prices and implicit markets. Journal of Political Economy, 82(1), 34–55.",
         "Wolpert, D. H. (1992). Stacked generalization. Neural Networks, 5(2), 241–259.",
