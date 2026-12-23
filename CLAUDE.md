@@ -8,7 +8,7 @@ BSc graduation project — Umm Al-Qura University, 2026.
 ```bash
 cd /Users/totam/Desktop/THAMAN/thaman-app
 uvicorn api.main:app --port 8000          # start API
-python -m pytest tests/ -v               # run all 241 tests
+python -m pytest tests/ -v               # run all 242 tests
 open http://localhost:8000/ui             # open UI (ES modules need the server)
 ```
 
@@ -30,7 +30,7 @@ frontend/            v2 unified UI — index.html → app/main.js; shared/ui/*.j
                      shared/tokens.css, shared/i18n/{en,ar}.json, shared/cities.js, shared/features.js
 frontend/charts.html Analytics dashboard — live out-of-time accuracy card (/metrics live_accuracy), model versions, borough breakdown, feature importance
 training/            train_nyc_stack.py (NYC), train_riyadh_stack.py (Riyadh live; v13 = 2025–26-holdout recipe)
-tests/               241 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
+tests/               242 tests across 20 files — api, scorer, parity, SHAP, regression, serving skew, conformal, monitor, UI contract
 ```
 
 ## Models
@@ -132,7 +132,7 @@ tests/               241 tests across 20 files — api, scorer, parity, SHAP, re
 7. Update `frontend/charts.html` — NYC_VERSIONS array, baseline chart, stack compare chart.
 8. Update `tests/test_regression.py` — re-pin expected_price values. The daily cloud routine (trig_01BWeVY2zBduBHj6WgxFQQS3) hard-codes two of them (Al-Wurud villa 24.7136/46.6753, Bed-Stuy A1 house): update its bands in the same change (L-40).
 9. Update `tests/test_scorer.py` and `tests/test_feature_parity.py` — feature count assertions.
-10. Run `pytest tests/ -v` — confirm 241/241. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
+10. Run `pytest tests/ -v` — confirm 242/242. UI checks: `python scripts/ui_checks/identity_proof.py` (API on :8000) must print 0 differing; `python scripts/ui_checks/check_contrast.py` 0 failures.
 
 ## Data files on the HF Space
 The Space image only has what the `Dockerfile` COPYs (small, git-tracked files) plus what
@@ -191,7 +191,7 @@ tests/test_riyadh_serving_skew.py 4 — Riyadh train/serve parity, polygon distr
 tests/test_frontend_contract.py  2 — feature labels, i18n parity
 tests/test_dockerfile.py         2 — every imported module/data file is COPYed; model libs = requirements.in lock
 tests/test_quarterly_refresh.py  4 — Riyadh MOJ cells reproduce the trainer rule; Riyadh refresh is open-data only; NYC rolling-sales parser; NYC refresh refuses while frozen
-tests/test_ledger_guards.py     42 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
+tests/test_ledger_guards.py     43 — one guard per docs/LEARNING_LEDGER.md entry (L-29/L-33 retired with the Suhail data)
 tests/test_jeddah.py            16 — Jeddah Stack v1: endpoints, exact SHAP, coverage, batch, pins, freshness, examples in coverage, rare-size warnings
 ```
 Sanity sweep (not a test): `python scripts/monitoring/sanity_sweep.py` — 600 random predictions vs training data.

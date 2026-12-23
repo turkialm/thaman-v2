@@ -58,20 +58,22 @@ BLDGCLASS_DESCRIPTIONS = {
 # ── Request model ─────────────────────────────────────────────────────
 
 class PredictRequest(BaseModel):
+    # Bounds are wide (no real NYC property is near them): they only turn absurd or non-finite input into a 422
+    # instead of a 500 from the model. NaN / inf are refused (allow_inf_nan=False in model_config).
     # Required: Location
     latitude: float = Field(..., ge=40.4, le=40.95, description="Property latitude (NYC: 40.4–40.95)")
     longitude: float = Field(..., ge=-74.3, le=-73.7, description="Property longitude (NYC: -74.3 – -73.7)")
 
     # Required: Property basics
-    gross_square_feet: float = Field(..., gt=0, description="Total building gross square footage")
+    gross_square_feet: float = Field(..., gt=0, le=10_000_000, description="Total building gross square footage")
     building_age: int = Field(..., ge=0, le=200, description="Age of building in years")
-    bldgclass: str = Field(..., description="NYC building class code (e.g. 'A1', 'D4', 'R1')")
+    bldgclass: str = Field(..., min_length=1, max_length=4, description="NYC building class code (e.g. 'A1', 'D4', 'R1')")
     borough: int = Field(..., ge=1, le=5, description="Borough: 1=Manhattan, 2=Bronx, 3=Brooklyn, 4=Queens, 5=Staten Island")
-    numfloors: float = Field(..., gt=0, description="Number of floors")
-    residential_units: int = Field(..., ge=0, description="Number of residential units")
+    numfloors: float = Field(..., gt=0, le=200, description="Number of floors")
+    residential_units: int = Field(..., ge=0, le=20_000, description="Number of residential units")
 
     # Optional property attributes
-    land_square_feet: Optional[float] = Field(None, ge=0, description="Land area in sq ft")
+    land_square_feet: Optional[float] = Field(None, ge=0, le=100_000_000, description="Land area in sq ft")
 
     # Optional: building type flags (auto-inferred from bldgclass if not set)
     has_elevator: Optional[int] = Field(None, ge=0, le=1, description="1 if building has elevator")
@@ -89,7 +91,7 @@ class PredictRequest(BaseModel):
     far_utilization: Optional[float] = Field(None, ge=0, description="FAR utilization ratio (builtfar/maxallwfar)")
 
     # Optional: ACRIS prior sale data
-    prior_sale_price: Optional[float] = Field(None, ge=0, description="Prior recorded sale price (from ACRIS)")
+    prior_sale_price: Optional[float] = Field(None, ge=0, le=10_000_000_000, description="Prior recorded sale price (from ACRIS)")
     price_appreciation: Optional[float] = Field(None, description="Price appreciation ratio since prior sale")
     years_since_prior_sale: Optional[float] = Field(None, ge=0, description="Years since prior sale")
     has_prior_sale: Optional[int] = Field(0, ge=0, le=1, description="1 if property has a prior sale record")
@@ -103,7 +105,7 @@ class PredictRequest(BaseModel):
     sale_year: Optional[int] = Field(None, ge=2010, le=2030, description="Year of hypothetical sale")
     sale_month: Optional[int] = Field(None, ge=1, le=12, description="Month of hypothetical sale")
 
-    model_config = ConfigDict(json_schema_extra={
+    model_config = ConfigDict(allow_inf_nan=False, json_schema_extra={
         "example": {
             "latitude": 40.6892,
             "longitude": -73.9442,
@@ -223,10 +225,11 @@ RIYADH_PROPERTY_TYPES = {
 
 
 class RiyadhPredictRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)       # NaN / inf -> 422, not a 500 from the model
     latitude:      float = Field(..., ge=23.5, le=26.0, description="Property latitude (Riyadh bbox)")
     longitude:     float = Field(..., ge=45.5, le=48.0, description="Property longitude (Riyadh bbox)")
     property_type: str   = Field(..., description="Property type: شقة | فيلا | قطعة أرض-سكنى | عمارة (English aliases: apartment | villa | residential_plot / plot | building)")
-    area_sqm:      float = Field(..., gt=0, description="Property area in square meters")
+    area_sqm:      float = Field(..., gt=0, le=1_000_000, description="Property area in square meters (finite, at most 1 km²)")
     year:          Optional[int]   = Field(None, ge=2018, le=2030)
     quarter:       Optional[int]   = Field(None, ge=1, le=4)
 

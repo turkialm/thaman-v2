@@ -74,6 +74,14 @@ COPY data/processed/jeddah_districts.geojson     data/processed/jeddah_districts
 # Create model dirs so download_models.py can write into them at runtime
 RUN mkdir -p models data/raw data/processed
 
+# Run as an unprivileged user (uid 1000, the Hugging Face Spaces convention). The files baked above stay
+# root-owned and read-only to it; only the folders a missing hub file would be downloaded into are its own
+# (not chown -R: that would copy every baked file into a new layer). Caches go to /tmp.
+RUN useradd -m -u 1000 user && chown user:user /app /app/models /app/data /app/data/raw /app/data/processed
+ENV HOME=/home/user MPLCONFIGDIR=/tmp/matplotlib NUMBA_CACHE_DIR=/tmp/numba HF_HOME=/tmp/hf \
+    THAMAN_RATE_LIMIT=120
+USER user
+
 # Hugging Face Spaces requires port 7860
 EXPOSE 7860
 

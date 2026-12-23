@@ -661,3 +661,59 @@ def test_L48_review_fixes():
     paper = (ROOT / "docs/thaman_paper.tex").read_text(encoding="utf-8")
     assert "alotaibi2021" not in paper and "cbre2024" not in paper and "45--60 days" not in paper
     assert "64538" in paper and "3214" not in paper
+
+
+def test_L49_request_guards(client):
+    """L-49 (2026-12-23, security review): bad numbers get 422 (not a 500 that leaked library paths), errors are
+    generic, /market/comps stays inside NYC, bodies are capped, the Space rate-limits, runs non-root, pins Actions."""
+    import asyncio
+
+    from api.guards import BodyLimit, RateLimit
+    import api.main as M
+
+    nyc = {"latitude": 40.69, "longitude": -73.94, "gross_square_feet": 1800, "building_age": 50, "bldgclass": "A1",
+           "borough": 3, "numfloors": 2, "residential_units": 1}
+    for bad in ({"gross_square_feet": 1e308}, {"bldgclass": "A" * 1000}, {"numfloors": 1e9}, {"residential_units": 10**12}):
+        assert client.post("/predict", json={**nyc, **bad}).status_code == 422
+    riy = {"latitude": 24.71, "longitude": 46.67, "property_type": "apartment", "area_sqm": 100}
+    assert client.post("/predict/riyadh", json={**riy, "area_sqm": 1e308}).status_code == 422
+    for city, typ in (("riyadh", "apartment"), ("nyc", "A1"), ("jeddah", "apartment")):
+        lat, lon = {"riyadh": (24.71, 46.67), "nyc": (40.69, -73.94), "jeddah": (21.58, 39.17)}[city]
+        for v in ("nan", "inf", "abc"):
+            r = client.post(f"/api/{city}/predict?explain=false",
+                            json={"latitude": lat, "longitude": lon, "property_type": typ, "values": {"area": v}})
+            assert r.status_code == 422, (city, v, r.status_code)
+    assert client.get("/market/comps", params={"lat": 24.71, "lon": 46.67}).status_code == 422
+    assert M._ZIP_RE.match("11216") and M._ZIP_RE.match("11216-1234")
+    assert not any(M._ZIP_RE.match(z) for z in ("112160", "1121", "11216' OR '1'='1", "SW1A 1AA"))
+    src = (ROOT / "api/main.py").read_text(encoding="utf-8")
+    assert 'detail=f"Model prediction failed: {e}"' not in src and '"error": str(e)' not in src
+
+    async def ok(scope, receive, send):
+        await receive()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    def call(app, body=b"{}", method="POST", path="/predict"):
+        out, msgs = {}, [{"type": "http.request", "body": body, "more_body": False}]
+
+        async def receive():
+            return msgs.pop(0) if msgs else {"type": "http.disconnect"}
+
+        async def send(m):
+            if m["type"] == "http.response.start":
+                out["status"] = m["status"]
+        scope = {"type": "http", "method": method, "path": path, "client": ("1.2.3.4", 1),
+                 "headers": [(b"content-length", str(len(body)).encode())]}
+        asyncio.run(app(scope, receive, send))
+        return out["status"]
+
+    assert call(BodyLimit(ok, max_bytes=100), b"x" * 101) == 413 and call(BodyLimit(ok, max_bytes=100), b"x" * 50) == 200
+    rl = RateLimit(ok, per_minute=2)
+    assert [call(rl) for _ in range(3)] == [200, 200, 429]
+    assert call(rl, method="GET", path="/layers/nta") == 200            # map tiles and layers are not limited
+    assert RateLimit(ok, per_minute=0).limit == 0                         # off by default (local scripts)
+    docker = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "\nUSER user\n" in docker and "THAMAN_RATE_LIMIT=" in docker
+    wf = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    assert not re.search(r"uses: [\w./-]+@v\d", wf), "GitHub Actions must be pinned to a commit SHA"

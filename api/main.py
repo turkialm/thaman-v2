@@ -25,7 +25,9 @@ import time
 import asyncio
 import datetime
 import hashlib
+import logging
 import re
+from collections import OrderedDict
 
 import joblib
 import numpy as np
@@ -34,6 +36,8 @@ import httpx as _httpx
 from scipy.spatial import cKDTree as _cKDTree
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
+
+from api.guards import BodyLimit, RateLimit
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, FileResponse, Response
@@ -70,10 +74,43 @@ _NYC_MIN_LAT, _NYC_MIN_LON = 40.45, -74.30
 _sales_tiles: dict = {}                     # (tx,ty) → list[dict]
 
 # ── Comps cache (zip_code → (result_dict, unix_timestamp)) ────────────
-_comps_cache: dict[str, tuple[dict, float]] = {}
+_log = logging.getLogger("thaman")
+
+
+# Links the app writes (sitemap, /api) use this base, not the request's Host header, which a client sets freely.
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://turki-almurahhem-thaman.hf.space").rstrip("/")
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "testserver"}
+
+
+def _public_base(request: Request) -> str:
+    """The public base URL; a local run (localhost) keeps its own so local links still work."""
+    host = (request.url.hostname or "").lower()
+    return str(request.base_url).rstrip("/") if host in _LOCAL_HOSTS else PUBLIC_BASE_URL
+
+
+def _public_error(e: Exception) -> str:
+    """What a client may see of a failed batch row: an HTTP error's own message, else a generic one (the details
+    go to the server log, never to the client)."""
+    if isinstance(e, HTTPException):
+        return str(e.detail)
+    _log.error("batch row failed: %s: %s", type(e).__name__, e)
+    return "prediction failed"
+
+
+_comps_cache: "OrderedDict[str, tuple[dict, float]]" = OrderedDict()
 _COMPS_TTL   = 86_400   # 24 h
 _DOF_TIMEOUT = 25       # NYC Open Data (usep-8jbt) routinely takes 8-12 s per query
-_zip_cache: dict[tuple[float, float], str] = {}   # rounded (lat, lon) -> zip; saves a Nominatim call
+_zip_cache: "OrderedDict[tuple[float, float], str]" = OrderedDict()   # rounded (lat, lon) -> zip; saves a Nominatim call
+_CACHE_MAX = 4_096      # entries per cache: least recently stored dropped first (memory stays bounded)
+_ZIP_RE = re.compile(r"^(\d{5})(?:-\d{4})?$")   # a US ZIP (or ZIP+4); anything else never reaches the SoQL query
+NYC_BOUNDS = (40.4, 40.95, -74.3, -73.7)  # same box as PredictRequest
+
+
+def _cache_put(cache: OrderedDict, key, value) -> None:
+    cache[key] = value
+    cache.move_to_end(key)
+    while len(cache) > _CACHE_MAX:
+        cache.popitem(last=False)
 
 _v11_zip_fallbacks: dict = {}   # pre-computed fallback medians by col (ZIP features)
 _v11_nta_fallbacks: dict = {}   # pre-computed fallback medians by col (NTA features)
@@ -630,6 +667,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Innermost first: body cap and rate limit (api/guards.py) run inside CORS / gzip, so their 413 / 429 replies carry CORS headers
+app.add_middleware(BodyLimit, max_bytes=1_000_000)
+app.add_middleware(RateLimit)
 app.add_middleware(GZipMiddleware, minimum_size=1_000)
 app.add_middleware(
     CORSMiddleware,
@@ -1319,7 +1359,7 @@ def robots_txt():
 
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request):
-    base = str(request.base_url).rstrip("/")
+    base = _public_base(request)
     urls = ["/", "/ui", "/ui/charts.html", "/ui/batch.html", "/ui/embed.html", "/docs"]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n'
     body += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1368,7 +1408,7 @@ def app_ui():
 @app.get("/api", tags=["Info"])
 def api_info(request: Request):
     """API info and available endpoints."""
-    base = str(request.base_url).rstrip("/")
+    base = _public_base(request)
     return {
         "name":        "THAMAN Property Valuation API",
         "version":     "2.2.0",
@@ -1810,7 +1850,8 @@ def predict(req: PredictRequest, explain: bool = True):
     try:
         spatial_feats = _spatial.lookup(req.latitude, req.longitude)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Spatial lookup failed: {e}") from e
+        _log.exception("NYC spatial lookup failed")
+        raise HTTPException(status_code=500, detail="Spatial lookup failed.") from e
 
     # 2. Feature row + NTA / v11 / v12 / v21 lookups (shared with /batch)
     feat_dict, _resolved_nta = _nyc_feature_dict(req, spatial_feats)
@@ -1821,7 +1862,8 @@ def predict(req: PredictRequest, explain: bool = True):
         result = _scorer.predict_single(_explain="full" if explain else "later", **feat_dict)
         _nyc_calibrate(result, req.borough, req.bldgclass)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Model prediction failed: {e}") from e
+        _log.exception("NYC prediction failed")
+        raise HTTPException(status_code=500, detail="Model prediction failed.") from e
 
     # 3b. AVM QC: comparable count (hit rate) + quality flags
     comp_count  = _count_comparables(req.latitude, req.longitude)
@@ -2035,7 +2077,7 @@ def predict_batch(requests: list[PredictRequest]):
                 "valuation_notes":    _split_warnings(_valuation_warnings(req.bldgclass, _u))[1],
             })
         except Exception as e:
-            results.append({"index": i, "error": str(e)})
+            results.append({"index": i, "error": _public_error(e)})
 
     return {"count": len(results), "results": results}
 
@@ -2068,7 +2110,7 @@ def predict_batch_riyadh(requests: list[RiyadhPredictRequest]):
                 "area_sqm":            resp.area_sqm,
             })
         except Exception as e:
-            results.append({"index": i, "error": str(e)})
+            results.append({"index": i, "error": _public_error(e)})
 
     return {"count": len(results), "results": results}
 
@@ -2207,7 +2249,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
             year=year, quarter=quarter,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Feature build failed: {e}") from e
+        _log.exception("Riyadh feature build failed")
+        raise HTTPException(status_code=500, detail="Feature build failed.") from e
 
     # Resolve district name (needed for v2 feature maps)
     district_ar = None
@@ -2322,7 +2365,8 @@ def predict_riyadh(req: RiyadhPredictRequest):
     try:
         result = _scorer.predict_riyadh(**feat_dict)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Riyadh prediction failed: {e}") from e
+        _log.exception("Riyadh prediction failed")
+        raise HTTPException(status_code=500, detail="Riyadh prediction failed.") from e
 
     psqm  = result["predicted_price_sqm"]
     psqm  = int(round(psqm))
@@ -2684,6 +2728,7 @@ def nearby_sales(lat: float, lon: float, radius_m: int = 800, limit: int = 8):
         raise HTTPException(status_code=422, detail="Invalid coordinates.")
 
     limit = min(max(1, limit), 100)
+    radius_m = min(max(1, radius_m), 5_000)     # a 5 km circle already holds thousands of NYC sales
 
     # Search within radius (degree approximation: 1° ≈ 111 km)
     radius_deg = radius_m / 111_000.0
@@ -2803,8 +2848,9 @@ async def market_comps(lat: float, lon: float):
     """
     import statistics
 
-    if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
-        raise HTTPException(status_code=422, detail="Invalid coordinates.")
+    # NYC only: every new point costs an outside call (Nominatim, NYC Open Data), so nothing else gets that far
+    if not (NYC_BOUNDS[0] <= lat <= NYC_BOUNDS[1] and NYC_BOUNDS[2] <= lon <= NYC_BOUNDS[3]):
+        raise HTTPException(status_code=422, detail="Coordinates must be inside New York City.")
 
     # ── Step 1: reverse-geocode (async) ──────────────────────────────
     geo_key  = (round(lat, 3), round(lon, 3))   # ~100 m grid
@@ -2818,9 +2864,10 @@ async def market_comps(lat: float, lon: float):
                     headers={"User-Agent": "THAMAN-BSc-PropTech/1.0"},
                     timeout=6,
                 )
-            zip_code = geo_r.json().get("address", {}).get("postcode", "")
+            m = _ZIP_RE.match(str(geo_r.json().get("address", {}).get("postcode", "")).strip())
+            zip_code = m.group(1) if m else ""   # 5 digits only: the ZIP goes into a SoQL $where below
             if zip_code:
-                _zip_cache[geo_key] = zip_code
+                _cache_put(_zip_cache, geo_key, zip_code)
         except Exception:
             pass
 
@@ -2932,7 +2979,7 @@ async def market_comps(lat: float, lon: float):
     }
 
     # ── Step 5: cache and return ──────────────────────────────────────
-    _comps_cache[zip_code] = (result, time.time())
+    _cache_put(_comps_cache, zip_code, (result, time.time()))
     return result
 
 
@@ -3067,13 +3114,14 @@ def jeddah_district_layer():
     return FileResponse(f, media_type="application/json", headers={"Cache-Control": "public, max-age=3600"})
 
 
-from pydantic import BaseModel  # noqa: E402
+from pydantic import BaseModel, ConfigDict, Field  # noqa: E402
 
 
 class JeddahBatchRow(BaseModel):
-    latitude: float
-    longitude: float
-    property_type: str
+    model_config = ConfigDict(allow_inf_nan=False)
+    latitude: float = Field(..., ge=-90, le=90)
+    longitude: float = Field(..., ge=-180, le=180)
+    property_type: str = Field(..., max_length=40)
     area_sqm: float
 
 

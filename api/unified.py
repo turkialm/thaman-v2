@@ -18,8 +18,14 @@ from api.models import PredictRequest, RiyadhPredictRequest
 
 
 def _num(values: dict, key: str, cast=float):
+    """A form value as a number; None if blank. Raises ValueError for text, NaN or inf (-> 422)."""
     v = values.get(key)
-    return None if v in (None, "") else cast(v)
+    if v in (None, ""):
+        return None
+    x = float(v)
+    if not math.isfinite(x):
+        raise ValueError(f"{key} must be a finite number")
+    return cast(x) if cast is int else x
 
 
 def _nyc_request(req: UnifiedRequest) -> PredictRequest:
@@ -143,6 +149,8 @@ def build_router(predict_nyc, predict_riyadh, get_jeddah=lambda: None) -> APIRou
             inner = _nyc_request(req) if city == "nyc" else _riyadh_request(req)
         except ValidationError as e:
             raise HTTPException(status_code=422, detail=e.errors(include_url=False)) from None
+        except (TypeError, ValueError) as e:       # a form value that is not a finite number
+            raise HTTPException(status_code=422, detail=str(e) if "finite" in str(e) else "invalid number") from None
         raw = predict_nyc(inner, explain=explain) if city == "nyc" else predict_riyadh(inner)
         raw = raw.model_dump() if hasattr(raw, "model_dump") else raw
         return _shape(city, raw, req)

@@ -7,7 +7,7 @@ annotated-types==0.7.0
     # via
     #   -c local env
     #   pydantic
-anyio==4.12.1
+anyio==4.16.0
     # via
     #   -c local env
     #   httpx
@@ -17,7 +17,7 @@ catboost==1.2.8
     # via
     #   -c local env
     #   -r requirements.in
-certifi==2026.1.4
+certifi==2026.11.20
     # via
     #   -c local env
     #   httpcore
@@ -41,11 +41,11 @@ cycler==0.12.1
     # via
     #   -c local env
     #   matplotlib
-fastapi==0.128.1
+fastapi==0.168.4
     # via
     #   -c local env
     #   -r requirements.in
-filelock==3.20.3
+filelock==4.7.0
     # via
     #   -c local env
     #   huggingface-hub
@@ -53,7 +53,7 @@ fonttools==4.61.1
     # via
     #   -c local env
     #   matplotlib
-fsspec==2026.1.0
+fsspec==2026.9.0
     # via
     #   -c local env
     #   huggingface-hub
@@ -151,6 +151,8 @@ numpy==2.4.2
     #   shap
     #   shapely
     #   xgboost-cpu
+opentelemetry-api==1.46.2
+    # via fastapi
 packaging==26.0
     # via
     #   -c local env
@@ -167,7 +169,7 @@ pandas==2.3.3
     #   catboost
     #   geopandas
     #   shap
-pillow==12.1.0
+pillow==13.0.0
     # via
     #   -c local env
     #   matplotlib
@@ -192,7 +194,7 @@ pydantic-core==2.46.4
     # via
     #   -c local env
     #   pydantic
-pygments==2.19.2
+pygments==2.21.1
     # via
     #   -c local env
     #   rich
@@ -267,7 +269,7 @@ slicer==0.0.8
     # via
     #   -c local env
     #   shap
-starlette==0.50.0
+starlette==1.11.2
     # via
     #   -c local env
     #   fastapi
@@ -284,7 +286,7 @@ typer==0.24.1
     # via
     #   -c local env
     #   huggingface-hub
-typing-extensions==4.15.0
+typing-extensions==4.16.0
     # via
     #   -c local env
     #   anyio

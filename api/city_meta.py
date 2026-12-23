@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -196,11 +196,12 @@ def city_meta(city: str) -> dict:
 
 # ── Unified predict ──────────────────────────────────────────────────────────
 class UnifiedRequest(BaseModel):
-    latitude: float
-    longitude: float
-    property_type: str = Field(..., description="An id from /api/{city}/meta property_types")
+    model_config = ConfigDict(allow_inf_nan=False)
+    latitude: float = Field(..., ge=-90, le=90)
+    longitude: float = Field(..., ge=-180, le=180)
+    property_type: str = Field(..., max_length=40, description="An id from /api/{city}/meta property_types")
     values: dict = Field(default_factory=dict, description="Field id → value (see meta fields)")
-    region: str | None = Field(None, description="Region code (NYC borough) when the city has regions")
+    region: str | None = Field(None, max_length=8, description="Region code (NYC borough) when the city has regions")
 
 
 def _base_value(prediction: float, total_log) -> float | None:
