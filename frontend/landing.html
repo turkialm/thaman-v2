@@ -6,7 +6,7 @@
   <title>THAMAN Property Valuation</title>
   <meta name="description" content="THAMAN estimates property market value from real sales, location and surroundings, and explains every price." />
   <meta property="og:title" content="THAMAN — Value, made clear" />
-  <meta property="og:description" content="Property valuations in two cities, with a plain-language explanation of every price." />
+  <meta property="og:description" content="Property valuations in Riyadh, Jeddah and New York City, with a plain-language explanation of every price." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0F2A44" />
   <link rel="icon" href="/ui/shared/brand/favicon.svg" type="image/svg+xml" />
@@ -125,8 +125,8 @@
         const c = CITIES[m.id];
         return h("article", { class: "th-card lp-city" },
           h("h3", {}, c.name[lang] || c.name.en, h("span", {}, `${t("landing.model")}: ${m.model.name}`)),
-          h("div", { class: "th-metrics" }, tile(t("landing.r2"), num(m.model.r2, lang, 4)),
-            tile(t("landing.medape"), `${num(m.model.medape, lang, 2)}%`), tile(t("landing.features"), num(m.model.features, lang))),
+          h("div", { class: "th-metrics" }, ...m.model.tiles.map((x) => tile(t(`landing.tile.${x.id}`, { n: num(x.n ?? 0, lang) }),
+            x.fmt === "pct" ? `${num(x.value, lang, 2)}%` : num(x.value, lang, x.fmt === "r2" ? 4 : 0)))),
           h("a", { class: "th-btn th-btn--secondary th-btn--block", href: `/ui?city=${m.id}` }, icon("map-pin", { size: 16 }), h("span", {}, c.name[lang] || c.name.en)));
       }));
       // Illustrative card (labelled as an example) built from the last city's meta

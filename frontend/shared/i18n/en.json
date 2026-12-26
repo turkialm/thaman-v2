@@ -188,10 +188,10 @@
   },
   "landing": {
     "title": "Property value, made clear",
-    "lead": "THAMAN estimates the market value of a home in New York City or Riyadh from real sales, its location and what's around it — and shows exactly why it reached that price.",
+    "lead": "THAMAN estimates the market value of a home in Riyadh, Jeddah or New York City from real sales, its location and what's around it — and shows exactly why it reached that price.",
     "cta": "Estimate a property",
     "api": "Read the API docs",
-    "citiesTitle": "Two cities, one product",
+    "citiesTitle": "Three cities, one product",
     "citiesLead": "Each city has its own model, trained on its own transactions. The interface, the explanation and the API are the same.",
     "r2": "Holdout R²",
     "medape": "Median error",
@@ -212,7 +212,17 @@
     "get3": "Neighbourhood layers",
     "get3Text": "Prices, transport, air quality, amenities and market activity drawn on the map.",
     "get4": "Batch and API",
-    "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code."
+    "get4Text": "Value up to 50 properties from a CSV, or call the same models from your own code.",
+    "tile": {
+      "nyc_test": "Error · test sales",
+      "nyc_live": "Error · {n} newer sales",
+      "riyadh_cells": "Error · per district",
+      "riyadh_deeds": "Error · {n} single deeds",
+      "jeddah_deeds": "Error · {n} 2026 deeds",
+      "jeddah_base": "Baseline error",
+      "r2": "Holdout R²",
+      "features": "Model features"
+    }
   },
   "sg": {
     "logo": "Logo",

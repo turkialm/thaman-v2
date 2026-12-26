@@ -178,6 +178,35 @@ def _model_stats(city: str) -> dict:
             "categories": set(m.get("segment_by_type", {})) | {f[3:] for f in m.get("feature_names", []) if f.startswith("is_")}}
 
 
+def _json(name: str) -> dict:
+    try:
+        return json.loads((ROOT / "data" / "processed" / name).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _tiles(city: str, stats: dict) -> list[dict]:
+    """The landing card's figures, each with what it was measured on (the i18n key says it):
+    NYC training holdout and newer out-of-time sales, Riyadh district cells and single deeds,
+    Jeddah 2026 deeds and their district-median baseline. A figure that does not exist is left out."""
+    out = []
+    if city == "nyc":
+        t = _json("nyc_market_calibration.json").get("temporal_check", {})
+        out = [{"id": "nyc_test", "value": stats.get("medape"), "fmt": "pct"},
+               {"id": "nyc_live", "value": t.get("medape_after"), "fmt": "pct", "n": t.get("test_rows")}]
+    elif city == "riyadh":
+        d = _json("riyadh_accuracy.json").get("deeds", {})
+        out = [{"id": "riyadh_cells", "value": stats.get("medape"), "fmt": "pct"},
+               {"id": "riyadh_deeds", "value": d.get("medape_pct"), "fmt": "pct", "n": d.get("n")}]
+    elif city == "jeddah":
+        m = json.loads((ROOT / "models" / CITY_META[city]["meta_file"]).read_text())
+        out = [{"id": "jeddah_deeds", "value": stats.get("medape"), "fmt": "pct", "n": m.get("holdout_n")},
+               {"id": "jeddah_base", "value": m.get("holdout_baseline_medape_pct"), "fmt": "pct"}]
+    out.append({"id": "r2", "value": stats.get("r2"), "fmt": "r2"} if stats.get("r2") is not None
+               else {"id": "features", "value": stats.get("features"), "fmt": "int"})
+    return [x for x in out if x["value"] is not None]
+
+
 def city_meta(city: str) -> dict:
     """Public meta for one city. Property types not in the trained model are dropped."""
     if city not in CITY_META:
@@ -189,6 +218,7 @@ def city_meta(city: str) -> dict:
     out = {k: v for k, v in c.items() if k not in ("meta_file", "overlays")}
     out["coverage"] = {k: v for k, v in c["coverage"].items() if k != "outline_file"}
     out["id"], out["target"], out["model"] = city, "log", stats
+    stats["tiles"] = _tiles(city, stats)
     out["property_types"] = [p for p in c["property_types"] if p["id"] in cats]
     out["overlays"] = [{"id": i, "key": k, "group": g, "format": f, "invert": inv} for i, k, g, f, inv in c["overlays"]]
     return out

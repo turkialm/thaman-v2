@@ -465,3 +465,12 @@ No entry without a guardrail. Check "Applies elsewhere?" the same day.
 - Measured: the three requests answer 422; served prices of all three cities identical.
 - Guardrail: `test_L51_raw_nan_body_is_422`.
 - Applies elsewhere?: a check of "refuses bad input" must send the bad value the way a client can (raw JSON literal), not only the way the UI does.
+
+### L-52: the home page showed Jeddah's R² as 0 and NYC's training-holdout error without saying so
+- Date / phase: 2026-12-26, found while preparing LinkedIn screenshots; fixed locally on branch site-text-fixes
+- What happened: the landing page's city cards printed `model.r2`, `model.medape` and features for every city. Jeddah has no holdout R² (`r2: null`), and `Intl.NumberFormat` prints null as "0". NYC's card read 20.32% (the 2025 training holdout) while the CV and LinkedIn quote 15.6% (3,631 newer sales through the API, `/metrics`): both true, neither labelled. The page also said "New York City or Riyadh" and "Two cities".
+- Fix: `api/city_meta.py` `_tiles` gives each card its figures with what they were measured on (NYC test sales + newer sales; Riyadh district prices + single deeds; Jeddah 2026 deeds + district-median baseline), R² only where it exists, else the feature count; `frontend/landing.html` renders them with `landing.tile.*` labels; lead and title name all three cities.
+- Measured: prices unchanged in all three cities; no label clipped at 320 px in Arabic or English.
+- Guardrail: `test_L52_landing_tiles_labelled`.
+- Applies elsewhere?: never print a metric without what it was measured on, and never format a missing number (it reads 0).
+

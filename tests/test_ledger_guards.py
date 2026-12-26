@@ -783,3 +783,22 @@ def test_L51_raw_nan_body_is_422(client):
             r = client.post(path, content=(tpl % lit).encode(), headers={"content-type": "application/json"})
             assert r.status_code == 422, (path, lit, r.status_code)
             assert isinstance(r.json()["detail"], list)
+
+
+def test_L52_landing_tiles_labelled(client):
+    """L-52 (2026-12-26): every landing-card figure exists, is labelled with what it was measured on, and the page
+    names all three cities."""
+    import json as _json
+
+    en = _json.loads((ROOT / "frontend/shared/i18n/en.json").read_text(encoding="utf-8"))["landing"]
+    ar = _json.loads((ROOT / "frontend/shared/i18n/ar.json").read_text(encoding="utf-8"))["landing"]
+    want = {"nyc": {"nyc_test", "nyc_live"}, "riyadh": {"riyadh_cells", "riyadh_deeds"}, "jeddah": {"jeddah_deeds"}}
+    for city, ids in want.items():
+        tiles = client.get(f"/api/{city}/meta").json()["model"]["tiles"]
+        assert ids <= {x["id"] for x in tiles}, (city, tiles)
+        assert all(x["value"] is not None for x in tiles)
+        assert all(x["id"] in en["tile"] and x["id"] in ar["tile"] for x in tiles)
+    assert "r2" not in {x["id"] for x in client.get("/api/jeddah/meta").json()["model"]["tiles"]}
+    assert "Jeddah" in en["lead"] and "جدة" in ar["lead"]
+    assert "m.model.r2" not in (ROOT / "frontend/landing.html").read_text(encoding="utf-8")
+
